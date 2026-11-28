@@ -443,6 +443,60 @@ public class GlyphEffectsTest {
     }
 
     @Test
+    public void fillMovesFromFirstToLast() {
+        GlyphChannel[] channels = GlyphChannel.layout(10);
+        long first = -1;
+        long last = -1;
+        for (long t = 0; t < 800; t += STEP_MS) {
+            if (first < 0 && GlyphEffects.FILL.brightness(t, channels[0]) > 0) {
+                first = t;
+            }
+            if (last < 0 && GlyphEffects.FILL.brightness(t, channels[9]) > 0) {
+                last = t;
+            }
+        }
+        assertTrue(first >= 0);
+        assertTrue("last channel lights at " + last + ", first at " + first, last > first);
+    }
+
+    @Test
+    public void fillKeepsChannelsBehindTheFrontFull() {
+        GlyphChannel[] channels = GlyphChannel.layout(4);
+        long t = 300;
+        assertEquals(GlyphEffects.MAX_BRIGHTNESS, GlyphEffects.FILL.brightness(t, channels[0]));
+        assertEquals(GlyphEffects.MAX_BRIGHTNESS, GlyphEffects.FILL.brightness(t, channels[1]));
+        assertTrue(GlyphEffects.FILL.brightness(t, channels[2]) > 0);
+        assertEquals(0, GlyphEffects.FILL.brightness(t, channels[3]));
+    }
+
+    @Test
+    public void fillHoldsFullThenEndsDark() {
+        for (GlyphChannel channel : GlyphChannel.layout(4)) {
+            assertEquals(GlyphEffects.MAX_BRIGHTNESS, GlyphEffects.FILL.brightness(800, channel));
+            assertEquals(GlyphEffects.MAX_BRIGHTNESS, GlyphEffects.FILL.brightness(1050, channel));
+            assertEquals(0, GlyphEffects.FILL.brightness(1500, channel));
+        }
+    }
+
+    @Test
+    public void fillOnOneChannelFallsBack() {
+        GlyphChannel channel = GlyphChannel.layout(1)[0];
+        for (long t = 0; t <= 1500; t += STEP_MS) {
+            assertEquals("at " + t, GlyphEffects.PULSE.brightness(t, channel),
+                    GlyphEffects.FILL.brightness(t, channel));
+            assertEquals("at " + t, GlyphEffects.BREATHE.brightness(t, channel),
+                    GlyphEffects.FILL_LOOP.brightness(t, channel));
+        }
+    }
+
+    @Test
+    public void fillIsOfferedForBothKinds() {
+        assertTrue(GlyphAnimation.oneShot().contains(GlyphAnimation.FILL));
+        assertTrue(GlyphAnimation.lasting(GlyphEvent.CALL).contains(GlyphAnimation.FILL));
+        assertTrue(GlyphAnimation.lasting(GlyphEvent.RECORDING).contains(GlyphAnimation.FILL));
+    }
+
+    @Test
     public void brightnessClampsToPercentRange() {
         assertEquals(1, GlyphBrightness.of(0).percent);
         assertEquals(1, GlyphBrightness.of(-20).percent);

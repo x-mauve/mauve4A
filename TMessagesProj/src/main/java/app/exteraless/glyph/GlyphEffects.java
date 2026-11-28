@@ -30,6 +30,13 @@ final class GlyphEffects {
     private static final long BRIGHTNESS_FLASH_MS = 600;
     private static final long BRIGHTNESS_FLASH_RAMP_MS = 60;
 
+    private static final long FILL_RISE_MS = 800;
+    private static final long FILL_HOLD_MS = 250;
+    private static final long FILL_FADE_MS = 450;
+    private static final long FILL_TOTAL_MS = FILL_RISE_MS + FILL_HOLD_MS + FILL_FADE_MS;
+    private static final long FILL_LOOP_GAP_MS = 300;
+    private static final long FILL_LOOP_MS = FILL_TOTAL_MS + FILL_LOOP_GAP_MS;
+
     private static final long WAVE_PASS_MS = 1000;
     private static final int WAVE_PASSES = 2;
     /** Length of the rise ahead of the crest and of the tail behind it, as parts of the strip. */
@@ -317,6 +324,52 @@ final class GlyphEffects {
         }
     };
 
+    /** Channels filling up from the first to the last, then fading, for one-off events. */
+    static final GlyphEffect FILL = new GlyphEffect() {
+        @Override
+        public long durationMs() {
+            return FILL_TOTAL_MS;
+        }
+
+        @Override
+        public int brightness(long tMs, GlyphChannel channel) {
+            if (channel.count <= 1) {
+                return PULSE.brightness(tMs, channel);
+            }
+            if (tMs < 0 || tMs >= FILL_TOTAL_MS) {
+                return 0;
+            }
+            if (tMs < FILL_RISE_MS) {
+                double x = (double) tMs / FILL_RISE_MS;
+                return fill(1 - (1 - x) * (1 - x), channel);
+            }
+            if (tMs < FILL_RISE_MS + FILL_HOLD_MS) {
+                return fill(1, channel);
+            }
+            long left = FILL_TOTAL_MS - tMs;
+            return (int) ((long) fill(1, channel) * left * left / (FILL_FADE_MS * FILL_FADE_MS));
+        }
+    };
+
+    /** The Fill cycle with a dark gap between passes, for events that last. */
+    static final GlyphEffect FILL_LOOP = new GlyphEffect() {
+        @Override
+        public long durationMs() {
+            return -1;
+        }
+
+        @Override
+        public int brightness(long tMs, GlyphChannel channel) {
+            if (channel.count <= 1) {
+                return BREATHE.brightness(tMs, channel);
+            }
+            if (tMs < 0) {
+                return 0;
+            }
+            return FILL.brightness(tMs % FILL_LOOP_MS, channel);
+        }
+    };
+
     /** The microphone level on every channel, for recording. */
     static GlyphEffect voice(GlyphVoiceLevel level) {
         return new GlyphEffect() {
@@ -370,6 +423,22 @@ final class GlyphEffects {
             return VOICE_FLOOR + (int) ((peak - VOICE_FLOOR) * level / 1000);
         }
     };
+
+    /**
+     * A bar filling from the first channel. The lit part covers progress of
+     * the strip, and the channel at the front carries the fraction, so the bar
+     * grows smoothly. Ignores zone borders, as Wave does.
+     */
+    private static int fill(double progress, GlyphChannel channel) {
+        double lit = progress * channel.count;
+        if (lit <= channel.index) {
+            return 0;
+        }
+        if (lit >= channel.index + 1) {
+            return MAX_BRIGHTNESS;
+        }
+        return (int) (MAX_BRIGHTNESS * (lit - channel.index));
+    }
 
     /** Linear rise to full brightness over rampMs, then a fall back to zero of the same length. */
     private static int triangle(long tMs, long rampMs) {

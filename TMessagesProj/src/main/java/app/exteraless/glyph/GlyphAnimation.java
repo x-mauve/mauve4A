@@ -22,6 +22,7 @@ public enum GlyphAnimation {
     CHASE("chase", GlyphEffects.CHASE, GlyphEffects.CHASE_LOOP),
     PING_PONG("pingpong", GlyphEffects.PING_PONG, GlyphEffects.PING_PONG_LOOP),
     SPARKLE("sparkle", GlyphEffects.SPARKLE, GlyphEffects.SPARKLE_LOOP),
+    FILL("fill", GlyphEffects.FILL, GlyphEffects.FILL_LOOP),
     VOICE("voice", null, GlyphEffects.VOICE, true);
 
     public static final GlyphAnimation DEFAULT_ONE_SHOT = PULSE;
