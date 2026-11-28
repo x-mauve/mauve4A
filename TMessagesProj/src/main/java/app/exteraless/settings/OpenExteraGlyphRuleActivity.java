@@ -6,6 +6,7 @@ import static org.telegram.messenger.LocaleController.getString;
 import android.content.Context;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -21,6 +22,7 @@ import org.telegram.ui.Cells.TextCheckbox2Cell;
 import org.telegram.ui.Cells.TextInfoPrivacyCell;
 import org.telegram.ui.Cells.TextRadioCell;
 import org.telegram.ui.Components.BulletinFactory;
+import org.telegram.ui.Components.SlideChooseView;
 
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -43,6 +45,8 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
 
     private static final String ARG_EVENT = "event";
     private static final String ARG_DIALOG_ID = "dialog_id";
+
+    private static final int TYPE_SLIDE = 100;
 
     /** Null when the screen edits a chat rule. */
     private GlyphEvent event;
@@ -75,8 +79,7 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
     private int lastingAnimationEndRow;
     private int brightnessDividerRow;
     private int brightnessHeaderRow;
-    private int brightnessStartRow;
-    private int brightnessEndRow;
+    private int brightnessRow;
     private int actionsDividerRow;
     private int previewRow;
     private int deleteRow;
@@ -199,11 +202,9 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
         if (showsBrightness()) {
             brightnessDividerRow = addRow();
             brightnessHeaderRow = addRow();
-            brightnessStartRow = rowCount;
-            rowCount += GlyphBrightness.values().length;
-            brightnessEndRow = rowCount;
+            brightnessRow = addRow();
         } else {
-            brightnessDividerRow = brightnessHeaderRow = brightnessStartRow = brightnessEndRow = -1;
+            brightnessDividerRow = brightnessHeaderRow = brightnessRow = -1;
         }
         actionsDividerRow = addRow();
         previewRow = addRow();
@@ -267,11 +268,6 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
             listAdapter.notifyItemRangeChanged(lastingAnimationStartRow,
                     lastingAnimationEndRow - lastingAnimationStartRow);
             save();
-        } else if (position >= brightnessStartRow && position < brightnessEndRow) {
-            brightness = GlyphBrightness.values()[position - brightnessStartRow];
-            listAdapter.notifyItemRangeChanged(brightnessStartRow,
-                    brightnessEndRow - brightnessStartRow);
-            save();
         } else if (position == previewRow) {
             // A chat rule is previewed as a message, its most common use.
             GlyphAnimation animation = event == null || event == GlyphEvent.MESSAGE
@@ -332,18 +328,6 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
         }
     }
 
-    private static int brightnessName(GlyphBrightness brightness) {
-        switch (brightness) {
-            case LOW:
-                return R.string.OEGlyphBrightnessLow;
-            case MEDIUM:
-                return R.string.OEGlyphBrightnessMedium;
-            case HIGH:
-            default:
-                return R.string.OEGlyphBrightnessHigh;
-        }
-    }
-
     /** Zones as they are stored: in layout order, with "all of them" as an empty set. */
     private Set<String> storedZones() {
         Set<String> stored = new LinkedHashSet<>();
@@ -378,6 +362,18 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
 
         public ListAdapter(Context context) {
             super(context);
+        }
+
+        @Override
+        public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+            if (viewType == TYPE_SLIDE) {
+                SlideChooseView slide = new SlideChooseView(mContext, resourcesProvider);
+                slide.setBackgroundColor(getThemedColor(Theme.key_windowBackgroundWhite));
+                slide.setLayoutParams(new RecyclerView.LayoutParams(
+                        RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT));
+                return new org.telegram.ui.Components.RecyclerListView.Holder(slide);
+            }
+            return super.onCreateViewHolder(parent, viewType);
         }
 
         @Override
@@ -431,12 +427,24 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
                                 lastingAnimations.get(position - lastingAnimationStartRow);
                         cell.setTextAndCheck(getString(animationName(animation)),
                                 animation == lastingAnimation, position + 1 < lastingAnimationEndRow);
-                    } else {
-                        GlyphBrightness level =
-                                GlyphBrightness.values()[position - brightnessStartRow];
-                        cell.setTextAndCheck(getString(brightnessName(level)),
-                                level == brightness, position + 1 < brightnessEndRow);
                     }
+                    break;
+                }
+                case TYPE_SLIDE: {
+                    SlideChooseView slide = (SlideChooseView) holder.itemView;
+                    slide.setCallback(new SlideChooseView.Callback() {
+                        @Override
+                        public void onOptionSelected(int index) {
+                            brightness = GlyphBrightness.of(GlyphBrightness.step(index));
+                            save();
+                        }
+                    });
+                    String[] labels = new String[GlyphBrightness.stepCount()];
+                    for (int i = 0; i < labels.length; i++) {
+                        labels[i] = formatString(R.string.OEGlyphBrightnessPercent,
+                                GlyphBrightness.step(i));
+                    }
+                    slide.setOptions(brightness.nearestStep(), labels);
                     break;
                 }
                 case TYPE_TEXT: {
@@ -479,8 +487,8 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
                 return TYPE_RADIO;
             } else if (position >= lastingAnimationStartRow && position < lastingAnimationEndRow) {
                 return TYPE_RADIO;
-            } else if (position >= brightnessStartRow && position < brightnessEndRow) {
-                return TYPE_RADIO;
+            } else if (position == brightnessRow) {
+                return TYPE_SLIDE;
             } else if (position == previewRow || position == deleteRow) {
                 return TYPE_TEXT;
             } else if (position == infoRow) {

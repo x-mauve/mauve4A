@@ -1,30 +1,42 @@
 package app.exteraless.glyph;
 
-/** How bright a rule lights the glyphs. Rules store the id, so ids must never change. */
-public enum GlyphBrightness {
-    LOW("low", 15), MEDIUM("medium", 45), HIGH("high", 100);
+/** How bright a rule lights the glyphs, as a percent of full brightness. */
+public final class GlyphBrightness {
 
-    public static final GlyphBrightness DEFAULT = HIGH;
+    /** The levels the slider offers. */
+    private static final int[] STEPS = {15, 30, 45, 70, 100};
 
-    /** Stored in the rules JSON. */
-    public final String id;
-    private final int percent;
+    public static final GlyphBrightness DEFAULT = of(100);
 
-    GlyphBrightness(String id, int percent) {
-        this.id = id;
+    /** The level, as a percent of full brightness. */
+    public final int percent;
+
+    private GlyphBrightness(int percent) {
         this.percent = percent;
     }
 
-    /** Null for an unknown or missing id. */
-    public static GlyphBrightness fromId(String id) {
-        if (id != null) {
-            for (GlyphBrightness brightness : values()) {
-                if (brightness.id.equals(id)) {
-                    return brightness;
-                }
+    /** A level at the given percent, clamped to 1..100. */
+    public static GlyphBrightness of(int percent) {
+        return new GlyphBrightness(Math.max(1, Math.min(100, percent)));
+    }
+
+    public static int stepCount() {
+        return STEPS.length;
+    }
+
+    public static int step(int index) {
+        return STEPS[index];
+    }
+
+    /** Index of the step closest to this level; a tie goes to the brighter step. */
+    public int nearestStep() {
+        int best = 0;
+        for (int i = 1; i < STEPS.length; i++) {
+            if (Math.abs(STEPS[i] - percent) <= Math.abs(STEPS[best] - percent)) {
+                best = i;
             }
         }
-        return null;
+        return best;
     }
 
     /** The effect scaled to this level. Full brightness returns the effect itself. */
@@ -44,5 +56,15 @@ public enum GlyphBrightness {
                 return effect.brightness(tMs, channel) * scale / 100;
             }
         };
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return o instanceof GlyphBrightness && ((GlyphBrightness) o).percent == percent;
+    }
+
+    @Override
+    public int hashCode() {
+        return percent;
     }
 }

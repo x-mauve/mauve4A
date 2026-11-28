@@ -433,17 +433,36 @@ public class GlyphEffectsTest {
     }
 
     @Test
+    public void brightnessClampsToPercentRange() {
+        assertEquals(1, GlyphBrightness.of(0).percent);
+        assertEquals(1, GlyphBrightness.of(-20).percent);
+        assertEquals(100, GlyphBrightness.of(150).percent);
+        assertEquals(30, GlyphBrightness.of(30).percent);
+    }
+
+    @Test
+    public void brightnessSnapsToNearestStep() {
+        assertEquals(0, GlyphBrightness.of(15).nearestStep());
+        assertEquals(4, GlyphBrightness.of(100).nearestStep());
+        assertEquals(2, GlyphBrightness.of(50).nearestStep());
+        assertEquals(3, GlyphBrightness.of(58).nearestStep());
+        assertEquals(2, GlyphBrightness.of(57).nearestStep());
+        assertEquals(1, GlyphBrightness.of(37).nearestStep());
+    }
+
+    @Test
     public void brightnessScalesEffects() {
         assertEquals(GlyphEffects.MAX_BRIGHTNESS * 15 / 100,
-                GlyphBrightness.LOW.apply(GlyphEffects.SOLID).brightness(100, SINGLE));
+                GlyphBrightness.of(15).apply(GlyphEffects.SOLID).brightness(100, SINGLE));
         assertEquals(GlyphEffects.MAX_BRIGHTNESS * 45 / 100,
-                GlyphBrightness.MEDIUM.apply(GlyphEffects.SOLID).brightness(100, SINGLE));
-        assertSame(GlyphEffects.SOLID, GlyphBrightness.HIGH.apply(GlyphEffects.SOLID));
+                GlyphBrightness.of(45).apply(GlyphEffects.SOLID).brightness(100, SINGLE));
+        assertSame(GlyphEffects.SOLID, GlyphBrightness.of(100).apply(GlyphEffects.SOLID));
     }
 
     @Test
     public void brightnessKeepsDuration() {
-        for (GlyphBrightness brightness : GlyphBrightness.values()) {
+        for (int percent : new int[]{1, 30, 100}) {
+            GlyphBrightness brightness = GlyphBrightness.of(percent);
             assertEquals(GlyphEffects.PULSE.durationMs(),
                     brightness.apply(GlyphEffects.PULSE).durationMs());
             assertEquals(-1, brightness.apply(GlyphEffects.BREATHE).durationMs());
@@ -451,23 +470,10 @@ public class GlyphEffectsTest {
     }
 
     @Test
-    public void brightnessLevelsAreOrdered() {
-        int low = GlyphBrightness.LOW.apply(GlyphEffects.SOLID).brightness(0, SINGLE);
-        int medium = GlyphBrightness.MEDIUM.apply(GlyphEffects.SOLID).brightness(0, SINGLE);
-        int high = GlyphBrightness.HIGH.apply(GlyphEffects.SOLID).brightness(0, SINGLE);
-        assertTrue(low > 0);
-        assertTrue(low < medium);
-        assertTrue(medium < high);
-    }
-
-    @Test
-    public void brightnessIdsRoundTrip() {
-        for (GlyphBrightness brightness : GlyphBrightness.values()) {
-            assertEquals(brightness, GlyphBrightness.fromId(brightness.id));
-        }
-        assertNull(GlyphBrightness.fromId(null));
-        assertNull(GlyphBrightness.fromId(""));
-        assertNull(GlyphBrightness.fromId("blinding"));
+    public void brightnessEqualsByPercent() {
+        assertEquals(GlyphBrightness.of(30), GlyphBrightness.of(30));
+        assertEquals(GlyphBrightness.of(30).hashCode(), GlyphBrightness.of(30).hashCode());
+        assertFalse(GlyphBrightness.of(30).equals(GlyphBrightness.of(45)));
     }
 
     @Test
@@ -476,11 +482,12 @@ public class GlyphEffectsTest {
         GlyphRule fourArgs = new GlyphRule(true, null, GlyphAnimation.PULSE, GlyphAnimation.BREATHE);
         assertNull(twoArgs.brightness);
         assertNull(fourArgs.brightness);
-        assertEquals(GlyphBrightness.HIGH, twoArgs.brightnessOrDefault());
-        assertEquals(GlyphBrightness.HIGH, fourArgs.brightnessOrDefault());
-        GlyphRule fiveArgs = new GlyphRule(true, null, null, null, GlyphBrightness.LOW);
-        assertEquals(GlyphBrightness.LOW, fiveArgs.brightness);
-        assertEquals(GlyphBrightness.LOW, fiveArgs.brightnessOrDefault());
+        assertEquals(GlyphBrightness.DEFAULT, twoArgs.brightnessOrDefault());
+        assertEquals(GlyphBrightness.DEFAULT, fourArgs.brightnessOrDefault());
+        assertEquals(100, twoArgs.brightnessOrDefault().percent);
+        GlyphRule fiveArgs = new GlyphRule(true, null, null, null, GlyphBrightness.of(15));
+        assertEquals(GlyphBrightness.of(15), fiveArgs.brightness);
+        assertEquals(GlyphBrightness.of(15), fiveArgs.brightnessOrDefault());
     }
 
     private static boolean anyLit(GlyphEffect effect, long t, GlyphChannel[] channels) {

@@ -150,10 +150,13 @@ public final class GlyphRules {
                 }
             }
         }
+        // A missing key means the default brightness, not a stored level.
+        GlyphBrightness brightness = json.has("brightPct")
+                ? GlyphBrightness.of(json.optInt("brightPct", 100)) : null;
         return new GlyphRule(json.optBoolean("on", true), zones,
                 GlyphAnimation.fromId(json.optString("msgAnim", "")),
                 GlyphAnimation.fromId(json.optString("longAnim", "")),
-                GlyphBrightness.fromId(json.optString("bright", "")));
+                brightness);
     }
 
     private static String serialize(Snapshot local) {
@@ -189,7 +192,7 @@ public final class GlyphRules {
             json.put("longAnim", rule.lastingAnimation.id);
         }
         if (rule.brightness != null) {
-            json.put("bright", rule.brightness.id);
+            json.put("brightPct", rule.brightness.percent);
         }
         return json;
     }
