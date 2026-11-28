@@ -23,7 +23,8 @@ public enum GlyphAnimation {
     PING_PONG("pingpong", GlyphEffects.PING_PONG, GlyphEffects.PING_PONG_LOOP),
     SPARKLE("sparkle", GlyphEffects.SPARKLE, GlyphEffects.SPARKLE_LOOP),
     FILL("fill", GlyphEffects.FILL, GlyphEffects.FILL_LOOP),
-    VOICE("voice", null, GlyphEffects.VOICE, true);
+    VOICE("voice", null, GlyphEffects.VOICE, true),
+    TIMER("timer", null, GlyphEffects.RECORDING_TIMER, true);
 
     public static final GlyphAnimation DEFAULT_ONE_SHOT = PULSE;
     public static final GlyphAnimation DEFAULT_LASTING = BREATHE;
@@ -108,9 +109,15 @@ public enum GlyphAnimation {
         return lastingEffect;
     }
 
-    /** What the editor plays for this lasting animation: a stand-in for Voice. */
+    /** What the editor plays for this lasting animation: stand-ins for Voice and Timer. */
     GlyphEffect previewLastingEffect() {
-        return this == VOICE ? GlyphEffects.VOICE_PREVIEW : lastingEffect;
+        if (this == VOICE) {
+            return GlyphEffects.VOICE_PREVIEW;
+        }
+        if (this == TIMER) {
+            return GlyphEffects.RECORDING_TIMER_PREVIEW;
+        }
+        return lastingEffect;
     }
 
     /** Null for an unknown or missing id. */

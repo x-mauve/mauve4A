@@ -37,6 +37,10 @@ final class GlyphEffects {
     private static final long FILL_LOOP_GAP_MS = 300;
     private static final long FILL_LOOP_MS = FILL_TOTAL_MS + FILL_LOOP_GAP_MS;
 
+    private static final long TIMER_BREATHE_MS = 1500;
+    /** How far the breathe after the first minute dips, in percent. */
+    private static final int TIMER_BREATHE_DIP = 30;
+
     private static final long WAVE_PASS_MS = 1000;
     private static final int WAVE_PASSES = 2;
     /** Length of the rise ahead of the crest and of the tail behind it, as parts of the strip. */
@@ -369,6 +373,40 @@ final class GlyphEffects {
             return FILL.brightness(tMs % FILL_LOOP_MS, channel);
         }
     };
+
+    /** Channels filling over fullMs, then breathing until the recording stops. */
+    static GlyphEffect timer(long fullMs) {
+        return new GlyphEffect() {
+            @Override
+            public long durationMs() {
+                return -1;
+            }
+
+            @Override
+            public int brightness(long tMs, GlyphChannel channel) {
+                if (tMs < 0) {
+                    return 0;
+                }
+                if (tMs < fullMs) {
+                    if (channel.count <= 1) {
+                        return VOICE_FLOOR
+                                + (int) ((MAX_BRIGHTNESS - VOICE_FLOOR) * tMs / fullMs);
+                    }
+                    return fill((double) tMs / fullMs, channel);
+                }
+                long phase = (tMs - fullMs) % TIMER_BREATHE_MS;
+                int dip = triangle(phase, TIMER_BREATHE_MS / 2);
+                int percent = 100 - TIMER_BREATHE_DIP * dip / MAX_BRIGHTNESS;
+                return MAX_BRIGHTNESS * percent / 100;
+            }
+        };
+    }
+
+    /** The recording timer, full after a minute. */
+    static final GlyphEffect RECORDING_TIMER = timer(60_000);
+
+    /** A sped-up minute for the three-second editor preview. */
+    static final GlyphEffect RECORDING_TIMER_PREVIEW = timer(2_400);
 
     /** The microphone level on every channel, for recording. */
     static GlyphEffect voice(GlyphVoiceLevel level) {

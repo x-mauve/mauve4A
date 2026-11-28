@@ -31,6 +31,7 @@
     <string name="OEGlyphAnimationSparkle">Sparkle</string>
     <string name="OEGlyphAnimationFill">Fill</string>
     <string name="OEGlyphAnimationVoice">Voice</string>
+    <string name="OEGlyphAnimationTimer">Recording timer</string>
     <string name="OEGlyphRuleBrightness">Brightness</string>
     <string name="OEGlyphBrightnessPercent">%d%%</string>
     <string name="OEGlyphZone">Glyph %s</string>

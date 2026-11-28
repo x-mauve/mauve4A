@@ -21,9 +21,12 @@ public class GlyphAnimationTest {
     @Test
     public void lastingListsDependOnEvent() {
         assertFalse(GlyphAnimation.lasting(GlyphEvent.CALL).contains(GlyphAnimation.VOICE));
+        assertFalse(GlyphAnimation.lasting(GlyphEvent.CALL).contains(GlyphAnimation.TIMER));
         List<GlyphAnimation> recording = GlyphAnimation.lasting(GlyphEvent.RECORDING);
-        assertEquals(GlyphAnimation.VOICE, recording.get(recording.size() - 1));
+        assertEquals(GlyphAnimation.VOICE, recording.get(recording.size() - 2));
+        assertEquals(GlyphAnimation.TIMER, recording.get(recording.size() - 1));
         assertFalse(GlyphAnimation.lasting(GlyphEvent.MESSAGE).contains(GlyphAnimation.VOICE));
+        assertFalse(GlyphAnimation.lasting(GlyphEvent.MESSAGE).contains(GlyphAnimation.TIMER));
     }
 
     @Test
@@ -31,6 +34,13 @@ public class GlyphAnimationTest {
         GlyphRule rule = new GlyphRule(true, null, null, GlyphAnimation.VOICE);
         assertEquals(GlyphAnimation.BREATHE, rule.lastingAnimationOrDefault(GlyphEvent.CALL));
         assertEquals(GlyphAnimation.VOICE, rule.lastingAnimationOrDefault(GlyphEvent.RECORDING));
+    }
+
+    @Test
+    public void timerRuleFallsBackForCalls() {
+        GlyphRule rule = new GlyphRule(true, null, null, GlyphAnimation.TIMER);
+        assertEquals(GlyphAnimation.BREATHE, rule.lastingAnimationOrDefault(GlyphEvent.CALL));
+        assertEquals(GlyphAnimation.TIMER, rule.lastingAnimationOrDefault(GlyphEvent.RECORDING));
     }
 
     @Test
@@ -43,13 +53,46 @@ public class GlyphAnimationTest {
     @Test
     public void oneShotHasNoVoice() {
         assertFalse(GlyphAnimation.oneShot().contains(GlyphAnimation.VOICE));
+        assertFalse(GlyphAnimation.oneShot().contains(GlyphAnimation.TIMER));
     }
 
     @Test
     public void voicePreviewUsesTheStandIn() {
         assertSame(GlyphEffects.VOICE_PREVIEW, GlyphAnimation.VOICE.previewLastingEffect());
+        assertSame(GlyphEffects.RECORDING_TIMER_PREVIEW,
+                GlyphAnimation.TIMER.previewLastingEffect());
         assertSame(GlyphEffects.BREATHE, GlyphAnimation.BREATHE.previewLastingEffect());
         assertEquals(-1, GlyphAnimation.VOICE.previewLastingEffect().durationMs());
+    }
+
+    @Test
+    public void timerFillsOverTheFirstMinute() {
+        GlyphChannel[] channels = GlyphChannel.layout(10);
+        for (int i = 0; i < 5; i++) {
+            assertEquals("channel " + i, GlyphEffects.MAX_BRIGHTNESS,
+                    GlyphEffects.RECORDING_TIMER.brightness(30_000, channels[i]));
+        }
+        assertEquals(0, GlyphEffects.RECORDING_TIMER.brightness(30_000, channels[9]));
+    }
+
+    @Test
+    public void timerBreathesAfterTheMinute() {
+        GlyphChannel[] channels = GlyphChannel.layout(4);
+        for (long t : new long[]{60_000, 60_750, 61_500, 90_000}) {
+            for (GlyphChannel channel : channels) {
+                int value = GlyphEffects.RECORDING_TIMER.brightness(t, channel);
+                assertTrue("at " + t, value >= GlyphEffects.MAX_BRIGHTNESS * 70 / 100);
+                assertTrue("at " + t, value <= GlyphEffects.MAX_BRIGHTNESS);
+            }
+        }
+    }
+
+    @Test
+    public void timerPreviewShowsTheWholeMinute() {
+        for (GlyphChannel channel : GlyphChannel.layout(4)) {
+            assertEquals(GlyphEffects.MAX_BRIGHTNESS,
+                    GlyphEffects.RECORDING_TIMER_PREVIEW.brightness(2400, channel));
+        }
     }
 
     @Test

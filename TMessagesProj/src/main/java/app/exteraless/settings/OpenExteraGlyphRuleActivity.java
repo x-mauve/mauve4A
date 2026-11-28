@@ -324,6 +324,8 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
                 return R.string.OEGlyphAnimationFill;
             case VOICE:
                 return R.string.OEGlyphAnimationVoice;
+            case TIMER:
+                return R.string.OEGlyphAnimationTimer;
             case PULSE:
             default:
                 return R.string.OEGlyphAnimationPulse;

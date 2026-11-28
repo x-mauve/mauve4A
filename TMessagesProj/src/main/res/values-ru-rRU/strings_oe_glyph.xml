@@ -30,6 +30,7 @@
     <string name="OEGlyphAnimationSparkle">Искры</string>
     <string name="OEGlyphAnimationFill">Заполнение</string>
     <string name="OEGlyphAnimationVoice">Голос</string>
+    <string name="OEGlyphAnimationTimer">Таймер записи</string>
     <string name="OEGlyphRuleBrightness">Яркость</string>
     <string name="OEGlyphBrightnessPercent">%d%%</string>
     <string name="OEGlyphZone">Глиф %s</string>
