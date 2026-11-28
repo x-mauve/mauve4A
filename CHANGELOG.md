@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Glyph:** a Fill animation for messages, calls and voice recording: the
+  glyphs fill up like a progress bar, then fade.
+- **Glyph:** a Recording timer animation: the glyphs fill up over the first
+  minute of a recording and then stay lit. A switch in the recording rule makes
+  it start over every minute instead.
+- **Glyph:** releasing the brightness slider briefly lights the glyphs at the
+  new level.
+
+### Changed
+
+- **Glyph:** brightness is picked on a slider with five levels, from 15% to
+  100%, and sits right after the glyph list in the rule editor. Brightness set
+  in earlier previews resets to 100%.
+- **Glyph:** each rule on the Glyph screen shows its brightness next to its
+  glyphs.
+
 ## [0.4.0-preview.4] - 2026-11-27
 
 ### Added
