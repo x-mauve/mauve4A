@@ -74,6 +74,16 @@ public class GlyphEffectsTest {
     }
 
     @Test
+    public void brightnessFlashLightsUpAndEnds() {
+        assertEquals(600, GlyphEffects.BRIGHTNESS_FLASH.durationMs());
+        assertEquals(0, GlyphEffects.BRIGHTNESS_FLASH.brightness(0, SINGLE));
+        assertEquals(GlyphEffects.MAX_BRIGHTNESS,
+                GlyphEffects.BRIGHTNESS_FLASH.brightness(300, SINGLE));
+        assertEquals(0, GlyphEffects.BRIGHTNESS_FLASH.brightness(600, SINGLE));
+        assertEquals(0, GlyphEffects.BRIGHTNESS_FLASH.brightness(1000, SINGLE));
+    }
+
+    @Test
     public void lastingEffectsRunUntilStopped() {
         for (GlyphAnimation animation : GlyphAnimation.lasting(GlyphEvent.RECORDING)) {
             assertEquals(animation.id, -1, animation.lastingEffect().durationMs());

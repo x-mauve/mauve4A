@@ -27,6 +27,9 @@ final class GlyphEffects {
 
     private static final long FADE_MS = 1200;
 
+    private static final long BRIGHTNESS_FLASH_MS = 600;
+    private static final long BRIGHTNESS_FLASH_RAMP_MS = 60;
+
     private static final long WAVE_PASS_MS = 1000;
     private static final int WAVE_PASSES = 2;
     /** Length of the rise ahead of the crest and of the tail behind it, as parts of the strip. */
@@ -134,6 +137,26 @@ final class GlyphEffects {
             }
             long left = FADE_MS - tMs;
             return (int) (MAX_BRIGHTNESS * left * left / (FADE_MS * FADE_MS));
+        }
+    };
+
+    /** A short full-brightness flash with soft edges, for the brightness slider. */
+    static final GlyphEffect BRIGHTNESS_FLASH = new GlyphEffect() {
+        @Override
+        public long durationMs() {
+            return BRIGHTNESS_FLASH_MS;
+        }
+
+        @Override
+        public int brightness(long tMs, GlyphChannel channel) {
+            if (tMs < 0 || tMs >= BRIGHTNESS_FLASH_MS) {
+                return 0;
+            }
+            long ramp = Math.min(tMs, BRIGHTNESS_FLASH_MS - tMs);
+            if (ramp >= BRIGHTNESS_FLASH_RAMP_MS) {
+                return MAX_BRIGHTNESS;
+            }
+            return (int) (MAX_BRIGHTNESS * ramp / BRIGHTNESS_FLASH_RAMP_MS);
         }
     };
 

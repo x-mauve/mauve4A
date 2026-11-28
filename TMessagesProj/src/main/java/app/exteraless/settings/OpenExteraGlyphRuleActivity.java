@@ -438,6 +438,14 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
                             brightness = GlyphBrightness.of(GlyphBrightness.step(index));
                             save();
                         }
+
+                        @Override
+                        public void onTouchEnd() {
+                            if (GlyphConfig.enabled()) {
+                                GlyphController.getInstance()
+                                        .flashBrightness(storedZones(), brightness);
+                            }
+                        }
                     });
                     String[] labels = new String[GlyphBrightness.stepCount()];
                     for (int i = 0; i < labels.length; i++) {

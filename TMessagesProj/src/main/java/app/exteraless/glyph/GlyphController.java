@@ -258,6 +258,26 @@ public final class GlyphController {
     }
 
     /**
+     * Lights the glyphs briefly at a brightness picked in the settings. A real
+     * call or recording keeps the glyphs, just like a preview.
+     */
+    public void flashBrightness(Set<String> zones, GlyphBrightness brightness) {
+        handler.post(() -> {
+            if (callActive || recordingActive) {
+                return;
+            }
+            GlyphEngine local = readyEngine();
+            if (local == null) {
+                return;
+            }
+            handler.removeCallbacks(previewStopRunnable);
+            Set<String> target = zones == null || zones.isEmpty() ? allZones() : zones;
+            local.play(target, (brightness != null ? brightness : GlyphBrightness.DEFAULT)
+                    .apply(GlyphEffects.BRIGHTNESS_FLASH));
+        });
+    }
+
+    /**
      * The animation follows the most important ongoing event: a call outranks a
      * recording. It restarts whenever that event changes, so the zones and the
      * animation are always the ones of the event in charge.
