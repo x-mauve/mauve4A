@@ -13,6 +13,7 @@
     <string name="OEGlyphAddChat">Add chat</string>
     <string name="OEGlyphRuleOff">Off</string>
     <string name="OEGlyphRuleAll">All glyphs</string>
+    <string name="OEGlyphRuleSummary">%1$s · %2$d%%</string>
     <string name="OEGlyphRuleEnabled">Enabled</string>
     <string name="OEGlyphRuleGlyphs">Glyphs</string>
     <string name="OEGlyphRuleAnimation">Animation</string>

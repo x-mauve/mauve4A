@@ -1,5 +1,6 @@
 package app.exteraless.settings;
 
+import static org.telegram.messenger.LocaleController.formatString;
 import static org.telegram.messenger.LocaleController.getString;
 
 import android.content.Context;
@@ -208,10 +209,14 @@ public class OpenExteraGlyphActivity extends BaseNekoSettingsActivity {
                 labels.add(zone.label);
             }
         }
+        String zones;
         if (labels.isEmpty() || labels.size() == device.zones.size()) {
-            return getString(R.string.OEGlyphRuleAll);
+            zones = getString(R.string.OEGlyphRuleAll);
+        } else {
+            zones = TextUtils.join(", ", labels);
         }
-        return TextUtils.join(", ", labels);
+        return formatString(R.string.OEGlyphRuleSummary, zones,
+                rule.brightnessOrDefault().percent);
     }
 
     private class ListAdapter extends BaseListAdapter {
