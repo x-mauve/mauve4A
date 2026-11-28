@@ -182,6 +182,13 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
         } else {
             zonesDividerRow = zonesHeaderRow = zonesStartRow = zonesEndRow = -1;
         }
+        if (showsBrightness()) {
+            brightnessDividerRow = addRow();
+            brightnessHeaderRow = addRow();
+            brightnessRow = addRow();
+        } else {
+            brightnessDividerRow = brightnessHeaderRow = brightnessRow = -1;
+        }
         animationsDividerRow = addRow();
         if (showsMessageAnimation()) {
             messageAnimationHeaderRow = addRow();
@@ -198,13 +205,6 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
             lastingAnimationEndRow = rowCount;
         } else {
             lastingAnimationHeaderRow = lastingAnimationStartRow = lastingAnimationEndRow = -1;
-        }
-        if (showsBrightness()) {
-            brightnessDividerRow = addRow();
-            brightnessHeaderRow = addRow();
-            brightnessRow = addRow();
-        } else {
-            brightnessDividerRow = brightnessHeaderRow = brightnessRow = -1;
         }
         actionsDividerRow = addRow();
         previewRow = addRow();
