@@ -19,6 +19,8 @@ public final class GlyphRule {
     public final GlyphAnimation lastingAnimation;
     /** How bright the rule lights the glyphs, null for the default. */
     public final GlyphBrightness brightness;
+    /** Whether the recording timer starts over every minute. */
+    public final boolean timerLoop;
 
     public GlyphRule(boolean enabled, Set<String> zones) {
         this(enabled, zones, null, null);
@@ -31,6 +33,12 @@ public final class GlyphRule {
 
     public GlyphRule(boolean enabled, Set<String> zones, GlyphAnimation messageAnimation,
                      GlyphAnimation lastingAnimation, GlyphBrightness brightness) {
+        this(enabled, zones, messageAnimation, lastingAnimation, brightness, false);
+    }
+
+    public GlyphRule(boolean enabled, Set<String> zones, GlyphAnimation messageAnimation,
+                     GlyphAnimation lastingAnimation, GlyphBrightness brightness,
+                     boolean timerLoop) {
         this.enabled = enabled;
         this.zones = zones == null || zones.isEmpty()
                 ? Collections.emptySet()
@@ -38,6 +46,7 @@ public final class GlyphRule {
         this.messageAnimation = messageAnimation;
         this.lastingAnimation = lastingAnimation;
         this.brightness = brightness;
+        this.timerLoop = timerLoop;
     }
 
     /** The message animation, or the default when none is stored or the stored one only lasts. */

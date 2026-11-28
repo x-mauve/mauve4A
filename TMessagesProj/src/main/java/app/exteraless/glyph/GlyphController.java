@@ -231,7 +231,7 @@ public final class GlyphController {
      * switch do not apply, but a real call or recording keeps the glyphs.
      */
     public void preview(Set<String> zones, GlyphEvent event, GlyphAnimation animation,
-                        GlyphBrightness brightness) {
+                        GlyphBrightness brightness, boolean timerLoop) {
         handler.post(() -> {
             if (callActive || recordingActive) {
                 return;
@@ -250,7 +250,9 @@ public final class GlyphController {
                 shown = defaultAnimation(event);
             }
             local.play(target, (brightness != null ? brightness : GlyphBrightness.DEFAULT)
-                    .apply(lasting ? shown.previewLastingEffect() : shown.oneShotEffect()));
+                    .apply(lasting
+                            ? shown.previewLastingEffect(timerLoop)
+                            : shown.oneShotEffect()));
             if (lasting) {
                 handler.postDelayed(previewStopRunnable, PREVIEW_LASTING_MS);
             }
@@ -303,7 +305,7 @@ public final class GlyphController {
             GlyphRule rule = GlyphRules.resolve(event, dialogId);
             Set<String> zones = zonesOf(rule);
             local.play(zones != null ? zones : allZones(), rule.brightnessOrDefault()
-                    .apply(rule.lastingAnimationOrDefault(event).lastingEffect()));
+                    .apply(rule.lastingAnimationOrDefault(event).lastingEffect(rule.timerLoop)));
         }
     }
 

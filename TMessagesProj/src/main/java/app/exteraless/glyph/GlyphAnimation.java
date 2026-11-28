@@ -106,16 +106,31 @@ public enum GlyphAnimation {
 
     /** The lasting effect, null when the animation does not fit events that last. */
     GlyphEffect lastingEffect() {
+        return lastingEffect(false);
+    }
+
+    /** The lasting effect, with the timer loop picked by the rule. */
+    GlyphEffect lastingEffect(boolean timerLoop) {
+        if (timerLoop && this == TIMER) {
+            return GlyphEffects.RECORDING_TIMER_LOOP;
+        }
         return lastingEffect;
     }
 
     /** What the editor plays for this lasting animation: stand-ins for Voice and Timer. */
     GlyphEffect previewLastingEffect() {
+        return previewLastingEffect(false);
+    }
+
+    /** What the editor plays, with the timer loop picked by the rule. */
+    GlyphEffect previewLastingEffect(boolean timerLoop) {
         if (this == VOICE) {
             return GlyphEffects.VOICE_PREVIEW;
         }
         if (this == TIMER) {
-            return GlyphEffects.RECORDING_TIMER_PREVIEW;
+            return timerLoop
+                    ? GlyphEffects.RECORDING_TIMER_LOOP_PREVIEW
+                    : GlyphEffects.RECORDING_TIMER_PREVIEW;
         }
         return lastingEffect;
     }

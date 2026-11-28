@@ -374,8 +374,11 @@ final class GlyphEffects {
         }
     };
 
-    /** Channels filling over fullMs, then breathing until the recording stops. */
-    static GlyphEffect timer(long fullMs) {
+    /**
+     * Channels filling over fullMs, then breathing until the recording stops.
+     * With loop, the fill starts over every fullMs and never breathes.
+     */
+    static GlyphEffect timer(long fullMs, boolean loop) {
         return new GlyphEffect() {
             @Override
             public long durationMs() {
@@ -386,6 +389,14 @@ final class GlyphEffects {
             public int brightness(long tMs, GlyphChannel channel) {
                 if (tMs < 0) {
                     return 0;
+                }
+                if (loop) {
+                    long local = tMs % fullMs;
+                    if (channel.count <= 1) {
+                        return VOICE_FLOOR
+                                + (int) ((MAX_BRIGHTNESS - VOICE_FLOOR) * local / fullMs);
+                    }
+                    return fill((double) local / fullMs, channel);
                 }
                 if (tMs < fullMs) {
                     if (channel.count <= 1) {
@@ -403,10 +414,16 @@ final class GlyphEffects {
     }
 
     /** The recording timer, full after a minute. */
-    static final GlyphEffect RECORDING_TIMER = timer(60_000);
+    static final GlyphEffect RECORDING_TIMER = timer(60_000, false);
 
     /** A sped-up minute for the three-second editor preview. */
-    static final GlyphEffect RECORDING_TIMER_PREVIEW = timer(2_400);
+    static final GlyphEffect RECORDING_TIMER_PREVIEW = timer(2_400, false);
+
+    /** The recording timer starting over every minute. */
+    static final GlyphEffect RECORDING_TIMER_LOOP = timer(60_000, true);
+
+    /** A sped-up loop for the three-second editor preview. */
+    static final GlyphEffect RECORDING_TIMER_LOOP_PREVIEW = timer(1_200, true);
 
     /** The microphone level on every channel, for recording. */
     static GlyphEffect voice(GlyphVoiceLevel level) {

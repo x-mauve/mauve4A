@@ -156,7 +156,7 @@ public final class GlyphRules {
         return new GlyphRule(json.optBoolean("on", true), zones,
                 GlyphAnimation.fromId(json.optString("msgAnim", "")),
                 GlyphAnimation.fromId(json.optString("longAnim", "")),
-                brightness);
+                brightness, json.optBoolean("timerLoop", false));
     }
 
     private static String serialize(Snapshot local) {
@@ -193,6 +193,9 @@ public final class GlyphRules {
         }
         if (rule.brightness != null) {
             json.put("brightPct", rule.brightness.percent);
+        }
+        if (rule.timerLoop) {
+            json.put("timerLoop", true);
         }
         return json;
     }

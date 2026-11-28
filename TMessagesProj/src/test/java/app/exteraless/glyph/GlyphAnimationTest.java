@@ -96,6 +96,34 @@ public class GlyphAnimationTest {
     }
 
     @Test
+    public void timerLoopStartsOverEveryMinute() {
+        for (GlyphChannel channel : GlyphChannel.layout(10)) {
+            assertEquals("channel " + channel.index,
+                    GlyphEffects.RECORDING_TIMER_LOOP.brightness(30_000, channel),
+                    GlyphEffects.RECORDING_TIMER_LOOP.brightness(90_000, channel));
+        }
+        GlyphChannel last = GlyphChannel.layout(10)[9];
+        assertEquals(0, GlyphEffects.RECORDING_TIMER_LOOP.brightness(60_000, last));
+    }
+
+    @Test
+    public void nonLoopTimerStillBreathesAfterNinetySeconds() {
+        for (GlyphChannel channel : GlyphChannel.layout(4)) {
+            assertTrue(GlyphEffects.RECORDING_TIMER.brightness(90_000, channel)
+                    >= GlyphEffects.MAX_BRIGHTNESS * 70 / 100);
+        }
+    }
+
+    @Test
+    public void timerLoopFlagPicksTheLoopVariant() {
+        assertSame(GlyphEffects.RECORDING_TIMER_LOOP, GlyphAnimation.TIMER.lastingEffect(true));
+        assertSame(GlyphEffects.RECORDING_TIMER, GlyphAnimation.TIMER.lastingEffect(false));
+        assertSame(GlyphEffects.BREATHE, GlyphAnimation.BREATHE.lastingEffect(true));
+        assertSame(GlyphEffects.RECORDING_TIMER_LOOP_PREVIEW,
+                GlyphAnimation.TIMER.previewLastingEffect(true));
+    }
+
+    @Test
     public void everyLastingEffectRunsUntilStopped() {
         for (GlyphAnimation animation : GlyphAnimation.lasting(GlyphEvent.RECORDING)) {
             assertEquals(animation.id, -1, animation.lastingEffect().durationMs());
