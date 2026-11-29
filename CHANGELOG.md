@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0-preview.6] - 2026-11-29
+
 ### Added
 
 - **Glyph:** an Unread count animation for messages: the glyphs flash once for
