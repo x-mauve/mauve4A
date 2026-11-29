@@ -58,6 +58,8 @@ public final class GlyphController {
     private GlyphEvent activeEvent;
     private long lastFlashAt;
     private Set<String> lastFlashZones;
+    /** Flashes Count played last time, so a burst can still raise them. */
+    private int lastFlashCount;
 
     private final Runnable startRunnable = () -> {
         GlyphEngine local = activeEngine();
@@ -118,14 +120,17 @@ public final class GlyphController {
             activeEvent = null;
             lastFlashAt = 0;
             lastFlashZones = null;
+            lastFlashCount = 0;
         });
     }
 
     /**
      * A message the client is about to notify about. Muted chats, the chat
-     * that is open right now and filtered messages never get here.
+     * that is open right now and filtered messages never get here. The
+     * {@code unread} count is the number of unread notifications from that
+     * chat, the new message included.
      */
-    public void onMessageNotified(long dialogId, int account) {
+    public void onMessageNotified(long dialogId, int account, int unread) {
         // Called on the notifications queue for every message, so bail out
         // early and decide on the controller thread.
         if (!GlyphConfig.enabled()) {
@@ -148,16 +153,23 @@ public final class GlyphController {
             if (zones == null) {
                 return;
             }
+            GlyphAnimation animation = rule.messageAnimationOrDefault();
             long now = SystemClock.uptimeMillis();
-            if (zones.equals(lastFlashZones) && now - lastFlashAt < RETRIGGER_GUARD_MS) {
+            // A burst arrives with counts 1, 2, 3 a few ms apart. Restarting
+            // Count while the first flash is still rising is invisible, but
+            // dropping the higher count would show 1 instead of 3.
+            // Past the cap more unread looks the same, so it must not retrigger.
+            int flashes = Math.min(unread, GlyphEffects.COUNT_MAX);
+            boolean moreUnread = animation == GlyphAnimation.COUNT && flashes > lastFlashCount;
+            if (!moreUnread && zones.equals(lastFlashZones) && now - lastFlashAt < RETRIGGER_GUARD_MS) {
                 return;
             }
             lastFlashAt = now;
             lastFlashZones = zones;
+            lastFlashCount = flashes;
             // A preview that is still running must not cut this flash short.
             handler.removeCallbacks(previewStopRunnable);
-            local.play(zones, rule.brightnessOrDefault()
-                    .apply(rule.messageAnimationOrDefault().oneShotEffect()));
+            local.play(zones, rule.brightnessOrDefault().apply(animation.oneShotEffect(unread)));
         });
     }
 

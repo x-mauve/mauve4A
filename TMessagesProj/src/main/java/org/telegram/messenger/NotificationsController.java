@@ -1391,7 +1391,8 @@ public class NotificationsController extends BaseController implements Notificat
                     FileLog.d("NotificationsController: process new messages, value is " + value + " ("+dialogId+", "+isChannel+", "+messageObject.isReactionPush+", "+messageObject.isStoryReactionPush+")");
                 }
                 if (value) {
-                    app.exteraless.glyph.GlyphController.getInstance().onMessageNotified(originalDialogId, currentAccount);
+                    app.exteraless.glyph.GlyphController.getInstance().onMessageNotified(originalDialogId, currentAccount,
+                            countPushMessages(originalDialogId) + 1);
                     if (!isFcm) {
                         popup = addToPopupMessages(popupArrayAdd, messageObject, dialogId, isChannel, preferences);
                     }
@@ -1536,6 +1537,20 @@ public class NotificationsController extends BaseController implements Notificat
             }
         }
         pushMessages.add(0, messageObject);
+    }
+
+    /**
+     * Unread notifications from one chat. pushMessagesDict can't tell: private
+     * chats and basic groups all share its key 0.
+     */
+    private int countPushMessages(long dialogId) {
+        int count = 0;
+        for (int i = 0; i < pushMessages.size(); i++) {
+            if (pushMessages.get(i).getDialogId() == dialogId) {
+                count++;
+            }
+        }
+        return count;
     }
 
     public int getTotalUnreadCount() {
