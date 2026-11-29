@@ -37,6 +37,14 @@ final class GlyphEffects {
     private static final long FILL_LOOP_GAP_MS = 300;
     private static final long FILL_LOOP_MS = FILL_TOTAL_MS + FILL_LOOP_GAP_MS;
 
+    /** Most flashes Count plays, so a busy chat does not light the glyphs for long. */
+    static final int COUNT_MAX = 5;
+    private static final long COUNT_ON_MS = 200;
+    private static final long COUNT_OFF_MS = 250;
+    private static final long COUNT_RAMP_MS = 40;
+    /** Flashes the editor previews, since it has no unread messages to count. */
+    static final int COUNT_PREVIEW = 3;
+
     private static final long TIMER_BREATHE_MS = 1500;
     /** How far the breathe after the first minute dips, in percent. */
     private static final int TIMER_BREATHE_DIP = 30;
@@ -373,6 +381,51 @@ final class GlyphEffects {
             return FILL.brightness(tMs % FILL_LOOP_MS, channel);
         }
     };
+
+    /** The effects for 1..COUNT_MAX flashes, built once so a message allocates nothing. */
+    private static final GlyphEffect[] COUNT_EFFECTS = new GlyphEffect[COUNT_MAX];
+
+    static {
+        for (int i = 0; i < COUNT_MAX; i++) {
+            COUNT_EFFECTS[i] = newCount(i + 1);
+        }
+    }
+
+    /** One short flash per unread message, for messages. */
+    static GlyphEffect count(int flashes) {
+        return COUNT_EFFECTS[Math.max(1, Math.min(COUNT_MAX, flashes)) - 1];
+    }
+
+    /**
+     * Whole-strip flashes with dark gaps, so they are easy to count. Every
+     * channel lights at once: counting needs no position effect.
+     */
+    private static GlyphEffect newCount(int flashes) {
+        long duration = flashes * COUNT_ON_MS + (flashes - 1) * COUNT_OFF_MS;
+        long step = COUNT_ON_MS + COUNT_OFF_MS;
+        return new GlyphEffect() {
+            @Override
+            public long durationMs() {
+                return duration;
+            }
+
+            @Override
+            public int brightness(long tMs, GlyphChannel channel) {
+                if (tMs < 0 || tMs >= duration) {
+                    return 0;
+                }
+                long local = tMs % step;
+                if (local >= COUNT_ON_MS) {
+                    return 0;
+                }
+                long ramp = Math.min(local, COUNT_ON_MS - local);
+                if (ramp >= COUNT_RAMP_MS) {
+                    return MAX_BRIGHTNESS;
+                }
+                return (int) (MAX_BRIGHTNESS * ramp / COUNT_RAMP_MS);
+            }
+        };
+    }
 
     /**
      * Channels filling over fullMs, then breathing until the recording stops.

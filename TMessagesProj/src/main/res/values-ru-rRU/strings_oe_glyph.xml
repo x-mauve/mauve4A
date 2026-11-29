@@ -31,6 +31,7 @@
     <string name="OEGlyphAnimationFill">Заполнение</string>
     <string name="OEGlyphAnimationVoice">Голос</string>
     <string name="OEGlyphAnimationTimer">Таймер записи</string>
+    <string name="OEGlyphAnimationCount">Счётчик непрочитанных</string>
     <string name="OEGlyphRuleBrightness">Яркость</string>
     <string name="OEGlyphBrightnessPercent">%d%%</string>
     <string name="OEGlyphRuleTimerLoop">Заново каждую минуту</string>

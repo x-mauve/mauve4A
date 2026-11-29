@@ -32,6 +32,7 @@
     <string name="OEGlyphAnimationFill">Fill</string>
     <string name="OEGlyphAnimationVoice">Voice</string>
     <string name="OEGlyphAnimationTimer">Recording timer</string>
+    <string name="OEGlyphAnimationCount">Unread count</string>
     <string name="OEGlyphRuleBrightness">Brightness</string>
     <string name="OEGlyphBrightnessPercent">%d%%</string>
     <string name="OEGlyphRuleTimerLoop">Start over every minute</string>

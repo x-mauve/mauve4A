@@ -130,4 +130,32 @@ public class GlyphAnimationTest {
         }
         assertTrue(GlyphAnimation.lasting(GlyphEvent.RECORDING).contains(GlyphAnimation.VOICE));
     }
+
+    @Test
+    public void countFitsOnlyMessages() {
+        assertTrue(GlyphAnimation.COUNT.fits(GlyphEvent.MESSAGE));
+        assertFalse(GlyphAnimation.COUNT.fits(GlyphEvent.CALL));
+        assertFalse(GlyphAnimation.COUNT.fits(GlyphEvent.RECORDING));
+        List<GlyphAnimation> oneShot = GlyphAnimation.oneShot();
+        assertEquals(GlyphAnimation.COUNT, oneShot.get(oneShot.size() - 1));
+        assertFalse(GlyphAnimation.lasting(GlyphEvent.CALL).contains(GlyphAnimation.COUNT));
+        assertFalse(GlyphAnimation.lasting(GlyphEvent.RECORDING).contains(GlyphAnimation.COUNT));
+    }
+
+    @Test
+    public void countRuleFallsBackForLastingEvents() {
+        GlyphRule rule = new GlyphRule(true, null, null, GlyphAnimation.COUNT);
+        assertEquals(GlyphAnimation.BREATHE, rule.lastingAnimationOrDefault(GlyphEvent.CALL));
+        assertEquals(GlyphAnimation.BREATHE, rule.lastingAnimationOrDefault(GlyphEvent.RECORDING));
+        assertEquals(GlyphAnimation.COUNT, GlyphAnimation.fromId("count"));
+    }
+
+    @Test
+    public void unreadCountOnlyChangesCount() {
+        assertEquals(GlyphEffects.count(4).durationMs(),
+                GlyphAnimation.COUNT.oneShotEffect(4).durationMs());
+        assertEquals(GlyphEffects.count(GlyphEffects.COUNT_PREVIEW).durationMs(),
+                GlyphAnimation.COUNT.oneShotEffect().durationMs());
+        assertSame(GlyphAnimation.PULSE.oneShotEffect(), GlyphAnimation.PULSE.oneShotEffect(4));
+    }
 }

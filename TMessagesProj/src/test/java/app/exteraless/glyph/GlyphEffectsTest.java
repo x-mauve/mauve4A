@@ -497,6 +497,41 @@ public class GlyphEffectsTest {
     }
 
     @Test
+    public void countFlashesOncePerUnread() {
+        for (int flashes = 1; flashes <= GlyphEffects.COUNT_MAX; flashes++) {
+            GlyphEffect effect = GlyphEffects.count(flashes);
+            long duration = effect.durationMs();
+            assertEquals("count " + flashes, 0, effect.brightness(duration, SINGLE));
+            int runs = 0;
+            boolean lit = false;
+            for (long t = 0; t < duration; t += 10) {
+                boolean nowLit = effect.brightness(t, SINGLE) > 0;
+                if (nowLit && !lit) {
+                    runs++;
+                }
+                lit = nowLit;
+            }
+            assertEquals("count " + flashes, flashes, runs);
+        }
+    }
+
+    @Test
+    public void countClampsToTheRange() {
+        assertEquals(GlyphEffects.count(1).durationMs(), GlyphEffects.count(0).durationMs());
+        assertEquals(GlyphEffects.count(1).durationMs(), GlyphEffects.count(-3).durationMs());
+        assertEquals(GlyphEffects.count(5).durationMs(), GlyphEffects.count(9).durationMs());
+    }
+
+    @Test
+    public void countDurationMatchesTheFormula() {
+        for (int flashes = 1; flashes <= GlyphEffects.COUNT_MAX; flashes++) {
+            GlyphEffect effect = GlyphEffects.count(flashes);
+            assertEquals(flashes * 200L + (flashes - 1) * 250L, effect.durationMs());
+            assertBrightnessInRange("count " + flashes, effect);
+        }
+    }
+
+    @Test
     public void brightnessClampsToPercentRange() {
         assertEquals(1, GlyphBrightness.of(0).percent);
         assertEquals(1, GlyphBrightness.of(-20).percent);

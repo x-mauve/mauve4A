@@ -24,7 +24,8 @@ public enum GlyphAnimation {
     SPARKLE("sparkle", GlyphEffects.SPARKLE, GlyphEffects.SPARKLE_LOOP),
     FILL("fill", GlyphEffects.FILL, GlyphEffects.FILL_LOOP),
     VOICE("voice", null, GlyphEffects.VOICE, true),
-    TIMER("timer", null, GlyphEffects.RECORDING_TIMER, true);
+    TIMER("timer", null, GlyphEffects.RECORDING_TIMER, true),
+    COUNT("count", GlyphEffects.count(GlyphEffects.COUNT_PREVIEW), null);
 
     public static final GlyphAnimation DEFAULT_ONE_SHOT = PULSE;
     public static final GlyphAnimation DEFAULT_LASTING = BREATHE;
@@ -102,6 +103,14 @@ public enum GlyphAnimation {
     /** The one-shot effect, null when the animation does not fit one-off events. */
     GlyphEffect oneShotEffect() {
         return oneShotEffect;
+    }
+
+    /**
+     * The one-shot effect for a message with {@code unread} notifications from
+     * that chat. Only Count uses the number; the others keep their stored effect.
+     */
+    GlyphEffect oneShotEffect(int unread) {
+        return this == COUNT ? GlyphEffects.count(unread) : oneShotEffect;
     }
 
     /** The lasting effect, null when the animation does not fit events that last. */
