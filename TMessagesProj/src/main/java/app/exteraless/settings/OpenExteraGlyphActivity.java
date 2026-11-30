@@ -203,9 +203,9 @@ public class OpenExteraGlyphActivity extends BaseNekoSettingsActivity {
         presentFragment(fragment);
     }
 
-    /** Short description of a rule, shown next to its row. */
-    private static String ruleSummary(GlyphRule rule) {
-        if (!rule.enabled) {
+    /** Short description of a rule, shown next to its row. {@code event} is null for a chat rule. */
+    private static String ruleSummary(GlyphRule stored, GlyphEvent event) {
+        if (!stored.enabled) {
             return getString(R.string.OEGlyphRuleOff);
         }
         GlyphDevice device = GlyphDevice.current();
@@ -213,6 +213,9 @@ public class OpenExteraGlyphActivity extends BaseNekoSettingsActivity {
             // The Glyph Matrix has no zones to list.
             return "";
         }
+        boolean advanced = GlyphConfig.advanced();
+        // The summary shows what the glyphs play, so basic mode shows the snapped values.
+        GlyphRule rule = stored.effective(advanced);
         List<String> labels = new ArrayList<>();
         for (GlyphZone zone : device.zones) {
             if (rule.zones.contains(zone.id)) {
@@ -225,8 +228,32 @@ public class OpenExteraGlyphActivity extends BaseNekoSettingsActivity {
         } else {
             zones = TextUtils.join(", ", labels);
         }
-        return formatString(R.string.OEGlyphRuleSummary, zones,
+        String summary = formatString(R.string.OEGlyphRuleSummary, zones,
                 rule.brightnessOrDefault().percent);
+        if (!advanced) {
+            return summary;
+        }
+        StringBuilder extra = new StringBuilder();
+        boolean messages = event == null || event == GlyphEvent.MESSAGE;
+        boolean lasting = event != GlyphEvent.MESSAGE;
+        GlyphEvent lastingEvent = event == null ? GlyphEvent.CALL : event;
+        boolean messageFast = messages && rule.messageSpeedOrDefault().tenths != 10;
+        boolean lastingFast = lasting && rule.lastingAnimationOrDefault(lastingEvent).supportsSpeed()
+                && rule.lastingSpeedOrDefault().tenths != 10;
+        if (messageFast || lastingFast) {
+            if (messages && lasting && rule.lastingAnimationOrDefault(lastingEvent).supportsSpeed()) {
+                extra.append(" · ").append(rule.messageSpeedOrDefault().label())
+                        .append(" / ").append(rule.lastingSpeedOrDefault().label());
+            } else if (messages) {
+                extra.append(" · ").append(rule.messageSpeedOrDefault().label());
+            } else {
+                extra.append(" · ").append(rule.lastingSpeedOrDefault().label());
+            }
+        }
+        if (messages && rule.messageAnimationOrDefault().supportsRepeats() && rule.repeats > 1) {
+            extra.append(" · ").append(formatString(R.string.OEGlyphRepeatsValue, rule.repeats));
+        }
+        return summary + extra;
     }
 
     private class ListAdapter extends BaseListAdapter {
@@ -279,18 +306,22 @@ public class OpenExteraGlyphActivity extends BaseNekoSettingsActivity {
                     TextSettingsCell cell = (TextSettingsCell) holder.itemView;
                     if (position == eventMessageRow) {
                         cell.setTextAndValue(getString(R.string.OEGlyphEventMessage),
-                                ruleSummary(GlyphRules.eventRule(GlyphEvent.MESSAGE)), true);
+                                ruleSummary(GlyphRules.eventRule(GlyphEvent.MESSAGE),
+                                        GlyphEvent.MESSAGE), true);
                     } else if (position == eventCallRow) {
                         cell.setTextAndValue(getString(R.string.OEGlyphEventCall),
-                                ruleSummary(GlyphRules.eventRule(GlyphEvent.CALL)), true);
+                                ruleSummary(GlyphRules.eventRule(GlyphEvent.CALL),
+                                        GlyphEvent.CALL), true);
                     } else if (position == eventRecordingRow) {
                         cell.setTextAndValue(getString(R.string.OEGlyphEventRecording),
-                                ruleSummary(GlyphRules.eventRule(GlyphEvent.RECORDING)), false);
+                                ruleSummary(GlyphRules.eventRule(GlyphEvent.RECORDING),
+                                        GlyphEvent.RECORDING), false);
                     } else if (position >= chatsStartRow && position < chatsEndRow) {
                         long dialogId = chatIds.get(position - chatsStartRow);
                         GlyphRule rule = GlyphRules.chatRule(dialogId);
                         cell.setTextAndValue(chatNames.get(dialogId),
-                                rule == null ? "" : ruleSummary(rule), position + 1 < chatsEndRow);
+                                rule == null ? "" : ruleSummary(rule, null),
+                                position + 1 < chatsEndRow);
                     }
                     cell.setEnabled(active, null);
                     break;
