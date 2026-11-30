@@ -48,6 +48,10 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
     private static final String ARG_DIALOG_ID = "dialog_id";
 
     private static final int TYPE_SLIDE = 100;
+    // AltSeekbar fixes its title and range when created, so each fine slider has its own type.
+    private static final int TYPE_SEEK_BRIGHTNESS = 101;
+    private static final int TYPE_SEEK_MESSAGE_SPEED = 102;
+    private static final int TYPE_SEEK_LASTING_SPEED = 103;
 
     /** Null when the screen edits a chat rule. */
     private GlyphEvent event;
@@ -204,7 +208,7 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
         }
         if (hasZones()) {
             brightnessDividerRow = addRow();
-            brightnessHeaderRow = addRow();
+            brightnessHeaderRow = advanced ? -1 : addRow();
             brightnessRow = addRow();
         } else {
             brightnessDividerRow = brightnessHeaderRow = brightnessRow = -1;
@@ -425,6 +429,43 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
 
         @Override
         public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+            GlyphSeekCell seek = null;
+            if (viewType == TYPE_SEEK_BRIGHTNESS) {
+                seek = new GlyphSeekCell(mContext, 1, 100, getString(R.string.OEGlyphRuleBrightness),
+                        value -> formatString(R.string.OEGlyphBrightnessPercent, value),
+                        new GlyphSeekCell.Listener() {
+                            @Override
+                            public void onChange(int value) {
+                                brightness = GlyphBrightness.of(value);
+                                save();
+                            }
+
+                            @Override
+                            public void onRelease(int value) {
+                                if (GlyphConfig.enabled()) {
+                                    GlyphController.getInstance().flashBrightness(storedZones(), brightness);
+                                }
+                            }
+                        });
+            } else if (viewType == TYPE_SEEK_MESSAGE_SPEED || viewType == TYPE_SEEK_LASTING_SPEED) {
+                boolean forMessages = viewType == TYPE_SEEK_MESSAGE_SPEED;
+                seek = new GlyphSeekCell(mContext, GlyphSpeed.MIN_TENTHS, GlyphSpeed.MAX_TENTHS,
+                        getString(R.string.OEGlyphRuleSpeed), value -> GlyphSpeed.of(value).label(),
+                        value -> {
+                            if (forMessages) {
+                                messageSpeed = GlyphSpeed.of(value);
+                            } else {
+                                lastingSpeed = GlyphSpeed.of(value);
+                            }
+                            save();
+                        });
+            }
+            if (seek != null) {
+                seek.setBackgroundColor(getThemedColor(Theme.key_windowBackgroundWhite));
+                seek.setLayoutParams(new RecyclerView.LayoutParams(
+                        RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT));
+                return new org.telegram.ui.Components.RecyclerListView.Holder(seek);
+            }
             if (viewType == TYPE_SLIDE) {
                 SlideChooseView slide = new SlideChooseView(mContext, resourcesProvider);
                 slide.setBackgroundColor(getThemedColor(Theme.key_windowBackgroundWhite));
@@ -543,6 +584,15 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
                     }
                     break;
                 }
+                case TYPE_SEEK_BRIGHTNESS:
+                    ((GlyphSeekCell) holder.itemView).setProgress(brightness.percent);
+                    break;
+                case TYPE_SEEK_MESSAGE_SPEED:
+                    ((GlyphSeekCell) holder.itemView).setProgress(messageSpeed.tenths);
+                    break;
+                case TYPE_SEEK_LASTING_SPEED:
+                    ((GlyphSeekCell) holder.itemView).setProgress(lastingSpeed.tenths);
+                    break;
                 case TYPE_TEXT: {
                     TextCell cell = (TextCell) holder.itemView;
                     if (position == previewRow) {
@@ -585,9 +635,12 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
                 return TYPE_RADIO;
             } else if (position >= lastingAnimationStartRow && position < lastingAnimationEndRow) {
                 return TYPE_RADIO;
-            } else if (position == brightnessRow || position == messageSpeedRow
-                    || position == lastingSpeedRow) {
-                return TYPE_SLIDE;
+            } else if (position == brightnessRow) {
+                return advanced ? TYPE_SEEK_BRIGHTNESS : TYPE_SLIDE;
+            } else if (position == messageSpeedRow) {
+                return advanced ? TYPE_SEEK_MESSAGE_SPEED : TYPE_SLIDE;
+            } else if (position == lastingSpeedRow) {
+                return advanced ? TYPE_SEEK_LASTING_SPEED : TYPE_SLIDE;
             } else if (position == previewRow || position == deleteRow) {
                 return TYPE_TEXT;
             } else if (position == infoRow) {
