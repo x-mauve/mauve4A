@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0-preview.7] - 2026-11-30
+
 ### Added
 
 - **Glyph:** every rule has a speed for each of its animations: Slow, Normal
