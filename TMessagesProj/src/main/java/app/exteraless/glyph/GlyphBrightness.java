@@ -39,6 +39,11 @@ public final class GlyphBrightness {
         return best;
     }
 
+    /** The level basic mode plays: the nearest step. */
+    public GlyphBrightness snapped() {
+        return of(STEPS[nearestStep()]);
+    }
+
     /** The effect scaled to this level. Full brightness returns the effect itself. */
     GlyphEffect apply(GlyphEffect effect) {
         if (percent == 100) {

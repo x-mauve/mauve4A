@@ -153,10 +153,15 @@ public final class GlyphRules {
         // A missing key means the default brightness, not a stored level.
         GlyphBrightness brightness = json.has("brightPct")
                 ? GlyphBrightness.of(json.optInt("brightPct", 100)) : null;
+        GlyphSpeed messageSpeed = json.has("msgSpeed")
+                ? GlyphSpeed.of(json.optInt("msgSpeed", 10)) : null;
+        GlyphSpeed lastingSpeed = json.has("longSpeed")
+                ? GlyphSpeed.of(json.optInt("longSpeed", 10)) : null;
         return new GlyphRule(json.optBoolean("on", true), zones,
                 GlyphAnimation.fromId(json.optString("msgAnim", "")),
                 GlyphAnimation.fromId(json.optString("longAnim", "")),
-                brightness, json.optBoolean("timerLoop", false));
+                brightness, json.optBoolean("timerLoop", false),
+                messageSpeed, lastingSpeed, json.optInt("repeats", 1));
     }
 
     private static String serialize(Snapshot local) {
@@ -196,6 +201,15 @@ public final class GlyphRules {
         }
         if (rule.timerLoop) {
             json.put("timerLoop", true);
+        }
+        if (rule.messageSpeed != null) {
+            json.put("msgSpeed", rule.messageSpeed.tenths);
+        }
+        if (rule.lastingSpeed != null) {
+            json.put("longSpeed", rule.lastingSpeed.tenths);
+        }
+        if (rule.repeats > 1) {
+            json.put("repeats", rule.repeats);
         }
         return json;
     }
