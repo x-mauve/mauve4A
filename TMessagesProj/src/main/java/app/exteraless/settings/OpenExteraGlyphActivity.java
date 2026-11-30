@@ -50,6 +50,7 @@ public class OpenExteraGlyphActivity extends BaseNekoSettingsActivity {
     private int chatsEndRow;
     private int chatsDividerRow;
     private int screenOffRow;
+    private int advancedRow;
     private int infoRow;
 
     /** Chats that have a rule, sorted by name. */
@@ -98,6 +99,8 @@ public class OpenExteraGlyphActivity extends BaseNekoSettingsActivity {
         chatsDividerRow = addRow();
 
         screenOffRow = addRow("screenOff");
+        // The Glyph Matrix has none of the fine settings.
+        advancedRow = GlyphDevice.current().kind == GlyphDevice.Kind.STRIP ? addRow("advanced") : -1;
         infoRow = addRow();
     }
 
@@ -173,6 +176,13 @@ public class OpenExteraGlyphActivity extends BaseNekoSettingsActivity {
             if (view instanceof TextCheckCell) {
                 ((TextCheckCell) view).setChecked(enabled);
             }
+        } else if (position == advancedRow) {
+            boolean enabled = GlyphConfig.advanced.toggleConfigBool();
+            if (view instanceof TextCheckCell) {
+                ((TextCheckCell) view).setChecked(enabled);
+            }
+            // Rule summaries show the fine values only in advanced mode.
+            listAdapter.notifyDataSetChanged();
         }
     }
 
@@ -257,7 +267,11 @@ public class OpenExteraGlyphActivity extends BaseNekoSettingsActivity {
                                 GlyphConfig.enabled(), false);
                     } else if (position == screenOffRow) {
                         cell.setTextAndCheck(getString(R.string.OEGlyphScreenOff),
-                                GlyphConfig.screenOffOnly(), false);
+                                GlyphConfig.screenOffOnly(), advancedRow != -1);
+                    } else if (position == advancedRow) {
+                        cell.setTextAndValueAndCheck(getString(R.string.OEGlyphAdvanced),
+                                getString(R.string.OEGlyphAdvancedInfo), GlyphConfig.advanced(),
+                                true, false);
                     }
                     break;
                 }
@@ -305,7 +319,8 @@ public class OpenExteraGlyphActivity extends BaseNekoSettingsActivity {
             if (position == glyphHeaderRow || position == eventsHeaderRow
                     || position == chatsHeaderRow) {
                 return TYPE_HEADER;
-            } else if (position == enableRow || position == screenOffRow) {
+            } else if (position == enableRow || position == screenOffRow
+                    || position == advancedRow) {
                 return TYPE_CHECK;
             } else if (position == eventMessageRow || position == eventCallRow
                     || position == eventRecordingRow

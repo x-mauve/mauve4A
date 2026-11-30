@@ -3,6 +3,8 @@
     <string name="OEGlyphTitle">Nothing Glyph</string>
     <string name="OEGlyphEnable">Glyph Interface</string>
     <string name="OEGlyphScreenOff">Сообщения только при выключенном экране</string>
+    <string name="OEGlyphAdvanced">Расширенные настройки</string>
+    <string name="OEGlyphAdvancedInfo">Точная скорость и яркость и повторы анимаций в каждом правиле. Когда выключено, правила работают на обычных шагах.</string>
     <string name="OEGlyphPreview">Предпросмотр</string>
     <string name="OEGlyphEvents">События</string>
     <string name="OEGlyphEventMessage">Новые сообщения</string>
