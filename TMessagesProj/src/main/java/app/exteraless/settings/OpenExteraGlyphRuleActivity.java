@@ -36,6 +36,7 @@ import app.exteraless.glyph.GlyphDevice;
 import app.exteraless.glyph.GlyphEvent;
 import app.exteraless.glyph.GlyphRule;
 import app.exteraless.glyph.GlyphRules;
+import app.exteraless.glyph.GlyphSpeed;
 import app.exteraless.glyph.GlyphZone;
 import tw.nekomimi.nekogram.settings.BaseNekoSettingsActivity;
 import tw.nekomimi.nekogram.ui.cells.HeaderCell;
@@ -66,6 +67,13 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
     private GlyphBrightness brightness;
     /** Kept while another animation hides the row, so picking the timer restores it. */
     private boolean timerLoop;
+    /** Read once: the main Glyph screen is the only place that flips it. */
+    private boolean advanced;
+    /** Speeds picked on screen. Kept exact even in basic mode, which only shows the nearest step. */
+    private GlyphSpeed messageSpeed;
+    private GlyphSpeed lastingSpeed;
+    /** Runs of the message animation, 1..3; only advanced mode shows it. */
+    private int repeats;
 
     private int enabledRow;
     private int zonesDividerRow;
@@ -76,9 +84,13 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
     private int messageAnimationHeaderRow;
     private int messageAnimationStartRow;
     private int messageAnimationEndRow;
+    private int messageSpeedHeaderRow;
+    private int messageSpeedRow;
     private int lastingAnimationHeaderRow;
     private int lastingAnimationStartRow;
     private int lastingAnimationEndRow;
+    private int lastingSpeedHeaderRow;
+    private int lastingSpeedRow;
     private int timerLoopRow;
     private int brightnessDividerRow;
     private int brightnessHeaderRow;
@@ -160,6 +172,10 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
                 event == null ? GlyphEvent.CALL : event);
         brightness = rule.brightnessOrDefault();
         timerLoop = rule.timerLoop;
+        advanced = GlyphConfig.advanced();
+        messageSpeed = rule.messageSpeedOrDefault();
+        lastingSpeed = rule.lastingSpeedOrDefault();
+        repeats = rule.repeats;
         // Ids from another phone model can arrive with a settings backup.
         for (GlyphZone zone : zones) {
             if (rule.zones.contains(zone.id)) {
@@ -186,7 +202,7 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
         } else {
             zonesDividerRow = zonesHeaderRow = zonesStartRow = zonesEndRow = -1;
         }
-        if (showsBrightness()) {
+        if (hasZones()) {
             brightnessDividerRow = addRow();
             brightnessHeaderRow = addRow();
             brightnessRow = addRow();
@@ -199,16 +215,30 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
             messageAnimationStartRow = rowCount;
             rowCount += GlyphAnimation.oneShot().size();
             messageAnimationEndRow = rowCount;
+            if (hasZones()) {
+                messageSpeedHeaderRow = advanced ? -1 : addRow();
+                messageSpeedRow = addRow();
+            } else {
+                messageSpeedHeaderRow = messageSpeedRow = -1;
+            }
         } else {
             messageAnimationHeaderRow = messageAnimationStartRow = messageAnimationEndRow = -1;
+            messageSpeedHeaderRow = messageSpeedRow = -1;
         }
         if (showsLastingAnimation()) {
             lastingAnimationHeaderRow = addRow();
             lastingAnimationStartRow = rowCount;
             rowCount += lastingAnimations.size();
             lastingAnimationEndRow = rowCount;
+            if (hasZones() && lastingAnimation.supportsSpeed()) {
+                lastingSpeedHeaderRow = advanced ? -1 : addRow();
+                lastingSpeedRow = addRow();
+            } else {
+                lastingSpeedHeaderRow = lastingSpeedRow = -1;
+            }
         } else {
             lastingAnimationHeaderRow = lastingAnimationStartRow = lastingAnimationEndRow = -1;
+            lastingSpeedHeaderRow = lastingSpeedRow = -1;
         }
         timerLoopRow = showsTimerLoop() ? addRow() : -1;
         actionsDividerRow = addRow();
@@ -265,8 +295,11 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
             save();
         } else if (position >= messageAnimationStartRow && position < messageAnimationEndRow) {
             messageAnimation = GlyphAnimation.oneShot().get(position - messageAnimationStartRow);
-            listAdapter.notifyItemRangeChanged(messageAnimationStartRow,
-                    messageAnimationEndRow - messageAnimationStartRow);
+            // The repeats row comes and goes with the picked animation.
+            updateRows();
+            if (listAdapter != null) {
+                listAdapter.notifyDataSetChanged();
+            }
             save();
         } else if (position >= lastingAnimationStartRow && position < lastingAnimationEndRow) {
             lastingAnimation = lastingAnimations.get(position - lastingAnimationStartRow);
@@ -284,10 +317,8 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
             save();
         } else if (position == previewRow) {
             // A chat rule is previewed as a message, its most common use.
-            GlyphRule shown = new GlyphRule(ruleEnabled, storedZones(), messageAnimation,
-                    lastingAnimation, brightness, timerLoop);
             GlyphController.getInstance().preview(event != null ? event : GlyphEvent.MESSAGE,
-                    shown.effective(GlyphConfig.advanced()));
+                    currentRule().effective(advanced));
         } else if (position == deleteRow) {
             GlyphRules.removeChatRule(dialogId);
             finishFragment();
@@ -314,8 +345,8 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
         return event == GlyphEvent.RECORDING && lastingAnimation == GlyphAnimation.TIMER;
     }
 
-    /** The Glyph Matrix has no zones to dim, so brightness only shows on phones with glyphs. */
-    private boolean showsBrightness() {
+    /** The Glyph Matrix has no zones, so brightness, speed and repeats only show on phones with glyphs. */
+    private boolean hasZones() {
         return zones != null && !zones.isEmpty();
     }
 
@@ -366,18 +397,19 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
         return stored;
     }
 
+    /** The rule as edited on screen. Only the sections this rule type shows are kept. */
+    private GlyphRule currentRule() {
+        boolean messages = showsMessageAnimation();
+        boolean lasting = showsLastingAnimation();
+        return new GlyphRule(ruleEnabled, storedZones(),
+                messages ? messageAnimation : null, lasting ? lastingAnimation : null,
+                brightness, timerLoop,
+                messages ? messageSpeed : null, lasting ? lastingSpeed : null,
+                messages ? repeats : 1);
+    }
+
     private void save() {
-        GlyphRule rule;
-        if (event == null) {
-            rule = new GlyphRule(ruleEnabled, storedZones(), messageAnimation, lastingAnimation,
-                    brightness, timerLoop);
-        } else if (event == GlyphEvent.MESSAGE) {
-            rule = new GlyphRule(ruleEnabled, storedZones(), messageAnimation, null, brightness,
-                    timerLoop);
-        } else {
-            rule = new GlyphRule(ruleEnabled, storedZones(), null, lastingAnimation, brightness,
-                    timerLoop);
-        }
+        GlyphRule rule = currentRule();
         if (event != null) {
             GlyphRules.setEventRule(event, rule);
         } else {
@@ -426,6 +458,9 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
                                 ? R.string.OEGlyphRuleCallAnimation : R.string.OEGlyphRuleAnimation));
                     } else if (position == brightnessHeaderRow) {
                         cell.setText(getString(R.string.OEGlyphRuleBrightness));
+                    } else if (position == messageSpeedHeaderRow
+                            || position == lastingSpeedHeaderRow) {
+                        cell.setText(getString(R.string.OEGlyphRuleSpeed));
                     }
                     break;
                 }
@@ -465,27 +500,47 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
                 }
                 case TYPE_SLIDE: {
                     SlideChooseView slide = (SlideChooseView) holder.itemView;
-                    slide.setCallback(new SlideChooseView.Callback() {
-                        @Override
-                        public void onOptionSelected(int index) {
-                            brightness = GlyphBrightness.of(GlyphBrightness.step(index));
-                            save();
-                        }
-
-                        @Override
-                        public void onTouchEnd() {
-                            if (GlyphConfig.enabled()) {
-                                GlyphController.getInstance()
-                                        .flashBrightness(storedZones(), brightness);
+                    if (position == brightnessRow) {
+                        slide.setCallback(new SlideChooseView.Callback() {
+                            @Override
+                            public void onOptionSelected(int index) {
+                                brightness = GlyphBrightness.of(GlyphBrightness.step(index));
+                                save();
                             }
+
+                            @Override
+                            public void onTouchEnd() {
+                                if (GlyphConfig.enabled()) {
+                                    GlyphController.getInstance()
+                                            .flashBrightness(storedZones(), brightness);
+                                }
+                            }
+                        });
+                        String[] labels = new String[GlyphBrightness.stepCount()];
+                        for (int i = 0; i < labels.length; i++) {
+                            labels[i] = formatString(R.string.OEGlyphBrightnessPercent,
+                                    GlyphBrightness.step(i));
                         }
-                    });
-                    String[] labels = new String[GlyphBrightness.stepCount()];
-                    for (int i = 0; i < labels.length; i++) {
-                        labels[i] = formatString(R.string.OEGlyphBrightnessPercent,
-                                GlyphBrightness.step(i));
+                        slide.setOptions(brightness.nearestStep(), labels);
+                    } else if (position == messageSpeedRow || position == lastingSpeedRow) {
+                        boolean forMessages = position == messageSpeedRow;
+                        slide.setCallback(new SlideChooseView.Callback() {
+                            @Override
+                            public void onOptionSelected(int index) {
+                                GlyphSpeed picked = GlyphSpeed.of(GlyphSpeed.step(index));
+                                if (forMessages) {
+                                    messageSpeed = picked;
+                                } else {
+                                    lastingSpeed = picked;
+                                }
+                                save();
+                            }
+                        });
+                        GlyphSpeed shown = forMessages ? messageSpeed : lastingSpeed;
+                        slide.setOptions(shown.nearestStep(), getString(R.string.OEGlyphSpeedSlow),
+                                getString(R.string.OEGlyphSpeedNormal),
+                                getString(R.string.OEGlyphSpeedFast));
                     }
-                    slide.setOptions(brightness.nearestStep(), labels);
                     break;
                 }
                 case TYPE_TEXT: {
@@ -520,7 +575,9 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
             if (position == enabledRow || position == timerLoopRow) {
                 return TYPE_CHECK;
             } else if (position == zonesHeaderRow || position == messageAnimationHeaderRow
-                    || position == lastingAnimationHeaderRow || position == brightnessHeaderRow) {
+                    || position == lastingAnimationHeaderRow || position == brightnessHeaderRow
+                    || position == messageSpeedHeaderRow
+                    || position == lastingSpeedHeaderRow) {
                 return TYPE_HEADER;
             } else if (position >= zonesStartRow && position < zonesEndRow) {
                 return TYPE_CHECKBOX;
@@ -528,7 +585,8 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
                 return TYPE_RADIO;
             } else if (position >= lastingAnimationStartRow && position < lastingAnimationEndRow) {
                 return TYPE_RADIO;
-            } else if (position == brightnessRow) {
+            } else if (position == brightnessRow || position == messageSpeedRow
+                    || position == lastingSpeedRow) {
                 return TYPE_SLIDE;
             } else if (position == previewRow || position == deleteRow) {
                 return TYPE_TEXT;
