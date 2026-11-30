@@ -30,6 +30,11 @@ final class GlyphEffects {
     private static final long BRIGHTNESS_FLASH_MS = 600;
     private static final long BRIGHTNESS_FLASH_RAMP_MS = 60;
 
+    /** Pause between two runs of a repeated message animation. */
+    static final long REPEAT_GAP_MS = 300;
+    /** Most runs a message animation plays. */
+    static final int REPEATS_MAX = 3;
+
     private static final long FILL_RISE_MS = 800;
     private static final long FILL_HOLD_MS = 250;
     private static final long FILL_FADE_MS = 450;
@@ -178,6 +183,35 @@ final class GlyphEffects {
             return (int) (MAX_BRIGHTNESS * ramp / BRIGHTNESS_FLASH_RAMP_MS);
         }
     };
+
+    /**
+     * Plays a one-shot effect {@code times} times with a short dark pause between
+     * runs. Endless effects and a single run return the effect itself.
+     */
+    static GlyphEffect repeat(GlyphEffect effect, int times) {
+        int runs = Math.min(times, REPEATS_MAX);
+        long duration = effect.durationMs();
+        if (runs <= 1 || duration < 0) {
+            return effect;
+        }
+        long period = duration + REPEAT_GAP_MS;
+        long total = runs * duration + (runs - 1) * REPEAT_GAP_MS;
+        return new GlyphEffect() {
+            @Override
+            public long durationMs() {
+                return total;
+            }
+
+            @Override
+            public int brightness(long tMs, GlyphChannel channel) {
+                if (tMs < 0 || tMs >= total) {
+                    return 0;
+                }
+                long local = tMs % period;
+                return local < duration ? effect.brightness(local, channel) : 0;
+            }
+        };
+    }
 
     /** Endless slow fade in and out, for events that last. */
     static final GlyphEffect BREATHE = new GlyphEffect() {

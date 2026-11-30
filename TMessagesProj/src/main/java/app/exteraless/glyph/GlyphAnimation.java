@@ -100,6 +100,19 @@ public enum GlyphAnimation {
         }
     }
 
+    /**
+     * True when a speed setting changes the animation. Voice follows the
+     * microphone, the timer counts real seconds and Solid never changes.
+     */
+    public boolean supportsSpeed() {
+        return this != VOICE && this != TIMER && this != SOLID;
+    }
+
+    /** True when a message may play the animation more than once. Count already repeats per unread message. */
+    public boolean supportsRepeats() {
+        return supportsOneShot() && this != COUNT;
+    }
+
     /** The one-shot effect, null when the animation does not fit one-off events. */
     GlyphEffect oneShotEffect() {
         return oneShotEffect;
