@@ -148,7 +148,7 @@ public final class GlyphController {
             if (callActive || recordingActive) {
                 return;
             }
-            GlyphRule rule = GlyphRules.resolve(GlyphEvent.MESSAGE, dialogId);
+            GlyphRule rule = GlyphRules.resolve(GlyphEvent.MESSAGE, dialogId).effective(GlyphConfig.advanced());
             Set<String> zones = zonesOf(rule);
             if (zones == null) {
                 return;
@@ -169,7 +169,7 @@ public final class GlyphController {
             lastFlashCount = flashes;
             // A preview that is still running must not cut this flash short.
             handler.removeCallbacks(previewStopRunnable);
-            local.play(zones, rule.brightnessOrDefault().apply(animation.oneShotEffect(unread)));
+            local.play(zones, rule.messageEffect(unread));
         });
     }
 
@@ -237,13 +237,13 @@ public final class GlyphController {
     }
 
     /**
-     * Plays a rule from the settings the way {@code event} would show it. An
-     * empty set stands for every zone, a null animation or brightness for the
-     * event default. The screen-off mode, the retrigger guard and the rule's own
-     * switch do not apply, but a real call or recording keeps the glyphs.
+     * Plays a rule from the settings the way {@code event} would show it. The
+     * caller passes the rule as the user sees it, already through
+     * {@link GlyphRule#effective}. An empty zone set stands for every zone. The
+     * screen-off mode, the retrigger guard and the rule's own switch do not apply,
+     * but a real call or recording keeps the glyphs.
      */
-    public void preview(Set<String> zones, GlyphEvent event, GlyphAnimation animation,
-                        GlyphBrightness brightness, boolean timerLoop) {
+    public void preview(GlyphEvent event, GlyphRule rule) {
         handler.post(() -> {
             if (callActive || recordingActive) {
                 return;
@@ -253,19 +253,9 @@ public final class GlyphController {
                 return;
             }
             handler.removeCallbacks(previewStopRunnable);
-            Set<String> target = zones == null || zones.isEmpty() ? allZones() : zones;
-            // The event decides the kind, not the animation: the same animation
-            // may show up in both sections of a chat rule.
-            boolean lasting = event != GlyphEvent.MESSAGE;
-            GlyphAnimation shown = animation;
-            if (shown == null || !shown.fits(event)) {
-                shown = defaultAnimation(event);
-            }
-            local.play(target, (brightness != null ? brightness : GlyphBrightness.DEFAULT)
-                    .apply(lasting
-                            ? shown.previewLastingEffect(timerLoop)
-                            : shown.oneShotEffect()));
-            if (lasting) {
+            Set<String> target = rule.zones.isEmpty() ? allZones() : rule.zones;
+            local.play(target, rule.previewEffect(event));
+            if (event != GlyphEvent.MESSAGE) {
                 handler.postDelayed(previewStopRunnable, PREVIEW_LASTING_MS);
             }
         });
@@ -314,10 +304,9 @@ public final class GlyphController {
         GlyphEngine local = readyEngine();
         if (local != null) {
             long dialogId = event == GlyphEvent.CALL ? callDialogId : 0;
-            GlyphRule rule = GlyphRules.resolve(event, dialogId);
+            GlyphRule rule = GlyphRules.resolve(event, dialogId).effective(GlyphConfig.advanced());
             Set<String> zones = zonesOf(rule);
-            local.play(zones != null ? zones : allZones(), rule.brightnessOrDefault()
-                    .apply(rule.lastingAnimationOrDefault(event).lastingEffect(rule.timerLoop)));
+            local.play(zones != null ? zones : allZones(), rule.lastingEffect(event));
         }
     }
 
@@ -340,12 +329,6 @@ public final class GlyphController {
             return null;
         }
         return rule.zones.isEmpty() ? allZones() : rule.zones;
-    }
-
-    private static GlyphAnimation defaultAnimation(GlyphEvent event) {
-        return event == GlyphEvent.MESSAGE
-                ? GlyphAnimation.DEFAULT_ONE_SHOT
-                : GlyphAnimation.DEFAULT_LASTING;
     }
 
     private static Set<String> allZones() {

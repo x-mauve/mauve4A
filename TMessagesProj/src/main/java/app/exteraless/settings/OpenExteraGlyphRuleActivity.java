@@ -284,10 +284,10 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
             save();
         } else if (position == previewRow) {
             // A chat rule is previewed as a message, its most common use.
-            GlyphAnimation animation = event == null || event == GlyphEvent.MESSAGE
-                    ? messageAnimation : lastingAnimation;
-            GlyphController.getInstance().preview(storedZones(),
-                    event != null ? event : GlyphEvent.MESSAGE, animation, brightness, timerLoop);
+            GlyphRule shown = new GlyphRule(ruleEnabled, storedZones(), messageAnimation,
+                    lastingAnimation, brightness, timerLoop);
+            GlyphController.getInstance().preview(event != null ? event : GlyphEvent.MESSAGE,
+                    shown.effective(GlyphConfig.advanced()));
         } else if (position == deleteRow) {
             GlyphRules.removeChatRule(dialogId);
             finishFragment();
