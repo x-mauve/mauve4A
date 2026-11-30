@@ -90,6 +90,8 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
     private int messageAnimationEndRow;
     private int messageSpeedHeaderRow;
     private int messageSpeedRow;
+    private int repeatsHeaderRow;
+    private int repeatsRow;
     private int lastingAnimationHeaderRow;
     private int lastingAnimationStartRow;
     private int lastingAnimationEndRow;
@@ -225,9 +227,16 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
             } else {
                 messageSpeedHeaderRow = messageSpeedRow = -1;
             }
+            if (hasZones() && advanced && messageAnimation.supportsRepeats()) {
+                repeatsHeaderRow = addRow();
+                repeatsRow = addRow();
+            } else {
+                repeatsHeaderRow = repeatsRow = -1;
+            }
         } else {
             messageAnimationHeaderRow = messageAnimationStartRow = messageAnimationEndRow = -1;
             messageSpeedHeaderRow = messageSpeedRow = -1;
+            repeatsHeaderRow = repeatsRow = -1;
         }
         if (showsLastingAnimation()) {
             lastingAnimationHeaderRow = addRow();
@@ -502,6 +511,8 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
                     } else if (position == messageSpeedHeaderRow
                             || position == lastingSpeedHeaderRow) {
                         cell.setText(getString(R.string.OEGlyphRuleSpeed));
+                    } else if (position == repeatsHeaderRow) {
+                        cell.setText(getString(R.string.OEGlyphRuleRepeats));
                     }
                     break;
                 }
@@ -581,6 +592,15 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
                         slide.setOptions(shown.nearestStep(), getString(R.string.OEGlyphSpeedSlow),
                                 getString(R.string.OEGlyphSpeedNormal),
                                 getString(R.string.OEGlyphSpeedFast));
+                    } else if (position == repeatsRow) {
+                        slide.setCallback(new SlideChooseView.Callback() {
+                            @Override
+                            public void onOptionSelected(int index) {
+                                repeats = index + 1;
+                                save();
+                            }
+                        });
+                        slide.setOptions(repeats - 1, "1", "2", "3");
                     }
                     break;
                 }
@@ -627,7 +647,7 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
             } else if (position == zonesHeaderRow || position == messageAnimationHeaderRow
                     || position == lastingAnimationHeaderRow || position == brightnessHeaderRow
                     || position == messageSpeedHeaderRow
-                    || position == lastingSpeedHeaderRow) {
+                    || position == lastingSpeedHeaderRow || position == repeatsHeaderRow) {
                 return TYPE_HEADER;
             } else if (position >= zonesStartRow && position < zonesEndRow) {
                 return TYPE_CHECKBOX;
@@ -641,6 +661,8 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
                 return advanced ? TYPE_SEEK_MESSAGE_SPEED : TYPE_SLIDE;
             } else if (position == lastingSpeedRow) {
                 return advanced ? TYPE_SEEK_LASTING_SPEED : TYPE_SLIDE;
+            } else if (position == repeatsRow) {
+                return TYPE_SLIDE;
             } else if (position == previewRow || position == deleteRow) {
                 return TYPE_TEXT;
             } else if (position == infoRow) {

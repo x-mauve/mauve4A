@@ -42,6 +42,7 @@
     <string name="OEGlyphSpeedSlow">Slow</string>
     <string name="OEGlyphSpeedNormal">Normal</string>
     <string name="OEGlyphSpeedFast">Fast</string>
+    <string name="OEGlyphRuleRepeats">Repeats</string>
     <string name="OEGlyphZone">Glyph %s</string>
     <string name="OEGlyphRuleLastZone">At least one glyph has to stay selected. Turn the rule off to keep the glyphs dark.</string>
     <string name="OEGlyphRuleDelete">Delete rule</string>
