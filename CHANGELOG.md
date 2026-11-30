@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Glyph:** every rule has a speed for each of its animations: Slow, Normal
+  or Fast.
+- **Glyph:** an Advanced settings switch at the bottom of the Glyph screen. It
+  turns the speed into a fine slider from 0.1× to 2.0×, lets brightness go
+  anywhere from 1% to 100%, and lets a message play its animation up to three
+  times. With the switch off, rules keep their fine values but play the
+  nearest standard step, once.
+- **Glyph:** in advanced mode, each rule on the Glyph screen shows its speed
+  and repeats when they differ from the defaults.
+
 ## [0.4.0-preview.6] - 2026-11-29
 
 ### Added
