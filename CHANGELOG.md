@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Glyph:** in advanced mode, a chat rule has separate brightness for
+  messages and calls, and the Glyph screen shows both levels when they differ.
+- **Glyph:** chat rules have two preview rows: Preview message and Preview
+  call.
+
+### Changed
+
+- **Glyph:** each animation list is folded into one row that opens a picker,
+  and the glyphs play the picked animation once.
+
 ## [0.4.0-preview.7] - 2026-11-30
 
 ### Added
