@@ -23,6 +23,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import app.exteraless.glyph.GlyphBrightness;
 import app.exteraless.glyph.GlyphConfig;
 import app.exteraless.glyph.GlyphController;
 import app.exteraless.glyph.GlyphDevice;
@@ -228,8 +229,13 @@ public class OpenExteraGlyphActivity extends BaseNekoSettingsActivity {
         } else {
             zones = TextUtils.join(", ", labels);
         }
-        String summary = formatString(R.string.OEGlyphRuleSummary, zones,
-                rule.brightnessOrDefault().percent);
+        GlyphBrightness messageLevel = rule.brightnessOrDefault();
+        GlyphBrightness callLevel = rule.lastingBrightnessOrDefault();
+        // Basic mode drops the call level in effective(), so only advanced mode can differ.
+        String summary = event == null && callLevel.percent != messageLevel.percent
+                ? formatString(R.string.OEGlyphRuleSummarySplit, zones, messageLevel.percent,
+                        callLevel.percent)
+                : formatString(R.string.OEGlyphRuleSummary, zones, messageLevel.percent);
         if (!advanced) {
             return summary;
         }
