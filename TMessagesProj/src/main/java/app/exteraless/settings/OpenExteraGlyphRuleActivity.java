@@ -318,14 +318,14 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
                             ? R.string.OEGlyphRuleMessageAnimation : R.string.OEGlyphRuleAnimation,
                     options, messageAnimation, index -> {
                         messageAnimation = options.get(index);
-                        onAnimationPicked();
+                        onAnimationPicked(GlyphEvent.MESSAGE);
                     });
         } else if (position == lastingAnimationRow) {
             showAnimationPicker(event == null
                             ? R.string.OEGlyphRuleCallAnimation : R.string.OEGlyphRuleAnimation,
                     lastingAnimations, lastingAnimation, index -> {
                         lastingAnimation = lastingAnimations.get(index);
-                        onAnimationPicked();
+                        onAnimationPicked(event != null ? event : GlyphEvent.CALL);
                     });
         } else if (position == timerLoopRow) {
             timerLoop = !timerLoop;
@@ -388,13 +388,19 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
                 onPick, resourcesProvider);
     }
 
-    /** Rows such as repeats and the timer loop come and go with the picked animation. */
-    private void onAnimationPicked() {
+    /**
+     * Rows such as repeats and the timer loop come and go with the picked animation.
+     * The list is folded away, so the pick plays once instead of sending the user to Preview.
+     */
+    private void onAnimationPicked(GlyphEvent played) {
         updateRows();
         if (listAdapter != null) {
             listAdapter.notifyDataSetChanged();
         }
         save();
+        if (GlyphConfig.enabled()) {
+            GlyphController.getInstance().preview(played, currentRule().effective(advanced));
+        }
     }
 
     private static int animationName(GlyphAnimation animation) {
