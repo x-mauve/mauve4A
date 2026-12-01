@@ -52,6 +52,7 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
     private static final int TYPE_SEEK_BRIGHTNESS = 101;
     private static final int TYPE_SEEK_MESSAGE_SPEED = 102;
     private static final int TYPE_SEEK_LASTING_SPEED = 103;
+    private static final int TYPE_SEEK_LASTING_BRIGHTNESS = 104;
 
     /** Null when the screen edits a chat rule. */
     private GlyphEvent event;
@@ -67,8 +68,10 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
     private GlyphAnimation lastingAnimation;
     /** Lasting animations offered for this rule; a chat rule's lasting section is for calls. */
     private List<GlyphAnimation> lastingAnimations;
-    /** Brightness picked on screen, shared by both kinds in a chat rule. */
+    /** Brightness picked on screen; in a chat rule it is the message brightness. */
     private GlyphBrightness brightness;
+    /** A chat rule's own call brightness, null while calls follow {@link #brightness}. */
+    private GlyphBrightness lastingBrightness;
     /** Kept while another animation hides the row, so picking the timer restores it. */
     private boolean timerLoop;
     /** Read once: the main Glyph screen is the only place that flips it. */
@@ -92,11 +95,13 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
     private int messageSpeedRow;
     private int repeatsHeaderRow;
     private int repeatsRow;
+    private int messageBrightnessRow;
     private int lastingAnimationHeaderRow;
     private int lastingAnimationStartRow;
     private int lastingAnimationEndRow;
     private int lastingSpeedHeaderRow;
     private int lastingSpeedRow;
+    private int lastingBrightnessRow;
     private int timerLoopRow;
     private int brightnessDividerRow;
     private int brightnessHeaderRow;
@@ -177,6 +182,7 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
         lastingAnimation = rule.lastingAnimationOrDefault(
                 event == null ? GlyphEvent.CALL : event);
         brightness = rule.brightnessOrDefault();
+        lastingBrightness = rule.lastingBrightness;
         timerLoop = rule.timerLoop;
         advanced = GlyphConfig.advanced();
         messageSpeed = rule.messageSpeedOrDefault();
@@ -208,7 +214,7 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
         } else {
             zonesDividerRow = zonesHeaderRow = zonesStartRow = zonesEndRow = -1;
         }
-        if (hasZones()) {
+        if (hasZones() && !splitsBrightness()) {
             brightnessDividerRow = addRow();
             brightnessHeaderRow = advanced ? -1 : addRow();
             brightnessRow = addRow();
@@ -233,10 +239,12 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
             } else {
                 repeatsHeaderRow = repeatsRow = -1;
             }
+            messageBrightnessRow = splitsBrightness() ? addRow() : -1;
         } else {
             messageAnimationHeaderRow = messageAnimationStartRow = messageAnimationEndRow = -1;
             messageSpeedHeaderRow = messageSpeedRow = -1;
             repeatsHeaderRow = repeatsRow = -1;
+            messageBrightnessRow = -1;
         }
         if (showsLastingAnimation()) {
             lastingAnimationHeaderRow = addRow();
@@ -249,9 +257,11 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
             } else {
                 lastingSpeedHeaderRow = lastingSpeedRow = -1;
             }
+            lastingBrightnessRow = splitsBrightness() ? addRow() : -1;
         } else {
             lastingAnimationHeaderRow = lastingAnimationStartRow = lastingAnimationEndRow = -1;
             lastingSpeedHeaderRow = lastingSpeedRow = -1;
+            lastingBrightnessRow = -1;
         }
         timerLoopRow = showsTimerLoop() ? addRow() : -1;
         actionsDividerRow = addRow();
@@ -363,6 +373,15 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
         return zones != null && !zones.isEmpty();
     }
 
+    /** Only advanced mode splits a chat rule's brightness into messages and calls. */
+    private boolean splitsBrightness() {
+        return event == null && advanced && hasZones();
+    }
+
+    private GlyphBrightness shownLastingBrightness() {
+        return lastingBrightness != null ? lastingBrightness : brightness;
+    }
+
     private static int animationName(GlyphAnimation animation) {
         switch (animation) {
             case BLINK:
@@ -418,7 +437,7 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
                 messages ? messageAnimation : null, lasting ? lastingAnimation : null,
                 brightness, timerLoop,
                 messages ? messageSpeed : null, lasting ? lastingSpeed : null,
-                messages ? repeats : 1);
+                messages ? repeats : 1, event == null ? lastingBrightness : null);
     }
 
     private void save() {
@@ -453,6 +472,24 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
                             public void onRelease(int value) {
                                 if (GlyphConfig.enabled()) {
                                     GlyphController.getInstance().flashBrightness(storedZones(), brightness);
+                                }
+                            }
+                        });
+            } else if (viewType == TYPE_SEEK_LASTING_BRIGHTNESS) {
+                seek = new GlyphSeekCell(mContext, 1, 100, getString(R.string.OEGlyphRuleBrightness),
+                        value -> formatString(R.string.OEGlyphBrightnessPercent, value),
+                        new GlyphSeekCell.Listener() {
+                            @Override
+                            public void onChange(int value) {
+                                lastingBrightness = GlyphBrightness.of(value);
+                                save();
+                            }
+
+                            @Override
+                            public void onRelease(int value) {
+                                if (GlyphConfig.enabled()) {
+                                    GlyphController.getInstance()
+                                            .flashBrightness(storedZones(), shownLastingBrightness());
                                 }
                             }
                         });
@@ -557,6 +594,8 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
                             @Override
                             public void onOptionSelected(int index) {
                                 brightness = GlyphBrightness.of(GlyphBrightness.step(index));
+                                // Basic mode shows one brightness, so the step replaces the call level too.
+                                lastingBrightness = null;
                                 save();
                             }
 
@@ -613,6 +652,9 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
                 case TYPE_SEEK_LASTING_SPEED:
                     ((GlyphSeekCell) holder.itemView).setProgress(lastingSpeed.tenths);
                     break;
+                case TYPE_SEEK_LASTING_BRIGHTNESS:
+                    ((GlyphSeekCell) holder.itemView).setProgress(shownLastingBrightness().percent);
+                    break;
                 case TYPE_TEXT: {
                     TextCell cell = (TextCell) holder.itemView;
                     if (position == previewRow) {
@@ -655,6 +697,10 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
                 return TYPE_RADIO;
             } else if (position >= lastingAnimationStartRow && position < lastingAnimationEndRow) {
                 return TYPE_RADIO;
+            } else if (position == messageBrightnessRow) {
+                return TYPE_SEEK_BRIGHTNESS;
+            } else if (position == lastingBrightnessRow) {
+                return TYPE_SEEK_LASTING_BRIGHTNESS;
             } else if (position == brightnessRow) {
                 return advanced ? TYPE_SEEK_BRIGHTNESS : TYPE_SLIDE;
             } else if (position == messageSpeedRow) {

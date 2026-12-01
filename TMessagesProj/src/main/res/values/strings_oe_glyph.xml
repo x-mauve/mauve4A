@@ -5,7 +5,7 @@
     <string name="OEGlyphEnable">Glyph Interface</string>
     <string name="OEGlyphScreenOff">Messages only when screen is off</string>
     <string name="OEGlyphAdvanced">Advanced settings</string>
-    <string name="OEGlyphAdvancedInfo">Fine speed and brightness and animation repeats in every rule. When off, rules use the standard steps.</string>
+    <string name="OEGlyphAdvancedInfo">Fine speed and brightness, animation repeats, and separate message and call brightness in chat rules. When off, rules use the standard steps.</string>
     <string name="OEGlyphPreview">Preview</string>
     <string name="OEGlyphEvents">Events</string>
     <string name="OEGlyphEventMessage">New messages</string>
