@@ -7,6 +7,8 @@
     <string name="OEGlyphAdvanced">Advanced settings</string>
     <string name="OEGlyphAdvancedInfo">Fine speed and brightness, animation repeats, and separate message and call brightness in chat rules. When off, rules use the standard steps.</string>
     <string name="OEGlyphPreview">Preview</string>
+    <string name="OEGlyphPreviewMessage">Preview message</string>
+    <string name="OEGlyphPreviewCall">Preview call</string>
     <string name="OEGlyphEvents">Events</string>
     <string name="OEGlyphEventMessage">New messages</string>
     <string name="OEGlyphEventCall">Incoming calls</string>

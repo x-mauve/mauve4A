@@ -108,6 +108,7 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
     private int brightnessRow;
     private int actionsDividerRow;
     private int previewRow;
+    private int previewCallRow;
     private int deleteRow;
     private int infoRow;
 
@@ -262,6 +263,7 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
         timerLoopRow = showsTimerLoop() ? addRow() : -1;
         actionsDividerRow = addRow();
         previewRow = addRow();
+        previewCallRow = event == null ? addRow() : -1;
         deleteRow = event == null ? addRow() : -1;
         infoRow = addRow();
     }
@@ -334,9 +336,11 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
             }
             save();
         } else if (position == previewRow) {
-            // A chat rule is previewed as a message, its most common use.
+            // In a chat rule this row plays the message part; calls have their own row.
             GlyphController.getInstance().preview(event != null ? event : GlyphEvent.MESSAGE,
                     currentRule().effective(advanced));
+        } else if (position == previewCallRow) {
+            GlyphController.getInstance().preview(GlyphEvent.CALL, currentRule().effective(advanced));
         } else if (position == deleteRow) {
             GlyphRules.removeChatRule(dialogId);
             finishFragment();
@@ -545,7 +549,9 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
 
         @Override
         public boolean isEnabled(RecyclerView.ViewHolder holder) {
-            if (holder.getAdapterPosition() == previewRow && !GlyphConfig.enabled()) {
+            int position = holder.getAdapterPosition();
+            if (position != -1 && (position == previewRow || position == previewCallRow)
+                    && !GlyphConfig.enabled()) {
                 return false;
             }
             return super.isEnabled(holder);
@@ -668,11 +674,14 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
                     break;
                 case TYPE_TEXT: {
                     TextCell cell = (TextCell) holder.itemView;
-                    if (position == previewRow) {
+                    if (position == previewRow || position == previewCallRow) {
+                        int text = event != null ? R.string.OEGlyphPreview
+                                : position == previewRow ? R.string.OEGlyphPreviewMessage
+                                : R.string.OEGlyphPreviewCall;
                         cell.setColors(Theme.key_windowBackgroundWhiteGrayIcon,
                                 Theme.key_windowBackgroundWhiteBlackText);
-                        cell.setTextAndIcon(getString(R.string.OEGlyphPreview),
-                                R.drawable.deproko_baseline_lamp_filled_24, deleteRow != -1);
+                        cell.setTextAndIcon(getString(text),
+                                R.drawable.deproko_baseline_lamp_filled_24, position + 1 < infoRow);
                         cell.setEnabled(GlyphConfig.enabled(), false);
                     } else if (position == deleteRow) {
                         cell.setColors(Theme.key_text_RedRegular, Theme.key_text_RedRegular);
@@ -718,7 +727,8 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
                 return advanced ? TYPE_SEEK_LASTING_SPEED : TYPE_SLIDE;
             } else if (position == repeatsRow) {
                 return TYPE_SLIDE;
-            } else if (position == previewRow || position == deleteRow) {
+            } else if (position == previewRow || position == previewCallRow
+                    || position == deleteRow) {
                 return TYPE_TEXT;
             } else if (position == infoRow) {
                 return TYPE_INFO_PRIVACY;
