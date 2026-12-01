@@ -22,6 +22,8 @@
     <string name="OEGlyphRuleAnimation">Анимация</string>
     <string name="OEGlyphRuleMessageAnimation">Анимация сообщений</string>
     <string name="OEGlyphRuleCallAnimation">Анимация звонков</string>
+    <string name="OEGlyphRuleMessages">Сообщения</string>
+    <string name="OEGlyphRuleCalls">Звонки</string>
     <string name="OEGlyphAnimationPulse">Пульс</string>
     <string name="OEGlyphAnimationBlink">Мигание</string>
     <string name="OEGlyphAnimationHeartbeat">Сердцебиение</string>
