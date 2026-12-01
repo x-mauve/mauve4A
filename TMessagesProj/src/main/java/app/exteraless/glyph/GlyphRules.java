@@ -157,11 +157,13 @@ public final class GlyphRules {
                 ? GlyphSpeed.of(json.optInt("msgSpeed", 10)) : null;
         GlyphSpeed lastingSpeed = json.has("longSpeed")
                 ? GlyphSpeed.of(json.optInt("longSpeed", 10)) : null;
+        GlyphBrightness lastingBrightness = json.has("longBrightPct")
+                ? GlyphBrightness.of(json.optInt("longBrightPct", 100)) : null;
         return new GlyphRule(json.optBoolean("on", true), zones,
                 GlyphAnimation.fromId(json.optString("msgAnim", "")),
                 GlyphAnimation.fromId(json.optString("longAnim", "")),
                 brightness, json.optBoolean("timerLoop", false),
-                messageSpeed, lastingSpeed, json.optInt("repeats", 1));
+                messageSpeed, lastingSpeed, json.optInt("repeats", 1), lastingBrightness);
     }
 
     private static String serialize(Snapshot local) {
@@ -210,6 +212,9 @@ public final class GlyphRules {
         }
         if (rule.repeats > 1) {
             json.put("repeats", rule.repeats);
+        }
+        if (rule.lastingBrightness != null) {
+            json.put("longBrightPct", rule.lastingBrightness.percent);
         }
         return json;
     }

@@ -27,6 +27,8 @@ public final class GlyphRule {
     public final GlyphSpeed lastingSpeed;
     /** How many times a message plays its animation, 1..3. */
     public final int repeats;
+    /** A chat rule's own brightness for calls, null to follow {@link #brightness}. */
+    public final GlyphBrightness lastingBrightness;
 
     public GlyphRule(boolean enabled, Set<String> zones) {
         this(enabled, zones, null, null);
@@ -52,6 +54,14 @@ public final class GlyphRule {
     public GlyphRule(boolean enabled, Set<String> zones, GlyphAnimation messageAnimation,
                      GlyphAnimation lastingAnimation, GlyphBrightness brightness, boolean timerLoop,
                      GlyphSpeed messageSpeed, GlyphSpeed lastingSpeed, int repeats) {
+        this(enabled, zones, messageAnimation, lastingAnimation, brightness, timerLoop,
+                messageSpeed, lastingSpeed, repeats, null);
+    }
+
+    public GlyphRule(boolean enabled, Set<String> zones, GlyphAnimation messageAnimation,
+                     GlyphAnimation lastingAnimation, GlyphBrightness brightness, boolean timerLoop,
+                     GlyphSpeed messageSpeed, GlyphSpeed lastingSpeed, int repeats,
+                     GlyphBrightness lastingBrightness) {
         this.enabled = enabled;
         this.zones = zones == null || zones.isEmpty()
                 ? Collections.emptySet()
@@ -63,6 +73,7 @@ public final class GlyphRule {
         this.messageSpeed = messageSpeed;
         this.lastingSpeed = lastingSpeed;
         this.repeats = Math.max(1, Math.min(GlyphEffects.REPEATS_MAX, repeats));
+        this.lastingBrightness = lastingBrightness;
     }
 
     /** The message animation, or the default when none is stored or the stored one only lasts. */
@@ -84,6 +95,11 @@ public final class GlyphRule {
         return brightness == null ? GlyphBrightness.DEFAULT : brightness;
     }
 
+    /** The level calls play at: the rule's own call level, or the message level without one. */
+    public GlyphBrightness lastingBrightnessOrDefault() {
+        return lastingBrightness == null ? brightnessOrDefault() : lastingBrightness;
+    }
+
     public GlyphSpeed messageSpeedOrDefault() {
         return messageSpeed == null ? GlyphSpeed.DEFAULT : messageSpeed;
     }
@@ -94,7 +110,8 @@ public final class GlyphRule {
 
     /**
      * The rule as the glyphs play it. Basic mode hides the fine settings, so it
-     * plays the nearest step and a single run, while the stored values stay.
+     * plays the nearest step, a single run and one brightness for messages and
+     * calls, while the stored values stay.
      */
     public GlyphRule effective(boolean advanced) {
         if (advanced) {
@@ -103,7 +120,7 @@ public final class GlyphRule {
         return new GlyphRule(enabled, zones, messageAnimation, lastingAnimation,
                 brightness == null ? null : brightness.snapped(), timerLoop,
                 messageSpeed == null ? null : messageSpeed.snapped(),
-                lastingSpeed == null ? null : lastingSpeed.snapped(), 1);
+                lastingSpeed == null ? null : lastingSpeed.snapped(), 1, null);
     }
 
     /** What a message plays, for {@code unread} notifications from its chat. */
@@ -137,6 +154,6 @@ public final class GlyphRule {
 
     private GlyphEffect withLastingSettings(GlyphAnimation animation, GlyphEffect effect) {
         GlyphEffect timed = animation.supportsSpeed() ? lastingSpeedOrDefault().apply(effect) : effect;
-        return brightnessOrDefault().apply(timed);
+        return lastingBrightnessOrDefault().apply(timed);
     }
 }

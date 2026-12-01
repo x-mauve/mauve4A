@@ -104,4 +104,36 @@ public class GlyphRuleTest {
         assertSame(GlyphAnimation.VOICE.previewLastingEffect(),
                 rule.previewEffect(GlyphEvent.RECORDING));
     }
+
+    @Test
+    public void lastingBrightnessFollowsMessageBrightnessByDefault() {
+        GlyphRule rule = rule(GlyphAnimation.FADE, GlyphAnimation.BREATHE, GlyphBrightness.of(40),
+                null, null, 1);
+        assertNull(rule.lastingBrightness);
+        assertEquals(40, rule.lastingBrightnessOrDefault().percent);
+        GlyphEffect breathe = GlyphAnimation.BREATHE.lastingEffect();
+        assertEquals(breathe.brightness(300, SINGLE) * 40 / 100,
+                rule.lastingEffect(GlyphEvent.CALL).brightness(300, SINGLE));
+    }
+
+    @Test
+    public void lastingEffectUsesLastingBrightness() {
+        GlyphRule rule = new GlyphRule(true, null, GlyphAnimation.FADE, GlyphAnimation.BREATHE,
+                null, false, null, null, 1, GlyphBrightness.of(50));
+        GlyphEffect breathe = GlyphAnimation.BREATHE.lastingEffect();
+        assertEquals(breathe.brightness(300, SINGLE) * 50 / 100,
+                rule.lastingEffect(GlyphEvent.CALL).brightness(300, SINGLE));
+        // Messages keep their own (default, full) brightness.
+        assertSame(GlyphAnimation.FADE.oneShotEffect(), rule.messageEffect(1));
+    }
+
+    @Test
+    public void effectiveBasicDropsLastingBrightness() {
+        GlyphRule exact = new GlyphRule(true, null, GlyphAnimation.PULSE, GlyphAnimation.BREATHE,
+                GlyphBrightness.of(37), false, null, null, 1, GlyphBrightness.of(80));
+        GlyphRule basic = exact.effective(false);
+        assertNull(basic.lastingBrightness);
+        assertEquals(30, basic.lastingBrightnessOrDefault().percent);
+        assertEquals(80, exact.effective(true).lastingBrightness.percent);
+    }
 }
