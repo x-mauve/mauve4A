@@ -15630,6 +15630,30 @@ public class ChatActivity extends BaseFragment implements
         return contentView.getKeyboardHeight() > AndroidUtilities.dp(20);
     }
 
+    // The system hides the IME once the photo viewer takes window focus. Reserve its height
+    // as an in-app keyboard so the chat doesn't play the hide animation behind the viewer.
+    public boolean holdKeyboardSpaceForPhotoViewer() {
+        if (chatActivityEnterView == null || !chatActivityEnterView.isKeyboardVisible()) {
+            return false;
+        }
+        final int imeHeight = windowInsetsStateHolder.getInsets(WindowInsetsCompat.Type.ime()).bottom;
+        if (imeHeight <= 0) {
+            return false;
+        }
+        windowInsetsStateHolder.requestInAppKeyboardHeight(imeHeight);
+        return true;
+    }
+
+    public void releaseKeyboardSpaceAfterPhotoViewer(boolean reopenKeyboard) {
+        if (reopenKeyboard && chatActivityEnterView != null) {
+            chatActivityEnterView.openKeyboardOnWindowFocus();
+            // Keep the reserved space until the IME is fully back, like the emoji panel does.
+            windowInsetsStateHolder.resetInAppKeyboardHeight(true);
+        } else {
+            windowInsetsStateHolder.resetInAppKeyboardHeight(false);
+        }
+    }
+
     private void checkScrollForLoad(boolean scroll) {
         if (chatLayoutManager == null || paused || chatAdapter.isFrozen || waitingForGetDifference) {
             return;

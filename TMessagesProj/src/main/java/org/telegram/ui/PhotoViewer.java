@@ -1994,6 +1994,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
     private float[][] animationValues = new float[2][13];
 
     private ChatActivity parentChatActivity;
+    // Chat whose keyboard space is held while the viewer is open.
+    private ChatActivity keyboardHoldChatActivity;
     private BaseFragment parentFragment;
 //    private MentionsAdapter mentionsAdapter;
 //    private RecyclerListView mentionListView;
@@ -9455,6 +9457,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             parentAlertWindowVisibilityController.destroy();
             parentAlertWindowVisibilityController = null;
         }
+        // Switching to PiP removes the viewer without closePhoto(), so the chat gets focus back here.
+        releaseChatKeyboardSpace(true);
         try {
             if (windowView.getParent() != null) {
                 WindowManager wm = (WindowManager) parentActivity.getSystemService(Context.WINDOW_SERVICE);
@@ -18374,6 +18378,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             }
         }
 
+        releaseChatKeyboardSpace(false);
+        if (chatActivity != null && photos == null && chatActivity.holdKeyboardSpaceForPhotoViewer()) {
+            keyboardHoldChatActivity = chatActivity;
+        }
+
         try {
             windowLayoutParams.type = WindowManager.LayoutParams.LAST_APPLICATION_WINDOW;
             windowLayoutParams.flags =
@@ -18421,6 +18430,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             }
         } catch (Exception e) {
             FileLog.e(e);
+            releaseChatKeyboardSpace(false);
             return false;
         }
 
@@ -18988,6 +18998,29 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         containerView.setFocusable(true);
     }
 
+    private void releaseWindowFocus() {
+        if (windowView == null || windowView.getParent() == null) {
+            return;
+        }
+        windowLayoutParams.flags |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+        windowLayoutParams.flags &= ~WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM;
+        WindowManager wm1 = (WindowManager) parentActivity.getSystemService(Context.WINDOW_SERVICE);
+        try {
+            wm1.updateViewLayout(windowView, windowLayoutParams);
+        } catch (Exception e) {
+            FileLog.e(e);
+        }
+    }
+
+    private void releaseChatKeyboardSpace(boolean reopenKeyboard) {
+        if (keyboardHoldChatActivity == null) {
+            return;
+        }
+        final ChatActivity chatActivity = keyboardHoldChatActivity;
+        keyboardHoldChatActivity = null;
+        chatActivity.releaseKeyboardSpaceAfterPhotoViewer(reopenKeyboard);
+    }
+
     private void requestAdjustToNothing() {
         windowLayoutParams.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING;
         WindowManager wm1 = (WindowManager) parentActivity.getSystemService(Context.WINDOW_SERVICE);
@@ -19117,6 +19150,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
 
         if (parentActivity == null || !isInline && !isVisible || checkAnimation() || placeProvider == null) {
             return;
+        }
+        if (keyboardHoldChatActivity != null) {
+            // Hand focus back to the chat so its keyboard slides in while the viewer closes.
+            releaseWindowFocus();
+            releaseChatKeyboardSpace(true);
         }
 //        if (captionEditText.hideActionMode() && !fromEditMode) {
 //            return;
@@ -19607,6 +19645,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         }
         removeObservers();
         releasePlayer(false);
+        releaseChatKeyboardSpace(false);
         try {
             if (windowView.getParent() != null) {
                 WindowManager wm = (WindowManager) parentActivity.getSystemService(Context.WINDOW_SERVICE);
@@ -19640,6 +19679,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
     }
 
     private void onPhotoClosed(PlaceProviderObject object) {
+        releaseChatKeyboardSpace(false);
         if (doneButtonPressed) {
             releasePlayer(true);
         }

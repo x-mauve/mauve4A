@@ -18837,6 +18837,28 @@ public class ChatActivityEnterView extends FrameLayout implements
         }
     }
 
+    // The IME can't be shown for a window without focus, so wait for it when another window
+    // (like the photo viewer) still holds it.
+    public void openKeyboardOnWindowFocus() {
+        if (messageEditText == null) {
+            return;
+        }
+        if (messageEditText.hasWindowFocus()) {
+            openKeyboard();
+            return;
+        }
+        messageEditText.getViewTreeObserver().addOnWindowFocusChangeListener(new ViewTreeObserver.OnWindowFocusChangeListener() {
+            @Override
+            public void onWindowFocusChanged(boolean hasFocus) {
+                if (!hasFocus || messageEditText == null) {
+                    return;
+                }
+                messageEditText.getViewTreeObserver().removeOnWindowFocusChangeListener(this);
+                openKeyboard();
+            }
+        });
+    }
+
     public void closeKeyboard() {
         AndroidUtilities.hideKeyboard(messageEditText);
     }
