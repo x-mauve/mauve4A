@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0-preview.9] - 2026-12-02
+
 ### Changed
 
 - **Upstream:** synced with exteraless, now based on Telegram for Android 13.3.1.
