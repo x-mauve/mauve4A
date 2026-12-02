@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Upstream:** synced with exteraless, now based on Telegram for Android 13.3.1.
+  This brings plugin SDK parity with exteraGram 1.4.6.5, a harder plugin sandbox,
+  plugin list sorting, forwarding to chats on another account, Android system
+  speech recognition for voice transcription, QR scanning from the gallery,
+  local custom emoji icons for folders, an outlined meme text style in the photo
+  editor, a Disable Markdown option in the text selection menu, cleanup of
+  incomplete downloads, and many memory leak and crash fixes.
+
 ## [0.4.0-preview.8] - 2026-12-01
 
 ### Added
