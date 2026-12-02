@@ -833,6 +833,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             this.starsAmount = state instanceof PhotoEntry ? ((PhotoEntry) state).starsAmount : 0;
             this.parsedXmp = state instanceof PhotoEntry && ((PhotoEntry) state).parsedXmp;
             this.isLivePhoto = state instanceof PhotoEntry && ((PhotoEntry) state).isLivePhoto;
+            this.discardLivePhoto = state instanceof PhotoEntry ? ((PhotoEntry) state).discardLivePhoto : null;
             this.livePhotoVideoOffset = state instanceof PhotoEntry ? ((PhotoEntry) state).livePhotoVideoOffset : 0;
             this.livePhotoTimestampUs = state instanceof PhotoEntry ? ((PhotoEntry) state).livePhotoTimestampUs : 0;
         }
@@ -948,6 +949,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                     final Paint bitmapPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
                     final Bitmap resultBitmap = Bitmap.createBitmap(b.getWidth(), b.getHeight(), Bitmap.Config.ARGB_8888);
                     final Canvas canvas = new Canvas(resultBitmap);
+                    canvas.setDensity(Bitmap.DENSITY_NONE);
 
                     canvas.drawBitmap(b, 0, 0, bitmapPaint);
                     canvas.scale(b.getWidth() / (float) paintBitmap.getWidth(), b.getHeight() / (float) paintBitmap.getHeight());
@@ -1262,6 +1264,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                 int len = audioRecorder.read(buffer, buffer.capacity());
                 if (len > 0) {
                     buffer.limit(len);
+                    VoiceLiveTap.feed(buffer, len, sampleRate, VoiceLiveTap.SOURCE_LEGACY); // [VOICE-LIVE] live transcript tap (no-op without a sink)
                     double sum = 0;
                     try {
                         long newSamplesCount = samplesCount + len / 2;
@@ -1798,6 +1801,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                                     currentPlayingMessageObject.audioPlayerDuration = (int) (duration / 1000);
                                     currentPlayingMessageObject.audioProgress = value;
                                     currentPlayingMessageObject.audioProgressSec = (int) (lastProgress / 1000);
+                                    currentPlayingMessageObject.audioPositionMs = lastProgress;
+                                    currentPlayingMessageObject.audioDurationMs = duration;
                                     currentPlayingMessageObject.bufferedProgress = bufferedValue;
                                     if (value >= 0 && shouldSavePositionForCurrentAudio != null && SystemClock.elapsedRealtime() - lastSaveTime >= 1000) {
                                         final String saveFor = shouldSavePositionForCurrentAudio;
@@ -2032,7 +2037,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             }
         } else if (id == NotificationCenter.removeAllMessagesFromDialog) {
             long did = (Long) args[0];
-            if (playingMessageObject != null && playingMessageObject.getDialogId() == did) {
+            boolean overwrite = (Boolean) args[1];
+            if (!overwrite && playingMessageObject != null && playingMessageObject.getDialogId() == did) {
                 cleanupPlayer(false, true);
             }
         } else if (id == NotificationCenter.musicDidLoad) {
@@ -2792,6 +2798,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                     int seekTo = (int) (duration * progress);
                     audioPlayer.seekTo(seekTo);
                     lastProgress = seekTo;
+                    playingMessageObject.audioPositionMs = seekTo; // the highlighted word follows at once, paused too
                     if (!ignorePlayerUpdate) {
                         CastSync.seekTo(seekTo);
                     }
@@ -2827,6 +2834,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                 }
                 audioPlayer.seekTo(progressMs);
                 lastProgress = progressMs;
+                playingMessageObject.audioPositionMs = progressMs;
                 if (!ignorePlayerUpdate) {
                     CastSync.seekTo(progressMs);
                 }
@@ -3245,7 +3253,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
     }
     
     // saved music lists are stored top to bottom, while chat playlists are stored oldest first
-    private boolean isPlaylistOrderReversed() {
+    public boolean isPlaylistOrderReversed() {
         return currentSavedMusicList != null ? !SharedConfig.playOrderReversed : SharedConfig.playOrderReversed;
     }
 
@@ -7317,6 +7325,10 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                 videoConvertQueue.remove(message);
                 foregroundConvertingMessages.remove(message);
                 checkForegroundConvertMessage(cancelled || error);
+                if (message.foregroundConversion) {
+                    // nothing is uploaded after conversion-only messages, so the service won't get fileUploaded for it
+                    VideoEncodingService.onConversionFinished(message);
+                }
                 startVideoConvertFromQueue();
             }
             if (error) {

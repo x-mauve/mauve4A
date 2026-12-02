@@ -32,6 +32,7 @@ public final class FeedConfig {
     private static final String KEY_CATEGORIES = "categories";
     private static final String KEY_SELECTED_CATEGORY = "selectedCategory";
     private static final String KEY_NEXT_CATEGORY_ID = "nextCategoryId";
+    private static final String KEY_SCROLL_POSITION = "scrollPosition_";
     private static final int FIRST_CATEGORY_ID = 2;
 
     private static final FeedConfig[] instances = new FeedConfig[UserConfig.MAX_ACCOUNT_COUNT];
@@ -103,6 +104,50 @@ public final class FeedConfig {
         @Override
         public int hashCode() {
             return id;
+        }
+    }
+
+    public static final class Snapshot {
+        private final boolean includeArchived;
+        private final Set<Long> excludedChannels;
+        private final int generation;
+
+        public Snapshot(boolean includeArchived, Set<Long> excludedChannels, int generation) {
+            this.includeArchived = includeArchived;
+            this.excludedChannels = excludedChannels != null
+                    ? Collections.unmodifiableSet(new HashSet<>(excludedChannels))
+                    : Collections.<Long>emptySet();
+            this.generation = generation;
+        }
+
+        public boolean getIncludeArchived() {
+            return includeArchived;
+        }
+
+        public Set<Long> getExcludedChannels() {
+            return excludedChannels;
+        }
+
+        public int getGeneration() {
+            return generation;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof Snapshot)) {
+                return false;
+            }
+            Snapshot snapshot = (Snapshot) other;
+            return includeArchived == snapshot.includeArchived && generation == snapshot.generation
+                    && excludedChannels.equals(snapshot.excludedChannels);
+        }
+
+        @Override
+        public int hashCode() {
+            return ((Boolean.hashCode(includeArchived) * 31) + excludedChannels.hashCode()) * 31 + generation;
         }
     }
 
@@ -192,7 +237,7 @@ public final class FeedConfig {
         return addNewChannels;
     }
 
-    public void setAddNewChannels(boolean value, Collection<Long> currentChannels) {
+    public synchronized void setAddNewChannels(boolean value, Collection<Long> currentChannels) {
         if (addNewChannels == value) {
             return;
         }
@@ -211,7 +256,7 @@ public final class FeedConfig {
         return includeArchived;
     }
 
-    public void setIncludeArchived(boolean value) {
+    public synchronized void setIncludeArchived(boolean value) {
         if (includeArchived == value) {
             return;
         }
@@ -231,7 +276,7 @@ public final class FeedConfig {
         return excludedChannels.contains(dialogId) || !addNewChannels && !knownChannels.contains(dialogId);
     }
 
-    public void setExcluded(long dialogId, boolean excluded) {
+    public synchronized void setExcluded(long dialogId, boolean excluded) {
         if (!excluded) {
             markKnown(Collections.singleton(dialogId));
         }
@@ -250,7 +295,7 @@ public final class FeedConfig {
         return excludedChannels;
     }
 
-    public void removeExcluded(Set<Long> ids) {
+    public synchronized void removeExcluded(Set<Long> ids) {
         if (ids.isEmpty()) {
             return;
         }
@@ -260,7 +305,14 @@ public final class FeedConfig {
         }
     }
 
-    public void includeAll(Collection<Long> ids) {
+    public synchronized void clearExcluded() {
+        if (excludedChannels.isEmpty()) {
+            return;
+        }
+        applyExcluded(new HashSet<Long>());
+    }
+
+    public synchronized void includeAll(Collection<Long> ids) {
         markKnown(ids);
         if (excludedChannels.isEmpty()) {
             return;
@@ -268,7 +320,7 @@ public final class FeedConfig {
         applyExcluded(new HashSet<Long>());
     }
 
-    public void excludeAll(Collection<Long> ids) {
+    public synchronized void excludeAll(Collection<Long> ids) {
         HashSet<Long> updated = new HashSet<>(excludedChannels);
         if (updated.addAll(ids)) {
             applyExcluded(updated);
@@ -281,6 +333,10 @@ public final class FeedConfig {
      */
     public int getGeneration() {
         return generation.get();
+    }
+
+    public synchronized Snapshot snapshot() {
+        return new Snapshot(includeArchived, excludedChannels, generation.get());
     }
 
     public List<Category> getCategories() {
@@ -317,6 +373,14 @@ public final class FeedConfig {
 
     public int getCategoriesVersion() {
         return categoriesVersion;
+    }
+
+    public String getScrollPosition() {
+        return preferences.getString(KEY_SCROLL_POSITION + getSelectedCategoryId(), null);
+    }
+
+    public void setScrollPosition(String value) {
+        preferences.edit().putString(KEY_SCROLL_POSITION + getSelectedCategoryId(), value).apply();
     }
 
     public synchronized boolean selectCategory(int id) {

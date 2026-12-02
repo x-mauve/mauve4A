@@ -191,6 +191,7 @@ android {
         buildConfigField 'String', 'EXTRABADGES_URL', '"' + (properties?.getProperty('EXTRABADGES_URL') ?: System.getenv('EXTRABADGES_URL') ?: 'https://badges.mauve.xchunk.org') + '"'
         buildConfigField 'String', 'EXTRABADGES_BOT', '"' + (properties?.getProperty('EXTRABADGES_BOT') ?: System.getenv('EXTRABADGES_BOT') ?: 'extraBadgesApp') + '"'
         buildConfigField 'boolean', 'DEBUG_TOOLS', String.valueOf(project.findProperty('debugTools') == 'true')
+        buildConfigField 'boolean', 'DEBUG_PRIVATE_VERSION', 'false'
 
         externalNativeBuild {
             cmake {
@@ -217,6 +218,10 @@ android {
         language {
             enableSplit = false
         }
+    }
+
+    buildFeatures {
+        aidl true
     }
 
     externalNativeBuild {

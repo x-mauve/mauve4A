@@ -657,6 +657,12 @@ object NaConfig {
             ConfigItem.configTypeInt,
             0
         )
+    val hideAccountsSection =
+        addConfig(
+            "HideAccountsSection",
+            ConfigItem.configTypeBool,
+            false
+        )
     val hidePremiumSection =
         addConfig(
             "HidePremiumSection",
@@ -1146,6 +1152,12 @@ object NaConfig {
     val transcribeProviderGeminiPrompt =
         addConfig(
             "TranscribeProviderGeminiPrompt",
+            ConfigItem.configTypeString,
+            ""
+        )
+    val transcribeProviderSystemService =
+        addConfig(
+            "TranscribeProviderSystemService",
             ConfigItem.configTypeString,
             ""
         )

@@ -16,6 +16,7 @@ import android.app.AlarmManager;
 import android.app.Application;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
+import android.content.ComponentCallbacks2;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -338,6 +339,11 @@ public class ApplicationLoader extends Application implements CameraXConfig.Prov
             DownloadController.getInstance(a);
         }
         BillingController.getInstance().startConnection();
+        FileLog.trimLogsDirInBackground();
+        // HTML widgets: the isolated engine's process up front, after the app's own start, so that a widget's first
+        // frame does not wait for it.
+        AndroidUtilities.runOnUIThread(() -> Utilities.globalQueue.postRunnable(
+                () -> org.telegram.utils.twidget.WidgetSandboxSession.prewarmEngine(applicationContext)), 3000);
     }
 
     public ApplicationLoader() {
@@ -359,6 +365,11 @@ public class ApplicationLoader extends Application implements CameraXConfig.Prov
         }
 
         super.onCreate();
+
+        // The widget engine's isolated process has no files, network or accounts: none of the client starts there.
+        if (org.telegram.utils.twidget.WidgetEngineService.isEngineProcess()) {
+            return;
+        }
         installCrashReportFilter();
 
         // AndroidUtilities must be initialized before FileLog
@@ -498,6 +509,21 @@ public class ApplicationLoader extends Application implements CameraXConfig.Prov
                 alarm.cancel(pendingIntent);
             }
         });
+    }
+
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        try {
+            if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
+                org.telegram.ui.QrShare.QrGlass.clearCache();
+            }
+            if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) {
+                app.exteraless.speech.VoskTranscriber.releaseModel();
+            }
+        } catch (Throwable e) {
+            FileLog.e(e);
+        }
     }
 
     @Override
