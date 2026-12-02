@@ -17,6 +17,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   from General to Chats, and its duplicate rows were removed from Experimental
   Features and NagramX chat settings.
 
+### Fixed
+
+- **Chat:** the keyboard no longer hides with an animation after you open a
+  photo or video with the keyboard up and close it again.
+
 ## [0.4.0-preview.9] - 2026-12-02
 
 ### Changed
