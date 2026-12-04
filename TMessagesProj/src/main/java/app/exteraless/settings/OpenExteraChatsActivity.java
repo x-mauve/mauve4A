@@ -188,6 +188,7 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
     private int disableGreetingRow = -1;
     private int deleteChatForBothSidesRow = -1;
     private int hideKeyboardOnScrollRow = -1;
+    private int unlimitedPinnedRow = -1;
     private int disableGlobalSearchRow = -1;
     private int searchHashtagChatRow = -1;
     private int searchHashtagChannelRow = -1;
@@ -496,6 +497,7 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
         }
         deleteChatForBothSidesRow = addRow("deleteChatForBothSides", "DeleteChatForBothSides");
         hideKeyboardOnScrollRow = addRow("hideKeyboardOnScroll");
+        unlimitedPinnedRow = addRow("unlimitedPinnedDialogs", "UnlimitedPinnedDialogs");
         chatsDividerRow = addRow();
 
         inputHeaderRow = addRow("inputHeader");
@@ -2120,6 +2122,7 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
         if (position == hideReactionsPrivateRow) return ChatsConfig.hideReactionsInPrivate;
         if (position == disableGreetingRow) return NekoConfig.dontSendGreetingSticker;
         if (position == hideKeyboardOnScrollRow) return NekoConfig.hideKeyboardOnChatScroll;
+        if (position == unlimitedPinnedRow) return NekoConfig.unlimitedPinnedDialogs;
         if (position == disableGlobalSearchRow) return NaConfig.INSTANCE.getDisableGlobalSearch();
         if (position == addCommaRow) return OpenExteraConfig.addCommaAfterMention;
         if (position == inlineMathRow) return ChatsConfig.inlineMathResult;
@@ -2849,7 +2852,11 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
             } else if (position == disableGreetingRow) {
                 cell.setTextAndCheck(getString(R.string.OEChatsDisableGreetingSticker), NekoConfig.dontSendGreetingSticker.Bool(), false);
             } else if (position == hideKeyboardOnScrollRow) {
-                cell.setTextAndCheck(getString(R.string.HideKeyboardOnChatScroll), NekoConfig.hideKeyboardOnChatScroll.Bool(), false);
+                cell.setTextAndCheck(getString(R.string.HideKeyboardOnChatScroll), NekoConfig.hideKeyboardOnChatScroll.Bool(), true);
+            } else if (position == unlimitedPinnedRow) {
+                cell.setTextAndValueAndCheck(getString(R.string.UnlimitedPinnedDialogs),
+                        getString(R.string.UnlimitedPinnedDialogsAbout),
+                        NekoConfig.unlimitedPinnedDialogs.Bool(), false, true);
             } else if (position == disableGlobalSearchRow) {
                 cell.setTextAndCheck(getString(R.string.OEChatsDisableGlobalSearch), NaConfig.INSTANCE.getDisableGlobalSearch().Bool(), true);
             } else if (position == addCommaRow) {

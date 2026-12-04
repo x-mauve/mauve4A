@@ -93,7 +93,11 @@ public class SettingsHelper {
         SEARCH_TITLE_ALIASES.put("OEChats:videoMessagesCamera", "CameraInVideoMessages");
         SEARCH_TITLE_ALIASES.put("OEChats:voskModels", "VoskModelsShort");
         MOVED_ROWS.put("chats:translateInSheet", "general");
-        MOVED_ROWS.put("other:unlimitedPinnedDialogs", "general");
+        MOVED_ROWS.put("other:unlimitedPinnedDialogs", "chats");
+        MOVED_ROWS.put("other:UnlimitedPinnedDialogs", "chats");
+        MOVED_ROWS.put("other:UnlimitedFavoredStickers", "chats");
+        MOVED_ROWS.put("general:unlimitedPinnedDialogs", "chats");
+        MOVED_ROWS.put("general:UnlimitedPinnedDialogs", "chats");
         moveRows("chats", "menus", "bottomButton", "adminShortcuts", "chatMenu", "messageMenu",
                 "groupedMessageMenu", "textStyle", "TextStyle", "mediaViewerMenu", "actionBarButtons",
                 "defaultDeleteMenu", "DefaultDeleteMenu");

@@ -131,7 +131,6 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
 
     private int archiveHeaderRow;
     private int sortByUnreadRow;
-    private int unlimitedPinnedRow;
     private int hideArchiveRow;
     private int archiveOnPullRow;
     private int disableUnarchiveSwipeRow;
@@ -212,7 +211,6 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
 
         archiveHeaderRow = addRow("archiveHeader");
         sortByUnreadRow = addRow("sortByUnread", "SortByUnread");
-        unlimitedPinnedRow = addRow("unlimitedPinnedDialogs", "UnlimitedPinnedDialogs");
         hideArchiveRow = addRow("hideArchive");
         // Когда архив скрыт, строка уходит целиком: «открывать архив потягиванием»
         // нечего, если папки архива нет в списке.
@@ -461,8 +459,6 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
             item = NekoConfig.disableNotificationBubbles;
         } else if (position == translateInSheetRow) {
             item = ChatsConfig.translateInSheet;
-        } else if (position == unlimitedPinnedRow) {
-            item = NekoConfig.unlimitedPinnedDialogs;
         }
 
         if (item == null) {
@@ -1012,10 +1008,6 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
                     } else if (position == translateInSheetRow) {
                         cell.setTextAndValueAndCheck(getString(R.string.OEChatsTranslateInSheet),
                                 getString(R.string.OEChatsTranslateInSheetInfo), ChatsConfig.translateInSheet.Bool(), true, false);
-                    } else if (position == unlimitedPinnedRow) {
-                        cell.setTextAndValueAndCheck(getString(R.string.UnlimitedPinnedDialogs),
-                                getString(R.string.UnlimitedPinnedDialogsAbout),
-                                NekoConfig.unlimitedPinnedDialogs.Bool(), true, true);
                     } else if (position == relativeLastSeenRow) {
                         // Значение строки — живой пример «был(а) 5 минут назад».
                         cell.setTextAndValueAndCheck(getString(R.string.OEGeneralRelativeLastSeen),
