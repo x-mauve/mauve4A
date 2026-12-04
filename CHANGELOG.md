@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Chats:** the Unlimited stickers and GIFs group is replaced by three limit
+  sliders: recent stickers (5, 10, 20, 50, 100, ∞), favorite stickers
+  (5, 10, 20, 50, 100, ∞), and saved GIFs (50, 100, 200, 400, ∞). Previous
+  unlimited settings carry over as ∞. The Unlimited pinned dialogs switch moved
+  from General to Chats, and its duplicate rows were removed from Experimental
+  Features and NagramX chat settings.
+
 ## [0.4.0-preview.9] - 2026-12-02
 
 ### Changed
