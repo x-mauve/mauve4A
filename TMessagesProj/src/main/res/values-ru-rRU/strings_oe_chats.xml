@@ -43,12 +43,13 @@
     <string name="OEChatsSwipeToPip">Свайп в «картинку в картинке»</string>
     <string name="OEChatsUnmuteWithVolumeButtons">Включать звук видео кнопками громкости</string>
     <string name="OEChatsStickersAndEmoji">Стикеры и эмодзи</string>
+    <string name="OEChatsRecentStickersLimit">Недавние стикеры</string>
+    <string name="OEChatsFavedStickersLimit">Избранные стикеры</string>
+    <string name="OEChatsSavedGifsLimit">Сохранённые GIF</string>
+    <string name="OEChatsLimitsInfo">Стикеры и GIF сверх лимита Telegram хранятся только на этом устройстве.</string>
     <string name="OEChatsDoubleTap">Двойной тап</string>
     <string name="OEChatsMessages">Сообщения</string>
     <string name="OEChatsVideos">Видео</string>
-    <string name="OEChatsUnlimited">Бесконечные</string>
-    <string name="OEChatsUnlimitedStickers">Стикеры</string>
-    <string name="OEChatsUnlimitedGifs">GIF</string>
     <string name="OEChatsAdminShortcuts">Быстрые действия администратора</string>
     <string name="OEChatsDisableGreetingSticker">Отключить приветственный стикер</string>
     <string name="OEChatsHideSendAsPeer">Скрыть кнопку «Отправить как…»</string>

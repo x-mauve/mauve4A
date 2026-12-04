@@ -39,9 +39,6 @@
     <string name="OEChatsDoubleTap">النقر المزدوج</string>
     <string name="OEChatsMessages">الرسائل</string>
     <string name="OEChatsVideos">الفيديو</string>
-    <string name="OEChatsUnlimited">بلا حدود</string>
-    <string name="OEChatsUnlimitedStickers">الملصقات</string>
-    <string name="OEChatsUnlimitedGifs">الصور المتحركة</string>
     <string name="OEChatsAdminShortcuts">اختصارات سريعة للمشرف</string>
     <string name="OEChatsDisableGreetingSticker">تعطيل ملصق الترحيب</string>
     <string name="OEChatsHideSendAsPeer">إخفاء زر «إرسال باسم…»</string>
