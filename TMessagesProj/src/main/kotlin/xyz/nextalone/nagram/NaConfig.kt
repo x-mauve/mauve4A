@@ -1473,6 +1473,7 @@ object NaConfig {
             ConfigItem.configTypeBool,
             false
         )
+    // Legacy; only read by ChatsConfig.migrateLegacyKeys().
     val unlimitedSavedGifs =
         addConfig(
             "UnlimitedSavedGifs",

@@ -61,6 +61,53 @@ object ChatsConfig {
         stickerTimeSide.setConfigBool(mode == STICKER_TIME_SIDE)
     }
 
+    /** Recent stickers limit. [Int.MAX_VALUE] means no limit. */
+    @JvmField
+    val recentStickersLimit = addConfig("OEChatsRecentStickersLimit", ConfigItem.configTypeInt, 20)
+
+    /** Favorite stickers limit. [Int.MAX_VALUE] means no limit. */
+    @JvmField
+    val favedStickersLimit = addConfig("OEChatsFavedStickersLimit", ConfigItem.configTypeInt, 10)
+
+    /** Saved GIFs limit. [Int.MAX_VALUE] means no limit. */
+    @JvmField
+    val savedGifsLimit = addConfig("OEChatsSavedGifsLimit", ConfigItem.configTypeInt, 200)
+
+    @JvmField
+    val STICKER_LIMIT_STEPS = intArrayOf(5, 10, 20, 50, 100, Int.MAX_VALUE)
+
+    @JvmField
+    val GIF_LIMIT_STEPS = intArrayOf(50, 100, 200, 400, Int.MAX_VALUE)
+
+    /** Index of the first step that is not below [value]; unknown values snap up. */
+    @JvmStatic
+    fun limitStepIndex(steps: IntArray, value: Int): Int {
+        for (i in steps.indices) {
+            if (steps[i] >= value) {
+                return i
+            }
+        }
+        return steps.size - 1
+    }
+
+    @JvmStatic
+    fun recentStickersLimit(): Int {
+        ensureLoaded()
+        return recentStickersLimit.Int()
+    }
+
+    @JvmStatic
+    fun favedStickersLimit(): Int {
+        ensureLoaded()
+        return favedStickersLimit.Int()
+    }
+
+    @JvmStatic
+    fun savedGifsLimit(): Int {
+        ensureLoaded()
+        return savedGifsLimit.Int()
+    }
+
     // ---- Ответы ----
 
     /** Цветной фон блока ответа. */
@@ -439,6 +486,22 @@ object ChatsConfig {
         if (NaConfig.defaultHlsVideoQuality.Int() == 1) {
             preferOriginalQuality.setConfigBool(true)
             NaConfig.defaultHlsVideoQuality.setConfigInt(0)
+        }
+        // Legacy "unlimited" switches and the old recent-sticker count map to the new limits.
+        // Reset the legacy values so this migration can never run twice on the same input.
+        if (NekoConfig.unlimitedFavedStickers.Bool()) {
+            favedStickersLimit.setConfigInt(Int.MAX_VALUE)
+            NekoConfig.unlimitedFavedStickers.setConfigBool(false)
+        }
+        if (NaConfig.unlimitedSavedGifs.Bool()) {
+            savedGifsLimit.setConfigInt(Int.MAX_VALUE)
+            NaConfig.unlimitedSavedGifs.setConfigBool(false)
+        }
+        if (NekoConfig.maxRecentStickerCount.Int() != 20) {
+            if (NekoConfig.maxRecentStickerCount.Int() > 20) {
+                recentStickersLimit.setConfigInt(Int.MAX_VALUE)
+            }
+            NekoConfig.maxRecentStickerCount.setConfigInt(20)
         }
     }
 
