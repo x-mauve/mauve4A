@@ -925,6 +925,21 @@ public class MediaDataController extends BaseController {
         return getUserConfig().isPremium() ? getMessagesController().savedGifsLimitPremium : getMessagesController().savedGifsLimitDefault;
     }
 
+    public int getFavedStickersLimit() {
+        int limit = ChatsConfig.favedStickersLimit();
+        return limit == ChatsConfig.LIMIT_SERVER ? serverFaveLimit() : limit;
+    }
+
+    public int getSavedGifsLimit() {
+        int limit = ChatsConfig.savedGifsLimit();
+        return limit == ChatsConfig.LIMIT_SERVER ? serverGifLimit() : limit;
+    }
+
+    /** True when favorites above the server limit are kept only on this device. */
+    public boolean keepsLocalFaves() {
+        return getFavedStickersLimit() > serverFaveLimit();
+    }
+
     public ArrayList<TLRPC.Document> getRecentStickers(int type) {
         return getRecentStickers(type, false);
     }
@@ -934,7 +949,7 @@ public class MediaDataController extends BaseController {
         if (type == TYPE_PREMIUM_STICKERS) {
             return new ArrayList<>(recentStickers[type]);
         }
-        int limit = type == TYPE_FAVE ? ChatsConfig.favedStickersLimit() : ChatsConfig.recentStickersLimit();
+        int limit = type == TYPE_FAVE ? getFavedStickersLimit() : ChatsConfig.recentStickersLimit();
         ArrayList<TLRPC.Document> result = new ArrayList<>(arrayList.subList(0, Math.min(arrayList.size(), limit)));
         if (firstEmpty && !result.isEmpty() && !StickersAlert.DISABLE_STICKER_EDITOR && !NekoConfig.minimizedStickerCreator.Bool()) {
             result.add(0, new TLRPC.TL_documentEmpty());
@@ -1024,7 +1039,7 @@ public class MediaDataController extends BaseController {
     }
 
     public TLRPC.InputStickerSet getFaveStickerSet(long documentId) {
-        if (ChatsConfig.favedStickersLimit() <= serverFaveLimit()) {
+        if (!keepsLocalFaves()) {
             return null;
         }
         try {
@@ -1083,7 +1098,7 @@ public class MediaDataController extends BaseController {
             if (remove) {
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.showBulletin, Bulletin.TYPE_STICKER, document, StickerSetBulletinLayout.TYPE_REMOVED_FROM_FAVORITES);
             } else {
-                boolean replace = recentStickers[type].size() > ChatsConfig.favedStickersLimit();
+                boolean replace = recentStickers[type].size() > getFavedStickersLimit();
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.showBulletin, Bulletin.TYPE_STICKER, document, replace ? StickerSetBulletinLayout.TYPE_REPLACED_TO_FAVORITES : StickerSetBulletinLayout.TYPE_ADDED_TO_FAVORITES);
             }
             TLRPC.TL_messages_faveSticker req = new TLRPC.TL_messages_faveSticker();
@@ -1102,7 +1117,7 @@ public class MediaDataController extends BaseController {
                     AndroidUtilities.runOnUIThread(() -> getMediaDataController().loadRecents(MediaDataController.TYPE_FAVE, false, false, true));
                 }
             });
-            maxCount = ChatsConfig.favedStickersLimit();
+            maxCount = getFavedStickersLimit();
         } else {
             if (type == TYPE_IMAGE && remove) {
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.showBulletin, Bulletin.TYPE_STICKER, document, StickerSetBulletinLayout.TYPE_REMOVED_FROM_RECENT);
@@ -1216,7 +1231,7 @@ public class MediaDataController extends BaseController {
         if (!found) {
             recentGifs.add(0, document);
         }
-        if (recentGifs.size() > ChatsConfig.savedGifsLimit()) {
+        if (recentGifs.size() > getSavedGifsLimit()) {
             TLRPC.Document old = recentGifs.remove(recentGifs.size() - 1);
             getMessagesStorage().getStorageQueue().postRunnable(() -> {
                 try {
@@ -2213,12 +2228,12 @@ public class MediaDataController extends BaseController {
                     SQLiteDatabase database = getMessagesStorage().getDatabase();
                     int maxCount;
                     if (gif) {
-                        maxCount = ChatsConfig.savedGifsLimit();
+                        maxCount = getSavedGifsLimit();
                     } else {
                         if (type == TYPE_GREETINGS || type == TYPE_PREMIUM_STICKERS) {
                             maxCount = 200;
                         } else if (type == TYPE_FAVE) {
-                            maxCount = ChatsConfig.favedStickersLimit();
+                            maxCount = getFavedStickersLimit();
                         } else {
                             maxCount = ChatsConfig.recentStickersLimit();
                         }
@@ -2226,8 +2241,8 @@ public class MediaDataController extends BaseController {
                     // Keep local-only entries when the chosen limit is above what the server stores.
                     ArrayList<TLRPC.Document> finalDocuments = documents;
                     final boolean keepLocalExtras = replace
-                            && (gif ? ChatsConfig.savedGifsLimit() > serverGifLimit()
-                            : type == TYPE_FAVE && ChatsConfig.favedStickersLimit() > serverFaveLimit()
+                            && (gif ? getSavedGifsLimit() > serverGifLimit()
+                            : type == TYPE_FAVE && keepsLocalFaves()
                             || type == TYPE_IMAGE && ChatsConfig.recentStickersLimit() > getMessagesController().maxRecentStickersCount);
                     if (keepLocalExtras) {
                         HashSet<Long> serverIds = new HashSet<>();

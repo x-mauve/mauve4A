@@ -65,13 +65,22 @@ object ChatsConfig {
     @JvmField
     val recentStickersLimit = addConfig("OEChatsRecentStickersLimit", ConfigItem.configTypeInt, 20)
 
-    /** Favorite stickers limit. [Int.MAX_VALUE] means no limit. */
+    /**
+     * Favorite stickers limit. [Int.MAX_VALUE] means no limit, [LIMIT_SERVER] follows the
+     * account's Telegram limit (see MediaDataController.getFavedStickersLimit).
+     */
     @JvmField
-    val favedStickersLimit = addConfig("OEChatsFavedStickersLimit", ConfigItem.configTypeInt, 10)
+    val favedStickersLimit = addConfig("OEChatsFavedStickersLimit", ConfigItem.configTypeInt, 0)
 
-    /** Saved GIFs limit. [Int.MAX_VALUE] means no limit. */
+    /**
+     * Saved GIFs limit. [Int.MAX_VALUE] means no limit, [LIMIT_SERVER] follows the
+     * account's Telegram limit (see MediaDataController.getSavedGifsLimit).
+     */
     @JvmField
-    val savedGifsLimit = addConfig("OEChatsSavedGifsLimit", ConfigItem.configTypeInt, 200)
+    val savedGifsLimit = addConfig("OEChatsSavedGifsLimit", ConfigItem.configTypeInt, 0)
+
+    /** Stored limit value that means "whatever Telegram allows for this account". */
+    const val LIMIT_SERVER = 0
 
     @JvmField
     val STICKER_LIMIT_STEPS = intArrayOf(5, 10, 20, 50, 100, Int.MAX_VALUE)

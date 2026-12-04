@@ -2495,11 +2495,11 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
             } else if (position == favedStickersLimitRow) {
                 int[] steps = ChatsConfig.STICKER_LIMIT_STEPS;
                 slide.setCallback(index -> ChatsConfig.favedStickersLimit.setConfigInt(steps[index]));
-                slide.setOptions(ChatsConfig.limitStepIndex(steps, ChatsConfig.favedStickersLimit()), limitLabels(steps));
+                slide.setOptions(ChatsConfig.limitStepIndex(steps, getMediaDataController().getFavedStickersLimit()), limitLabels(steps));
             } else if (position == savedGifsLimitRow) {
                 int[] steps = ChatsConfig.GIF_LIMIT_STEPS;
                 slide.setCallback(index -> ChatsConfig.savedGifsLimit.setConfigInt(steps[index]));
-                slide.setOptions(ChatsConfig.limitStepIndex(steps, ChatsConfig.savedGifsLimit()), limitLabels(steps));
+                slide.setOptions(ChatsConfig.limitStepIndex(steps, getMediaDataController().getSavedGifsLimit()), limitLabels(steps));
             }
         }
 
