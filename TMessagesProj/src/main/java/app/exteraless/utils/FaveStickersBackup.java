@@ -15,7 +15,7 @@ import org.telegram.tgnet.TLRPC;
 
 import java.util.ArrayList;
 
-import tw.nekomimi.nekogram.NekoConfig;
+import app.exteraless.chats.ChatsConfig;
 
 public final class FaveStickersBackup {
 
@@ -26,7 +26,7 @@ public final class FaveStickersBackup {
     }
 
     public static JSONObject export() throws JSONException {
-        if (!NekoConfig.unlimitedFavedStickers.Bool()) {
+        if (ChatsConfig.favedStickersLimit() <= 10) {
             return null;
         }
         JSONObject result = new JSONObject();
@@ -48,7 +48,7 @@ public final class FaveStickersBackup {
             return;
         }
         JsonObject json = element.getAsJsonObject();
-        boolean enabled = false;
+        int restoredCount = 0;
         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
             UserConfig config = UserConfig.getInstance(a);
             if (!config.isClientActivated()) {
@@ -62,11 +62,11 @@ public final class FaveStickersBackup {
             if (documents.isEmpty()) {
                 continue;
             }
-            if (!enabled) {
-                NekoConfig.unlimitedFavedStickers.setConfigBool(true);
-                enabled = true;
-            }
+            restoredCount = Math.max(restoredCount, documents.size());
             MediaDataController.getInstance(a).importFaveStickers(documents);
+        }
+        if (restoredCount > 0 && ChatsConfig.favedStickersLimit() < restoredCount) {
+            ChatsConfig.favedStickersLimit.setConfigInt(Integer.MAX_VALUE);
         }
     }
 

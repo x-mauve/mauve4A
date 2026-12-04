@@ -64,7 +64,6 @@ public final class EtgBackup {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private static final int RECENT_STICKERS_DEFAULT = 20;
-    private static final int RECENT_STICKERS_MAX = 200;
 
     private static final long MAX_BACKUP_BYTES = 32L * 1024 * 1024;
 
@@ -520,11 +519,11 @@ public final class EtgBackup {
                 value -> NaConfig.INSTANCE.getHideBottomNavigationBar()
                         .setConfigBool(value.getAsInt() == 1)));
 
-        // Безлимит недавних стикеров — один тумблер поверх двух ключей NagramX.
+        // The old exteraGram "unlimited" switch maps to the recent-stickers limit.
         list.add(new Entry(SECTION_EXTERA, "unlimitedRecentStickers", KIND_BOOL, 0, 0, null,
-                () -> new JsonPrimitive(NekoConfig.maxRecentStickerCount.Int() > RECENT_STICKERS_DEFAULT),
-                value -> NekoConfig.maxRecentStickerCount.setConfigInt(
-                        value.getAsBoolean() ? RECENT_STICKERS_MAX : RECENT_STICKERS_DEFAULT)));
+                () -> new JsonPrimitive(ChatsConfig.recentStickersLimit() > RECENT_STICKERS_DEFAULT),
+                value -> ChatsConfig.recentStickersLimit.setConfigInt(
+                        value.getAsBoolean() ? Integer.MAX_VALUE : RECENT_STICKERS_DEFAULT)));
 
         // Быстрые действия администратора — поверх пяти пунктов меню чата и пункта меню сообщения.
         list.add(new Entry(SECTION_EXTERA, "quickAdminShortcuts", KIND_BOOL, 0, 0, null,

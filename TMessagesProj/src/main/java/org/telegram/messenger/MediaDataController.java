@@ -120,6 +120,7 @@ import tw.nekomimi.nekogram.helpers.EntitiesHelper;
 import tw.nekomimi.nekogram.helpers.MessageHelper;
 import xyz.nextalone.nagram.NaConfig;
 
+import app.exteraless.chats.ChatsConfig;
 import app.exteraless.chats.LinkedCustomEmoji;
 
 @SuppressWarnings("unchecked")
@@ -916,6 +917,14 @@ public class MediaDataController extends BaseController {
         }
     }
 
+    private int serverFaveLimit() {
+        return getUserConfig().isPremium() ? 10 : getMessagesController().maxFaveStickersCount;
+    }
+
+    private int serverGifLimit() {
+        return getUserConfig().isPremium() ? getMessagesController().savedGifsLimitPremium : getMessagesController().savedGifsLimitDefault;
+    }
+
     public ArrayList<TLRPC.Document> getRecentStickers(int type) {
         return getRecentStickers(type, false);
     }
@@ -925,10 +934,8 @@ public class MediaDataController extends BaseController {
         if (type == TYPE_PREMIUM_STICKERS) {
             return new ArrayList<>(recentStickers[type]);
         }
-        if (type == TYPE_FAVE && NekoConfig.unlimitedFavedStickers.Bool()) {
-            return new ArrayList<>(recentStickers[type]);
-        }
-        ArrayList<TLRPC.Document> result = new ArrayList<>(arrayList.subList(0, Math.min(arrayList.size(), NekoConfig.maxRecentStickerCount.Int())));
+        int limit = type == TYPE_FAVE ? ChatsConfig.favedStickersLimit() : ChatsConfig.recentStickersLimit();
+        ArrayList<TLRPC.Document> result = new ArrayList<>(arrayList.subList(0, Math.min(arrayList.size(), limit)));
         if (firstEmpty && !result.isEmpty() && !StickersAlert.DISABLE_STICKER_EDITOR && !NekoConfig.minimizedStickerCreator.Bool()) {
             result.add(0, new TLRPC.TL_documentEmpty());
         }
@@ -1017,7 +1024,7 @@ public class MediaDataController extends BaseController {
     }
 
     public TLRPC.InputStickerSet getFaveStickerSet(long documentId) {
-        if (!NekoConfig.unlimitedFavedStickers.Bool()) {
+        if (ChatsConfig.favedStickersLimit() <= serverFaveLimit()) {
             return null;
         }
         try {
@@ -1076,7 +1083,7 @@ public class MediaDataController extends BaseController {
             if (remove) {
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.showBulletin, Bulletin.TYPE_STICKER, document, StickerSetBulletinLayout.TYPE_REMOVED_FROM_FAVORITES);
             } else {
-                boolean replace = !NekoConfig.unlimitedFavedStickers.Bool() && recentStickers[type].size() > (getUserConfig().isPremium() ? 10 : getMessagesController().maxFaveStickersCount);
+                boolean replace = recentStickers[type].size() > ChatsConfig.favedStickersLimit();
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.showBulletin, Bulletin.TYPE_STICKER, document, replace ? StickerSetBulletinLayout.TYPE_REPLACED_TO_FAVORITES : StickerSetBulletinLayout.TYPE_ADDED_TO_FAVORITES);
             }
             TLRPC.TL_messages_faveSticker req = new TLRPC.TL_messages_faveSticker();
@@ -1095,7 +1102,7 @@ public class MediaDataController extends BaseController {
                     AndroidUtilities.runOnUIThread(() -> getMediaDataController().loadRecents(MediaDataController.TYPE_FAVE, false, false, true));
                 }
             });
-            maxCount = NekoConfig.unlimitedFavedStickers.Bool() ? Integer.MAX_VALUE : getUserConfig().isPremium() ? 10 : getMessagesController().maxFaveStickersCount;
+            maxCount = ChatsConfig.favedStickersLimit();
         } else {
             if (type == TYPE_IMAGE && remove) {
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.showBulletin, Bulletin.TYPE_STICKER, document, StickerSetBulletinLayout.TYPE_REMOVED_FROM_RECENT);
@@ -1114,7 +1121,7 @@ public class MediaDataController extends BaseController {
                     }
                 });
             }
-            maxCount = NekoConfig.maxRecentStickerCount.Int()/*getMessagesController().maxRecentStickersCount*/;
+            maxCount = ChatsConfig.recentStickersLimit();
         }
         if (recentStickers[type].size() > maxCount || remove) {
             TLRPC.Document old = remove ? document : recentStickers[type].remove(recentStickers[type].size() - 1);
@@ -1209,8 +1216,7 @@ public class MediaDataController extends BaseController {
         if (!found) {
             recentGifs.add(0, document);
         }
-        if (!NaConfig.INSTANCE.getUnlimitedSavedGifs().Bool()
-                && ((recentGifs.size() > getMessagesController().savedGifsLimitDefault && !UserConfig.getInstance(currentAccount).isPremium()) || recentGifs.size() > getMessagesController().savedGifsLimitPremium)) {
+        if (recentGifs.size() > ChatsConfig.savedGifsLimit()) {
             TLRPC.Document old = recentGifs.remove(recentGifs.size() - 1);
             getMessagesStorage().getStorageQueue().postRunnable(() -> {
                 try {
@@ -2207,22 +2213,22 @@ public class MediaDataController extends BaseController {
                     SQLiteDatabase database = getMessagesStorage().getDatabase();
                     int maxCount;
                     if (gif) {
-                        maxCount = NaConfig.INSTANCE.getUnlimitedSavedGifs().Bool() ? Integer.MAX_VALUE : getMessagesController().maxRecentGifsCount;
+                        maxCount = ChatsConfig.savedGifsLimit();
                     } else {
                         if (type == TYPE_GREETINGS || type == TYPE_PREMIUM_STICKERS) {
                             maxCount = 200;
                         } else if (type == TYPE_FAVE) {
-                            maxCount = NekoConfig.unlimitedFavedStickers.Bool() ? Integer.MAX_VALUE : getUserConfig().isPremium() ? 10 : getMessagesController().maxFaveStickersCount;
+                            maxCount = ChatsConfig.favedStickersLimit();
                         } else {
-                            maxCount = NekoConfig.maxRecentStickerCount.Int()/*getMessagesController().maxRecentStickersCount*/;
+                            maxCount = ChatsConfig.recentStickersLimit();
                         }
                     }
-                    // For unlimited faved stickers, merge with existing database entries
+                    // Keep local-only entries when the chosen limit is above what the server stores.
                     ArrayList<TLRPC.Document> finalDocuments = documents;
                     final boolean keepLocalExtras = replace
-                            && (gif ? NaConfig.INSTANCE.getUnlimitedSavedGifs().Bool()
-                            : type == TYPE_FAVE && NekoConfig.unlimitedFavedStickers.Bool()
-                            || type == TYPE_IMAGE && NekoConfig.maxRecentStickerCount.Int() > getMessagesController().maxRecentStickersCount);
+                            && (gif ? ChatsConfig.savedGifsLimit() > serverGifLimit()
+                            : type == TYPE_FAVE && ChatsConfig.favedStickersLimit() > serverFaveLimit()
+                            || type == TYPE_IMAGE && ChatsConfig.recentStickersLimit() > getMessagesController().maxRecentStickersCount);
                     if (keepLocalExtras) {
                         HashSet<Long> serverIds = new HashSet<>();
                         for (TLRPC.Document doc : documents) {
