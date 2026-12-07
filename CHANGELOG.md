@@ -7,24 +7,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.4.0-rc.1] - 2026-12-05
+## [0.4.0] - 2026-12-07
 
-### Changed
+### Added
 
-- **Chats:** the Unlimited stickers and GIFs group is replaced by three limit
-  sliders: recent stickers (5, 10, 20, 50, 100, ∞), favorite stickers
-  (5, 10, 20, 50, 100, ∞), and saved GIFs (50, 100, 200, 400, ∞). Favorite
-  stickers and GIFs default to the account's Telegram limit. Previous
-  unlimited settings carry over as ∞. The Unlimited pinned dialogs switch moved
-  from General to Chats, and its duplicate rows were removed from Experimental
-  Features and NagramX chat settings.
-
-### Fixed
-
-- **Chat:** the keyboard no longer hides with an animation after you open a
-  photo or video with the keyboard up and close it again.
-
-## [0.4.0-preview.9] - 2026-12-02
+- **Folders:** an opt-in setting in Appearance shows your chat folders as tabs
+  in the archive. Each tab lists only the archived chats that match the folder,
+  and folders that exclude archived chats are hidden there.
+- **Glyph:** pick an animation for each rule. Messages can use Pulse, Blink,
+  Heartbeat, Fade, Wave, Chase, Ping-pong, Sparkle, Fill or Unread count; calls
+  and voice recording can use Breathe, Solid, Wave, Chase, Ping-pong, Sparkle
+  or Fill. Each animation list is one row that opens a picker, and the glyphs
+  play the picked animation once.
+- **Glyph:** a Voice animation for recording: the glyphs follow how loud you
+  speak and keep a dim glow in silence.
+- **Glyph:** a Recording timer animation: the glyphs fill up over the first
+  minute of a recording and then stay lit. A switch in the recording rule makes
+  it start over every minute instead.
+- **Glyph:** an Unread count animation for messages: the glyphs flash once for
+  every unread message from that chat, up to five times.
+- **Glyph:** recording a video message now lights the glyphs too, like a voice
+  message.
+- **Glyph:** a brightness slider in each rule, so every chat can have its own.
+  It has five levels from 15% to 100% and sits right after the glyph list.
+  Releasing it briefly lights the glyphs at the new level, and the Glyph screen
+  shows each rule's brightness next to its glyphs.
+- **Glyph:** every rule has a speed for each of its animations: Slow, Normal
+  or Fast.
+- **Glyph:** an Advanced settings switch at the bottom of the Glyph screen. It
+  turns the speed into a fine slider from 0.1× to 2.0×, lets brightness go
+  anywhere from 1% to 100%, lets a message play its animation up to three
+  times, and gives chat rules separate brightness for messages and calls. The
+  Glyph screen then shows a rule's speed, repeats and both brightness levels
+  when they differ from the defaults. With the switch off, rules keep their
+  fine values but play the nearest standard step, once.
+- **Glyph:** chat rules have two preview rows: Preview message and Preview
+  call.
 
 ### Changed
 
@@ -35,70 +53,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   local custom emoji icons for folders, an outlined meme text style in the photo
   editor, a Disable Markdown option in the text selection menu, cleanup of
   incomplete downloads, and many memory leak and crash fixes.
-
-## [0.4.0-preview.8] - 2026-12-01
-
-### Added
-
-- **Glyph:** in advanced mode, a chat rule has separate brightness for
-  messages and calls, and the Glyph screen shows both levels when they differ.
-- **Glyph:** chat rules have two preview rows: Preview message and Preview
-  call.
-
-### Changed
-
-- **Glyph:** each animation list is folded into one row that opens a picker,
-  and the glyphs play the picked animation once.
-
-## [0.4.0-preview.7] - 2026-11-30
-
-### Added
-
-- **Glyph:** every rule has a speed for each of its animations: Slow, Normal
-  or Fast.
-- **Glyph:** an Advanced settings switch at the bottom of the Glyph screen. It
-  turns the speed into a fine slider from 0.1× to 2.0×, lets brightness go
-  anywhere from 1% to 100%, and lets a message play its animation up to three
-  times. With the switch off, rules keep their fine values but play the
-  nearest standard step, once.
-- **Glyph:** in advanced mode, each rule on the Glyph screen shows its speed
-  and repeats when they differ from the defaults.
-
-## [0.4.0-preview.6] - 2026-11-29
-
-### Added
-
-- **Glyph:** an Unread count animation for messages: the glyphs flash once for
-  every unread message from that chat, up to five times.
-
-## [0.4.0-preview.5] - 2026-11-28
-
-### Added
-
-- **Glyph:** a Fill animation for messages, calls and voice recording: the
-  glyphs fill up like a progress bar, then fade.
-- **Glyph:** a Recording timer animation: the glyphs fill up over the first
-  minute of a recording and then stay lit. A switch in the recording rule makes
-  it start over every minute instead.
-- **Glyph:** releasing the brightness slider briefly lights the glyphs at the
-  new level.
-
-### Changed
-
-- **Glyph:** brightness is picked on a slider with five levels, from 15% to
-  100%, and sits right after the glyph list in the rule editor. Brightness set
-  in earlier previews resets to 100%.
-- **Glyph:** each rule on the Glyph screen shows its brightness next to its
-  glyphs.
-
-## [0.4.0-preview.4] - 2026-11-27
-
-### Added
-
-- **Glyph:** a Voice animation for recording: the glyphs follow how loud you
-  speak and keep a dim glow in silence.
-- **Glyph:** recording a video message now lights the glyphs too, like a voice
-  message.
+- **Chats:** the Unlimited stickers and GIFs group is replaced by three limit
+  sliders: recent stickers (5, 10, 20, 50, 100, ∞), favorite stickers
+  (5, 10, 20, 50, 100, ∞), and saved GIFs (50, 100, 200, 400, ∞). Favorite
+  stickers and GIFs default to the account's Telegram limit. Previous
+  unlimited settings carry over as ∞. The Unlimited pinned dialogs switch moved
+  from General to Chats, and its duplicate rows were removed from Experimental
+  Features and NagramX chat settings.
 
 ### Fixed
 
@@ -106,25 +67,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   star in search results, including the search when forwarding a message.
 - **Badges:** names with a mauve badge no longer shift away from the avatar
   in search results in right-to-left languages.
-
-## [0.4.0-preview.3] - 2026-11-25
-
-### Added
-
-- **Glyph:** two more animations, Ping-pong and Sparkle, for messages, calls and
-  voice recording.
-- **Glyph:** a brightness setting in each rule, so every chat can have its own.
-
-## [0.4.0-preview.2] - 2026-11-24
-
-### Added
-
-- **Folders:** an opt-in setting in Appearance shows your chat folders as tabs
-  in the archive. Each tab lists only the archived chats that match the folder,
-  and folders that exclude archived chats are hidden there.
-- **Glyph:** pick an animation for each rule: Pulse, Blink, Heartbeat, Fade, Wave
-  or Chase for messages, Breathe, Solid, Wave or Chase for calls and voice
-  recording.
+- **Chat:** the keyboard no longer hides with an animation after you open a
+  photo or video with the keyboard up and close it again.
 
 ## [0.3.0] - 2026-11-22
 
