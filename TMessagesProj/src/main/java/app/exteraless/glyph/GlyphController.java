@@ -40,8 +40,11 @@ public final class GlyphController {
      */
     private static final long RETRIGGER_GUARD_MS = 300L;
 
-    /** How long a preview of a call or recording rule keeps breathing. */
-    private static final long PREVIEW_BREATHE_MS = 3000L;
+    /** How long a preview of a lasting animation keeps running. */
+    private static final long PREVIEW_LASTING_MS = 3000L;
+
+    /** Full scale of the record button wave; both recorders report on that scale. */
+    private static final double RECORDING_FULL_SCALE = 1800d;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
 
@@ -51,10 +54,12 @@ public final class GlyphController {
     private boolean recordingActive;
     private boolean callActive;
     private long callDialogId;
-    /** The call or recording the glyphs are breathing for, null when there is none. */
+    /** The call or recording the glyphs are lit for, null when there is none. */
     private GlyphEvent activeEvent;
     private long lastFlashAt;
     private Set<String> lastFlashZones;
+    /** Flashes Count played last time, so a burst can still raise them. */
+    private int lastFlashCount;
 
     private final Runnable startRunnable = () -> {
         GlyphEngine local = activeEngine();
@@ -115,14 +120,17 @@ public final class GlyphController {
             activeEvent = null;
             lastFlashAt = 0;
             lastFlashZones = null;
+            lastFlashCount = 0;
         });
     }
 
     /**
      * A message the client is about to notify about. Muted chats, the chat
-     * that is open right now and filtered messages never get here.
+     * that is open right now and filtered messages never get here. The
+     * {@code unread} count is the number of unread notifications from that
+     * chat, the new message included.
      */
-    public void onMessageNotified(long dialogId, int account) {
+    public void onMessageNotified(long dialogId, int account, int unread) {
         // Called on the notifications queue for every message, so bail out
         // early and decide on the controller thread.
         if (!GlyphConfig.enabled()) {
@@ -140,19 +148,28 @@ public final class GlyphController {
             if (callActive || recordingActive) {
                 return;
             }
-            Set<String> zones = resolveZones(GlyphEvent.MESSAGE, dialogId);
+            GlyphRule rule = GlyphRules.resolve(GlyphEvent.MESSAGE, dialogId).effective(GlyphConfig.advanced());
+            Set<String> zones = zonesOf(rule);
             if (zones == null) {
                 return;
             }
+            GlyphAnimation animation = rule.messageAnimationOrDefault();
             long now = SystemClock.uptimeMillis();
-            if (zones.equals(lastFlashZones) && now - lastFlashAt < RETRIGGER_GUARD_MS) {
+            // A burst arrives with counts 1, 2, 3 a few ms apart. Restarting
+            // Count while the first flash is still rising is invisible, but
+            // dropping the higher count would show 1 instead of 3.
+            // Past the cap more unread looks the same, so it must not retrigger.
+            int flashes = Math.min(unread, GlyphEffects.COUNT_MAX);
+            boolean moreUnread = animation == GlyphAnimation.COUNT && flashes > lastFlashCount;
+            if (!moreUnread && zones.equals(lastFlashZones) && now - lastFlashAt < RETRIGGER_GUARD_MS) {
                 return;
             }
             lastFlashAt = now;
             lastFlashZones = zones;
-            // A preview that is still breathing must not cut this flash short.
+            lastFlashCount = flashes;
+            // A preview that is still running must not cut this flash short.
             handler.removeCallbacks(previewStopRunnable);
-            local.play(zones, GlyphEffects.PULSE);
+            local.play(zones, rule.messageEffect(unread));
         });
     }
 
@@ -161,6 +178,8 @@ public final class GlyphController {
             return;
         }
         handler.post(() -> {
+            // A new recording must never start at the level of the last one.
+            GlyphVoiceLevel.SHARED.reset();
             // A disabled rule means the event is not tracked at all, so it
             // neither breathes nor holds back message flashes.
             if (!GlyphRules.resolve(GlyphEvent.RECORDING, 0).enabled) {
@@ -175,9 +194,23 @@ public final class GlyphController {
         // No config check: the glyphs must go dark even if the toggle was
         // flipped in the middle of a recording.
         handler.post(() -> {
+            GlyphVoiceLevel.SHARED.reset();
             recordingActive = false;
             updateActiveEvent();
         });
+    }
+
+    /**
+     * The microphone level of the recording, on the record button wave's scale.
+     * Called on the audio thread for every buffer, so it must stay cheap and
+     * must not post to the handler.
+     */
+    public void onRecordingLevel(double amplitude) {
+        if (!GlyphConfig.enabled()) {
+            return;
+        }
+        GlyphVoiceLevel.SHARED.push(
+                (float) Math.min(1d, Math.max(0d, amplitude / RECORDING_FULL_SCALE)));
     }
 
     public void onIncomingCallStarted(long dialogId, int account) {
@@ -204,12 +237,35 @@ public final class GlyphController {
     }
 
     /**
-     * Plays a rule from the settings the way {@code event} would show it. An
-     * empty set stands for every zone. The screen-off mode, the retrigger
-     * guard and the rule's own switch do not apply, but a real call or
-     * recording keeps the glyphs.
+     * Plays a rule from the settings the way {@code event} would show it. The
+     * caller passes the rule as the user sees it, already through
+     * {@link GlyphRule#effective}. An empty zone set stands for every zone. The
+     * screen-off mode, the retrigger guard and the rule's own switch do not apply,
+     * but a real call or recording keeps the glyphs.
      */
-    public void preview(Set<String> zones, GlyphEvent event) {
+    public void preview(GlyphEvent event, GlyphRule rule) {
+        handler.post(() -> {
+            if (callActive || recordingActive) {
+                return;
+            }
+            GlyphEngine local = readyEngine();
+            if (local == null) {
+                return;
+            }
+            handler.removeCallbacks(previewStopRunnable);
+            Set<String> target = rule.zones.isEmpty() ? allZones() : rule.zones;
+            local.play(target, rule.previewEffect(event));
+            if (event != GlyphEvent.MESSAGE) {
+                handler.postDelayed(previewStopRunnable, PREVIEW_LASTING_MS);
+            }
+        });
+    }
+
+    /**
+     * Lights the glyphs briefly at a brightness picked in the settings. A real
+     * call or recording keeps the glyphs, just like a preview.
+     */
+    public void flashBrightness(Set<String> zones, GlyphBrightness brightness) {
         handler.post(() -> {
             if (callActive || recordingActive) {
                 return;
@@ -220,19 +276,15 @@ public final class GlyphController {
             }
             handler.removeCallbacks(previewStopRunnable);
             Set<String> target = zones == null || zones.isEmpty() ? allZones() : zones;
-            if (event == GlyphEvent.MESSAGE) {
-                local.play(target, GlyphEffects.PULSE);
-            } else {
-                local.play(target, GlyphEffects.BREATHE);
-                handler.postDelayed(previewStopRunnable, PREVIEW_BREATHE_MS);
-            }
+            local.play(target, (brightness != null ? brightness : GlyphBrightness.DEFAULT)
+                    .apply(GlyphEffects.BRIGHTNESS_FLASH));
         });
     }
 
     /**
-     * Breathing follows the most important ongoing event: a call outranks a
-     * recording. It restarts whenever that event changes, so the zones are
-     * always the ones of the event in charge.
+     * The animation follows the most important ongoing event: a call outranks a
+     * recording. It restarts whenever that event changes, so the zones and the
+     * animation are always the ones of the event in charge.
      */
     private void updateActiveEvent() {
         GlyphEvent event = callActive ? GlyphEvent.CALL
@@ -252,8 +304,9 @@ public final class GlyphController {
         GlyphEngine local = readyEngine();
         if (local != null) {
             long dialogId = event == GlyphEvent.CALL ? callDialogId : 0;
-            Set<String> zones = resolveZones(event, dialogId);
-            local.play(zones != null ? zones : allZones(), GlyphEffects.BREATHE);
+            GlyphRule rule = GlyphRules.resolve(event, dialogId).effective(GlyphConfig.advanced());
+            Set<String> zones = zonesOf(rule);
+            local.play(zones != null ? zones : allZones(), rule.lastingEffect(event));
         }
     }
 
@@ -270,12 +323,8 @@ public final class GlyphController {
         return initialized ? engine : null;
     }
 
-    /**
-     * Zones to light for an event, or null when its rule is turned off.
-     * {@code dialogId} is 0 when the event has no chat.
-     */
-    private Set<String> resolveZones(GlyphEvent event, long dialogId) {
-        GlyphRule rule = GlyphRules.resolve(event, dialogId);
+    /** Zones to light for a rule, or null when the rule is turned off. */
+    private Set<String> zonesOf(GlyphRule rule) {
         if (!rule.enabled) {
             return null;
         }

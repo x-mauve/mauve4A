@@ -150,7 +150,20 @@ public final class GlyphRules {
                 }
             }
         }
-        return new GlyphRule(json.optBoolean("on", true), zones);
+        // A missing key means the default brightness, not a stored level.
+        GlyphBrightness brightness = json.has("brightPct")
+                ? GlyphBrightness.of(json.optInt("brightPct", 100)) : null;
+        GlyphSpeed messageSpeed = json.has("msgSpeed")
+                ? GlyphSpeed.of(json.optInt("msgSpeed", 10)) : null;
+        GlyphSpeed lastingSpeed = json.has("longSpeed")
+                ? GlyphSpeed.of(json.optInt("longSpeed", 10)) : null;
+        GlyphBrightness lastingBrightness = json.has("longBrightPct")
+                ? GlyphBrightness.of(json.optInt("longBrightPct", 100)) : null;
+        return new GlyphRule(json.optBoolean("on", true), zones,
+                GlyphAnimation.fromId(json.optString("msgAnim", "")),
+                GlyphAnimation.fromId(json.optString("longAnim", "")),
+                brightness, json.optBoolean("timerLoop", false),
+                messageSpeed, lastingSpeed, json.optInt("repeats", 1), lastingBrightness);
     }
 
     private static String serialize(Snapshot local) {
@@ -175,9 +188,35 @@ public final class GlyphRules {
     }
 
     private static JSONObject serializeRule(GlyphRule rule) throws Exception {
-        return new JSONObject()
+        JSONObject json = new JSONObject()
                 .put("on", rule.enabled)
                 .put("zones", new JSONArray(rule.zones));
+        // Unset fields are left out, so rules saved before they existed read the same.
+        if (rule.messageAnimation != null) {
+            json.put("msgAnim", rule.messageAnimation.id);
+        }
+        if (rule.lastingAnimation != null) {
+            json.put("longAnim", rule.lastingAnimation.id);
+        }
+        if (rule.brightness != null) {
+            json.put("brightPct", rule.brightness.percent);
+        }
+        if (rule.timerLoop) {
+            json.put("timerLoop", true);
+        }
+        if (rule.messageSpeed != null) {
+            json.put("msgSpeed", rule.messageSpeed.tenths);
+        }
+        if (rule.lastingSpeed != null) {
+            json.put("longSpeed", rule.lastingSpeed.tenths);
+        }
+        if (rule.repeats > 1) {
+            json.put("repeats", rule.repeats);
+        }
+        if (rule.lastingBrightness != null) {
+            json.put("longBrightPct", rule.lastingBrightness.percent);
+        }
+        return json;
     }
 
     private static String eventKey(GlyphEvent event) {

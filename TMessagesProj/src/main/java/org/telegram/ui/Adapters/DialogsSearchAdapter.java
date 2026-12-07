@@ -315,6 +315,9 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
         this.itemAnimator = itemAnimator;
         this.dialogsActivity = dialogsActivity;
         this.resourcesProvider = resourcesProvider;
+        if (dialogsActivity != null) {
+            currentAccount = dialogsActivity.getCurrentAccount();
+        }
         searchAdapterHelper = new SearchAdapterHelper(false) {
             @Override
             protected boolean filter(TLObject obj) {
@@ -360,6 +363,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
         });
         this.allowGlobalSearch = allowGlobalSearch;
         searchAdapterHelper.setAllowGlobalResults(globalResultsAllowed());
+        searchAdapterHelper.currentAccount = currentAccount;
         mContext = context;
         needMessagesSearch = messagesSearch;
         dialogsType = type;
@@ -1043,17 +1047,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                         long finalDialogId = dialogId;
                         MessagesStorage.getInstance(currentAccount).getDialogFolderId(dialogId, param -> {
                             if (param != -1) {
-                                TLRPC.Dialog newDialog = new TLRPC.TL_dialog();
-                                newDialog.id = finalDialogId;
-                                if (param != 0) {
-                                    newDialog.folder_id = param;
-                                }
-                                if (obj instanceof TLRPC.Chat) {
-                                    newDialog.flags = ChatObject.isChannel((TLRPC.Chat) obj) ? 1 : 0;
-                                }
-                                MessagesController.getInstance(currentAccount).dialogs_dict.put(finalDialogId, newDialog);
-                                MessagesController.getInstance(currentAccount).getAllDialogs().add(newDialog);
-                                MessagesController.getInstance(currentAccount).sortDialogs(null);
+                                MessagesController.getInstance(currentAccount).putStubDialog(finalDialogId, param);
                             }
                         });
                     }
@@ -1714,9 +1708,8 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                 view = messagesEmptyLayout = new EmptyLayout(mContext, resourcesProvider, () -> {
                     currentMessagesFilter = Filter.All;
                     searchResultMessages.clear();
-                    if (messagesSectionPosition >= 0 && messagesSectionPosition < getItemCount()) {
-                        notifyItemChanged(messagesSectionPosition);
-                    }
+                    forceLoadingMessages = true;
+                    notifyDataSetChanged();
                     loadMoreSearchMessages();
                 });
                 messagesEmptyLayout.setQuery(lastMessagesSearchString);

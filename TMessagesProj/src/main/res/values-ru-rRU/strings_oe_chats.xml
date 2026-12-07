@@ -43,12 +43,13 @@
     <string name="OEChatsSwipeToPip">Свайп в «картинку в картинке»</string>
     <string name="OEChatsUnmuteWithVolumeButtons">Включать звук видео кнопками громкости</string>
     <string name="OEChatsStickersAndEmoji">Стикеры и эмодзи</string>
+    <string name="OEChatsRecentStickersLimit">Недавние стикеры</string>
+    <string name="OEChatsFavedStickersLimit">Избранные стикеры</string>
+    <string name="OEChatsSavedGifsLimit">Сохранённые GIF</string>
+    <string name="OEChatsLimitsInfo">Стикеры и GIF сверх лимита Telegram хранятся только на этом устройстве.</string>
     <string name="OEChatsDoubleTap">Двойной тап</string>
     <string name="OEChatsMessages">Сообщения</string>
     <string name="OEChatsVideos">Видео</string>
-    <string name="OEChatsUnlimited">Бесконечные</string>
-    <string name="OEChatsUnlimitedStickers">Стикеры</string>
-    <string name="OEChatsUnlimitedGifs">GIF</string>
     <string name="OEChatsAdminShortcuts">Быстрые действия администратора</string>
     <string name="OEChatsDisableGreetingSticker">Отключить приветственный стикер</string>
     <string name="OEChatsHideSendAsPeer">Скрыть кнопку «Отправить как…»</string>
@@ -77,7 +78,7 @@
     <string name="OEChatsMenuSave">Сохранить</string>
     <string name="OEChatsMenuRepeat">Повторить</string>
     <string name="OEChatsMenuClear">Очистить из кэша</string>
-    <string name="OEChatsMenuHistory">История сообщения</string>
+    <string name="OEChatsMenuHistory">Сообщения пользователя</string>
     <string name="OEChatsMenuReport">Пожаловаться</string>
     <string name="OEChatsMenuDetails">Подробности</string>
     <string name="OEChatsSeamlessSwitching">Бесшовное переключение</string>
@@ -189,4 +190,14 @@
     <string name="OEChatsVoiceHeader">Голосовые сообщения</string>
     <string name="OEDoubleTapSaveToDevice">Сохранить на устройство</string>
     <string name="OESendAfterSlowMode">Отправить после слоумода</string>
+    <string name="OEChatsDontAutoplayWidgets">Не запускать виджеты сами</string>
+    <string name="OEChatsDontAutoplayWidgetsInfo">Интерактивные виджеты в сообщениях запускаются только после нажатия</string>
+    <string name="OEChatsWidgetPlaceholderTitle">Интерактивный виджет</string>
+    <string name="OEChatsWidgetPlaceholderTap">Нажмите, чтобы загрузить</string>
+    <string name="OEChatsWidgetPlaceholderLoading">Загрузка…</string>
+    <string name="OEChatsWidgetPlaceholderPreview">Предпросмотр отключён</string>
+    <string name="EnableMarkdown">Включить Markdown</string>
+    <string name="OECrossAccountForwardDone">Переслано через %1$s</string>
+    <string name="OECrossAccountForwardFailed">Не удалось переслать через %1$s: %2$s</string>
+    <string name="OECrossAccountForwardNotDelivered">сообщения не дошли до другого аккаунта</string>
 </resources>

@@ -64,6 +64,7 @@ import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.Vector;
 import org.telegram.tgnet.tl.TL_account;
+import org.telegram.tgnet.tl.TL_aicompose;
 import org.telegram.tgnet.tl.TL_bots;
 import org.telegram.tgnet.tl.TL_ephemeral;
 import org.telegram.tgnet.tl.TL_iv;
@@ -119,6 +120,7 @@ import tw.nekomimi.nekogram.helpers.EntitiesHelper;
 import tw.nekomimi.nekogram.helpers.MessageHelper;
 import xyz.nextalone.nagram.NaConfig;
 
+import app.exteraless.chats.ChatsConfig;
 import app.exteraless.chats.LinkedCustomEmoji;
 
 @SuppressWarnings("unchecked")
@@ -425,6 +427,7 @@ public class MediaDataController extends BaseController {
         drafts.clear();
         draftMessages.clear();
         draftPreferences.edit().clear().apply();
+        clearAiChatStyles(); // [AI-ALWAYS]
 
         botInfos.clear();
         botKeyboards.clear();
@@ -914,6 +917,29 @@ public class MediaDataController extends BaseController {
         }
     }
 
+    private int serverFaveLimit() {
+        return getUserConfig().isPremium() ? 10 : getMessagesController().maxFaveStickersCount;
+    }
+
+    private int serverGifLimit() {
+        return getUserConfig().isPremium() ? getMessagesController().savedGifsLimitPremium : getMessagesController().savedGifsLimitDefault;
+    }
+
+    public int getFavedStickersLimit() {
+        int limit = ChatsConfig.favedStickersLimit();
+        return limit == ChatsConfig.LIMIT_SERVER ? serverFaveLimit() : limit;
+    }
+
+    public int getSavedGifsLimit() {
+        int limit = ChatsConfig.savedGifsLimit();
+        return limit == ChatsConfig.LIMIT_SERVER ? serverGifLimit() : limit;
+    }
+
+    /** True when favorites above the server limit are kept only on this device. */
+    public boolean keepsLocalFaves() {
+        return getFavedStickersLimit() > serverFaveLimit();
+    }
+
     public ArrayList<TLRPC.Document> getRecentStickers(int type) {
         return getRecentStickers(type, false);
     }
@@ -923,10 +949,8 @@ public class MediaDataController extends BaseController {
         if (type == TYPE_PREMIUM_STICKERS) {
             return new ArrayList<>(recentStickers[type]);
         }
-        if (type == TYPE_FAVE && NekoConfig.unlimitedFavedStickers.Bool()) {
-            return new ArrayList<>(recentStickers[type]);
-        }
-        ArrayList<TLRPC.Document> result = new ArrayList<>(arrayList.subList(0, Math.min(arrayList.size(), NekoConfig.maxRecentStickerCount.Int())));
+        int limit = type == TYPE_FAVE ? getFavedStickersLimit() : ChatsConfig.recentStickersLimit();
+        ArrayList<TLRPC.Document> result = new ArrayList<>(arrayList.subList(0, Math.min(arrayList.size(), limit)));
         if (firstEmpty && !result.isEmpty() && !StickersAlert.DISABLE_STICKER_EDITOR && !NekoConfig.minimizedStickerCreator.Bool()) {
             result.add(0, new TLRPC.TL_documentEmpty());
         }
@@ -1015,7 +1039,7 @@ public class MediaDataController extends BaseController {
     }
 
     public TLRPC.InputStickerSet getFaveStickerSet(long documentId) {
-        if (!NekoConfig.unlimitedFavedStickers.Bool()) {
+        if (!keepsLocalFaves()) {
             return null;
         }
         try {
@@ -1074,7 +1098,7 @@ public class MediaDataController extends BaseController {
             if (remove) {
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.showBulletin, Bulletin.TYPE_STICKER, document, StickerSetBulletinLayout.TYPE_REMOVED_FROM_FAVORITES);
             } else {
-                boolean replace = !NekoConfig.unlimitedFavedStickers.Bool() && recentStickers[type].size() > (getUserConfig().isPremium() ? 10 : getMessagesController().maxFaveStickersCount);
+                boolean replace = recentStickers[type].size() > getFavedStickersLimit();
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.showBulletin, Bulletin.TYPE_STICKER, document, replace ? StickerSetBulletinLayout.TYPE_REPLACED_TO_FAVORITES : StickerSetBulletinLayout.TYPE_ADDED_TO_FAVORITES);
             }
             TLRPC.TL_messages_faveSticker req = new TLRPC.TL_messages_faveSticker();
@@ -1093,7 +1117,7 @@ public class MediaDataController extends BaseController {
                     AndroidUtilities.runOnUIThread(() -> getMediaDataController().loadRecents(MediaDataController.TYPE_FAVE, false, false, true));
                 }
             });
-            maxCount = NekoConfig.unlimitedFavedStickers.Bool() ? Integer.MAX_VALUE : getUserConfig().isPremium() ? 10 : getMessagesController().maxFaveStickersCount;
+            maxCount = getFavedStickersLimit();
         } else {
             if (type == TYPE_IMAGE && remove) {
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.showBulletin, Bulletin.TYPE_STICKER, document, StickerSetBulletinLayout.TYPE_REMOVED_FROM_RECENT);
@@ -1112,7 +1136,7 @@ public class MediaDataController extends BaseController {
                     }
                 });
             }
-            maxCount = NekoConfig.maxRecentStickerCount.Int()/*getMessagesController().maxRecentStickersCount*/;
+            maxCount = ChatsConfig.recentStickersLimit();
         }
         if (recentStickers[type].size() > maxCount || remove) {
             TLRPC.Document old = remove ? document : recentStickers[type].remove(recentStickers[type].size() - 1);
@@ -1207,8 +1231,7 @@ public class MediaDataController extends BaseController {
         if (!found) {
             recentGifs.add(0, document);
         }
-        if (!NaConfig.INSTANCE.getUnlimitedSavedGifs().Bool()
-                && ((recentGifs.size() > getMessagesController().savedGifsLimitDefault && !UserConfig.getInstance(currentAccount).isPremium()) || recentGifs.size() > getMessagesController().savedGifsLimitPremium)) {
+        if (recentGifs.size() > getSavedGifsLimit()) {
             TLRPC.Document old = recentGifs.remove(recentGifs.size() - 1);
             getMessagesStorage().getStorageQueue().postRunnable(() -> {
                 try {
@@ -2205,22 +2228,22 @@ public class MediaDataController extends BaseController {
                     SQLiteDatabase database = getMessagesStorage().getDatabase();
                     int maxCount;
                     if (gif) {
-                        maxCount = NaConfig.INSTANCE.getUnlimitedSavedGifs().Bool() ? Integer.MAX_VALUE : getMessagesController().maxRecentGifsCount;
+                        maxCount = getSavedGifsLimit();
                     } else {
                         if (type == TYPE_GREETINGS || type == TYPE_PREMIUM_STICKERS) {
                             maxCount = 200;
                         } else if (type == TYPE_FAVE) {
-                            maxCount = NekoConfig.unlimitedFavedStickers.Bool() ? Integer.MAX_VALUE : getUserConfig().isPremium() ? 10 : getMessagesController().maxFaveStickersCount;
+                            maxCount = getFavedStickersLimit();
                         } else {
-                            maxCount = NekoConfig.maxRecentStickerCount.Int()/*getMessagesController().maxRecentStickersCount*/;
+                            maxCount = ChatsConfig.recentStickersLimit();
                         }
                     }
-                    // For unlimited faved stickers, merge with existing database entries
+                    // Keep local-only entries when the chosen limit is above what the server stores.
                     ArrayList<TLRPC.Document> finalDocuments = documents;
                     final boolean keepLocalExtras = replace
-                            && (gif ? NaConfig.INSTANCE.getUnlimitedSavedGifs().Bool()
-                            : type == TYPE_FAVE && NekoConfig.unlimitedFavedStickers.Bool()
-                            || type == TYPE_IMAGE && NekoConfig.maxRecentStickerCount.Int() > getMessagesController().maxRecentStickersCount);
+                            && (gif ? getSavedGifsLimit() > serverGifLimit()
+                            : type == TYPE_FAVE && keepsLocalFaves()
+                            || type == TYPE_IMAGE && ChatsConfig.recentStickersLimit() > getMessagesController().maxRecentStickersCount);
                     if (keepLocalExtras) {
                         HashSet<Long> serverIds = new HashSet<>();
                         for (TLRPC.Document doc : documents) {
@@ -2964,6 +2987,7 @@ public class MediaDataController extends BaseController {
         TLRPC.TL_messages_getStickerSet req = new TLRPC.TL_messages_getStickerSet();
         req.stickerset = new TLRPC.TL_inputStickerSetEmojiDefaultTopicIcons();
         getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
+            loadingDefaultTopicIcons = false;
             if (response instanceof TLRPC.TL_messages_stickerSet) {
                 TLRPC.TL_messages_stickerSet stickerSet = (TLRPC.TL_messages_stickerSet) response;
                 getUserConfig().defaultTopicIcons = stickerSet.set.short_name;
@@ -4239,7 +4263,7 @@ public class MediaDataController extends BaseController {
                 int N = Math.min(res.messages.size(), req.limit - 1);
                 for (int a = 0; a < N; a++) {
                     TLRPC.Message message = res.messages.get(a);
-                    MessageObject messageObject = new MessageObject(currentAccount, message, null, null, null, null, null, true, true, 0, false, false, isSaved);
+                    MessageObject messageObject = new MessageObject(currentAccount, message, null, null, null, null, null, false, true, 0, false, false, isSaved);
                     if (messageObject.hasValidGroupId()) {
                         messageObject.isPrimaryGroupMessage = true;
                     }
@@ -5345,29 +5369,6 @@ public class MediaDataController extends BaseController {
                         try {
                             File path = getFileLoader().getPathToAttach(photo, true);
                             bitmap = BitmapFactory.decodeFile(path.toString());
-                            if (bitmap != null) {
-                                int size = AndroidUtilities.dp(48);
-                                Bitmap result = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
-                                Canvas canvas = new Canvas(result);
-                                if (roundPaint == null) {
-                                    roundPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-                                    bitmapRect = new RectF();
-                                    erasePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                                    erasePaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.CLEAR));
-                                    roundPath = new Path();
-                                    roundPath.addCircle(size / 2, size / 2, size / 2 - AndroidUtilities.dp(2), Path.Direction.CW);
-                                    roundPath.toggleInverseFillType();
-                                }
-                                bitmapRect.set(AndroidUtilities.dp(2), AndroidUtilities.dp(2), AndroidUtilities.dp(46), AndroidUtilities.dp(46));
-                                canvas.drawBitmap(bitmap, null, bitmapRect, roundPaint);
-                                canvas.drawPath(roundPath, erasePaint);
-                                try {
-                                    canvas.setBitmap(null);
-                                } catch (Exception ignore) {
-
-                                }
-                                bitmap = result;
-                            }
                         } catch (Throwable e) {
                             FileLog.e(e);
                         }
@@ -5385,11 +5386,7 @@ public class MediaDataController extends BaseController {
                     if (SharedConfig.directShare) {
                         builder.setCategories(category);
                     }
-                    if (bitmap != null) {
-                        builder.setIcon(IconCompat.createWithBitmap(bitmap));
-                    } else {
-                        builder.setIcon(IconCompat.createWithResource(ApplicationLoader.applicationContext, R.drawable.shortcut_user));
-                    }
+                    builder.setIcon(app.exteraless.chats.ShortcutIcons.createAvatarIcon(bitmap, user, chat));
 
                     if (recreateShortcuts) {
                         ShortcutManagerCompat.pushDynamicShortcut(ApplicationLoader.applicationContext, builder.build());
@@ -5786,7 +5783,7 @@ public class MediaDataController extends BaseController {
             try {
                 int lastTime = 0;
                 int lastMid = 0;
-                SQLiteCursor cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT MAX(mid), MAX(date) FROM messages_v2 WHERE uid = %d AND out = 1", dialogId));
+                SQLiteCursor cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT mid, date FROM messages_v2 INDEXED BY uid_mid_read_out_idx_messages_v2 WHERE uid = %d AND out = 1 ORDER BY mid DESC LIMIT 1", dialogId));
                 if (cursor.next()) {
                     lastMid = cursor.intValue(0);
                     lastTime = cursor.intValue(1);
@@ -5981,47 +5978,6 @@ public class MediaDataController extends BaseController {
                         File path = getFileLoader().getPathToAttach(photo, true);
                         bitmap = BitmapFactory.decodeFile(path.toString());
                     }
-                    if (overrideAvatar || bitmap != null) {
-                        int size = AndroidUtilities.dp(58);
-                        Bitmap result = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
-                        result.eraseColor(Color.TRANSPARENT);
-                        Canvas canvas = new Canvas(result);
-                        if (overrideAvatar) {
-                            AvatarDrawable avatarDrawable = new AvatarDrawable(user);
-                            if (UserObject.isReplyUser(user)) {
-                                avatarDrawable.setAvatarType(AvatarDrawable.AVATAR_TYPE_REPLIES);
-                            } else {
-                                avatarDrawable.setAvatarType(AvatarDrawable.AVATAR_TYPE_SAVED);
-                            }
-                            avatarDrawable.setBounds(0, 0, size, size);
-                            avatarDrawable.draw(canvas);
-                        } else {
-                            BitmapShader shader = new BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
-                            if (roundPaint == null) {
-                                roundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                                bitmapRect = new RectF();
-                            }
-                            float scale = size / (float) bitmap.getWidth();
-                            canvas.save();
-                            canvas.scale(scale, scale);
-                            roundPaint.setShader(shader);
-                            bitmapRect.set(0, 0, bitmap.getWidth(), bitmap.getHeight());
-                            canvas.drawRoundRect(bitmapRect, bitmap.getWidth(), bitmap.getHeight(), roundPaint);
-                            canvas.restore();
-                        }
-                        Drawable drawable = ApplicationLoader.applicationContext.getResources().getDrawable(R.drawable.book_logo);
-                        int w = AndroidUtilities.dp(15);
-                        int left = size - w - AndroidUtilities.dp(2);
-                        int top = size - w - AndroidUtilities.dp(2);
-                        drawable.setBounds(left, top, left + w, top + w);
-                        drawable.draw(canvas);
-                        try {
-                            canvas.setBitmap(null);
-                        } catch (Exception e) {
-                            //don't promt, this will crash on 2.x
-                        }
-                        bitmap = result;
-                    }
                 } catch (Throwable e) {
                     FileLog.e(e);
                 }
@@ -6033,23 +5989,7 @@ public class MediaDataController extends BaseController {
                         .setShortLabel(name)
                         .setIntent(shortcutIntent);
 
-                if (bitmap != null) {
-                    pinShortcutInfo.setIcon(IconCompat.createWithBitmap(bitmap));
-                } else {
-                    if (user != null) {
-                        if (user.bot) {
-                            pinShortcutInfo.setIcon(IconCompat.createWithResource(ApplicationLoader.applicationContext, R.drawable.book_bot));
-                        } else {
-                            pinShortcutInfo.setIcon(IconCompat.createWithResource(ApplicationLoader.applicationContext, R.drawable.book_user));
-                        }
-                    } else {
-                        if (ChatObject.isChannel(chat) && !chat.megagroup) {
-                            pinShortcutInfo.setIcon(IconCompat.createWithResource(ApplicationLoader.applicationContext, R.drawable.book_channel));
-                        } else {
-                            pinShortcutInfo.setIcon(IconCompat.createWithResource(ApplicationLoader.applicationContext, R.drawable.book_group));
-                        }
-                    }
-                }
+                pinShortcutInfo.setIcon(app.exteraless.chats.ShortcutIcons.createAvatarIcon(bitmap, user, chat));
 
                 PendingIntent callbackIntent = null;
                 if (callback != null) {
@@ -7072,6 +7012,7 @@ public class MediaDataController extends BaseController {
                 if (arrayList != null) {
                     for (int b = 0; b < arrayList.size(); b++) {
                         MessageObject m = arrayList.get(b);
+                        if (m.replyMessageObject != null && m.replyMessageObject.isSpoilersRevealed) messageObject.isSpoilersRevealed = true;
                         m.replyMessageObject = messageObject;
                         m.applyTimestampsHighlightForReplyMsg();
                         if (m.messageOwner.action instanceof TLRPC.TL_messageActionPinMessage) {
@@ -7597,6 +7538,9 @@ public class MediaDataController extends BaseController {
         if (message == null || message[0] == null) {
             return null;
         }
+        if (NaConfig.INSTANCE.getDisableMarkdown().Bool()) {
+            parseMarkdown = false;
+        }
         ArrayList<TLRPC.MessageEntity> entities = null;
         int index;
         int start = -1;
@@ -7690,7 +7634,7 @@ public class MediaDataController extends BaseController {
             entities.add(entity);
         }
 
-        if (NaConfig.INSTANCE.getMarkdownParser().Int() == NekoConfig.MARKDOWN_PARSER_NEKO)  {
+        if (parseMarkdown && NaConfig.INSTANCE.getMarkdownParser().Int() == NekoConfig.MARKDOWN_PARSER_NEKO)  {
             EntitiesHelper.parseMarkdown(message, allowStrike);
         }
 
@@ -7885,7 +7829,7 @@ public class MediaDataController extends BaseController {
         CharSequence cs = message[0];
         if (entities == null) entities = new ArrayList<>();
         addTonAddressEntities(cs, entities);
-        if (NaConfig.INSTANCE.getMarkdownParser().Int() == NekoConfig.MARKDOWN_PARSER_NEKO) return entities;
+        if (parseMarkdown && NaConfig.INSTANCE.getMarkdownParser().Int() == NekoConfig.MARKDOWN_PARSER_NEKO) return entities;
         if (parseMarkdown) {
             cs = parsePattern(cs, BOLD_PATTERN, entities, obj -> new TLRPC.TL_messageEntityBold());
             cs = parsePattern(cs, ITALIC_PATTERN, entities, obj -> new TLRPC.TL_messageEntityItalic());
@@ -8099,6 +8043,111 @@ public class MediaDataController extends BaseController {
     }
 
     //---------------- MESSAGES END ----------------
+
+    // ---------------------------------------------------------------- [AI-ALWAYS] per-chat AI compose style (layer 234)
+    // Server side, private to the user: set with aicompose.setChatStyle, delivered with drafts (draftMessage.ai_style /
+    // draftMessageEmpty.ai_style in dialog.draft, messages.getAllDrafts, updateDraftMessage). Kept apart from the drafts
+    // map on purpose: a draftMessageEmpty carrying only a style is not a draft for the dialog list.
+
+    private final LongSparseArray<TL_aicompose.inputAiComposeStyle> aiChatStyles = new LongSparseArray<>();
+    private SharedPreferences aiChatStylesPrefs;
+
+    private SharedPreferences aiChatStylesPrefs() {
+        if (aiChatStylesPrefs == null) {
+            aiChatStylesPrefs = ApplicationLoader.applicationContext.getSharedPreferences("ai_chat_styles" + currentAccount, Activity.MODE_PRIVATE);
+            for (Map.Entry<String, ?> entry : aiChatStylesPrefs.getAll().entrySet()) {
+                try {
+                    final SerializedData data = new SerializedData(Utilities.hexToBytes((String) entry.getValue()));
+                    final TL_aicompose.inputAiComposeStyle style = TL_aicompose.inputAiComposeStyle.TLdeserialize(data, data.readInt32(true), true);
+                    data.cleanup();
+                    if (style != null) {
+                        aiChatStyles.put(Utilities.parseLong(entry.getKey()), style);
+                    }
+                } catch (Exception e) {
+                    FileLog.e(e);
+                }
+            }
+        }
+        return aiChatStylesPrefs;
+    }
+
+    public TL_aicompose.inputAiComposeStyle getAiChatStyle(long dialogId) {
+        aiChatStylesPrefs();
+        return aiChatStyles.get(dialogId);
+    }
+
+    private static boolean isEmptyAiChatStyle(TL_aicompose.inputAiComposeStyle style) {
+        return style == null || style.tone == null && TextUtils.isEmpty(style.to_lang) && !style.emojify;
+    }
+
+    private static boolean aiChatStylesEqual(TL_aicompose.inputAiComposeStyle a, TL_aicompose.inputAiComposeStyle b) {
+        if (isEmptyAiChatStyle(a) || isEmptyAiChatStyle(b)) return isEmptyAiChatStyle(a) == isEmptyAiChatStyle(b);
+        return a.emojify == b.emojify && TextUtils.equals(a.to_lang, b.to_lang) && TL_aicompose.InputAiComposeTone.equals(a.tone, b.tone);
+    }
+
+    /** Local state only (no request); posts aiChatStyleUpdated when it changed. */
+    private void putAiChatStyle(long dialogId, TL_aicompose.inputAiComposeStyle style) {
+        aiChatStylesPrefs();
+        if (isEmptyAiChatStyle(style)) style = null;
+        if (aiChatStylesEqual(aiChatStyles.get(dialogId), style)) return;
+        final SharedPreferences.Editor editor = aiChatStylesPrefs().edit();
+        if (style == null) {
+            aiChatStyles.remove(dialogId);
+            editor.remove("" + dialogId);
+        } else {
+            aiChatStyles.put(dialogId, style);
+            try {
+                final SerializedData data = new SerializedData(style.getObjectSize());
+                style.serializeToStream(data);
+                editor.putString("" + dialogId, Utilities.bytesToHex(data.toByteArray()));
+                data.cleanup();
+            } catch (Exception e) {
+                FileLog.e(e);
+            }
+        }
+        editor.apply();
+        getNotificationCenter().postNotificationName(NotificationCenter.aiChatStyleUpdated, dialogId);
+    }
+
+    /** Saves the style on the server (null / empty = reset); local state changes at once and reverts on an error. */
+    public void setAiChatStyle(long dialogId, TL_aicompose.inputAiComposeStyle style) {
+        if (DialogObject.isEncryptedDialog(dialogId)) return;
+        final TLRPC.InputPeer peer = getMessagesController().getInputPeer(dialogId);
+        if (peer == null) return;
+        final TL_aicompose.inputAiComposeStyle previous = getAiChatStyle(dialogId);
+        if (isEmptyAiChatStyle(style)) style = null;
+        if (aiChatStylesEqual(previous, style)) return;
+        putAiChatStyle(dialogId, style);
+        final TL_aicompose.setChatStyle req = new TL_aicompose.setChatStyle();
+        req.peer = peer;
+        req.style = style;
+        final TL_aicompose.inputAiComposeStyle sent = style;
+        getConnectionsManager().sendRequestTyped(req, AndroidUtilities::runOnUIThread, (res, err) -> {
+            if (err != null) {
+                FileLog.e("aicompose.setChatStyle failed: " + err.text);
+                if (aiChatStylesEqual(getAiChatStyle(dialogId), sent)) {
+                    putAiChatStyle(dialogId, previous); // nothing newer arrived meanwhile: back to what the server has
+                }
+            }
+        });
+    }
+
+    /**
+     * A draft from the server for (dialogId, threadId). Its ai_style is the chat's style; a draft of the main thread
+     * (threadId 0, incl. null = no draft) without one means the chat has no style.
+     */
+    public void processServerAiChatStyle(long dialogId, long threadId, TLRPC.DraftMessage draft) {
+        if (draft != null && draft.ai_style != null) {
+            putAiChatStyle(dialogId, draft.ai_style);
+        } else if (threadId == 0) {
+            putAiChatStyle(dialogId, null);
+        }
+    }
+
+    private void clearAiChatStyles() {
+        aiChatStyles.clear();
+        aiChatStylesPrefs().edit().clear().apply();
+    }
 
     private LongSparseArray<Integer> draftsFolderIds = new LongSparseArray<>();
     private LongSparseArray<LongSparseArray<TLRPC.DraftMessage>> drafts = new LongSparseArray<>();
@@ -8838,9 +8887,12 @@ public class MediaDataController extends BaseController {
         }
         getMessagesStorage().getStorageQueue().postRunnable(() -> {
             try {
-                TL_bots.BotInfo botInfo = loadBotInfoInternal(uid, dialogId);
-                if (botInfo != null) {
+                TL_bots.BotInfo storedBotInfo = loadBotInfoInternal(uid, dialogId);
+                if (storedBotInfo != null) {
                     AndroidUtilities.runOnUIThread(() -> {
+                        // the network answer may have arrived while the database was being read
+                        final TL_bots.BotInfo loadedBotInfo = botInfos.get(uid + "_" + dialogId);
+                        final TL_bots.BotInfo botInfo = loadedBotInfo != null ? loadedBotInfo : storedBotInfo;
                         if (whenReceived != null) {
                             whenReceived.run(botInfo);
                         }
@@ -9626,13 +9678,15 @@ public class MediaDataController extends BaseController {
                             set = MediaDataController.getInstance(currentAccount).getStickerSetByEmojiOrName(topicIconsName);
                         }
                     }
-                    if (set != null) {
+                    if (set != null && !emojiPacks[0].contains(set)) {
+                        emojiPacks[0] = new ArrayList<>(emojiPacks[0]);
                         emojiPacks[0].add(set);
                     }
                 }
             }
             for (int i = 0; i < len; ++i) {
-                String emoji = result.get(i).emoji;
+                // installed packs keep emoticons without U+FE0F, so match ignoring variation selectors
+                String emoji = result.get(i).emoji == null ? null : result.get(i).emoji.replace("\uFE0F", "");
                 if (TextUtils.isEmpty(emoji)) {
                     continue;
                 }
@@ -9645,7 +9699,7 @@ public class MediaDataController extends BaseController {
                                 TLRPC.Document document = AnimatedEmojiDrawable.findDocument(currentAccount, documentId);
                                 String emoticon = MessageObject.findAnimatedEmojiEmoticon(document, null);
                                 if (document != null &&
-                                    emoticon != null && emoticon.contains(emoji) &&
+                                    emoticon != null && emoticon.replace("\uFE0F", "").contains(emoji) &&
                                     (isPremium || MessageObject.isFreeEmoji(document)) &&
                                     !foundEmojis.contains(document.id)
                                 ) {
@@ -9666,7 +9720,7 @@ public class MediaDataController extends BaseController {
                         if (set != null && set.packs != null) {
                             for (int k = 0; k < set.packs.size(); ++k) {
                                 TLRPC.TL_stickerPack pack = set.packs.get(k);
-                                if (pack != null && pack.emoticon != null && pack.emoticon.contains(emoji)) {
+                                if (pack != null && pack.emoticon != null && pack.emoticon.replace("\uFE0F", "").contains(emoji)) {
                                     for (int d = 0; d < pack.documents.size(); ++d) {
                                         long documentId = pack.documents.get(d);
                                         TLRPC.Document document = null;
@@ -9702,7 +9756,7 @@ public class MediaDataController extends BaseController {
                                         }
                                     }
 
-                                    if (attribute != null && !TextUtils.isEmpty(attribute.alt) && attribute.alt.contains(emoji) && (isPremium || attribute.free || set.set != null && set.set.short_name != null && set.set.short_name.equals(topicIconsName))) {
+                                    if (attribute != null && !TextUtils.isEmpty(attribute.alt) && attribute.alt.replace("\uFE0F", "").contains(emoji) && (isPremium || attribute.free || set.set != null && set.set.short_name != null && set.set.short_name.equals(topicIconsName))) {
                                         if (!foundEmojis.contains(document.id)) {
                                             foundEmojis.add(document.id);
                                             animatedEmoji.add(document);
@@ -9741,7 +9795,7 @@ public class MediaDataController extends BaseController {
                                     }
                                 }
 
-                                if (attribute != null && !TextUtils.isEmpty(attribute.alt) && attribute.alt.contains(emoji) && (isPremium || attribute.free || set.set != null && set.set.short_name != null && set.set.short_name.equals(topicIconsName))) {
+                                if (attribute != null && !TextUtils.isEmpty(attribute.alt) && attribute.alt.replace("\uFE0F", "").contains(emoji) && (isPremium || attribute.free || set.set != null && set.set.short_name != null && set.set.short_name.equals(topicIconsName))) {
                                     if (!foundEmojis.contains(document.id)) {
                                         foundEmojis.add(document.id);
                                         animatedEmoji.add(document);

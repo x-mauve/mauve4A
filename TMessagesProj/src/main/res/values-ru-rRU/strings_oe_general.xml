@@ -213,4 +213,9 @@
     <string name="OEExperimentalAllow">Разрешить</string>
     <string name="OEExperimentalBulletinText">В mauve Preferences появилась новая секция «Экспериментальные возможности».</string>
     <string name="OEExperimentalBulletinOpen">Открыть</string>
+    <string name="OEUnknownSettingsOption">В настройках mauve нет такой опции.</string>
+    <string name="OEQrNotFoundInImage">QR-код на изображении не найден</string>
+    <string name="OEClearIncompleteDownloads">Очистить недокачанные файлы</string>
+    <string name="OEClearIncompleteDownloadsTitle">Очистить недокачанные файлы?</string>
+    <string name="OEClearIncompleteDownloadsMessage">Активные и приостановленные загрузки будут отменены, а недокачанные файлы удалены.</string>
 </resources>

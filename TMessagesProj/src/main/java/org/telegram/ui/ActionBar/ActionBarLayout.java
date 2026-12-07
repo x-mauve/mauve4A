@@ -330,8 +330,12 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             int width = MeasureSpec.getSize(widthMeasureSpec);
             int height = MeasureSpec.getSize(heightMeasureSpec);
             boolean isPortrait = height > width;
-            if (wasPortrait != isPortrait && isInPreviewMode()) {
-                finishPreviewFragment();
+            if (wasPortrait != isPortrait && isInPreviewMode() && !previewFinishPosted) {
+                previewFinishPosted = true;
+                AndroidUtilities.runOnUIThread(() -> {
+                    previewFinishPosted = false;
+                    finishPreviewFragment();
+                });
             }
             wasPortrait = isPortrait;
 
@@ -586,6 +590,8 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
     private boolean inPreviewMode;
     private boolean previewOpenAnimationInProgress;
     private ColorDrawable previewBackgroundDrawable;
+
+    private boolean previewFinishPosted;
 
     public LayoutContainer containerView;
     public LayoutContainer containerViewBack;
@@ -1554,6 +1560,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
     }
 
     private void prepareForMoving() {
+        endPreviewExpandAnimation();
         maybeStartTracking = false;
         startedTracking = true;
         layoutToIgnore = containerViewBack;
@@ -2030,7 +2037,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                 currentSpringAnimation.setStartVelocity((velX / containerView.getMeasuredWidth()) * SPRING_MULTIPLIER);
             }
             currentSpringAnimation.addUpdateListener((animation, value, velocity) -> {
-                var progress = value / SPRING_MULTIPLIER;
+                var progress = MathUtils.clamp(value / SPRING_MULTIPLIER, 0f, 1f);
                 containerView.setTranslationX(progress * containerView.getMeasuredWidth());
                 containerViewBack.setTranslationX(-(containerView.getMeasuredWidth() - progress * containerView.getMeasuredWidth()) * 0.35f);
                 setInnerTranslationX(progress * containerView.getMeasuredWidth());
@@ -2586,6 +2593,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         if (bottomSheetTabs != null && !bottomSheetTabs.doNotDismiss) {
             LaunchActivity.dismissAllWeb();
         }
+        endPreviewExpandAnimation();
         if (inPreviewMode && transitionAnimationPreviewMode) {
             if (delayedOpenAnimationRunnable != null) {
                 AndroidUtilities.cancelRunOnUIThread(delayedOpenAnimationRunnable);
@@ -3090,6 +3098,12 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         layoutParams.height = LayoutHelper.MATCH_PARENT;
         fragment.fragmentView.setLayoutParams(layoutParams);
 
+        containerView.setShouldHandleBottomInsets(fragment.getEdgeToEdgeSupportMode());
+        containerView.setDrawNavigationBar(fragment.drawEdgeNavigationBar());
+        try {
+            AndroidUtilities.setLightStatusBar(parentActivity, fragment.isLightStatusBar());
+        } catch (Exception ignore) {}
+
         if (USE_SPRING_ANIMATION) {
             var view = fragment.fragmentView;
             rect.set(view.getLeft(), view.getTop(), view.getRight(), view.getBottom());
@@ -3101,7 +3115,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             }
 
             FloatValueHolder valueHolder = new FloatValueHolder(0);
-            currentSpringAnimation = new SpringAnimation(valueHolder)
+            currentSpringAnimation = previewExpandAnimation = new SpringAnimation(valueHolder)
                     .setSpring(new SpringForce(SPRING_MULTIPLIER)
                             .setStiffness(SPRING_STIFFNESS_PREVIEW_EXPAND)
                             .setDampingRatio(0.6f));
@@ -3118,6 +3132,14 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                 }
             });
             currentSpringAnimation.addEndListener((animation, canceled, value, velocity) -> {
+                if (previewExpandAnimation == animation) {
+                    previewExpandAnimation = null;
+                }
+                if (currentSpringAnimation == animation) {
+                    currentSpringAnimation = null;
+                }
+                view.setScaleX(1f);
+                view.setScaleY(1f);
                 presentFragmentInternalRemoveOld(false, prevFragment);
                 previewOpenAnimationInProgress = false;
                 fragment.onPreviewOpenAnimationEnd();
@@ -3150,14 +3172,20 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             if (!NekoConfig.disableVibration.Bool()) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
         } catch (Exception ignore) {}
 
-        containerView.setShouldHandleBottomInsets(fragment.getEdgeToEdgeSupportMode());
-        containerView.setDrawNavigationBar(fragment.drawEdgeNavigationBar());
         fragment.setInPreviewMode(false);
         fragment.setInMenuMode(false);
+    }
 
-        try {
-            AndroidUtilities.setLightStatusBar(parentActivity, Theme.getColor(Theme.key_actionBarDefault) == Color.WHITE || (fragment.hasForceLightStatusBar() && !Theme.getCurrentTheme().isDark()));
-        } catch (Exception ignore) {}
+    private SpringAnimation previewExpandAnimation;
+
+    private void endPreviewExpandAnimation() {
+        final SpringAnimation animation = previewExpandAnimation;
+        if (animation != null) {
+            previewExpandAnimation = null;
+            if (animation.isRunning()) {
+                animation.cancel();
+            }
+        }
     }
 
     @Override
@@ -3188,6 +3216,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         if (delegate != null && !delegate.needCloseLastFragment(this) || checkTransitionAnimation() || animationInProgress || startedTracking || fragmentsStack.isEmpty()) {
             return;
         }
+        endPreviewExpandAnimation();
         if (transitionAnimationPreviewMode && transitionAnimationInProgress) {
             final boolean alreadyClosing = onCloseAnimationEndRunnable != null;
             onAnimationEndCheck(true);
@@ -3207,7 +3236,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         }
 
         if (previousFragment != null) {
-            AndroidUtilities.setLightStatusBar(parentActivity, ColorUtils.calculateLuminance(Theme.getColor(Theme.key_actionBarDefault)) > 0.7f || (previousFragment.hasForceLightStatusBar() && !Theme.getCurrentTheme().isDark()));
+            AndroidUtilities.setLightStatusBar(parentActivity, previousFragment.isLightStatusBar());
             LayoutContainer temp = containerView;
             containerView = containerViewBack;
             containerViewBack = temp;

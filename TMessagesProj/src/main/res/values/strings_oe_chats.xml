@@ -45,12 +45,13 @@
     <string name="OEChatsUnmuteWithVolumeButtons">Unmute Videos with Volume Buttons</string>
     <string name="OEChatsUnmuteWithVolumeButtonsInfo">The volume buttons will unmute a muted video instead of changing the volume.</string>
     <string name="OEChatsStickersAndEmoji">Stickers and Emoji</string>
+    <string name="OEChatsRecentStickersLimit">Recent stickers</string>
+    <string name="OEChatsFavedStickersLimit">Favorite stickers</string>
+    <string name="OEChatsSavedGifsLimit">Saved GIFs</string>
+    <string name="OEChatsLimitsInfo">Stickers and GIFs above the Telegram limit are kept only on this device.</string>
     <string name="OEChatsDoubleTap">Double Tap</string>
     <string name="OEChatsMessages">Messages</string>
     <string name="OEChatsVideos">Video</string>
-    <string name="OEChatsUnlimited">Unlimited</string>
-    <string name="OEChatsUnlimitedStickers">Stickers</string>
-    <string name="OEChatsUnlimitedGifs">GIFs</string>
     <string name="OEChatsAdminShortcuts">Quick Admin Shortcuts</string>
     <string name="OEChatsDisableGreetingSticker">Disable Greeting Sticker</string>
     <string name="OEChatsHideSendAsPeer">Hide \"Send as…\" Button</string>
@@ -192,4 +193,14 @@
     <string name="OEChatsVoiceHeader">Voice Messages</string>
     <string name="OEDoubleTapSaveToDevice">Save to device</string>
     <string name="OESendAfterSlowMode">Send when slow mode ends</string>
+    <string name="OEChatsDontAutoplayWidgets">Don\'t autoplay widgets</string>
+    <string name="OEChatsDontAutoplayWidgetsInfo">Interactive widgets in messages only start after you tap them</string>
+    <string name="OEChatsWidgetPlaceholderTitle">Interactive widget</string>
+    <string name="OEChatsWidgetPlaceholderTap">Tap to load</string>
+    <string name="OEChatsWidgetPlaceholderLoading">Loading…</string>
+    <string name="OEChatsWidgetPlaceholderPreview">Preview disabled</string>
+    <string name="EnableMarkdown">Enable Markdown</string>
+    <string name="OECrossAccountForwardDone">Forwarded via %1$s</string>
+    <string name="OECrossAccountForwardFailed">Couldn\'t forward via %1$s: %2$s</string>
+    <string name="OECrossAccountForwardNotDelivered">messages didn\'t reach the other account</string>
 </resources>

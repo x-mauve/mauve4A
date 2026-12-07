@@ -35,6 +35,10 @@ object GlyphConfig {
     @JvmField
     val screenOffOnly = addConfig("OEGlyphScreenOff", ConfigItem.configTypeBool, false)
 
+    /** Shows the fine speed, brightness and repeat settings in the rule editor. */
+    @JvmField
+    val advanced = addConfig("OEGlyphAdvanced", ConfigItem.configTypeBool, false)
+
     /** The rule set as JSON, parsed and written by [GlyphRules]. */
     @JvmField
     val rules = addConfig("OEGlyphRules", ConfigItem.configTypeString, "")
@@ -44,6 +48,9 @@ object GlyphConfig {
 
     @JvmStatic
     fun screenOffOnly(): Boolean = screenOffOnly.Bool()
+
+    @JvmStatic
+    fun advanced(): Boolean = advanced.Bool()
 
     private fun addConfig(key: String, type: Int, defaultValue: Any?): ConfigItem {
         val item = ConfigItem(key, type, defaultValue)

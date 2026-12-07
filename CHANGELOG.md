@@ -7,6 +7,69 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-07
+
+### Added
+
+- **Folders:** an opt-in setting in Appearance shows your chat folders as tabs
+  in the archive. Each tab lists only the archived chats that match the folder,
+  and folders that exclude archived chats are hidden there.
+- **Glyph:** pick an animation for each rule. Messages can use Pulse, Blink,
+  Heartbeat, Fade, Wave, Chase, Ping-pong, Sparkle, Fill or Unread count; calls
+  and voice recording can use Breathe, Solid, Wave, Chase, Ping-pong, Sparkle
+  or Fill. Each animation list is one row that opens a picker, and the glyphs
+  play the picked animation once.
+- **Glyph:** a Voice animation for recording: the glyphs follow how loud you
+  speak and keep a dim glow in silence.
+- **Glyph:** a Recording timer animation: the glyphs fill up over the first
+  minute of a recording and then stay lit. A switch in the recording rule makes
+  it start over every minute instead.
+- **Glyph:** an Unread count animation for messages: the glyphs flash once for
+  every unread message from that chat, up to five times.
+- **Glyph:** recording a video message now lights the glyphs too, like a voice
+  message.
+- **Glyph:** a brightness slider in each rule, so every chat can have its own.
+  It has five levels from 15% to 100% and sits right after the glyph list.
+  Releasing it briefly lights the glyphs at the new level, and the Glyph screen
+  shows each rule's brightness next to its glyphs.
+- **Glyph:** every rule has a speed for each of its animations: Slow, Normal
+  or Fast.
+- **Glyph:** an Advanced settings switch at the bottom of the Glyph screen. It
+  turns the speed into a fine slider from 0.1× to 2.0×, lets brightness go
+  anywhere from 1% to 100%, lets a message play its animation up to three
+  times, and gives chat rules separate brightness for messages and calls. The
+  Glyph screen then shows a rule's speed, repeats and both brightness levels
+  when they differ from the defaults. With the switch off, rules keep their
+  fine values but play the nearest standard step, once.
+- **Glyph:** chat rules have two preview rows: Preview message and Preview
+  call.
+
+### Changed
+
+- **Upstream:** synced with exteraless, now based on Telegram for Android 13.3.1.
+  This brings plugin SDK parity with exteraGram 1.4.6.5, a harder plugin sandbox,
+  plugin list sorting, forwarding to chats on another account, Android system
+  speech recognition for voice transcription, QR scanning from the gallery,
+  local custom emoji icons for folders, an outlined meme text style in the photo
+  editor, a Disable Markdown option in the text selection menu, cleanup of
+  incomplete downloads, and many memory leak and crash fixes.
+- **Chats:** the Unlimited stickers and GIFs group is replaced by three limit
+  sliders: recent stickers (5, 10, 20, 50, 100, ∞), favorite stickers
+  (5, 10, 20, 50, 100, ∞), and saved GIFs (50, 100, 200, 400, ∞). Favorite
+  stickers and GIFs default to the account's Telegram limit. Previous
+  unlimited settings carry over as ∞. The Unlimited pinned dialogs switch moved
+  from General to Chats, and its duplicate rows were removed from Experimental
+  Features and NagramX chat settings.
+
+### Fixed
+
+- **Badges:** the mauve badge no longer sits far from the name or the premium
+  star in search results, including the search when forwarding a message.
+- **Badges:** names with a mauve badge no longer shift away from the avatar
+  in search results in right-to-left languages.
+- **Chat:** the keyboard no longer hides with an animation after you open a
+  photo or video with the keyboard up and close it again.
+
 ## [0.3.0] - 2026-11-22
 
 ### Added

@@ -58,12 +58,27 @@ object AppearanceConfig {
     val singleCornerRadius =
         addConfig("OEAppearanceSingleCornerRadius", ConfigItem.configTypeBool, false)
 
+    @JvmField
+    val localPremiumFolderIcons =
+        addConfig("OEAppearanceLocalPremiumFolderIcons", ConfigItem.configTypeBool, false)
+
+    @JvmStatic
+    fun localPremiumFolderIcons(): Boolean {
+        ensureLoaded()
+        return localPremiumFolderIcons.Bool()
+    }
+
     // ---- Список чатов ----
 
     /** Мини-аватарки отправителей в списке чатов. */
     @JvmField
     val senderMiniAvatars =
         addConfig("OEAppearanceSenderMiniAvatars", ConfigItem.configTypeBool, true)
+
+    /** Show the chat folder tabs in the archive. */
+    @JvmField
+    val archiveFolders =
+        addConfig("OEAppearanceArchiveFolders", ConfigItem.configTypeBool, false)
 
     /** Прятать эмодзи-статус рядом с заголовком шапки. Дефолт false, как в exteraGram. */
     @JvmField
@@ -271,6 +286,16 @@ object AppearanceConfig {
     fun md3MiniPlayer(): Boolean {
         ensureLoaded()
         return md3MiniPlayer.Bool()
+    }
+
+    @JvmField
+    val md3QrScanner =
+        addConfig("OEAppearanceMd3QrScanner", ConfigItem.configTypeBool, false)
+
+    @JvmStatic
+    fun md3QrScanner(): Boolean {
+        ensureLoaded()
+        return md3QrScanner.Bool()
     }
 
     @JvmField
@@ -510,6 +535,12 @@ object AppearanceConfig {
     fun singleCornerRadius(): Boolean {
         ensureLoaded()
         return singleCornerRadius.Bool()
+    }
+
+    @JvmStatic
+    fun archiveFolders(): Boolean {
+        ensureLoaded()
+        return archiveFolders.Bool()
     }
 
     @JvmStatic

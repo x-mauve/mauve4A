@@ -545,6 +545,7 @@ public class ConnectionsManager extends BaseController {
                     final TLRPC.TL_error finalError = error;
                     Utilities.stageQueue.postRunnable(() -> {
                         TLObject pluginResponse = finalResponse;
+                        TLRPC.TL_error pluginError = finalError;
                         // exteraless plugins: post_request_hook
                         if (app.exteraless.plugins.PluginsController.getInstance().hasAnyRequestHooks()) {
                             app.exteraless.plugins.HookResult postHook = app.exteraless.plugins.PluginsController.getInstance()
@@ -563,11 +564,15 @@ public class ConnectionsManager extends BaseController {
                             if (replacement != null) {
                                 pluginResponse = replacement;
                             }
+                            TLRPC.TL_error errorReplacement = postHook.errorReplacement(TLRPC.TL_error.class);
+                            if (errorReplacement != null) {
+                                pluginError = errorReplacement;
+                            }
                         }
                         if (onComplete != null) {
-                            onComplete.run(pluginResponse, finalError);
+                            onComplete.run(pluginResponse, pluginError);
                         } else if (onCompleteTimestamp != null) {
-                            onCompleteTimestamp.run(pluginResponse, finalError, timestamp);
+                            onCompleteTimestamp.run(pluginResponse, pluginError, timestamp);
                         } else if (pluginResponse instanceof TLRPC.Updates) {
                             KeepAliveJob.finishJob();
                             AccountInstance.getInstance(currentAccount).getMessagesController().processUpdates((TLRPC.Updates) pluginResponse, false);
@@ -1335,7 +1340,6 @@ public class ConnectionsManager extends BaseController {
             }
             ByteArrayOutputStream outbuf = null;
             InputStream httpConnectionStream = null;
-            boolean done = false;
             try {
                 URL downloadUrl = new URL("https://www.google.com/resolve?name=" + currentHostName + "&type=A");
                 URLConnection httpConnection = downloadUrl.openConnection();
@@ -1372,7 +1376,6 @@ public class ConnectionsManager extends BaseController {
                         return new ResolvedDomain(addresses, SystemClock.elapsedRealtime());
                     }
                 }
-                done = true;
             } catch (Throwable e) {
                 FileLog.e(e, false);
             } finally {
@@ -1391,15 +1394,13 @@ public class ConnectionsManager extends BaseController {
 
                 }
             }
-            if (!done) {
-                try {
-                    InetAddress address = InetAddress.getByName(currentHostName);
-                    ArrayList<String> addresses = new ArrayList<>(1);
-                    addresses.add(address.getHostAddress());
-                    return new ResolvedDomain(addresses, SystemClock.elapsedRealtime());
-                } catch (Exception e) {
-                    FileLog.e(e, false);
-                }
+            try {
+                InetAddress address = InetAddress.getByName(currentHostName);
+                ArrayList<String> addresses = new ArrayList<>(1);
+                addresses.add(address.getHostAddress());
+                return new ResolvedDomain(addresses, SystemClock.elapsedRealtime());
+            } catch (Exception e) {
+                FileLog.e(e, false);
             }
             return null;
         }

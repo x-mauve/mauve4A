@@ -15,7 +15,7 @@ import org.telegram.tgnet.TLRPC;
 
 import java.util.ArrayList;
 
-import tw.nekomimi.nekogram.NekoConfig;
+import app.exteraless.chats.ChatsConfig;
 
 public final class FaveStickersBackup {
 
@@ -26,13 +26,11 @@ public final class FaveStickersBackup {
     }
 
     public static JSONObject export() throws JSONException {
-        if (!NekoConfig.unlimitedFavedStickers.Bool()) {
-            return null;
-        }
         JSONObject result = new JSONObject();
         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
             UserConfig config = UserConfig.getInstance(a);
-            if (!config.isClientActivated()) {
+            // Without local-only faves the server already has the whole list.
+            if (!config.isClientActivated() || !MediaDataController.getInstance(a).keepsLocalFaves()) {
                 continue;
             }
             String encoded = encode(new ArrayList<>(MediaDataController.getInstance(a).getRecentStickersNoCopy(MediaDataController.TYPE_FAVE)));
@@ -48,7 +46,6 @@ public final class FaveStickersBackup {
             return;
         }
         JsonObject json = element.getAsJsonObject();
-        boolean enabled = false;
         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
             UserConfig config = UserConfig.getInstance(a);
             if (!config.isClientActivated()) {
@@ -62,11 +59,11 @@ public final class FaveStickersBackup {
             if (documents.isEmpty()) {
                 continue;
             }
-            if (!enabled) {
-                NekoConfig.unlimitedFavedStickers.setConfigBool(true);
-                enabled = true;
+            MediaDataController controller = MediaDataController.getInstance(a);
+            if (controller.getFavedStickersLimit() < documents.size()) {
+                ChatsConfig.favedStickersLimit.setConfigInt(Integer.MAX_VALUE);
             }
-            MediaDataController.getInstance(a).importFaveStickers(documents);
+            controller.importFaveStickers(documents);
         }
     }
 

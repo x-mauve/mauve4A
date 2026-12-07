@@ -354,6 +354,7 @@ public class PythonPluginsEngine extends com.exteragram.messenger.plugins.Python
             return;
         }
         dropSettingsJson(plugin.id);
+        releaseSettingsFactories(plugin.id);
         if (!started) {
             return;
         }
@@ -436,6 +437,18 @@ public class PythonPluginsEngine extends com.exteragram.messenger.plugins.Python
         dropSettingsJson(pluginId);
     }
 
+    public void releaseSettings(String pluginId) {
+        dropSettingsJson(pluginId);
+        if (!started || loader == null || pluginId == null) {
+            return;
+        }
+        try {
+            loader.callAttr("release_settings", pluginId);
+        } catch (Throwable t) {
+            FileLog.e("PluginsEngine: releaseSettings failed for " + pluginId, t);
+        }
+    }
+
     private void dropSettingsJson(String pluginId) {
         if (pluginId != null) {
             settingsJsonCache.remove(pluginId);
@@ -489,7 +502,7 @@ public class PythonPluginsEngine extends com.exteragram.messenger.plugins.Python
                 if (factory == null) {
                     return setting.getItem();
                 }
-                UItem.UItemFactory.setup(factory);
+                registerSettingsFactory(pluginId, factory);
                 UItem item = factory.create(PluginsController.getInstance().getPlugin(pluginId),
                         setting, setting.getFactoryArgs());
                 if (item != null) {
@@ -504,6 +517,30 @@ public class PythonPluginsEngine extends com.exteragram.messenger.plugins.Python
         } finally {
             watchdog.notePluginExit(pluginId);
         }
+    }
+
+    private final ConcurrentHashMap<String, java.util.Set<Class<?>>> settingsFactories = new ConcurrentHashMap<>();
+
+    private void registerSettingsFactory(String pluginId, CustomSetting.Factory<?> factory) {
+        if (pluginId != null) {
+            settingsFactories.computeIfAbsent(pluginId, k -> ConcurrentHashMap.newKeySet()).add(factory.getClass());
+        }
+        UItem.UItemFactory.refresh(factory);
+    }
+
+    private void releaseSettingsFactories(String pluginId) {
+        if (pluginId == null) {
+            return;
+        }
+        java.util.Set<Class<?>> classes = settingsFactories.remove(pluginId);
+        if (classes == null || classes.isEmpty()) {
+            return;
+        }
+        AndroidUtilities.runOnUIThread(() -> {
+            for (Class<?> factoryClass : classes) {
+                UItem.UItemFactory.unregister(factoryClass);
+            }
+        });
     }
 
     public boolean dispatchSettingsCustomClick(String pluginId, UItem item, View view, boolean longClick) {
@@ -589,7 +626,10 @@ public class PythonPluginsEngine extends com.exteragram.messenger.plugins.Python
             if (strategyObject != null) {
                 HookResult.Strategy strategy = HookResult.Strategy.fromString(strategyObject.toJava(String.class));
                 PyObject value = result.get("value");
-                return new HookResult(strategy, value == null ? null : value.toJava(Object.class));
+                PyObject error = result.get("error");
+                return new HookResult(strategy,
+                        value == null ? null : value.toJava(Object.class),
+                        error == null ? null : error.toJava(Object.class));
             }
             HookResult.Strategy strategy = HookResult.Strategy.fromString(result.toJava(String.class));
             return strategy == HookResult.Strategy.DEFAULT ? HookResult.DEFAULT : new HookResult(strategy);

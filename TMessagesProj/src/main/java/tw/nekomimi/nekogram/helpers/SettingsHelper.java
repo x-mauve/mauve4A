@@ -93,14 +93,18 @@ public class SettingsHelper {
         SEARCH_TITLE_ALIASES.put("OEChats:videoMessagesCamera", "CameraInVideoMessages");
         SEARCH_TITLE_ALIASES.put("OEChats:voskModels", "VoskModelsShort");
         MOVED_ROWS.put("chats:translateInSheet", "general");
-        MOVED_ROWS.put("other:unlimitedPinnedDialogs", "general");
+        MOVED_ROWS.put("other:unlimitedPinnedDialogs", "chats");
+        MOVED_ROWS.put("other:UnlimitedPinnedDialogs", "chats");
+        MOVED_ROWS.put("other:UnlimitedFavoredStickers", "chats");
+        MOVED_ROWS.put("general:unlimitedPinnedDialogs", "chats");
+        MOVED_ROWS.put("general:UnlimitedPinnedDialogs", "chats");
         moveRows("chats", "menus", "bottomButton", "adminShortcuts", "chatMenu", "messageMenu",
                 "groupedMessageMenu", "textStyle", "TextStyle", "mediaViewerMenu", "actionBarButtons",
                 "defaultDeleteMenu", "DefaultDeleteMenu");
         moveRows("chats", "media", "cameraType", "extendedSettings", "videoMessagesCamera",
                 "rememberLastUsedCamera", "zoomSlider", "staticZoom", "alwaysSendInHD", "hdrPhotos",
                 "disableInstantCamera", "DisableInstantCamera", "doubleTapSeekDuration", "preferOriginalQuality",
-                "videoPlayerDecoder", "VideoPlayerDecoder", "swipeToPip", "unmuteWithVolumeButtons",
+                "videoPlayerDecoder", "VideoPlayerDecoder", "swipeToPip", "unmuteWithVolumeButtons", "dontAutoplayWidgets",
                 "showSmallGIF", "ShowSmallGIF", "dontAutoPlayNextVoice", "DontAutoPlayNextVoice",
                 "disableProximityEvents", "DisableProximityEvents", "pauseOnMinimize", "transcribeProvider",
                 "TranscribeProviderShort", "cloudflareCredentials", "CloudflareCredentials", "llmProviderGeminiKey",
