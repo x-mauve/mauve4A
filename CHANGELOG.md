@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Glyph:** on Nothing Phone (3) and Phone (4a) Pro, the Glyph Matrix now
+  shows what happened instead of the mauve logo: a speech bubble for messages,
+  a phone for calls and a microphone for voice and video recording. Not tested
+  on a real device yet.
+
 ## [0.4.0] - 2026-12-07
 
 ### Added
