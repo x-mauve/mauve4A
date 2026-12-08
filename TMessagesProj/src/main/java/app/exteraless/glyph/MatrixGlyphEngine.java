@@ -7,7 +7,6 @@ import android.os.Looper;
 import android.os.SystemClock;
 
 import com.nothing.ketchum.Common;
-import com.nothing.ketchum.Glyph;
 import com.nothing.ketchum.GlyphMatrixManager;
 
 import org.telegram.messenger.FileLog;
@@ -34,62 +33,6 @@ final class MatrixGlyphEngine implements GlyphEngine {
 
     private static final int MAX_LED = 4095;
 
-    /** The left chevron is drawn at 55% opacity in the app icon. */
-    private static final int LOGO_DIM_PERCENT = 55;
-
-    private static final byte LEVEL_OFF = 0;
-    private static final byte LEVEL_DIM = 1;
-    private static final byte LEVEL_BRIGHT = 2;
-
-    // One string per matrix row: '.' off, '-' dim chevron, '#' bright chevron.
-    // Hand-drawn for each matrix size; scaling the vector icon smears the strokes.
-
-    /** Phone (3). */
-    private static final String[] LOGO_25 = {
-            ".........................",
-            ".........................",
-            ".........................",
-            ".........................",
-            ".........................",
-            "...........---...###.....",
-            "..........----..####.....",
-            ".........----..####......",
-            "........----..####.......",
-            ".......----..####........",
-            "......----..####.........",
-            ".....----..####..........",
-            ".....---...###...........",
-            ".....----..####..........",
-            "......----..####.........",
-            ".......----..####........",
-            "........----..####.......",
-            ".........----..####......",
-            "..........----..####.....",
-            "...........---...###.....",
-            ".........................",
-            ".........................",
-            ".........................",
-            ".........................",
-            "........................."
-    };
-
-    /** Phone (4a) Pro. */
-    private static final String[] LOGO_13 = {
-            ".............",
-            ".............",
-            ".....--..##..",
-            "....--..##...",
-            "...--..##....",
-            "..--..##.....",
-            ".--..##......",
-            "..--..##.....",
-            "...--..##....",
-            "....--..##...",
-            ".....--..##..",
-            ".............",
-            "............."
-    };
-
     /** A play request older than this is dropped when the service finally connects. */
     private static final long PENDING_PLAY_MS = 2000;
 
@@ -107,8 +50,8 @@ final class MatrixGlyphEngine implements GlyphEngine {
     private long boundAt;
     private boolean registered;
 
-    /** LEVEL_* per LED, row by row. Null when the matrix size is unknown. */
-    private final byte[] logoLevels;
+    /** The logo picture, null when the matrix size is unknown. */
+    private final GlyphMatrixImage logo;
     private final int[] logoFrame;
 
     private boolean breathing;
@@ -147,8 +90,8 @@ final class MatrixGlyphEngine implements GlyphEngine {
     MatrixGlyphEngine(Context context, GlyphDevice device) {
         this.context = context.getApplicationContext();
         this.device = device;
-        logoLevels = loadLogo();
-        logoFrame = logoLevels == null ? null : new int[logoLevels.length];
+        logo = loadLogo();
+        logoFrame = logo == null ? null : new int[logo.side * logo.side];
     }
 
     @Override
@@ -266,15 +209,11 @@ final class MatrixGlyphEngine implements GlyphEngine {
     }
 
     private void showLogo(int brightness) {
-        if (!registered || logoLevels == null) {
+        if (!registered || logo == null) {
             return;
         }
-        int bright = MAX_LED * Math.max(0, Math.min(BREATH_MAX, brightness)) / BREATH_MAX;
-        int dim = bright * LOGO_DIM_PERCENT / 100;
-        for (int i = 0; i < logoLevels.length; i++) {
-            byte level = logoLevels[i];
-            logoFrame[i] = level == LEVEL_BRIGHT ? bright : level == LEVEL_DIM ? dim : 0;
-        }
+        int value = MAX_LED * Math.max(0, Math.min(BREATH_MAX, brightness)) / BREATH_MAX;
+        logo.render(value, logoFrame);
         try {
             // The app layer sits below Glyph Toys, so the two never fight over the matrix.
             manager.setAppMatrixFrame(logoFrame);
@@ -283,39 +222,19 @@ final class MatrixGlyphEngine implements GlyphEngine {
         }
     }
 
-    private static byte[] loadLogo() {
+    private static GlyphMatrixImage loadLogo() {
         int side = 0;
         try {
             side = Common.getDeviceMatrixLength();
         } catch (Throwable t) {
             FileLog.e(t);
         }
-        String[] rows;
-        if (side == Glyph.DEVICE_23112_MATRIX_LENGTH) {
-            rows = LOGO_25;
-        } else if (side == Glyph.DEVICE_25111p_MATRIX_LENGTH) {
-            rows = LOGO_13;
-        } else {
+        String[] rows = GlyphMatrixIcons.logo(side);
+        if (rows == null) {
             FileLog.e("glyph: no logo for a matrix with side " + side);
             return null;
         }
-        if (rows.length != side) {
-            FileLog.e("glyph: the logo does not fit a matrix with side " + side);
-            return null;
-        }
-        byte[] levels = new byte[side * side];
-        for (int row = 0; row < side; row++) {
-            String line = rows[row];
-            if (line.length() != side) {
-                FileLog.e("glyph: the logo does not fit a matrix with side " + side);
-                return null;
-            }
-            for (int col = 0; col < side; col++) {
-                char c = line.charAt(col);
-                levels[row * side + col] = c == '#' ? LEVEL_BRIGHT : c == '-' ? LEVEL_DIM : LEVEL_OFF;
-            }
-        }
-        return levels;
+        return GlyphMatrixImage.parse(rows);
     }
 
     private void hideLogo() {
