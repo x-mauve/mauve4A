@@ -24,6 +24,7 @@ Notion, «v0.3.0: Not Enough Glyphs!».
 | Тип события | `GlyphEvent.java` (`MESSAGE`, `CALL`, `RECORDING`) |
 | Эффекты | `GlyphEffect.java` (интерфейс), `GlyphEffects.java` (`PULSE`, `BREATHE`) |
 | Движки | `GlyphEngine.java` (интерфейс), `StripGlyphEngine.java` (LED-зоны), `MatrixGlyphEngine.java` (Glyph Matrix) |
+| Кадры Glyph Matrix | `GlyphMatrixImage.java` (кадр матрицы из строк, без SDK), `GlyphMatrixIcons.java` (иконки событий и логотип для 25×25 и 13×13) |
 | Правила | `GlyphRule.java` (одно правило), `GlyphRules.java` (набор, разбор и запись JSON) |
 | Настройки | `TMessagesProj/src/main/kotlin/app/exteraless/glyph/GlyphConfig.kt` |
 | Экраны настроек | `app/exteraless/settings/OpenExteraGlyphActivity.java`, `OpenExteraGlyphRuleActivity.java` |
@@ -32,7 +33,9 @@ Notion, «v0.3.0: Not Enough Glyphs!».
 | Подключение SDK, ключ | `TMessagesProj/build.gradle` (`glyphKey`, `implementation files(...)`), `gradle.properties` (`GLYPH_API_KEY=test`) |
 | Манифест | permission `com.nothing.ketchum.permission.ENABLE`, meta-data `NothingKey=${GLYPH_API_KEY}`, `tools:overrideLibrary="com.nothing.thirdparty"` (у AAR minSdk 33) |
 
-Тестов на глифы нет. Правил R8/proguard для `com.nothing.*` нет.
+Тесты глифов лежат в `TMessagesProj/src/test/java/app/exteraless/glyph/` (JUnit 4,
+обычный JVM). `GlyphMatrixImageTest` и `GlyphMatrixIconsTest` проверяют кадры
+матрицы без SDK. Правил R8/proguard для `com.nothing.*` нет.
 
 ### 1.2 Устройства и SDK
 
@@ -261,21 +264,26 @@ Preview, Delete rule (только для чата), пояснение.
 - `stop()`: кадр из нулей, `closeSession()`, `unInit()`. Все вызовы SDK в
   `try/catch (Throwable)` с `FileLog.e`.
 
-**`MatrixGlyphEngine`.** Зоны игнорируются, показывается логотип mauve.
+**`MatrixGlyphEngine`.** Зоны игнорируются, для каждого события показывается
+своя иконка: сообщение — облачко, звонок — трубка, запись — микрофон. Логотип
+mauve остается только для проверки яркости из настроек.
 
-- Конечный эффект: логотип на полной яркости, скрытие через
-  `LOGO_SHOW_MS = 3000` (`closeAppMatrix()`). Бесконечный: «дыхание» яркости
+- Конечный эффект: картинка на полной яркости, скрытие через
+  `IMAGE_SHOW_MS = 3000` (`closeAppMatrix()`). Бесконечный: «дыхание» яркости
   12..255 шагом 10 каждые 120 мс до `stopEffect()`, со страховкой в 5000 шагов
   (около 10 минут).
-- Логотип хранится готовыми кадрами `LOGO_25` (Phone (3)) и `LOGO_13`
-  (Phone (4a) Pro): строка на ряд, `.` выключено, `-` тусклый шеврон, `#` яркий.
-  Кадр выбирается по `Common.getDeviceMatrixLength()`; при другом размере
-  логотип не показывается, в `FileLog` идет запись.
-- Кадр это `int[side * side]`, значение `#` равно `4095 * brightness / 255`, `-`
-  это 55 % от него (`LOGO_DIM_PERCENT`). Уходит в `setAppMatrixFrame(int[])`:
-  слой приложения лежит под Glyph Toys и с ними не конфликтует.
+- Иконки и логотип хранятся строками в `GlyphMatrixIcons`: `MESSAGE_*`, `CALL_*`,
+  `RECORDING_*` и `LOGO_*` для Phone (3) и Phone (4a) Pro (суффикс 25 или 13).
+  Строка на ряд, `.` выключено, `-` тусклый пиксель, `#` яркий.
+  `forEvent(event, side)` выбирает картинку по событию, для `null` возвращает
+  логотип. Размер берется из `Common.getDeviceMatrixLength()`;
+  при другом размере ничего не показывается, в `FileLog` идет запись.
+- Кадр строит `GlyphMatrixImage`: `int[side * side]`, значение `#` равно
+  `4095 * brightness / 255`, `-` это 55 % от него (`DIM_PERCENT`). Уходит в
+  `setAppMatrixFrame(int[])`: слой приложения лежит под Glyph Toys и с ними не
+  конфликтует.
 - Повторное подключение и отложенный запрос устроены так же, как у
-  `StripGlyphEngine`.
+  `StripGlyphEngine`; отложенный запрос помнит и событие.
 
 ### 1.7 Известные проблемы и ограничения
 
@@ -285,8 +293,8 @@ Preview, Delete rule (только для чата), пояснение.
   приходят, когда приложение в фоне; работает ли вспышка в этом случае, нужно
   проверить в первую очередь;
 - соответствие зон на экране физическим глифам на каждой модели;
-- вид логотипа на матрице и разница яркости шевронов. Яркость LED нелинейна,
-  `LOGO_DIM_PERCENT` может потребовать подбора;
+- вид иконок и логотипа на матрице, разница яркости пикселей. Яркость LED
+  нелинейна, `DIM_PERCENT` может потребовать подбора;
 - возвращается ли индикатор Essential Notifications после закрытия сессии;
 - первая вспышка после перезагрузки телефона.
 
@@ -294,7 +302,7 @@ Preview, Delete rule (только для чата), пояснение.
 
 - анимацию выбрать нельзя: `PULSE` для сообщений, `BREATHE` для звонка и записи;
 - на матричных моделях нет выбора зон, правило только включает и выключает
-  логотип;
+  иконку события;
 - Phone (3a) Lite не поддержан, в SDK его нет;
 - на Phone (1) нужен боевой `GLYPH_API_KEY`; с ключом `test` на прошивках до
   Android 16 глифы работают только в debug-режиме (см. 1.2);
