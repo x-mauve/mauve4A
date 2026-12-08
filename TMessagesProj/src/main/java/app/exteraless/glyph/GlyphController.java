@@ -169,7 +169,7 @@ public final class GlyphController {
             lastFlashCount = flashes;
             // A preview that is still running must not cut this flash short.
             handler.removeCallbacks(previewStopRunnable);
-            local.play(zones, rule.messageEffect(unread));
+            local.play(zones, rule.messageEffect(unread), GlyphEvent.MESSAGE);
         });
     }
 
@@ -254,7 +254,7 @@ public final class GlyphController {
             }
             handler.removeCallbacks(previewStopRunnable);
             Set<String> target = rule.zones.isEmpty() ? allZones() : rule.zones;
-            local.play(target, rule.previewEffect(event));
+            local.play(target, rule.previewEffect(event), event);
             if (event != GlyphEvent.MESSAGE) {
                 handler.postDelayed(previewStopRunnable, PREVIEW_LASTING_MS);
             }
@@ -277,7 +277,7 @@ public final class GlyphController {
             handler.removeCallbacks(previewStopRunnable);
             Set<String> target = zones == null || zones.isEmpty() ? allZones() : zones;
             local.play(target, (brightness != null ? brightness : GlyphBrightness.DEFAULT)
-                    .apply(GlyphEffects.BRIGHTNESS_FLASH));
+                    .apply(GlyphEffects.BRIGHTNESS_FLASH), null);
         });
     }
 
@@ -306,7 +306,7 @@ public final class GlyphController {
             long dialogId = event == GlyphEvent.CALL ? callDialogId : 0;
             GlyphRule rule = GlyphRules.resolve(event, dialogId).effective(GlyphConfig.advanced());
             Set<String> zones = zonesOf(rule);
-            local.play(zones != null ? zones : allZones(), rule.lastingEffect(event));
+            local.play(zones != null ? zones : allZones(), rule.lastingEffect(event), event);
         }
     }
 
