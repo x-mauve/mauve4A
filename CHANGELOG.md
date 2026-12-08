@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0-preview.1] - 2026-12-08
+
 ### Changed
 
 - **Glyph:** on Nothing Phone (3) and Phone (4a) Pro, the Glyph Matrix now
