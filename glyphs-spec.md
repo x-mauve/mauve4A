@@ -24,7 +24,7 @@ Notion, «v0.3.0: Not Enough Glyphs!».
 | Тип события | `GlyphEvent.java` (`MESSAGE`, `CALL`, `RECORDING`) |
 | Эффекты | `GlyphEffect.java` (интерфейс), `GlyphEffects.java` (`PULSE`, `BREATHE`) |
 | Движки | `GlyphEngine.java` (интерфейс), `StripGlyphEngine.java` (LED-зоны), `MatrixGlyphEngine.java` (Glyph Matrix) |
-| Кадры Glyph Matrix | `GlyphMatrixImage.java` (кадр матрицы из строк, без SDK), `GlyphMatrixIcons.java` (иконки событий и логотип для 25×25 и 13×13) |
+| Кадры Glyph Matrix | `GlyphMatrixImage.java` (кадр матрицы из строк, без SDK), `GlyphMatrixIcons.java` (иконки событий и логотип для 25×25 и 13×13), `GlyphMatrixDigits.java` (цифры непрочитанных для Count) |
 | Правила | `GlyphRule.java` (одно правило), `GlyphRules.java` (набор, разбор и запись JSON) |
 | Настройки | `TMessagesProj/src/main/kotlin/app/exteraless/glyph/GlyphConfig.kt` |
 | Экраны настроек | `app/exteraless/settings/OpenExteraGlyphActivity.java`, `OpenExteraGlyphRuleActivity.java` |
@@ -283,12 +283,24 @@ mauve остается только для проверки яркости из 
 
   | Анимация | Что видно на матрице |
   |---|---|
-  | Pulse, Blink, Heartbeat, Fade, Breathe, Solid, Count, Voice | яркость всей иконки |
+  | Pulse, Blink, Heartbeat, Fade, Breathe, Solid, Voice | яркость всей иконки |
+  | Count | число непрочитанных вместо облачка, см. ниже |
   | Wave | кольцо, расходящееся от центра |
   | Ping-pong | кольцо от центра к краю и обратно |
   | Chase | подсвеченный сектор, идущий по часовой стрелке |
   | Fill, Timer | иконка заполняется по часовой стрелке, как стрелка часов |
   | Sparkle | случайные пиксели иконки мерцают |
+
+- Count на матрице показывает число непрочитанных вместо облачка сообщения,
+  остальные анимации оставляют иконку. Число рисует `GlyphMatrixDigits`: один
+  шрифт 3×5, на 25×25 каждый пиксель шрифта занимает 2×2 LED. Показывается от 1
+  до `MAX = 99`, дальше `99+`; значения меньше 1 считаются единицей. Картинка
+  собирается через `GlyphMatrixImage.parse(GlyphMatrixDigits.rows(number, side))`
+  и кэшируется по числу, чтобы пачка сообщений не парсила ее заново.
+- Вместо вспышек число держится `COUNT_HOLD_MS = 2500` мс: подъем 200 мс,
+  полная яркость, спад последние 300 мс. Яркость правила применяется
+  (`GlyphRule.matrixCountEffect()`), скорость и повторы к Count на матрице не
+  применяются. Preview в редакторе показывает `COUNT_PREVIEW`, то есть 3.
 
 - Иконки и логотип хранятся строками в `GlyphMatrixIcons`: `MESSAGE_*`, `CALL_*`,
   `RECORDING_*` и `LOGO_*` для Phone (3) и Phone (4a) Pro (суффикс 25 или 13).
@@ -302,7 +314,10 @@ mauve остается только для проверки яркости из 
   `setAppMatrixFrame(int[])`: слой приложения лежит под Glyph Toys и с ними не
   конфликтует.
 - Повторное подключение и отложенный запрос устроены так же, как у
-  `StripGlyphEngine`; отложенный запрос помнит и событие.
+  `StripGlyphEngine`; отложенный запрос помнит событие и число.
+- `GlyphEngine.play(зоны, эффект, событие, number)` показывает число вместо
+  картинки события при `number > 0`, `0` означает обычную иконку. Полоски
+  параметр игнорируют.
 
 ### 1.7 Известные проблемы и ограничения
 
