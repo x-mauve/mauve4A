@@ -532,6 +532,27 @@ public class GlyphEffectsTest {
     }
 
     @Test
+    public void countHoldKeepsTheNumberUp() {
+        assertEquals(2500, GlyphEffects.COUNT_HOLD.durationMs());
+        assertEquals(0, GlyphEffects.COUNT_HOLD.brightness(0, SINGLE));
+        assertEquals(GlyphEffects.MAX_BRIGHTNESS,
+                GlyphEffects.COUNT_HOLD.brightness(1000, SINGLE));
+        assertEquals(0, GlyphEffects.COUNT_HOLD.brightness(2500, SINGLE));
+        assertEquals(0, GlyphEffects.COUNT_HOLD.brightness(5000, SINGLE));
+        assertBrightnessInRange("count hold", GlyphEffects.COUNT_HOLD);
+    }
+
+    @Test
+    public void countHoldFadesIn() {
+        int previous = -1;
+        for (long t = 0; t < 200; t += STEP_MS) {
+            int value = GlyphEffects.COUNT_HOLD.brightness(t, SINGLE);
+            assertTrue("at " + t, value >= previous);
+            previous = value;
+        }
+    }
+
+    @Test
     public void brightnessClampsToPercentRange() {
         assertEquals(1, GlyphBrightness.of(0).percent);
         assertEquals(1, GlyphBrightness.of(-20).percent);

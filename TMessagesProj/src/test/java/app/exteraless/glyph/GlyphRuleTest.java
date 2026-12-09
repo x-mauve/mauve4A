@@ -48,6 +48,15 @@ public class GlyphRuleTest {
     }
 
     @Test
+    public void matrixCountEffectHoldsTheNumberAtRuleBrightness() {
+        GlyphRule rule = rule(GlyphAnimation.COUNT, null, GlyphBrightness.of(30),
+                GlyphSpeed.of(20), null, 3);
+        GlyphEffect effect = rule.matrixCountEffect();
+        assertEquals(2500, effect.durationMs());
+        assertEquals(GlyphEffects.MAX_BRIGHTNESS * 30 / 100, effect.brightness(1000, SINGLE));
+    }
+
+    @Test
     public void speedIsIgnoredForVoiceTimerAndSolid() {
         GlyphSpeed slow = GlyphSpeed.of(3);
         assertSame(GlyphAnimation.VOICE.lastingEffect(),

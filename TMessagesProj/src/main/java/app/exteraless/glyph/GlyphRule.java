@@ -129,6 +129,11 @@ public final class GlyphRule {
         return withMessageSettings(animation, animation.oneShotEffect(unread));
     }
 
+    /** What a message plays on the Glyph Matrix: the unread number, held on screen. */
+    GlyphEffect matrixCountEffect() {
+        return brightnessOrDefault().apply(GlyphEffects.COUNT_HOLD);
+    }
+
     /** What a call or a recording plays while it lasts. */
     GlyphEffect lastingEffect(GlyphEvent event) {
         GlyphAnimation animation = lastingAnimationOrDefault(event);
