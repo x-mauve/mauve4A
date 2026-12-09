@@ -2998,6 +2998,10 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                         cameraView.setFpsLimit(30);
                         cameraView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
                     }
+                    if (NekoConfig.disableInstantCamera.Bool()) {
+                        // the setting keeps the live camera out of the tile, so turn it off once it's back there
+                        hideCamera(true);
+                    }
                 }
             });
             animatorSet.start();
