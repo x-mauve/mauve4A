@@ -81,7 +81,7 @@ final class StripGlyphEngine implements GlyphEngine {
     }
 
     @Override
-    public void play(Set<String> zoneIds, GlyphEffect effect, GlyphEvent event) {
+    public void play(Set<String> zoneIds, GlyphEffect effect, GlyphEvent event, int number) {
         if (effect == null) {
             return;
         }

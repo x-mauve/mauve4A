@@ -14,9 +14,10 @@ interface GlyphEngine {
     /**
      * Plays an effect on the given zones, replacing whatever is playing.
      * {@code event} is what the effect is for; null means no specific event,
-     * like a brightness check from the settings. Strip phones ignore it.
+     * like a brightness check from the settings. {@code number} is a number to
+     * show instead of the event picture, 0 for none; strip phones ignore it.
      */
-    void play(Set<String> zoneIds, GlyphEffect effect, GlyphEvent event);
+    void play(Set<String> zoneIds, GlyphEffect effect, GlyphEvent event, int number);
 
     void stopEffect();
 }

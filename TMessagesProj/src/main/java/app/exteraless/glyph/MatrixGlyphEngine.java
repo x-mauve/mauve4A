@@ -36,6 +36,8 @@ final class MatrixGlyphEngine implements GlyphEngine {
     private final Context context;
     private final GlyphDevice device;
     private final Handler handler = new Handler(Looper.getMainLooper());
+    /** Matrix size, 0 when the device does not report one. */
+    private final int side;
 
     private GlyphMatrixManager manager;
     /** Bumped on every bind and unbind, so callbacks of an old binding are ignored. */
@@ -59,14 +61,20 @@ final class MatrixGlyphEngine implements GlyphEngine {
 
     private GlyphEffect pendingEffect;
     private GlyphEvent pendingEvent;
+    /** A number to show instead of the event picture, 0 for none. */
+    private int pendingNumber;
     private long pendingAt;
+
+    /** The last number picture, so a burst of messages does not reparse it. */
+    private int lastNumber;
+    private GlyphMatrixImage lastNumberImage;
 
     private final Runnable frameRunnable = this::renderFrame;
 
     MatrixGlyphEngine(Context context, GlyphDevice device) {
         this.context = context.getApplicationContext();
         this.device = device;
-        int side = matrixSide();
+        side = matrixSide();
         images = new EnumMap<>(GlyphEvent.class);
         for (GlyphEvent event : GlyphEvent.values()) {
             String[] rows = GlyphMatrixIcons.forEvent(event, side);
@@ -98,11 +106,11 @@ final class MatrixGlyphEngine implements GlyphEngine {
     }
 
     @Override
-    public void play(Set<String> zoneIds, GlyphEffect effect, GlyphEvent event) {
+    public void play(Set<String> zoneIds, GlyphEffect effect, GlyphEvent event, int number) {
         if (effect == null) {
             return;
         }
-        handler.post(() -> playNow(effect, event));
+        handler.post(() -> playNow(effect, event, number));
     }
 
     @Override
@@ -110,6 +118,7 @@ final class MatrixGlyphEngine implements GlyphEngine {
         handler.post(() -> {
             pendingEffect = null;
             pendingEvent = null;
+            pendingNumber = 0;
             finishEffect();
         });
     }
@@ -155,11 +164,13 @@ final class MatrixGlyphEngine implements GlyphEngine {
         }
         GlyphEffect pending = pendingEffect;
         GlyphEvent pendingGlyphEvent = pendingEvent;
+        int pendingGlyphNumber = pendingNumber;
         boolean fresh = SystemClock.uptimeMillis() - pendingAt < PENDING_PLAY_MS;
         pendingEffect = null;
         pendingEvent = null;
+        pendingNumber = 0;
         if (pending != null && fresh) {
-            playNow(pending, pendingGlyphEvent);
+            playNow(pending, pendingGlyphEvent, pendingGlyphNumber);
         }
     }
 
@@ -172,10 +183,11 @@ final class MatrixGlyphEngine implements GlyphEngine {
         releaseBinding();
     }
 
-    private void playNow(GlyphEffect effect, GlyphEvent event) {
+    private void playNow(GlyphEffect effect, GlyphEvent event, int number) {
         if (!registered) {
             pendingEffect = effect;
             pendingEvent = event;
+            pendingNumber = number;
             pendingAt = SystemClock.uptimeMillis();
             if (bound && pendingAt - boundAt > REBIND_AFTER_MS) {
                 releaseBinding();
@@ -184,10 +196,26 @@ final class MatrixGlyphEngine implements GlyphEngine {
             return;
         }
         handler.removeCallbacks(frameRunnable);
-        current = event == null ? logo : images.get(event);
+        GlyphMatrixImage numberPicture = number > 0 ? numberImage(number) : null;
+        current = numberPicture != null ? numberPicture : event == null ? logo : images.get(event);
         this.effect = effect;
         effectStartedAt = SystemClock.uptimeMillis();
         renderFrame();
+    }
+
+    /** The picture for an unread number, reusing the last one when it is the same. */
+    private GlyphMatrixImage numberImage(int number) {
+        int clamped = Math.min(Math.max(number, 1), GlyphMatrixDigits.MAX + 1);
+        if (clamped == lastNumber && lastNumberImage != null) {
+            return lastNumberImage;
+        }
+        String[] rows = GlyphMatrixDigits.rows(clamped, side);
+        if (rows == null) {
+            return null;
+        }
+        lastNumber = clamped;
+        lastNumberImage = GlyphMatrixImage.parse(rows);
+        return lastNumberImage;
     }
 
     private void renderFrame() {
@@ -246,6 +274,7 @@ final class MatrixGlyphEngine implements GlyphEngine {
     private void unbind() {
         pendingEffect = null;
         pendingEvent = null;
+        pendingNumber = 0;
         hideImage();
         releaseBinding();
     }

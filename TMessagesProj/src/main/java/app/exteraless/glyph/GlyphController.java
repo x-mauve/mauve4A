@@ -58,8 +58,8 @@ public final class GlyphController {
     private GlyphEvent activeEvent;
     private long lastFlashAt;
     private Set<String> lastFlashZones;
-    /** Flashes Count played last time, so a burst can still raise them. */
-    private int lastFlashCount;
+    /** Count shown last time, so a burst can still raise it. */
+    private int lastShownCount;
 
     private final Runnable startRunnable = () -> {
         GlyphEngine local = activeEngine();
@@ -120,7 +120,7 @@ public final class GlyphController {
             activeEvent = null;
             lastFlashAt = 0;
             lastFlashZones = null;
-            lastFlashCount = 0;
+            lastShownCount = 0;
         });
     }
 
@@ -154,22 +154,26 @@ public final class GlyphController {
                 return;
             }
             GlyphAnimation animation = rule.messageAnimationOrDefault();
+            boolean showNumber = animation == GlyphAnimation.COUNT && isMatrix();
             long now = SystemClock.uptimeMillis();
             // A burst arrives with counts 1, 2, 3 a few ms apart. Restarting
             // Count while the first flash is still rising is invisible, but
             // dropping the higher count would show 1 instead of 3.
             // Past the cap more unread looks the same, so it must not retrigger.
-            int flashes = Math.min(unread, GlyphEffects.COUNT_MAX);
-            boolean moreUnread = animation == GlyphAnimation.COUNT && flashes > lastFlashCount;
+            int shown = showNumber
+                    ? Math.min(unread, GlyphMatrixDigits.MAX + 1)
+                    : Math.min(unread, GlyphEffects.COUNT_MAX);
+            boolean moreUnread = animation == GlyphAnimation.COUNT && shown > lastShownCount;
             if (!moreUnread && zones.equals(lastFlashZones) && now - lastFlashAt < RETRIGGER_GUARD_MS) {
                 return;
             }
             lastFlashAt = now;
             lastFlashZones = zones;
-            lastFlashCount = flashes;
+            lastShownCount = shown;
             // A preview that is still running must not cut this flash short.
             handler.removeCallbacks(previewStopRunnable);
-            local.play(zones, rule.messageEffect(unread), GlyphEvent.MESSAGE);
+            local.play(zones, showNumber ? rule.matrixCountEffect() : rule.messageEffect(unread),
+                    GlyphEvent.MESSAGE, showNumber ? unread : 0);
         });
     }
 
@@ -254,7 +258,12 @@ public final class GlyphController {
             }
             handler.removeCallbacks(previewStopRunnable);
             Set<String> target = rule.zones.isEmpty() ? allZones() : rule.zones;
-            local.play(target, rule.previewEffect(event), event);
+            boolean showNumber = event == GlyphEvent.MESSAGE
+                    && rule.messageAnimationOrDefault() == GlyphAnimation.COUNT
+                    && isMatrix();
+            local.play(target,
+                    showNumber ? rule.matrixCountEffect() : rule.previewEffect(event),
+                    event, showNumber ? GlyphEffects.COUNT_PREVIEW : 0);
             if (event != GlyphEvent.MESSAGE) {
                 handler.postDelayed(previewStopRunnable, PREVIEW_LASTING_MS);
             }
@@ -277,7 +286,7 @@ public final class GlyphController {
             handler.removeCallbacks(previewStopRunnable);
             Set<String> target = zones == null || zones.isEmpty() ? allZones() : zones;
             local.play(target, (brightness != null ? brightness : GlyphBrightness.DEFAULT)
-                    .apply(GlyphEffects.BRIGHTNESS_FLASH), null);
+                    .apply(GlyphEffects.BRIGHTNESS_FLASH), null, 0);
         });
     }
 
@@ -306,7 +315,7 @@ public final class GlyphController {
             long dialogId = event == GlyphEvent.CALL ? callDialogId : 0;
             GlyphRule rule = GlyphRules.resolve(event, dialogId).effective(GlyphConfig.advanced());
             Set<String> zones = zonesOf(rule);
-            local.play(zones != null ? zones : allZones(), rule.lastingEffect(event), event);
+            local.play(zones != null ? zones : allZones(), rule.lastingEffect(event), event, 0);
         }
     }
 
@@ -333,6 +342,11 @@ public final class GlyphController {
 
     private static Set<String> allZones() {
         return GlyphDevice.current().zoneIds();
+    }
+
+    /** True on the Glyph Matrix, which shows Count as a number instead of flashes. */
+    private static boolean isMatrix() {
+        return GlyphDevice.current().kind == GlyphDevice.Kind.MATRIX;
     }
 
     private boolean isScreenOn() {
