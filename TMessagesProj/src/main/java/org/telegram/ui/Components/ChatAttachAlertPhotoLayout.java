@@ -2509,6 +2509,11 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
             return;
         }
         cameraView.initTexture();
+        if (!cameraView.isInited()) {
+            // the tile stops drawing its placeholder once the camera expands, so the camera
+            // keeps showing it until the first frame instead of an empty background
+            cameraView.setThumbDrawable(cameraViewItemDecoration.copyPlaceholder());
+        }
         if (shouldLoadAllMedia()) {
             tooltipTextView.setVisibility(VISIBLE);
         } else {
@@ -3066,6 +3071,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
             final float s = fromScale * (1f - value) + value;
             cameraView.getTextureView().setScaleX(s);
             cameraView.getTextureView().setScaleY(s);
+            // the placeholder has the texture's size, so it has to morph out of the tile the same way
+            cameraView.blurredStubView.setScaleX(s);
+            cameraView.blurredStubView.setScaleY(s);
 
             final float sX = fromScaleX * (1f - value) + value;
             final float sY = fromScaleY * (1f - value) + value;
@@ -3085,6 +3093,8 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
             cameraViewH = (int) startHeight;
             cameraView.getTextureView().setScaleX(1f);
             cameraView.getTextureView().setScaleY(1f);
+            cameraView.blurredStubView.setScaleX(1f);
+            cameraView.blurredStubView.setScaleY(1f);
             animationClipTop = 0;
             animationClipBottom = endHeight;
             animationClipLeft = 0;
@@ -4935,6 +4945,17 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
             gridView.invalidate();
         }
 
+
+        // A separate instance: draw() sets grid bounds on the shared one every frame,
+        // which would move it inside any view that uses it as a background.
+        @Nullable
+        public Drawable copyPlaceholder() {
+            if (placeholderDrawable == null) {
+                return null;
+            }
+            final Drawable.ConstantState state = placeholderDrawable.getConstantState();
+            return state != null ? state.newDrawable(getResources()).mutate() : null;
+        }
 
         public void updateBitmap() {
             Bitmap bitmap = null;
