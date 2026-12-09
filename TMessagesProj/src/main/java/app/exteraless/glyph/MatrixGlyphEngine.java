@@ -15,25 +15,17 @@ import java.util.EnumMap;
 import java.util.Set;
 
 /**
- * Glyph Matrix: shows an icon for the event, the app logo when there is none.
- * There are no zones to pick, so an effect only decides between a timed picture
- * and a breathing one.
+ * Glyph Matrix: shows the icon for the event, the app logo when there is none,
+ * and plays the rule's effect over it frame by frame. Pixels take part in the
+ * effect through {@link GlyphChannel#matrix}.
  */
 final class MatrixGlyphEngine implements GlyphEngine {
 
-    /** How long the picture stays up for a finite effect. */
-    private static final long IMAGE_SHOW_MS = 3000L;
+    /** A full matrix frame is a bigger binder call than a strip frame, so it runs at 25 fps. */
+    private static final long FRAME_MS = 40;
 
-    /** Picture brightness, 0..255. */
-    private static final long BREATH_STEP_MS = 120L;
-    private static final int BREATH_STEP = 10;
-    private static final int BREATH_MIN = 12;
-    private static final int BREATH_MAX = 255;
-
-    /** Stops the breathing after about ten minutes in case the stop event never comes. */
-    private static final int MAX_BREATH_STEPS = 5000;
-
-    private static final int MAX_LED = 4095;
+    /** Stops a lasting effect after ten minutes in case the stop event never comes. */
+    private static final long MAX_LASTING_MS = 10 * 60 * 1000L;
 
     /** A play request older than this is dropped when the service finally connects. */
     private static final long PENDING_PLAY_MS = 2000;
@@ -56,44 +48,20 @@ final class MatrixGlyphEngine implements GlyphEngine {
     private final EnumMap<GlyphEvent, GlyphMatrixImage> images;
     /** The picture for a play without a specific event. */
     private final GlyphMatrixImage logo;
+    /** Where each LED sits, null when the matrix size is unknown. */
+    private final GlyphChannel[] channels;
     private final int[] frame;
 
     /** The picture of the effect that is playing. */
     private GlyphMatrixImage current;
-
-    private boolean breathing;
-    private int breathBrightness = BREATH_MAX;
-    private int breathDirection = -1;
-    private int breathSteps;
+    private GlyphEffect effect;
+    private long effectStartedAt;
 
     private GlyphEffect pendingEffect;
     private GlyphEvent pendingEvent;
     private long pendingAt;
 
-    private final Runnable hideImageRunnable = this::hideImage;
-
-    private final Runnable breathRunnable = new Runnable() {
-        @Override
-        public void run() {
-            if (!breathing || !registered) {
-                return;
-            }
-            if (breathSteps++ > MAX_BREATH_STEPS) {
-                stopBreathing();
-                return;
-            }
-            breathBrightness += breathDirection * BREATH_STEP;
-            if (breathBrightness <= BREATH_MIN) {
-                breathBrightness = BREATH_MIN;
-                breathDirection = 1;
-            } else if (breathBrightness >= BREATH_MAX) {
-                breathBrightness = BREATH_MAX;
-                breathDirection = -1;
-            }
-            showImage(breathBrightness);
-            handler.postDelayed(this, BREATH_STEP_MS);
-        }
-    };
+    private final Runnable frameRunnable = this::renderFrame;
 
     MatrixGlyphEngine(Context context, GlyphDevice device) {
         this.context = context.getApplicationContext();
@@ -110,9 +78,11 @@ final class MatrixGlyphEngine implements GlyphEngine {
         if (logoRows == null) {
             FileLog.e("glyph: no icons for a matrix with side " + side);
             logo = null;
+            channels = null;
             frame = null;
         } else {
             logo = GlyphMatrixImage.parse(logoRows);
+            channels = GlyphChannel.matrix(side);
             frame = new int[side * side];
         }
     }
@@ -140,7 +110,7 @@ final class MatrixGlyphEngine implements GlyphEngine {
         handler.post(() -> {
             pendingEffect = null;
             pendingEvent = null;
-            stopBreathing();
+            finishEffect();
         });
     }
 
@@ -213,41 +183,44 @@ final class MatrixGlyphEngine implements GlyphEngine {
             bind();
             return;
         }
-        handler.removeCallbacks(breathRunnable);
-        handler.removeCallbacks(hideImageRunnable);
+        handler.removeCallbacks(frameRunnable);
         current = event == null ? logo : images.get(event);
-        if (effect.durationMs() >= 0) {
-            breathing = false;
-            showImage(BREATH_MAX);
-            handler.postDelayed(hideImageRunnable, IMAGE_SHOW_MS);
-        } else {
-            breathing = true;
-            breathSteps = 0;
-            breathBrightness = BREATH_MAX;
-            breathDirection = -1;
-            handler.post(breathRunnable);
-        }
+        this.effect = effect;
+        effectStartedAt = SystemClock.uptimeMillis();
+        renderFrame();
     }
 
-    private void stopBreathing() {
-        breathing = false;
-        handler.removeCallbacks(breathRunnable);
-        handler.removeCallbacks(hideImageRunnable);
-        hideImage();
-    }
-
-    private void showImage(int brightness) {
-        if (!registered || current == null) {
+    private void renderFrame() {
+        GlyphEffect currentEffect = effect;
+        if (currentEffect == null) {
             return;
         }
-        int value = MAX_LED * Math.max(0, Math.min(BREATH_MAX, brightness)) / BREATH_MAX;
-        current.render(value, frame);
+        long t = SystemClock.uptimeMillis() - effectStartedAt;
+        long duration = currentEffect.durationMs();
+        if (duration >= 0 && t >= duration || duration < 0 && t >= MAX_LASTING_MS) {
+            finishEffect();
+            return;
+        }
+        if (!registered || current == null || frame == null) {
+            effect = null;
+            return;
+        }
+        current.render(currentEffect, t, channels, frame);
         try {
             // The app layer sits below Glyph Toys, so the two never fight over the matrix.
             manager.setAppMatrixFrame(frame);
-        } catch (Throwable t) {
-            FileLog.e(t);
+        } catch (Throwable e) {
+            FileLog.e(e);
+            effect = null;
+            return;
         }
+        handler.postDelayed(frameRunnable, FRAME_MS);
+    }
+
+    private void finishEffect() {
+        effect = null;
+        handler.removeCallbacks(frameRunnable);
+        hideImage();
     }
 
     private static int matrixSide() {
@@ -280,9 +253,8 @@ final class MatrixGlyphEngine implements GlyphEngine {
     /** Forgets the current binding and everything that depended on it. */
     private void releaseBinding() {
         generation++;
-        breathing = false;
-        handler.removeCallbacks(breathRunnable);
-        handler.removeCallbacks(hideImageRunnable);
+        effect = null;
+        handler.removeCallbacks(frameRunnable);
         registered = false;
         if (bound) {
             bound = false;
