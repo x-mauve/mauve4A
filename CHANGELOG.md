@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0-preview.3] - 2026-12-09
+
 ### Changed
 
 - **Glyph:** with the Unread count animation, the Glyph Matrix now shows how
