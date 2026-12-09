@@ -66,4 +66,24 @@ final class GlyphMatrixImage {
             out[i] = level == LEVEL_BRIGHT ? bright : level == LEVEL_DIM ? dim : 0;
         }
     }
+
+    /**
+     * Writes the frame at time tMs, each pixel lit as bright as the effect
+     * makes its channel.
+     */
+    void render(GlyphEffect effect, long tMs, GlyphChannel[] channels, int[] out) {
+        if (channels.length != levels.length || out.length != levels.length) {
+            throw new IllegalArgumentException("glyph frame must hold " + levels.length + " LEDs");
+        }
+        for (int i = 0; i < levels.length; i++) {
+            byte level = levels[i];
+            if (level == LEVEL_OFF) {
+                out[i] = 0;
+                continue;
+            }
+            int bright = Math.max(0, Math.min(MAX_LEVEL, effect.brightness(tMs, channels[i])));
+            int dim = bright * DIM_PERCENT / 100;
+            out[i] = level == LEVEL_BRIGHT ? bright : dim;
+        }
+    }
 }

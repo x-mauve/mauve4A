@@ -33,6 +33,76 @@ public class GlyphMatrixImageTest {
     }
 
     @Test
+    public void effectFillsTheSameFrameAsConstantBrightness() {
+        GlyphMatrixImage image = GlyphMatrixImage.parse(SMALL);
+        GlyphChannel[] channels = GlyphChannel.layout(9);
+        int[] effectFrame = new int[9];
+        int[] flatFrame = new int[9];
+        image.render(constant(GlyphEffects.MAX_BRIGHTNESS), 0, channels, effectFrame);
+        image.render(GlyphEffects.MAX_BRIGHTNESS, flatFrame);
+        assertArrayEquals(flatFrame, effectFrame);
+    }
+
+    @Test
+    public void darkEffectLeavesTheFrameOff() {
+        GlyphMatrixImage image = GlyphMatrixImage.parse(SMALL);
+        int[] frame = new int[9];
+        image.render(constant(0), 500, GlyphChannel.layout(9), frame);
+        assertArrayEquals(new int[9], frame);
+    }
+
+    @Test
+    public void effectBrightnessFollowsThePixelLevel() {
+        GlyphMatrixImage image = GlyphMatrixImage.parse(SMALL);
+        GlyphChannel[] channels = GlyphChannel.layout(9);
+        int[] frame = new int[9];
+        image.render(byChannel(), 0, channels, frame);
+        assertArrayEquals(new int[]{0, 55, 0, 0, 0, 0, 0, 700, 0}, frame);
+    }
+
+    @Test
+    public void effectRenderRejectsChannelsOfTheWrongLength() {
+        GlyphMatrixImage image = GlyphMatrixImage.parse(SMALL);
+        assertThrows(IllegalArgumentException.class,
+                () -> image.render(constant(0), 0, GlyphChannel.layout(8), new int[9]));
+    }
+
+    @Test
+    public void effectRenderRejectsAFrameOfTheWrongLength() {
+        GlyphMatrixImage image = GlyphMatrixImage.parse(SMALL);
+        assertThrows(IllegalArgumentException.class,
+                () -> image.render(constant(0), 0, GlyphChannel.layout(9), new int[8]));
+    }
+
+    private static GlyphEffect constant(int brightness) {
+        return new GlyphEffect() {
+            @Override
+            public long durationMs() {
+                return -1;
+            }
+
+            @Override
+            public int brightness(long tMs, GlyphChannel channel) {
+                return brightness;
+            }
+        };
+    }
+
+    private static GlyphEffect byChannel() {
+        return new GlyphEffect() {
+            @Override
+            public long durationMs() {
+                return -1;
+            }
+
+            @Override
+            public int brightness(long tMs, GlyphChannel channel) {
+                return channel.index * 100;
+            }
+        };
+    }
+
+    @Test
     public void parseRejectsARowOfTheWrongLength() {
         assertThrows(IllegalArgumentException.class,
                 () -> GlyphMatrixImage.parse(new String[]{"##", "#"}));
