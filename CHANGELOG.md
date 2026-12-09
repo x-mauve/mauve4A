@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Glyph:** the Glyph Matrix now plays the animation picked in the rule over
+  the event icon instead of a fixed picture. Wave and Ping-pong run as rings
+  from the center, Chase rotates around the matrix, Fill and the recording
+  timer fill it clockwise like a clock, Sparkle twinkles single pixels, and the
+  rest change the brightness of the whole icon.
+- **Glyph:** brightness, speed and repeats in a rule, and advanced mode, now
+  work on the Glyph Matrix too. Not tested on a real device yet.
+
 ## [0.5.0-preview.1] - 2026-12-08
 
 ### Changed
