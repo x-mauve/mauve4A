@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Camera:** the camera tile in the attach menu shows the live camera again.
+  Disable Instant Camera is now off by default, unless you turned it on
+  yourself.
+
+### Fixed
+
+- **Camera:** opening the camera from the attach menu no longer shows an empty
+  background until it starts. The blurred placeholder stays until the first
+  frame.
+- **Camera:** with Disable Instant Camera on, closing the full camera now turns
+  the camera off and puts the placeholder back in the tile, instead of keeping
+  a live preview there.
+
 ## [0.5.0-preview.3] - 2026-12-09
 
 ### Changed
