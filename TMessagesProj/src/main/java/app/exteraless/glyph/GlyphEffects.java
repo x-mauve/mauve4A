@@ -603,7 +603,7 @@ final class GlyphEffects {
         double passTime = tMs % WAVE_PASS_MS;
         double head = WAVE_HEAD_START
                 + (WAVE_HEAD_END - WAVE_HEAD_START) * passTime / WAVE_PASS_MS;
-        double p = (double) channel.index / (channel.count - 1);
+        double p = channel.position;
         double d = head - p;
         double level;
         if (d > -WAVE_FRONT && d < 0) {
@@ -676,10 +676,10 @@ final class GlyphEffects {
         }
         long phase = tMs % PING_PONG_TRIP_MS;
         long leg = phase <= PING_PONG_LEG_MS ? phase : PING_PONG_TRIP_MS - phase;
-        double position = (channel.count - 1) * (double) leg / PING_PONG_LEG_MS;
-        // At least one channel keeps the spot continuous on short strips.
-        double radius = Math.max(1, PING_PONG_RADIUS * (channel.count - 1));
-        double d = Math.abs(channel.index - position);
+        double spot = (double) leg / PING_PONG_LEG_MS;
+        // At least one channel wide keeps the spot continuous on short strips.
+        double radius = Math.max(1.0 / (channel.count - 1), PING_PONG_RADIUS);
+        double d = Math.abs(channel.position - spot);
         if (d >= radius) {
             return 0;
         }
