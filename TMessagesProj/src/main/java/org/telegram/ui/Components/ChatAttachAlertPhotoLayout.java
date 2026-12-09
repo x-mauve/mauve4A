@@ -2645,6 +2645,11 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
         if (parentAlert.paused || !mediaEnabled || !CameraView.isCameraAllowed()) {
             return;
         }
+        if (cameraView != null && cameraView.released) {
+            // hideCamera() is still waiting to remove it, and a destroyed camera can't be opened
+            parentAlert.getContainer().removeView(cameraView);
+            cameraView = null;
+        }
         if (cameraView == null) {
             final boolean lazy = !LiteMode.isEnabled(LiteMode.FLAGS_CHAT);
             cameraView = new CameraViewInternal(getContext(), isCameraFrontfaceBeforeEnteringEditMode != null ? isCameraFrontfaceBeforeEnteringEditMode : parentAlert.openWithFrontFaceCamera, lazy);
@@ -2754,19 +2759,24 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
     }
 
     public void hideCamera(boolean async) {
-        if (!deviceHasGoodCamera || cameraView == null) {
+        if (!deviceHasGoodCamera || cameraView == null || cameraView.released) {
             return;
         }
         saveLastCameraBitmap();
         cameraViewItemDecoration.updateBitmap();
         cameraView.destroy(async, null);
+        cameraView.released = true;
         if (cameraInitAnimation != null) {
             cameraInitAnimation.cancel();
             cameraInitAnimation = null;
         }
+        final CameraViewInternal releasedView = cameraView;
         AndroidUtilities.runOnUIThread(() -> {
-            parentAlert.getContainer().removeView(cameraView);
-            cameraView = null;
+            parentAlert.getContainer().removeView(releasedView);
+            // showCamera() may have put a new camera in place in the meantime
+            if (cameraView == releasedView) {
+                cameraView = null;
+            }
         }, 300);
         canSaveCameraPreview = false;
     }
@@ -4991,6 +5001,8 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
         }
 
         public boolean drawInDecoration;
+        // destroyed by hideCamera() and waiting to be removed from the container
+        public boolean released;
 
         @Override
         protected void dispatchDraw(Canvas canvas) {
