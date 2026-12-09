@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Glyph:** with the Unread count animation, the Glyph Matrix now shows how
+  many unread messages the chat has instead of the speech bubble: 1 to 99, and
+  99+ past that. The number stays lit for about two and a half seconds instead
+  of flashing. Not tested on a real device yet.
+
 ## [0.5.0-preview.2] - 2026-12-09
 
 ### Changed
