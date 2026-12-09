@@ -100,8 +100,8 @@ public class OpenExteraGlyphActivity extends BaseNekoSettingsActivity {
         chatsDividerRow = addRow();
 
         screenOffRow = addRow("screenOff");
-        // The Glyph Matrix has none of the fine settings.
-        advancedRow = GlyphDevice.current().kind == GlyphDevice.Kind.STRIP ? addRow("advanced") : -1;
+        // Strips and the Glyph Matrix both take the fine settings.
+        advancedRow = GlyphDevice.current().kind != GlyphDevice.Kind.NONE ? addRow("advanced") : -1;
         infoRow = addRow();
     }
 

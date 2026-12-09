@@ -215,7 +215,7 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
         } else {
             zonesDividerRow = zonesHeaderRow = zonesStartRow = zonesEndRow = -1;
         }
-        if (hasZones() && !splitsBrightness()) {
+        if (tunable() && !splitsBrightness()) {
             brightnessDividerRow = addRow();
             brightnessHeaderRow = advanced ? -1 : addRow();
             brightnessRow = addRow();
@@ -226,13 +226,13 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
         if (showsMessageAnimation()) {
             messageAnimationHeaderRow = event == null ? addRow() : -1;
             messageAnimationRow = addRow();
-            if (hasZones()) {
+            if (tunable()) {
                 messageSpeedHeaderRow = advanced ? -1 : addRow();
                 messageSpeedRow = addRow();
             } else {
                 messageSpeedHeaderRow = messageSpeedRow = -1;
             }
-            if (hasZones() && advanced && messageAnimation.supportsRepeats()) {
+            if (tunable() && advanced && messageAnimation.supportsRepeats()) {
                 repeatsHeaderRow = addRow();
                 repeatsRow = addRow();
             } else {
@@ -248,7 +248,7 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
         if (showsLastingAnimation()) {
             lastingAnimationHeaderRow = event == null ? addRow() : -1;
             lastingAnimationRow = addRow();
-            if (hasZones() && lastingAnimation.supportsSpeed()) {
+            if (tunable() && lastingAnimation.supportsSpeed()) {
                 lastingSpeedHeaderRow = advanced ? -1 : addRow();
                 lastingSpeedRow = addRow();
             } else {
@@ -367,14 +367,19 @@ public class OpenExteraGlyphRuleActivity extends BaseNekoSettingsActivity {
         return event == GlyphEvent.RECORDING && lastingAnimation == GlyphAnimation.TIMER;
     }
 
-    /** The Glyph Matrix has no zones, so brightness, speed and repeats only show on phones with glyphs. */
+    /** True when the rule has zones to pick; the Glyph Matrix has none. */
     private boolean hasZones() {
         return zones != null && !zones.isEmpty();
     }
 
+    /** Brightness, speed and repeats work on glyph strips and on the Glyph Matrix. */
+    private boolean tunable() {
+        return hasZones() || GlyphDevice.current().kind == GlyphDevice.Kind.MATRIX;
+    }
+
     /** Only advanced mode splits a chat rule's brightness into messages and calls. */
     private boolean splitsBrightness() {
-        return event == null && advanced && hasZones();
+        return event == null && advanced && tunable();
     }
 
     private GlyphBrightness shownLastingBrightness() {
