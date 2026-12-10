@@ -17,9 +17,12 @@ import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.graphics.Typeface;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.core.app.NotificationManagerCompat;
 import androidx.recyclerview.widget.RecyclerView;
@@ -38,7 +41,9 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Cells.TextCheckCell;
+import org.telegram.ui.Cells.TextDetailSettingsCell;
 import org.telegram.ui.Cells.TextInfoPrivacyCell;
 import org.telegram.ui.Cells.TextSettingsCell;
 import org.telegram.ui.Components.BulletinFactory;
@@ -928,6 +933,36 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
         }
     }
 
+    /** A row with a description under the title and the selected option at the end. */
+    private static class SelectInfoCell extends TextDetailSettingsCell {
+
+        private final TextView optionView;
+
+        public SelectInfoCell(Context context) {
+            super(context);
+            optionView = new TextView(context);
+            optionView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
+            optionView.setSingleLine(true);
+            ThemeBind.textColor(optionView, Theme.key_windowBackgroundWhiteValueText);
+            addView(optionView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT,
+                    (LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT) | Gravity.TOP, 21, 10, 21, 0));
+        }
+
+        public void setSelectedOption(CharSequence option) {
+            optionView.setText(option);
+            optionView.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+            // Keep a long title from running under the option
+            final int margin = AndroidUtilities.dp(21 + 8) + optionView.getMeasuredWidth();
+            final FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) getTextView().getLayoutParams();
+            if (LocaleController.isRTL) {
+                lp.leftMargin = margin;
+            } else {
+                lp.rightMargin = margin;
+            }
+            getTextView().setLayoutParams(lp);
+        }
+    }
+
     private class ListAdapter extends BaseListAdapter {
 
         public ListAdapter(Context context) {
@@ -942,6 +977,13 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
                 slide.setLayoutParams(new RecyclerView.LayoutParams(
                         RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT));
                 return new org.telegram.ui.Components.RecyclerListView.Holder(slide);
+            }
+            if (viewType == TYPE_DETAIL_SETTINGS) {
+                SelectInfoCell cell = new SelectInfoCell(mContext);
+                cell.setBackgroundColor(getThemedColor(Theme.key_windowBackgroundWhite));
+                cell.setLayoutParams(new RecyclerView.LayoutParams(
+                        RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT));
+                return new org.telegram.ui.Components.RecyclerListView.Holder(cell);
             }
             return super.onCreateViewHolder(parent, viewType);
         }
@@ -1076,13 +1118,6 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
                         int preview = NekoConfig.mapPreviewProvider.Int();
                         cell.setTextAndValue(getString(R.string.OEGeneralMapPreview),
                                 previews[preview < 0 || preview >= previews.length ? 0 : preview], false);
-                    } else if (position == showIdAndDcRow) {
-                        // Выбор из трёх режимов, а не переключатель: Bot API отличается
-                        // от Telegram API префиксом -100 у чатов и каналов.
-                        int type = NaConfig.INSTANCE.getIdDcType().Int();
-                        CharSequence[] options = idOptions();
-                        cell.setTextAndValue(getString(R.string.OEGeneralShowIdAndDc),
-                                options[type < 0 || type >= options.length ? 0 : type], false);
                     } else if (position == botPrivacyAccountRow) {
                         cell.setTextAndValue(getString(R.string.OEBotPrivacyAccount), botPrivacyValue(), false);
                     } else if (position == dnsTypeRow) {
@@ -1104,6 +1139,19 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
                     }
                     break;
                 }
+                case TYPE_DETAIL_SETTINGS: {
+                    SelectInfoCell cell = (SelectInfoCell) holder.itemView;
+                    if (position == showIdAndDcRow) {
+                        // Выбор из трёх режимов, а не переключатель: Bot API отличается
+                        // от Telegram API префиксом -100 у чатов и каналов.
+                        int type = NaConfig.INSTANCE.getIdDcType().Int();
+                        CharSequence[] options = idOptions();
+                        cell.setTextAndValue(getString(R.string.OEGeneralShowIdAndDc),
+                                getString(R.string.OEGeneralShowIdAndDcInfo), showClientMarkRow != -1);
+                        cell.setSelectedOption(options[type < 0 || type >= options.length ? 0 : type]);
+                    }
+                    break;
+                }
                 case TYPE_INFO_PRIVACY: {
                     TextInfoPrivacyCell cell = (TextInfoPrivacyCell) holder.itemView;
                     boolean bottom = position == notificationsDividerRow;
@@ -1120,8 +1168,6 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
                         cell.setText(getSavePathInfo());
                     } else if (position == botPrivacyInfoRow) {
                         cell.setText(getString(GeneralConfig.botPrivacyAlwaysAsk.Bool() ? R.string.OEBotPrivacyAskPrivacyInfo : R.string.OEBotPrivacyInfo));
-                    } else if (position == profileDividerRow) {
-                        cell.setText(getString(R.string.OEGeneralShowIdAndDcInfo));
                     } else if (position == archiveDividerRow) {
                         cell.setText(getString(R.string.OEGeneralDisableUnarchiveSwipeInfo));
                     }
@@ -1146,10 +1192,11 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
                     || position == notificationsDividerRow
                     || position == generalDividerRow
                     || position == speedDividerRow
-                    || position == storageDividerRow || position == profileDividerRow
+                    || position == storageDividerRow
                     || position == archiveDividerRow) {
                 return TYPE_INFO_PRIVACY;
-            } else if (position == networkDividerRow || position == translateDividerRow) {
+            } else if (position == networkDividerRow || position == translateDividerRow
+                    || position == profileDividerRow) {
                 return TYPE_SHADOW;
             } else if (position == downloadSpeedRow) {
                 return TYPE_SLIDE;
@@ -1159,9 +1206,10 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
             } else if (position == mapProviderRow || position == mapPreviewRow
                     || position == pushStatusRow || position == batteryOptimizationRow
                     || position == savePathRow
-                    || position == showIdAndDcRow
                     || position == translatorRow) {
                 return TYPE_SETTINGS;
+            } else if (position == showIdAndDcRow) {
+                return TYPE_DETAIL_SETTINGS;
             }
             return TYPE_CHECK;
         }

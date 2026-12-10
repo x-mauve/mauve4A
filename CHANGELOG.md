@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Settings:** the hint about the ID and data center is now right under Show ID
+  and DC instead of below the whole Profile section.
+
 ### Fixed
 
 - **Channels and groups:** if you are still over the public link limit after
