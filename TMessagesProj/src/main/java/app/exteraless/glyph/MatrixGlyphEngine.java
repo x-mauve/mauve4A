@@ -61,8 +61,8 @@ final class MatrixGlyphEngine implements GlyphEngine {
 
     private GlyphEffect pendingEffect;
     private GlyphEvent pendingEvent;
-    /** A number to show instead of the event picture, 0 for none. */
-    private int pendingNumber;
+    /** The scene to draw for the pending play, null for the event picture. */
+    private GlyphMatrixScene pendingScene;
     private long pendingAt;
 
     /** The last number picture, so a burst of messages does not reparse it. */
@@ -106,11 +106,11 @@ final class MatrixGlyphEngine implements GlyphEngine {
     }
 
     @Override
-    public void play(Set<String> zoneIds, GlyphEffect effect, GlyphEvent event, int number) {
+    public void play(Set<String> zoneIds, GlyphEffect effect, GlyphEvent event, GlyphMatrixScene scene) {
         if (effect == null) {
             return;
         }
-        handler.post(() -> playNow(effect, event, number));
+        handler.post(() -> playNow(effect, event, scene));
     }
 
     @Override
@@ -118,7 +118,7 @@ final class MatrixGlyphEngine implements GlyphEngine {
         handler.post(() -> {
             pendingEffect = null;
             pendingEvent = null;
-            pendingNumber = 0;
+            pendingScene = null;
             finishEffect();
         });
     }
@@ -164,13 +164,13 @@ final class MatrixGlyphEngine implements GlyphEngine {
         }
         GlyphEffect pending = pendingEffect;
         GlyphEvent pendingGlyphEvent = pendingEvent;
-        int pendingGlyphNumber = pendingNumber;
+        GlyphMatrixScene pendingGlyphScene = pendingScene;
         boolean fresh = SystemClock.uptimeMillis() - pendingAt < PENDING_PLAY_MS;
         pendingEffect = null;
         pendingEvent = null;
-        pendingNumber = 0;
+        pendingScene = null;
         if (pending != null && fresh) {
-            playNow(pending, pendingGlyphEvent, pendingGlyphNumber);
+            playNow(pending, pendingGlyphEvent, pendingGlyphScene);
         }
     }
 
@@ -183,11 +183,11 @@ final class MatrixGlyphEngine implements GlyphEngine {
         releaseBinding();
     }
 
-    private void playNow(GlyphEffect effect, GlyphEvent event, int number) {
+    private void playNow(GlyphEffect effect, GlyphEvent event, GlyphMatrixScene scene) {
         if (!registered) {
             pendingEffect = effect;
             pendingEvent = event;
-            pendingNumber = number;
+            pendingScene = scene;
             pendingAt = SystemClock.uptimeMillis();
             if (bound && pendingAt - boundAt > REBIND_AFTER_MS) {
                 releaseBinding();
@@ -196,7 +196,11 @@ final class MatrixGlyphEngine implements GlyphEngine {
             return;
         }
         handler.removeCallbacks(frameRunnable);
-        GlyphMatrixImage numberPicture = number > 0 ? numberImage(number) : null;
+        GlyphMatrixScene playing = scene != null ? scene : GlyphMatrixScene.ICON;
+        GlyphMatrixImage numberPicture =
+                playing.kind == GlyphMatrixScene.Kind.NUMBER && playing.number > 0
+                        ? numberImage(playing.number)
+                        : null;
         current = numberPicture != null ? numberPicture : event == null ? logo : images.get(event);
         this.effect = effect;
         effectStartedAt = SystemClock.uptimeMillis();
@@ -274,7 +278,7 @@ final class MatrixGlyphEngine implements GlyphEngine {
     private void unbind() {
         pendingEffect = null;
         pendingEvent = null;
-        pendingNumber = 0;
+        pendingScene = null;
         hideImage();
         releaseBinding();
     }

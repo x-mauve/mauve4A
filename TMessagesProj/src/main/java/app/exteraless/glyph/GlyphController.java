@@ -173,7 +173,8 @@ public final class GlyphController {
             // A preview that is still running must not cut this flash short.
             handler.removeCallbacks(previewStopRunnable);
             local.play(zones, showNumber ? rule.matrixCountEffect() : rule.messageEffect(unread),
-                    GlyphEvent.MESSAGE, showNumber ? unread : 0);
+                    GlyphEvent.MESSAGE,
+                    showNumber ? GlyphMatrixScene.number(unread) : GlyphMatrixScene.ICON);
         });
     }
 
@@ -263,7 +264,9 @@ public final class GlyphController {
                     && isMatrix();
             local.play(target,
                     showNumber ? rule.matrixCountEffect() : rule.previewEffect(event),
-                    event, showNumber ? GlyphEffects.COUNT_PREVIEW : 0);
+                    event,
+                    showNumber ? GlyphMatrixScene.number(GlyphEffects.COUNT_PREVIEW)
+                            : GlyphMatrixScene.ICON);
             if (event != GlyphEvent.MESSAGE) {
                 handler.postDelayed(previewStopRunnable, PREVIEW_LASTING_MS);
             }
@@ -286,7 +289,7 @@ public final class GlyphController {
             handler.removeCallbacks(previewStopRunnable);
             Set<String> target = zones == null || zones.isEmpty() ? allZones() : zones;
             local.play(target, (brightness != null ? brightness : GlyphBrightness.DEFAULT)
-                    .apply(GlyphEffects.BRIGHTNESS_FLASH), null, 0);
+                    .apply(GlyphEffects.BRIGHTNESS_FLASH), null, GlyphMatrixScene.ICON);
         });
     }
 
@@ -315,7 +318,8 @@ public final class GlyphController {
             long dialogId = event == GlyphEvent.CALL ? callDialogId : 0;
             GlyphRule rule = GlyphRules.resolve(event, dialogId).effective(GlyphConfig.advanced());
             Set<String> zones = zonesOf(rule);
-            local.play(zones != null ? zones : allZones(), rule.lastingEffect(event), event, 0);
+            local.play(zones != null ? zones : allZones(), rule.lastingEffect(event), event,
+                    GlyphMatrixScene.ICON);
         }
     }
 
