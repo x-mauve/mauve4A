@@ -27,6 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   window now works. Before, none of them were removed.
 - **Navigation bar:** the icon of the tab you leave with the back gesture no
   longer stays filled.
+- **Wide posts:** selecting messages no longer pushes wide posts off the right
+  edge of the screen. They stay in place without a checkbox, like posts that are
+  wide on their own.
 
 ## [0.5.0-preview.4] - 2026-12-10
 

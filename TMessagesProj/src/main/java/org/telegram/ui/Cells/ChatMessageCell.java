@@ -18762,6 +18762,14 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         return true;
     }
 
+    private boolean hasRoomForCheckBox() {
+        // wide posts fill the screen, shifting them would push the right edge off it
+        if (currentMessageObject.isWideChannelPost()) {
+            return false;
+        }
+        return currentMessageObject.type != MessageObject.TYPE_ARTICLE || getCurrentBackgroundRight() + dp(35) <= getWidth();
+    }
+
     private void animateCheckboxTranslation() {
         if (checkBoxVisible || checkBoxAnimationInProgress) {
             if (checkBoxVisible && checkBoxAnimationProgress == 1.0f || !checkBoxVisible && checkBoxAnimationProgress == 0.0f) {
@@ -18769,7 +18777,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             }
             Interpolator interpolator = checkBoxVisible ? CubicBezierInterpolator.EASE_OUT : CubicBezierInterpolator.EASE_IN;
             checkBoxTranslation = (int) Math.ceil(interpolator.getInterpolation(checkBoxAnimationProgress) * dp(35));
-            if (currentMessageObject.type == MessageObject.TYPE_ARTICLE && getCurrentBackgroundRight() + dp(35) > getWidth())
+            if (!hasRoomForCheckBox())
                 checkBoxTranslation = 0;
             if (!currentMessageObject.isOutOwner() || currentMessageObject.hasWideCode) {
                 updateTranslation();
@@ -24709,7 +24717,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             if (update && (checkBoxVisible || checkBoxAnimationInProgress)) {
                 Interpolator interpolator = checkBoxVisible ? CubicBezierInterpolator.EASE_OUT : CubicBezierInterpolator.EASE_IN;
                 checkBoxTranslation = (int) Math.ceil(interpolator.getInterpolation(checkBoxAnimationProgress) * dp(35));
-                if (currentMessageObject.type == MessageObject.TYPE_ARTICLE && getCurrentBackgroundRight() + dp(35) > getWidth())
+                if (!hasRoomForCheckBox())
                     checkBoxTranslation = 0;
             }
             tx += checkBoxTranslation;
