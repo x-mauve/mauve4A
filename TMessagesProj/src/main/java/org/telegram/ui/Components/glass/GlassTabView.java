@@ -451,12 +451,14 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
             lastIsSelected = isSelected;
             if (isSelected) {
                 drawable.setPlayInDirectionOfCustomEndFrame(false);
-                drawable.setCurrentFrame(0);
+                // Set the end frame first: setCurrentFrame() starts decoding on another thread,
+                // which would stop right away if it still saw the old one.
                 drawable.setCustomEndFrame(drawable.getFramesCount());
+                drawable.setCurrentFrame(0);
             } else {
                 drawable.setPlayInDirectionOfCustomEndFrame(true);
-                drawable.setCurrentFrame(drawable.getFramesCount());
                 drawable.setCustomEndFrame(0);
+                drawable.setCurrentFrame(drawable.getFramesCount());
             }
             imageView.playAnimation();
         }
