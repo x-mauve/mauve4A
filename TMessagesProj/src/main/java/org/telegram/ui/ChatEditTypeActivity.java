@@ -703,6 +703,10 @@ public class ChatEditTypeActivity extends BaseFragment implements NotificationCe
         limitReachedBottomSheet.parentIsChannel = isChannel;
         limitReachedBottomSheet.onSuccessRunnable = () -> {
             canCreatePublic = true;
+            // One revoked link may not be enough, so let the server check the limit again.
+            if (usernameTextView.length() > 0) {
+                checkUserName(usernameTextView.getText().toString());
+            }
             updatePrivatePublic();
         };
         showDialog(limitReachedBottomSheet);

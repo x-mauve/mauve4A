@@ -1386,6 +1386,10 @@ public class ChannelCreateActivity extends BaseFragment implements NotificationC
         limitReachedBottomSheet.parentIsChannel = true;
         limitReachedBottomSheet.onSuccessRunnable = () -> {
             canCreatePublic = true;
+            // One revoked link may not be enough, so let the server check the limit again.
+            if (descriptionTextView.length() > 0) {
+                checkUserName(descriptionTextView.getText().toString());
+            }
             updatePrivatePublic();
         };
         showDialog(limitReachedBottomSheet);
