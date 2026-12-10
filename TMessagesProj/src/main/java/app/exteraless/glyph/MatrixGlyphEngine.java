@@ -53,7 +53,13 @@ final class MatrixGlyphEngine implements GlyphEngine {
     /** Where each LED sits, null when the matrix size is unknown. */
     private final GlyphChannel[] channels;
     private final int[] frame;
+    /** Voice bars, null when the matrix size is unknown. */
+    private final GlyphMatrixBars bars;
+    /** Recording timer ring, null when the matrix size is unknown. */
+    private final GlyphMatrixTimer timer;
 
+    /** What the matrix is drawing for the current play. */
+    private GlyphMatrixScene scene;
     /** The picture of the effect that is playing. */
     private GlyphMatrixImage current;
     private GlyphEffect effect;
@@ -88,10 +94,14 @@ final class MatrixGlyphEngine implements GlyphEngine {
             logo = null;
             channels = null;
             frame = null;
+            bars = null;
+            timer = null;
         } else {
             logo = GlyphMatrixImage.parse(logoRows);
             channels = GlyphChannel.matrix(side);
             frame = new int[side * side];
+            bars = new GlyphMatrixBars(side);
+            timer = new GlyphMatrixTimer(side);
         }
     }
 
@@ -202,6 +212,10 @@ final class MatrixGlyphEngine implements GlyphEngine {
                         ? numberImage(playing.number)
                         : null;
         current = numberPicture != null ? numberPicture : event == null ? logo : images.get(event);
+        this.scene = playing;
+        if (playing.kind == GlyphMatrixScene.Kind.VOICE && bars != null) {
+            bars.reset();
+        }
         this.effect = effect;
         effectStartedAt = SystemClock.uptimeMillis();
         renderFrame();
@@ -237,7 +251,21 @@ final class MatrixGlyphEngine implements GlyphEngine {
             effect = null;
             return;
         }
-        current.render(currentEffect, t, channels, frame);
+        GlyphMatrixScene playing = scene != null ? scene : GlyphMatrixScene.ICON;
+        switch (playing.kind) {
+            case VOICE:
+                bars.render(t, GlyphEffects.voiceLevel(playing.level, t),
+                        playing.light.brightness(t, channels[0]), frame);
+                break;
+            case TIMER:
+                timer.render(currentEffect, playing.light, t, frame);
+                break;
+            case ICON:
+            case NUMBER:
+            default:
+                current.render(currentEffect, t, channels, frame);
+                break;
+        }
         try {
             // The app layer sits below Glyph Toys, so the two never fight over the matrix.
             manager.setAppMatrixFrame(frame);

@@ -594,6 +594,13 @@ final class GlyphEffects {
         }
     };
 
+    /** The voice level on the 0..1 scale the recording bars draw from. */
+    static float voiceLevel(GlyphEffect voice, long tMs) {
+        int value = voice.brightness(tMs, null);
+        float level = (float) (value - VOICE_FLOOR) / (MAX_BRIGHTNESS - VOICE_FLOOR);
+        return Math.max(0f, Math.min(1f, level));
+    }
+
     /**
      * A bar filling from the first channel. The lit part covers progress of
      * the strip, and the channel at the front carries the fraction, so the bar

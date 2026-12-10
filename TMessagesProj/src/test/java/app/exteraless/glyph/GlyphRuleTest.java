@@ -145,4 +145,39 @@ public class GlyphRuleTest {
         assertEquals(30, basic.lastingBrightnessOrDefault().percent);
         assertEquals(80, exact.effective(true).lastingBrightness.percent);
     }
+
+    @Test
+    public void matrixSceneKeepsIconsForMessagesAndCalls() {
+        GlyphRule rule = new GlyphRule(true, null);
+        assertSame(GlyphMatrixScene.ICON, rule.matrixScene(GlyphEvent.MESSAGE, false));
+        assertSame(GlyphMatrixScene.ICON, rule.matrixScene(GlyphEvent.CALL, true));
+    }
+
+    @Test
+    public void matrixSceneOnlyChangesRecordingAnimations() {
+        GlyphRule rule = new GlyphRule(true, null);
+        assertSame(GlyphMatrixScene.ICON, rule.matrixScene(GlyphEvent.RECORDING, false));
+        assertEquals(GlyphMatrixScene.Kind.VOICE,
+                rule(null, GlyphAnimation.VOICE, null, null, null, 1)
+                        .matrixScene(GlyphEvent.RECORDING, false).kind);
+        assertEquals(GlyphMatrixScene.Kind.TIMER,
+                rule(null, GlyphAnimation.TIMER, null, null, null, 1)
+                        .matrixScene(GlyphEvent.RECORDING, false).kind);
+    }
+
+    @Test
+    public void matrixScenePreviewUsesTheVoiceStandIn() {
+        GlyphRule rule = rule(null, GlyphAnimation.VOICE, null, null, null, 1);
+        assertSame(GlyphEffects.VOICE_PREVIEW, rule.matrixScene(GlyphEvent.RECORDING, true).level);
+        assertSame(GlyphEffects.VOICE, rule.matrixScene(GlyphEvent.RECORDING, false).level);
+    }
+
+    @Test
+    public void matrixSceneBrightnessDimsTheLightButNotTheLevel() {
+        GlyphRule rule = rule(null, GlyphAnimation.VOICE, GlyphBrightness.of(50), null, null, 1);
+        GlyphMatrixScene scene = rule.matrixScene(GlyphEvent.RECORDING, false);
+        assertSame(GlyphEffects.VOICE, scene.level);
+        assertEquals(GlyphEffects.MAX_BRIGHTNESS * 50 / 100,
+                scene.light.brightness(0, SINGLE));
+    }
 }

@@ -266,7 +266,7 @@ public final class GlyphController {
                     showNumber ? rule.matrixCountEffect() : rule.previewEffect(event),
                     event,
                     showNumber ? GlyphMatrixScene.number(GlyphEffects.COUNT_PREVIEW)
-                            : GlyphMatrixScene.ICON);
+                            : rule.matrixScene(event, true));
             if (event != GlyphEvent.MESSAGE) {
                 handler.postDelayed(previewStopRunnable, PREVIEW_LASTING_MS);
             }
@@ -319,7 +319,7 @@ public final class GlyphController {
             GlyphRule rule = GlyphRules.resolve(event, dialogId).effective(GlyphConfig.advanced());
             Set<String> zones = zonesOf(rule);
             local.play(zones != null ? zones : allZones(), rule.lastingEffect(event), event,
-                    GlyphMatrixScene.ICON);
+                    rule.matrixScene(event, false));
         }
     }
 

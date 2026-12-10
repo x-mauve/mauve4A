@@ -610,6 +610,34 @@ public class GlyphEffectsTest {
         assertEquals(GlyphBrightness.of(15), fiveArgs.brightnessOrDefault());
     }
 
+    @Test
+    public void voiceLevelMapsTheFloorAndFull() {
+        assertEquals(0f, GlyphEffects.voiceLevel(constant(GlyphEffects.VOICE_FLOOR), 0), 1e-6f);
+        assertEquals(1f, GlyphEffects.voiceLevel(constant(GlyphEffects.MAX_BRIGHTNESS), 0), 1e-6f);
+    }
+
+    @Test
+    public void voicePreviewLevelStaysInRange() {
+        for (long t = 0; t <= 3000; t += STEP_MS) {
+            float level = GlyphEffects.voiceLevel(GlyphEffects.VOICE_PREVIEW, t);
+            assertTrue("at " + t, level >= 0f && level <= 1f);
+        }
+    }
+
+    private static GlyphEffect constant(int brightness) {
+        return new GlyphEffect() {
+            @Override
+            public long durationMs() {
+                return -1;
+            }
+
+            @Override
+            public int brightness(long tMs, GlyphChannel channel) {
+                return brightness;
+            }
+        };
+    }
+
     private static boolean anyLit(GlyphEffect effect, long t, GlyphChannel[] channels) {
         for (GlyphChannel channel : channels) {
             if (effect.brightness(t, channel) > 0) {
