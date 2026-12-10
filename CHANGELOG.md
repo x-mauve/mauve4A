@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0-preview.4] - 2026-12-10
+
 ### Changed
 
 - **Camera:** the camera tile in the attach menu shows the live camera again.
