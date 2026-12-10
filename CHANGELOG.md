@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Camera:** the camera tile in the attach menu shows the live camera again.
   Disable Instant Camera is now off by default, unless you turned it on
   yourself.
+- **Glyph:** with the Voice animation, the Glyph Matrix now shows how loud you
+  are while you record: bars that scroll like the waveform of a voice message,
+  instead of the microphone.
+- **Glyph:** with the Recording timer animation, a ring along the edge of the
+  Glyph Matrix now fills up over a minute, with a dim microphone in the middle.
+  Neither is tested on a real device yet.
 
 ### Fixed
 
