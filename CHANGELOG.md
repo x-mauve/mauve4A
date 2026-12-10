@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Camera:** with Disable Instant Camera on, closing the full camera now turns
   the camera off and puts the placeholder back in the tile, instead of keeping
   a live preview there.
+- **Camera:** with Disable Instant Camera on, going back from a photo you just
+  took now resets the zoom and hides the status bar again.
 
 ## [0.5.0-preview.3] - 2026-12-09
 
