@@ -1,9 +1,9 @@
 import asyncio
 import glob
+import html
 import json
 import os
-
-from pyrogram import Client
+import re
 
 APK_GLOB = "TMessagesProj/build/outputs/apk/release/*.apk"
 CAPTION_LIMIT = 1024
@@ -41,34 +41,41 @@ def head_subject():
 def quote(entries, skipped):
     if not entries:
         return None
-    body = [f">• {entry}" for entry in entries]
+    body = [f"• {html.escape(entry)}" for entry in entries]
     if skipped:
-        body.insert(0, f">…and {skipped} more")
-    body[0] = "**" + body[0]
-    body[-1] = body[-1] + "||"
-    return "\n".join(body)
+        body.insert(0, f"…and {skipped} more")
+    return "<blockquote expandable>" + "\n".join(body) + "</blockquote>"
+
+
+def visible_length(text):
+    """Caption length as Telegram counts it: UTF-16 units, without the markup."""
+    plain = html.unescape(re.sub(r"<[^>]+>", "", text))
+    return len(plain.encode("utf-16-le")) // 2
 
 
 def caption():
     sha = (os.environ.get("COMMIT_SHA") or "")[:9]
-    tail = f"`{sha}`\n{os.environ.get('RUN_URL', '')}"
+    tail = f"<code>{sha}</code>\n{html.escape(os.environ.get('RUN_URL', ''))}"
     entries = commits() or [head_subject()]
     skipped = 0
 
     while True:
-        parts = [f"**{TITLE}**"]
+        parts = [f"<b>{TITLE}</b>"]
         block = quote(entries, skipped)
         if block:
             parts.append(block)
         parts.append(tail)
         text = "\n\n".join(parts)
-        if len(text) <= CAPTION_LIMIT or not entries:
-            return text[:CAPTION_LIMIT]
+        if visible_length(text) <= CAPTION_LIMIT or not entries:
+            return text
         entries = entries[1:]
         skipped += 1
 
 
 async def main() -> None:
+    from pyrogram import Client
+    from pyrogram.enums import ParseMode
+
     apks = sorted(glob.glob(APK_GLOB), key=os.path.getmtime)
     if not apks:
         raise SystemExit(f"APK не найден: {APK_GLOB}")
@@ -87,6 +94,7 @@ async def main() -> None:
             chat(),
             apk,
             caption=caption(),
+            parse_mode=ParseMode.HTML,
             file_name=os.path.basename(apk),
             force_document=True,
         )
@@ -101,4 +109,5 @@ def chat():
         return raw
 
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())
