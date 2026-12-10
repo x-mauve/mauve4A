@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Pinned messages:** the message menu in the pinned messages list now has
+  Show in chat. It works with Wide posts and compact mode too, which hide the
+  button next to the message.
+
 ### Changed
 
 - **Settings:** the hint about the ID and data center is now right under Show ID

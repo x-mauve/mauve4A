@@ -506,6 +506,7 @@ public class ChatActivity extends BaseFragment implements
     // chat click menu buttons
     private final static int nkbtn_detail = 2012;
     private final static int oebtn_ask_ai = 2040;
+    private final static int oebtn_show_in_chat = 2110;
 
     private static String getMessageContent(MessageObject message) {
         if (message == null) {
@@ -37865,6 +37866,13 @@ public class ChatActivity extends BaseFragment implements
                 }
                 break;
             }
+            case oebtn_show_in_chat: {
+                if (chatActivityDelegate != null) {
+                    chatActivityDelegate.openReplyMessage(selectedObject.getId());
+                    finishFragment();
+                }
+                break;
+            }
             case OPTION_VIEW_IN_TOPIC: {
                 long topicId = MessageObject.getTopicId(currentAccount, selectedObject.messageOwner, true);
                 if (topicId != 0) {
@@ -52007,6 +52015,12 @@ public class ChatActivity extends BaseFragment implements
             items.add(LocaleController.getString(R.string.OEAiAsk));
             options.add(oebtn_ask_ai);
             icons.add(R.drawable.msg_discussion);
+        }
+        // Wide posts and compact mode hide the side button, so keep the action in the menu too.
+        if (chatMode == MODE_PINNED) {
+            items.add(0, LocaleController.getString(R.string.OEChatsShowInChat));
+            options.add(0, oebtn_show_in_chat);
+            icons.add(0, R.drawable.filled_open_message);
         }
         // exteraless plugins: пункты плагинов в конце контекстного меню сообщения.
         app.exteraless.plugins.menus.MenuInjector.fillMessageMenu(this, message, currentChat, currentUser, currentEncryptedChat, dialog_id, currentAccount, icons, items, options);
