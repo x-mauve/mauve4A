@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Channels and groups:** if you are still over the public link limit after
   removing a link in the limit window, the window now opens again on its own.
   Before, you had to edit the link first.
+- **Channels and groups:** removing several selected links at once in the limit
+  window now works. Before, none of them were removed.
 
 ## [0.5.0-preview.4] - 2026-12-10
 

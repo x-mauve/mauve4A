@@ -2635,7 +2635,7 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
     private void revokeSelectedLinks() {
         final ArrayList<TLRPC.Chat> channels = new ArrayList<>();
         for (Object obj : selectedChats) {
-            chats.add((TLRPC.Chat) obj);
+            channels.add((TLRPC.Chat) obj);
         }
         revokeLinks(channels);
     }
@@ -2660,16 +2660,20 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
         builder.setNegativeButton(getString(R.string.Cancel), null);
         builder.setPositiveButton(getString(R.string.RevokeButton), (dialogInterface, interface2) -> {
             dismiss();
+            // Report success once, when every request is done, so the limit isn't checked halfway.
+            final int[] pending = {channels.size()};
+            final boolean[] revoked = {false};
             for (int i = 0; i < channels.size(); i++) {
                 TLRPC.TL_channels_updateUsername req1 = new TLRPC.TL_channels_updateUsername();
                 TLRPC.Chat channel = channels.get(i);
                 req1.channel = MessagesController.getInputChannel(channel);
                 req1.username = "";
-                ConnectionsManager.getInstance(currentAccount).sendRequest(req1, (response1, error1) -> {
-                    if (response1 instanceof TLRPC.TL_boolTrue) {
-                        AndroidUtilities.runOnUIThread(onSuccessRunnable);
+                ConnectionsManager.getInstance(currentAccount).sendRequest(req1, (response1, error1) -> AndroidUtilities.runOnUIThread(() -> {
+                    revoked[0] |= response1 instanceof TLRPC.TL_boolTrue;
+                    if (--pending[0] == 0 && revoked[0]) {
+                        onSuccessRunnable.run();
                     }
-                }, ConnectionsManager.RequestFlagInvokeAfter);
+                }), ConnectionsManager.RequestFlagInvokeAfter);
             }
         });
         AlertDialog alertDialog = builder.create();
