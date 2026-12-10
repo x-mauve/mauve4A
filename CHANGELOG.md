@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Before, you had to edit the link first.
 - **Channels and groups:** removing several selected links at once in the limit
   window now works. Before, none of them were removed.
+- **Navigation bar:** the icon of the tab you leave with the back gesture no
+  longer stays filled.
 
 ## [0.5.0-preview.4] - 2026-12-10
 
