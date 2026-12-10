@@ -190,6 +190,26 @@ final class GlyphMatrixIcons {
             "............."
     };
 
+    /** Dim microphone for the recording timer, Phone (3). */
+    private static final String[] TIMER_25 = dim(RECORDING_25);
+
+    /** Smaller microphone inside the timer ring, Phone (4a) Pro. */
+    private static final String[] TIMER_13 = {
+            ".............",
+            ".............",
+            ".............",
+            ".....---.....",
+            ".....---.....",
+            "...-.---.-...",
+            "...-.---.-...",
+            "....-...-....",
+            ".....---.....",
+            "......-......",
+            "....-----....",
+            ".............",
+            "............."
+    };
+
     private GlyphMatrixIcons() {
     }
 
@@ -202,6 +222,26 @@ final class GlyphMatrixIcons {
             return LOGO_13;
         }
         return null;
+    }
+
+    /** The dim microphone the recording timer draws in the middle of the ring. */
+    static String[] timer(int side) {
+        if (side == 25) {
+            return TIMER_25;
+        }
+        if (side == 13) {
+            return TIMER_13;
+        }
+        return null;
+    }
+
+    /** Copies rows with the bright pixels dimmed, so the icon stays quiet under the ring. */
+    private static String[] dim(String[] rows) {
+        String[] dimmed = new String[rows.length];
+        for (int row = 0; row < rows.length; row++) {
+            dimmed[row] = rows[row].replace('#', '-');
+        }
+        return dimmed;
     }
 
     /** The picture for an event on a matrix side; the logo when there is no event. */

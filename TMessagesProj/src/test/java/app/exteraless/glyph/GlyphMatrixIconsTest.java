@@ -1,6 +1,7 @@
 package app.exteraless.glyph;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -73,5 +74,40 @@ public class GlyphMatrixIconsTest {
     @Test
     public void unknownSideHasNoIcon() {
         assertNull(GlyphMatrixIcons.forEvent(GlyphEvent.MESSAGE, 7));
+    }
+
+    @Test
+    public void timerPicturesAreSquareAndDim() {
+        for (int side : SIDES) {
+            String[] rows = GlyphMatrixIcons.timer(side);
+            assertNotNull("side " + side, rows);
+            assertEquals(side, rows.length);
+            for (String row : rows) {
+                assertEquals(side, row.length());
+                assertFalse("bright pixel in the timer on " + side, row.indexOf('#') >= 0);
+            }
+        }
+    }
+
+    @Test
+    public void timerPicturesStayOffTheRing() {
+        for (int side : SIDES) {
+            String[] rows = GlyphMatrixIcons.timer(side);
+            GlyphChannel[] ring = GlyphChannel.ring(side);
+            for (int row = 0; row < side; row++) {
+                for (int col = 0; col < side; col++) {
+                    if (!lit(rows[row].charAt(col))) {
+                        continue;
+                    }
+                    assertNull("timer on " + side + " lights (" + row + ", " + col + ")",
+                            ring[row * side + col]);
+                }
+            }
+        }
+    }
+
+    @Test
+    public void unknownSideHasNoTimer() {
+        assertNull(GlyphMatrixIcons.timer(7));
     }
 }

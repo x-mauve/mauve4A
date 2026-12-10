@@ -77,11 +77,7 @@ final class GlyphChannel {
             int col = i % side;
             double dx = col - c;
             double dy = row - c;
-            // y grows downward, so 12 o'clock is negative dy and the angle runs clockwise.
-            double a = dx == 0 && dy == 0 ? 0 : Math.atan2(dx, -dy);
-            if (a < 0) {
-                a += 2 * Math.PI;
-            }
+            double a = angle(dx, dy);
             angles[i] = a;
             positions[i] = maxDistance > 0 ? Math.hypot(dx, dy) / maxDistance : 0;
             segments[i] = Math.min(MATRIX_SECTORS - 1,
@@ -109,5 +105,56 @@ final class GlyphChannel {
             channels[i] = new GlyphChannel(ranks[i], count, segments[i], MATRIX_SECTORS, positions[i]);
         }
         return channels;
+    }
+
+    /**
+     * One channel per LED on the outer ring of a {@code side x side} matrix,
+     * numbered clockwise from twelve o'clock; the other LEDs are null. Filling
+     * effects run around the ring from the position of each channel.
+     */
+    static GlyphChannel[] ring(int side) {
+        if (side <= 0) {
+            return new GlyphChannel[0];
+        }
+        int count = side * side;
+        double c = (side - 1) / 2.0;
+        double[] angles = new double[count];
+        double[] distances = new double[count];
+        Integer[] order = new Integer[count];
+        int n = 0;
+        for (int i = 0; i < count; i++) {
+            int row = i / side;
+            int col = i % side;
+            double dx = col - c;
+            double dy = row - c;
+            double distance = Math.hypot(dx, dy);
+            if (Math.abs(distance - c) > 0.5) {
+                continue;
+            }
+            angles[i] = angle(dx, dy);
+            distances[i] = distance;
+            order[n++] = i;
+        }
+        // The same clockwise order as matrix(), so the ring starts at the top.
+        Arrays.sort(order, 0, n, (a, b) -> {
+            int byAngle = Double.compare(angles[a], angles[b]);
+            if (byAngle != 0) {
+                return byAngle;
+            }
+            int byDistance = Double.compare(distances[a], distances[b]);
+            return byDistance != 0 ? byDistance : Integer.compare(a, b);
+        });
+        GlyphChannel[] channels = new GlyphChannel[count];
+        for (int rank = 0; rank < n; rank++) {
+            double position = n > 1 ? (double) rank / (n - 1) : 0;
+            channels[order[rank]] = new GlyphChannel(rank, n, 0, 1, position);
+        }
+        return channels;
+    }
+
+    /** Clockwise angle from twelve o'clock; y grows downward. */
+    private static double angle(double dx, double dy) {
+        double a = dx == 0 && dy == 0 ? 0 : Math.atan2(dx, -dy);
+        return a < 0 ? a + 2 * Math.PI : a;
     }
 }

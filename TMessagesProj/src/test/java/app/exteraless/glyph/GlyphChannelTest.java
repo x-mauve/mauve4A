@@ -2,6 +2,7 @@ package app.exteraless.glyph;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -73,5 +74,58 @@ public class GlyphChannelTest {
     @Test
     public void matrixSizesFollowThePanel() {
         assertEquals(169, GlyphChannel.matrix(13).length);
+    }
+
+    @Test
+    public void ringStartsAtTopCenter() {
+        for (int side : new int[]{13, 25}) {
+            GlyphChannel[] ring = GlyphChannel.ring(side);
+            assertEquals("side " + side, 0, ring[side / 2].index);
+        }
+    }
+
+    @Test
+    public void ringNumbersEveryLedOnce() {
+        for (int side : new int[]{13, 25}) {
+            GlyphChannel[] ring = GlyphChannel.ring(side);
+            int count = 0;
+            for (GlyphChannel channel : ring) {
+                if (channel != null) {
+                    count++;
+                }
+            }
+            boolean[] seen = new boolean[count];
+            for (GlyphChannel channel : ring) {
+                if (channel == null) {
+                    continue;
+                }
+                assertEquals("side " + side, count, channel.count);
+                assertEquals("side " + side, 0, channel.segment);
+                assertEquals("side " + side, 1, channel.segmentCount);
+                assertFalse("duplicate index " + channel.index, seen[channel.index]);
+                seen[channel.index] = true;
+            }
+            for (int i = 0; i < count; i++) {
+                assertTrue("side " + side + " misses index " + i, seen[i]);
+            }
+        }
+    }
+
+    @Test
+    public void ringSkipsCornersAndCenter() {
+        assertNull(GlyphChannel.ring(25)[0]);
+        assertNull(GlyphChannel.ring(25)[12 * 25 + 12]);
+        assertNull(GlyphChannel.ring(13)[0]);
+        assertNull(GlyphChannel.ring(13)[6 * 13 + 6]);
+    }
+
+    @Test
+    public void ringRunsClockwiseFromTwelve() {
+        GlyphChannel[] ring = GlyphChannel.ring(25);
+        int right = ring[12 * 25 + 24].index;
+        int below = ring[24 * 25 + 12].index;
+        int left = ring[12 * 25 + 0].index;
+        assertTrue("right " + right + " before below " + below, right < below);
+        assertTrue("below " + below + " before left " + left, below < left);
     }
 }
