@@ -2981,7 +2981,6 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                         cameraView.invalidate();
                     }
                     cameraOpened = false;
-            parentAlert.onCameraStateChanged();
                     parentAlert.onCameraStateChanged();
 
                     if (cameraPanel != null) {
