@@ -141,11 +141,19 @@ implementation of exteraGram's features based on [NagramX](https://github.com/ri
 and the official [Telegram for Android](https://github.com/DrKLO/Telegram) sources.
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how mauve syncs with it.
 
-### Design credits
+### Icon licenses
 
-The icons and visual design inherited from exteraGram were created by its designer,
-[@the8055u](https://t.me/the8055u), and the [@BlueprintDsgn](https://t.me/BlueprintDsgn) studio.
-The rights to these materials belong to their authors.
+The built-in icon packs and UI icons are generated from open-source icon sets by
+[`Tools/generate_icon_packs.py`](Tools/generate_icon_packs.py):
+
+- [Solar Icon Set](https://github.com/480-Design/Solar-Icon-Set) by **480 Design**,
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), converted from SVG to Android
+  VectorDrawable. Icons missing from the set are drawn in its style in
+  [`Tools/icons_custom`](Tools/icons_custom), under the same terms.
+- [Remix Icon](https://github.com/Remix-Design/RemixIcon) by **Remix-Design**,
+  [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
+- [Material Icons / Symbols](https://github.com/google/material-design-icons), Apache License 2.0
+- [Simple Icons](https://github.com/simple-icons/simple-icons), CC0 1.0
 
 ### Acknowledgments
 

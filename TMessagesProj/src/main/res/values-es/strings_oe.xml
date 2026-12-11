@@ -20,9 +20,6 @@
     <string name="QrLoginHint">Este código inicia sesión en una cuenta. Usa Ajustes → Dispositivos → Vincular dispositivo de escritorio: esa pantalla comprueba el código y protege tu cuenta.</string>
     <string name="QrLoginConfirm">Este código inicia sesión en tu cuenta desde un nuevo dispositivo. Permítelo solo si eres tú quien inicia sesión en tu propio dispositivo.</string>
     <string name="OpenExteraPreferences">Ajustes de mauve</string>
-    <string name="OpenExteraDesignSection">Diseño</string>
-    <string name="OpenExteraDesigner">Iconos y diseño</string>
-    <string name="OpenExteraDesignStudio">Estudio de diseño</string>
     <string name="OEDownloadEmojiPacks">Descargar paquetes de emojis</string>
     <string name="OESubtitles">Subtítulos</string>
     <string name="OEChooseSubtitles">Elegir subtítulos</string>
@@ -38,6 +35,7 @@
     <string name="MainTabsHideCallsSettings">Ocultar pestaña Llamadas</string>
     <string name="MainTabsHideProfile">Ocultar pestaña de perfil</string>
     <string name="OEBotWebViewUpdate">Actualizar WebView</string>
+    <string name="OEBotWebViewInitFailed">No se pudo iniciar WebView. Prueba a reiniciar la aplicación.\n\n%1$s\n%2$s</string>
     <string name="OEProfilerStart">Iniciar el perfilador de tirones</string>
     <string name="OEProfilerStop">Detener el perfilador y compartir el informe</string>
     <string name="OEProfilerStarted">El perfilador está activo. Usa la app como siempre y luego detenlo aquí.</string>
