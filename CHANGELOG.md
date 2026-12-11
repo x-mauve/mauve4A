@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0-preview.5] - 2026-12-11
+
 ### Added
 
 - **Pinned messages:** the message menu in the pinned messages list now has
