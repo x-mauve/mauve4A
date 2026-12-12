@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Message filters:** a list of chats where filters, shadow bans and hiding of
+  blocked users don't apply.
+- **Chat list:** an optional Saved Messages button next to search. It's off by
+  default, turn it on in Appearance.
+
+### Changed
+
+- **Upstream:** synced with exteraless, now based on Telegram for Android 13.4.3.
+  This brings captions for videos and stories, dictation languages, Gram staking
+  and spam labels on chats. Some of these depend on your account.
+- **Icons:** the Solar, Remix and interface icons are rebuilt from the official
+  open-source sets. The design credits are gone from the settings with them.
+- **Chats marked as spam** don't show name badges, the same way they don't show
+  an emoji status.
+- **Plugins:** direct access to the message database and session files now goes
+  through plugin permissions.
+
+### Fixed
+
+- **Plugins:** if an update fails to load, the previous version and its
+  permissions come back.
+- **Proxy:** reading a QR code from an image works on more pictures.
+- **Emoji:** the Segoe emoji pack now applies.
+- **Settings:** the settings page no longer stops responding to touch when
+  Hide Settings Sections is on.
+- **Floating window:** the window no longer has a forced minimum size, so the app
+  should work in floating window mode.
+
 ## [0.5.0-preview.5] - 2026-12-11
 
 ### Added
