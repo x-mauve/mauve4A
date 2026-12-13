@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Glyph:** the hint at the bottom of the Glyph screen now says that the
+  Glyph Matrix shows an icon for the event, not the mauve logo, and that its
+  animations aren't tested on a real phone yet.
+
 ## [0.5.0-preview.6] - 2026-12-12
 
 ### Added
