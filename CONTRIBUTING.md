@@ -2,7 +2,11 @@
 
 ## Branches and remotes
 
-* `master` is the main mauve branch.
+* `mauve-X.Y` (for example `mauve-0.5`) is the main branch for the current
+  release line. All development happens there.
+* `master` only gets a merge from `mauve-X.Y` when a release ships.
+* Direct commits to `mauve-X.Y` or `master` aren't welcome. Make your changes
+  on a separate branch and open a pull request into the current `mauve-X.Y`.
 * `origin` is this repository: `git@github.com:x-mauve/mauve4A.git`.
 * `upstream` is the original project: `git@github.com:exteraless/exteraless`, branch `main`.
 
@@ -14,18 +18,18 @@ git remote add upstream git@github.com:exteraless/exteraless
 
 ## Syncing with upstream
 
-1. Start with a clean working tree and an up-to-date `master`:
+1. Start with a clean working tree and an up-to-date `mauve-X.Y`:
 
     ```bash
-    git switch master
-    git pull origin master
+    git switch mauve-X.Y
+    git pull origin mauve-X.Y
     git fetch upstream
     ```
 
 2. See what's new:
 
     ```bash
-    git log --oneline master..upstream/main
+    git log --oneline mauve-X.Y..upstream/main
     ```
 
 3. Merge the changes on a separate branch:
@@ -35,7 +39,7 @@ git remote add upstream git@github.com:exteraless/exteraless
     git merge upstream/main
     ```
 
-    Use merge, not rebase: the `master` history is already published, and a
+    Use merge, not rebase: the `mauve-X.Y` history is already published, and a
     merge keeps it intact without rewriting.
 
 4. Resolve conflicts. They usually show up where mauve differs from upstream,
@@ -63,13 +67,10 @@ git remote add upstream git@github.com:exteraless/exteraless
     ./gradlew :TMessagesProj:assembleDebug
     ```
 
-6. Merge the branch into `master` and push:
+6. Push the branch and open a pull request into `mauve-X.Y`:
 
     ```bash
-    git switch master
-    git merge --ff-only sync/upstream-$(date +%F)
-    git push origin master
-    git branch -d sync/upstream-$(date +%F)
+    git push -u origin sync/upstream-$(date +%F)
     ```
 
 ## Commits
