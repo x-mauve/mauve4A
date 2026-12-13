@@ -7,13 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
-
-- **Glyph:** the hint at the bottom of the Glyph screen now says that the
-  Glyph Matrix shows an icon for the event, not the mauve logo, and that its
-  animations aren't tested on a real phone yet.
-
-## [0.5.0-preview.6] - 2026-12-12
+## [0.5.0] - 2026-12-13
 
 ### Added
 
@@ -21,9 +15,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   blocked users don't apply.
 - **Chat list:** an optional Saved Messages button next to search. It's off by
   default, turn it on in Appearance.
+- **Pinned messages:** the message menu in the pinned messages list now has
+  Show in chat. It works with Wide posts and compact mode too, which hide the
+  button next to the message.
 
 ### Changed
 
+- **Glyph:** everything new on the Glyph Matrix of Phone (3) and Phone (4a) Pro
+  below is not tested on a real phone yet and may look off. The hint at the
+  bottom of the Glyph screen says so too.
+- **Glyph:** the Glyph Matrix now shows what happened instead of the mauve logo:
+  a speech bubble for messages, a phone for calls and a microphone for voice
+  and video recording.
+- **Glyph:** the Glyph Matrix now plays the animation picked in the rule over
+  the event icon instead of a fixed picture. Wave and Ping-pong run as rings
+  from the center, Chase rotates around the matrix, Fill fills it clockwise like
+  a clock, Sparkle twinkles single pixels, and the rest change the brightness
+  of the whole icon. Brightness, speed and repeats in a rule, and advanced
+  mode, work there too.
+- **Glyph:** with the Unread count animation, the Glyph Matrix shows how many
+  unread messages the chat has instead of the speech bubble: 1 to 99, and 99+
+  past that. The number stays lit for about two and a half seconds instead of
+  flashing.
+- **Glyph:** with the Voice animation, the Glyph Matrix shows how loud you are
+  while you record: bars that scroll like the waveform of a voice message,
+  instead of the microphone.
+- **Glyph:** with the Recording timer animation, a ring along the edge of the
+  Glyph Matrix fills up over a minute, with a dim microphone in the middle.
 - **Upstream:** synced with exteraless, now based on Telegram for Android 13.4.3.
   This brings captions for videos and stories, dictation languages, Gram staking
   and spam labels on chats. Some of these depend on your account.
@@ -33,6 +51,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   an emoji status.
 - **Plugins:** direct access to the message database and session files now goes
   through plugin permissions.
+- **Camera:** the camera tile in the attach menu shows the live camera again.
+  Disable Instant Camera is now off by default, unless you turned it on
+  yourself.
+- **Settings:** the hint about the ID and data center is now right under Show ID
+  and DC instead of below the whole Profile section.
 
 ### Fixed
 
@@ -44,22 +67,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Hide Settings Sections is on.
 - **Floating window:** the window no longer has a forced minimum size, so the app
   should work in floating window mode.
-
-## [0.5.0-preview.5] - 2026-12-11
-
-### Added
-
-- **Pinned messages:** the message menu in the pinned messages list now has
-  Show in chat. It works with Wide posts and compact mode too, which hide the
-  button next to the message.
-
-### Changed
-
-- **Settings:** the hint about the ID and data center is now right under Show ID
-  and DC instead of below the whole Profile section.
-
-### Fixed
-
 - **Channels and groups:** if you are still over the public link limit after
   removing a link in the limit window, the window now opens again on its own.
   Before, you had to edit the link first.
@@ -70,23 +77,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Wide posts:** selecting messages no longer pushes wide posts off the right
   edge of the screen. They stay in place without a checkbox, like posts that are
   wide on their own.
-
-## [0.5.0-preview.4] - 2026-12-10
-
-### Changed
-
-- **Camera:** the camera tile in the attach menu shows the live camera again.
-  Disable Instant Camera is now off by default, unless you turned it on
-  yourself.
-- **Glyph:** with the Voice animation, the Glyph Matrix now shows how loud you
-  are while you record: bars that scroll like the waveform of a voice message,
-  instead of the microphone.
-- **Glyph:** with the Recording timer animation, a ring along the edge of the
-  Glyph Matrix now fills up over a minute, with a dim microphone in the middle.
-  Neither is tested on a real device yet.
-
-### Fixed
-
 - **Camera:** opening the camera from the attach menu no longer shows an empty
   background until it starts. The blurred placeholder stays until the first
   frame.
@@ -95,36 +85,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a live preview there.
 - **Camera:** with Disable Instant Camera on, going back from a photo you just
   took now resets the zoom and hides the status bar again.
-
-## [0.5.0-preview.3] - 2026-12-09
-
-### Changed
-
-- **Glyph:** with the Unread count animation, the Glyph Matrix now shows how
-  many unread messages the chat has instead of the speech bubble: 1 to 99, and
-  99+ past that. The number stays lit for about two and a half seconds instead
-  of flashing. Not tested on a real device yet.
-
-## [0.5.0-preview.2] - 2026-12-09
-
-### Changed
-
-- **Glyph:** the Glyph Matrix now plays the animation picked in the rule over
-  the event icon instead of a fixed picture. Wave and Ping-pong run as rings
-  from the center, Chase rotates around the matrix, Fill and the recording
-  timer fill it clockwise like a clock, Sparkle twinkles single pixels, and the
-  rest change the brightness of the whole icon.
-- **Glyph:** brightness, speed and repeats in a rule, and advanced mode, now
-  work on the Glyph Matrix too. Not tested on a real device yet.
-
-## [0.5.0-preview.1] - 2026-12-08
-
-### Changed
-
-- **Glyph:** on Nothing Phone (3) and Phone (4a) Pro, the Glyph Matrix now
-  shows what happened instead of the mauve logo: a speech bubble for messages,
-  a phone for calls and a microphone for voice and video recording. Not tested
-  on a real device yet.
 
 ## [0.4.0] - 2026-12-07
 
