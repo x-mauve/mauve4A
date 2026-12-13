@@ -54,5 +54,5 @@
     <string name="OEGlyphRuleDelete">Delete rule</string>
     <string name="OEGlyphRuleInfoEvent">Chats with a rule of their own ignore this one.</string>
     <string name="OEGlyphRuleInfoChat">This rule replaces the event rules for messages and calls from this chat, on all accounts.</string>
-    <string name="OEGlyphInfo">Lights up the glyphs on the back of your Nothing phone. Pick which glyphs flash for new messages and which glow for incoming calls and voice recording, and give single chats a rule of their own. Muted chats never trigger a flash. Phone (3) and Phone (4a) Pro show the mauve logo on the Glyph Matrix instead, with no glyphs to pick.</string>
+    <string name="OEGlyphInfo">Lights up the glyphs on the back of your Nothing phone. Pick which glyphs flash for new messages and which glow for incoming calls and voice recording, and give single chats a rule of their own. Muted chats never trigger a flash. Phone (3) and Phone (4a) Pro show an icon for the event on the Glyph Matrix instead, with no glyphs to pick.</string>
 </resources>
