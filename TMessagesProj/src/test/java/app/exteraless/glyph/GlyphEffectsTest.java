@@ -532,6 +532,27 @@ public class GlyphEffectsTest {
     }
 
     @Test
+    public void countHoldKeepsTheNumberUp() {
+        assertEquals(2500, GlyphEffects.COUNT_HOLD.durationMs());
+        assertEquals(0, GlyphEffects.COUNT_HOLD.brightness(0, SINGLE));
+        assertEquals(GlyphEffects.MAX_BRIGHTNESS,
+                GlyphEffects.COUNT_HOLD.brightness(1000, SINGLE));
+        assertEquals(0, GlyphEffects.COUNT_HOLD.brightness(2500, SINGLE));
+        assertEquals(0, GlyphEffects.COUNT_HOLD.brightness(5000, SINGLE));
+        assertBrightnessInRange("count hold", GlyphEffects.COUNT_HOLD);
+    }
+
+    @Test
+    public void countHoldFadesIn() {
+        int previous = -1;
+        for (long t = 0; t < 200; t += STEP_MS) {
+            int value = GlyphEffects.COUNT_HOLD.brightness(t, SINGLE);
+            assertTrue("at " + t, value >= previous);
+            previous = value;
+        }
+    }
+
+    @Test
     public void brightnessClampsToPercentRange() {
         assertEquals(1, GlyphBrightness.of(0).percent);
         assertEquals(1, GlyphBrightness.of(-20).percent);
@@ -587,6 +608,34 @@ public class GlyphEffectsTest {
         GlyphRule fiveArgs = new GlyphRule(true, null, null, null, GlyphBrightness.of(15));
         assertEquals(GlyphBrightness.of(15), fiveArgs.brightness);
         assertEquals(GlyphBrightness.of(15), fiveArgs.brightnessOrDefault());
+    }
+
+    @Test
+    public void voiceLevelMapsTheFloorAndFull() {
+        assertEquals(0f, GlyphEffects.voiceLevel(constant(GlyphEffects.VOICE_FLOOR), 0), 1e-6f);
+        assertEquals(1f, GlyphEffects.voiceLevel(constant(GlyphEffects.MAX_BRIGHTNESS), 0), 1e-6f);
+    }
+
+    @Test
+    public void voicePreviewLevelStaysInRange() {
+        for (long t = 0; t <= 3000; t += STEP_MS) {
+            float level = GlyphEffects.voiceLevel(GlyphEffects.VOICE_PREVIEW, t);
+            assertTrue("at " + t, level >= 0f && level <= 1f);
+        }
+    }
+
+    private static GlyphEffect constant(int brightness) {
+        return new GlyphEffect() {
+            @Override
+            public long durationMs() {
+                return -1;
+            }
+
+            @Override
+            public int brightness(long tMs, GlyphChannel channel) {
+                return brightness;
+            }
+        };
     }
 
     private static boolean anyLit(GlyphEffect effect, long t, GlyphChannel[] channels) {

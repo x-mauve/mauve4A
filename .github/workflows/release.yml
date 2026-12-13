@@ -114,8 +114,15 @@ jobs:
           # Previews and release candidates go out as pre-releases
           PRERELEASE=""
           case "$GITHUB_REF_NAME" in *-*) PRERELEASE="--prerelease" ;; esac
+          NOTES_FILE="$RUNNER_TEMP/release-notes.md"
+          python3 .github/scripts/changelog.py "${GITHUB_REF_NAME#v}" > "$NOTES_FILE"
+          if [ -s "$NOTES_FILE" ]; then
+            NOTES=(--notes-file "$NOTES_FILE")
+          else
+            NOTES=(--generate-notes)
+          fi
           gh release create "$GITHUB_REF_NAME" TMessagesProj/build/outputs/apk/release/*.apk \
-            --verify-tag $PRERELEASE --title "mauve $GITHUB_REF_NAME" --generate-notes
+            --verify-tag $PRERELEASE --title "mauve $GITHUB_REF_NAME" "${NOTES[@]}"
       - name: Collect changes since last CI
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish }}
         env:
@@ -143,7 +150,10 @@ jobs:
           SHORT=$(echo "$GITHUB_SHA" | cut -c1-7)
           TAG="ci-$SHORT"
           NOTES_FILE="$RUNNER_TEMP/ci-notes.txt"
-          if [ -n "$CI_COMMITS_FILE" ] && [ -s "$CI_COMMITS_FILE" ]; then
+          python3 .github/scripts/changelog.py Unreleased > "$NOTES_FILE"
+          if [ -s "$NOTES_FILE" ]; then
+            echo "using the Unreleased changelog section"
+          elif [ -n "$CI_COMMITS_FILE" ] && [ -s "$CI_COMMITS_FILE" ]; then
             sed 's/^/• /' "$CI_COMMITS_FILE" > "$NOTES_FILE"
           else
             printf 'CI build %s\n' "$SHORT" > "$NOTES_FILE"

@@ -114,6 +114,7 @@ public class OpenExteraAppearanceActivity extends BaseNekoSettingsActivity {
     private int chatListPreviewRow;
     private int forceSnowRow;
     private int centerTitleRow;
+    private int savedButtonRow;
     // Material Design 3: сворачиваемая группа и пять вложенных стилей.
     private int md3GroupRow;
     private int md3LoadingRow;
@@ -191,6 +192,7 @@ public class OpenExteraAppearanceActivity extends BaseNekoSettingsActivity {
         chatListPreviewRow = addRow("chatListPreview");
         forceSnowRow = addRow("forceSnow");
         centerTitleRow = addRow("centerTitle");
+        savedButtonRow = addRow("savedButton");
         senderMiniAvatarsRow = addRow("senderMiniAvatars");
         titleTextRow = addRow("titleText");
         chatListDividerRow = addRow();
@@ -865,6 +867,8 @@ public class OpenExteraAppearanceActivity extends BaseNekoSettingsActivity {
             item = AppearanceConfig.senderMiniAvatars;
         } else if (position == archiveFoldersRow) {
             item = AppearanceConfig.archiveFolders;
+        } else if (position == savedButtonRow) {
+            item = AppearanceConfig.savedMessagesHeaderButton;
         } else if (position == localPremiumFolderIconsRow) {
             item = AppearanceConfig.localPremiumFolderIcons;
         }
@@ -1025,6 +1029,8 @@ public class OpenExteraAppearanceActivity extends BaseNekoSettingsActivity {
                                 AppearanceConfig.localPremiumFolderIcons(), false);
                     } else if (position == senderMiniAvatarsRow) {
                         cell.setTextAndCheck(getString(R.string.OEAppearanceSenderMiniAvatars), AppearanceConfig.senderMiniAvatars.Bool(), false);
+                    } else if (position == savedButtonRow) {
+                        cell.setTextAndValueAndCheck(getString(R.string.OEAppearanceSavedButton), getString(R.string.OEAppearanceSavedButtonInfo), AppearanceConfig.savedMessagesHeaderButton.Bool(), true, true);
                     }
                     break;
                 }

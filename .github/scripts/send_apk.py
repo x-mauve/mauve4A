@@ -1,9 +1,11 @@
 import asyncio
 import glob
+import html
 import json
 import os
+import re
 
-from pyrogram import Client
+import changelog
 
 APK_GLOB = "TMessagesProj/build/outputs/apk/release/*.apk"
 CAPTION_LIMIT = 1024
@@ -38,37 +40,73 @@ def head_subject():
     return lines[0] if lines else "без описания"
 
 
-def quote(entries, skipped):
-    if not entries:
-        return None
-    body = [f">• {entry}" for entry in entries]
+def entries():
+    """What's new in this build, as (heading, entry) pairs."""
+    version = "Unreleased"
+    if os.environ.get("GITHUB_REF_TYPE") == "tag":
+        version = os.environ["GITHUB_REF_NAME"].removeprefix("v")
+    found = changelog.section(version)
+    if found:
+        return found
+    # Newest first, so the oldest commits are the ones cut to fit.
+    return [(None, subject) for subject in reversed(commits() or [head_subject()])]
+
+
+def release_url():
+    server = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
+    repository = os.environ.get("GITHUB_REPOSITORY", "")
+    if os.environ.get("GITHUB_REF_TYPE") == "tag":
+        tag = os.environ["GITHUB_REF_NAME"]
+    else:
+        tag = "ci-" + (os.environ.get("COMMIT_SHA") or "")[:7]
+    return f"{server}/{repository}/releases/tag/{tag}"
+
+
+def inline(entry):
+    """Turn the inline Markdown used in the changelog into Telegram HTML."""
+    out = html.escape(entry)
+    out = re.sub(r"`([^`]+)`", r"<code>\1</code>", out)
+    out = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", out)
+    return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', out)
+
+
+def quote(items, skipped):
+    body = []
+    current = None
+    for heading, entry in items:
+        if heading and heading != current:
+            body.append(("\n" if body else "") + f"<b>{html.escape(heading)}</b>")
+        current = heading
+        body.append(f"• {inline(entry)}")
     if skipped:
-        body.insert(0, f">…and {skipped} more")
-    body[0] = "**" + body[0]
-    body[-1] = body[-1] + "||"
-    return "\n".join(body)
+        body.append(f'<a href="{html.escape(release_url())}">…and {skipped} more</a>')
+    return "<blockquote expandable>" + "\n".join(body) + "</blockquote>"
+
+
+def visible_length(text):
+    """Caption length as Telegram counts it: UTF-16 units, without the markup."""
+    plain = html.unescape(re.sub(r"<[^>]+>", "", text))
+    return len(plain.encode("utf-16-le")) // 2
 
 
 def caption():
     sha = (os.environ.get("COMMIT_SHA") or "")[:9]
-    tail = f"`{sha}`\n{os.environ.get('RUN_URL', '')}"
-    entries = commits() or [head_subject()]
-    skipped = 0
+    tail = f"<code>{sha}</code>\n{html.escape(os.environ.get('RUN_URL', ''))}"
+    items = entries()
+    total = len(items)
 
     while True:
-        parts = [f"**{TITLE}**"]
-        block = quote(entries, skipped)
-        if block:
-            parts.append(block)
-        parts.append(tail)
-        text = "\n\n".join(parts)
-        if len(text) <= CAPTION_LIMIT or not entries:
-            return text[:CAPTION_LIMIT]
-        entries = entries[1:]
-        skipped += 1
+        block = quote(items, total - len(items))
+        text = "\n\n".join([f"<b>{TITLE}</b>", block, tail])
+        if visible_length(text) <= CAPTION_LIMIT or not items:
+            return text
+        items = items[:-1]
 
 
 async def main() -> None:
+    from pyrogram import Client
+    from pyrogram.enums import ParseMode
+
     apks = sorted(glob.glob(APK_GLOB), key=os.path.getmtime)
     if not apks:
         raise SystemExit(f"APK не найден: {APK_GLOB}")
@@ -87,6 +125,7 @@ async def main() -> None:
             chat(),
             apk,
             caption=caption(),
+            parse_mode=ParseMode.HTML,
             file_name=os.path.basename(apk),
             force_document=True,
         )
@@ -101,4 +140,5 @@ def chat():
         return raw
 
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())

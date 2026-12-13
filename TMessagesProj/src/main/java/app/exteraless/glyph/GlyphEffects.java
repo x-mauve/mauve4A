@@ -49,6 +49,11 @@ final class GlyphEffects {
     private static final long COUNT_RAMP_MS = 40;
     /** Flashes the editor previews, since it has no unread messages to count. */
     static final int COUNT_PREVIEW = 3;
+    // Count as the Glyph Matrix shows it: a 200 ms flash is too short to read a
+    // number, so the number is held up for two and a half seconds.
+    private static final long COUNT_HOLD_MS = 2500;
+    private static final long COUNT_HOLD_RISE_MS = 200;
+    private static final long COUNT_HOLD_FALL_MS = 300;
 
     private static final long TIMER_BREATHE_MS = 1500;
     /** How far the breathe after the first minute dips, in percent. */
@@ -461,6 +466,29 @@ final class GlyphEffects {
         };
     }
 
+    /** A number held at full brightness, for Count on the Glyph Matrix. */
+    static final GlyphEffect COUNT_HOLD = new GlyphEffect() {
+        @Override
+        public long durationMs() {
+            return COUNT_HOLD_MS;
+        }
+
+        @Override
+        public int brightness(long tMs, GlyphChannel channel) {
+            if (tMs < 0 || tMs >= COUNT_HOLD_MS) {
+                return 0;
+            }
+            if (tMs < COUNT_HOLD_RISE_MS) {
+                return (int) (MAX_BRIGHTNESS * tMs / COUNT_HOLD_RISE_MS);
+            }
+            long left = COUNT_HOLD_MS - tMs;
+            if (left > COUNT_HOLD_FALL_MS) {
+                return MAX_BRIGHTNESS;
+            }
+            return (int) (MAX_BRIGHTNESS * left / COUNT_HOLD_FALL_MS);
+        }
+    };
+
     /**
      * Channels filling over fullMs, then breathing until the recording stops.
      * With loop, the fill starts over every fullMs and never breathes.
@@ -566,6 +594,13 @@ final class GlyphEffects {
         }
     };
 
+    /** The voice level on the 0..1 scale the recording bars draw from. */
+    static float voiceLevel(GlyphEffect voice, long tMs) {
+        int value = voice.brightness(tMs, null);
+        float level = (float) (value - VOICE_FLOOR) / (MAX_BRIGHTNESS - VOICE_FLOOR);
+        return Math.max(0f, Math.min(1f, level));
+    }
+
     /**
      * A bar filling from the first channel. The lit part covers progress of
      * the strip, and the channel at the front carries the fraction, so the bar
@@ -603,7 +638,7 @@ final class GlyphEffects {
         double passTime = tMs % WAVE_PASS_MS;
         double head = WAVE_HEAD_START
                 + (WAVE_HEAD_END - WAVE_HEAD_START) * passTime / WAVE_PASS_MS;
-        double p = (double) channel.index / (channel.count - 1);
+        double p = channel.position;
         double d = head - p;
         double level;
         if (d > -WAVE_FRONT && d < 0) {
@@ -676,10 +711,10 @@ final class GlyphEffects {
         }
         long phase = tMs % PING_PONG_TRIP_MS;
         long leg = phase <= PING_PONG_LEG_MS ? phase : PING_PONG_TRIP_MS - phase;
-        double position = (channel.count - 1) * (double) leg / PING_PONG_LEG_MS;
-        // At least one channel keeps the spot continuous on short strips.
-        double radius = Math.max(1, PING_PONG_RADIUS * (channel.count - 1));
-        double d = Math.abs(channel.index - position);
+        double spot = (double) leg / PING_PONG_LEG_MS;
+        // At least one channel wide keeps the spot continuous on short strips.
+        double radius = Math.max(1.0 / (channel.count - 1), PING_PONG_RADIUS);
+        double d = Math.abs(channel.position - spot);
         if (d >= radius) {
             return 0;
         }

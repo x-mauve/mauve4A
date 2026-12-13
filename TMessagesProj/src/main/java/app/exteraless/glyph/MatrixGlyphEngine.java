@@ -7,88 +7,25 @@ import android.os.Looper;
 import android.os.SystemClock;
 
 import com.nothing.ketchum.Common;
-import com.nothing.ketchum.Glyph;
 import com.nothing.ketchum.GlyphMatrixManager;
 
 import org.telegram.messenger.FileLog;
 
+import java.util.EnumMap;
 import java.util.Set;
 
 /**
- * Glyph Matrix: shows the app logo. There are no zones to pick, so an effect
- * only decides between a timed logo and a breathing one.
+ * Glyph Matrix: shows the icon for the event, the app logo when there is none,
+ * and plays the rule's effect over it frame by frame. Pixels take part in the
+ * effect through {@link GlyphChannel#matrix}.
  */
 final class MatrixGlyphEngine implements GlyphEngine {
 
-    /** How long the logo stays up for a finite effect. */
-    private static final long LOGO_SHOW_MS = 3000L;
+    /** A full matrix frame is a bigger binder call than a strip frame, so it runs at 25 fps. */
+    private static final long FRAME_MS = 40;
 
-    /** Logo brightness, 0..255. */
-    private static final long BREATH_STEP_MS = 120L;
-    private static final int BREATH_STEP = 10;
-    private static final int BREATH_MIN = 12;
-    private static final int BREATH_MAX = 255;
-
-    /** Stops the breathing after about ten minutes in case the stop event never comes. */
-    private static final int MAX_BREATH_STEPS = 5000;
-
-    private static final int MAX_LED = 4095;
-
-    /** The left chevron is drawn at 55% opacity in the app icon. */
-    private static final int LOGO_DIM_PERCENT = 55;
-
-    private static final byte LEVEL_OFF = 0;
-    private static final byte LEVEL_DIM = 1;
-    private static final byte LEVEL_BRIGHT = 2;
-
-    // One string per matrix row: '.' off, '-' dim chevron, '#' bright chevron.
-    // Hand-drawn for each matrix size; scaling the vector icon smears the strokes.
-
-    /** Phone (3). */
-    private static final String[] LOGO_25 = {
-            ".........................",
-            ".........................",
-            ".........................",
-            ".........................",
-            ".........................",
-            "...........---...###.....",
-            "..........----..####.....",
-            ".........----..####......",
-            "........----..####.......",
-            ".......----..####........",
-            "......----..####.........",
-            ".....----..####..........",
-            ".....---...###...........",
-            ".....----..####..........",
-            "......----..####.........",
-            ".......----..####........",
-            "........----..####.......",
-            ".........----..####......",
-            "..........----..####.....",
-            "...........---...###.....",
-            ".........................",
-            ".........................",
-            ".........................",
-            ".........................",
-            "........................."
-    };
-
-    /** Phone (4a) Pro. */
-    private static final String[] LOGO_13 = {
-            ".............",
-            ".............",
-            ".....--..##..",
-            "....--..##...",
-            "...--..##....",
-            "..--..##.....",
-            ".--..##......",
-            "..--..##.....",
-            "...--..##....",
-            "....--..##...",
-            ".....--..##..",
-            ".............",
-            "............."
-    };
+    /** Stops a lasting effect after ten minutes in case the stop event never comes. */
+    private static final long MAX_LASTING_MS = 10 * 60 * 1000L;
 
     /** A play request older than this is dropped when the service finally connects. */
     private static final long PENDING_PLAY_MS = 2000;
@@ -99,6 +36,8 @@ final class MatrixGlyphEngine implements GlyphEngine {
     private final Context context;
     private final GlyphDevice device;
     private final Handler handler = new Handler(Looper.getMainLooper());
+    /** Matrix size, 0 when the device does not report one. */
+    private final int side;
 
     private GlyphMatrixManager manager;
     /** Bumped on every bind and unbind, so callbacks of an old binding are ignored. */
@@ -107,48 +46,63 @@ final class MatrixGlyphEngine implements GlyphEngine {
     private long boundAt;
     private boolean registered;
 
-    /** LEVEL_* per LED, row by row. Null when the matrix size is unknown. */
-    private final byte[] logoLevels;
-    private final int[] logoFrame;
+    /** A picture per event, empty when the matrix size is unknown. */
+    private final EnumMap<GlyphEvent, GlyphMatrixImage> images;
+    /** The picture for a play without a specific event. */
+    private final GlyphMatrixImage logo;
+    /** Where each LED sits, null when the matrix size is unknown. */
+    private final GlyphChannel[] channels;
+    private final int[] frame;
+    /** Voice bars, null when the matrix size is unknown. */
+    private final GlyphMatrixBars bars;
+    /** Recording timer ring, null when the matrix size is unknown. */
+    private final GlyphMatrixTimer timer;
 
-    private boolean breathing;
-    private int breathBrightness = BREATH_MAX;
-    private int breathDirection = -1;
-    private int breathSteps;
+    /** What the matrix is drawing for the current play. */
+    private GlyphMatrixScene scene;
+    /** The picture of the effect that is playing. */
+    private GlyphMatrixImage current;
+    private GlyphEffect effect;
+    private long effectStartedAt;
 
     private GlyphEffect pendingEffect;
+    private GlyphEvent pendingEvent;
+    /** The scene to draw for the pending play, null for the event picture. */
+    private GlyphMatrixScene pendingScene;
     private long pendingAt;
 
-    private final Runnable hideLogoRunnable = this::hideLogo;
+    /** The last number picture, so a burst of messages does not reparse it. */
+    private int lastNumber;
+    private GlyphMatrixImage lastNumberImage;
 
-    private final Runnable breathRunnable = new Runnable() {
-        @Override
-        public void run() {
-            if (!breathing || !registered) {
-                return;
-            }
-            if (breathSteps++ > MAX_BREATH_STEPS) {
-                stopBreathing();
-                return;
-            }
-            breathBrightness += breathDirection * BREATH_STEP;
-            if (breathBrightness <= BREATH_MIN) {
-                breathBrightness = BREATH_MIN;
-                breathDirection = 1;
-            } else if (breathBrightness >= BREATH_MAX) {
-                breathBrightness = BREATH_MAX;
-                breathDirection = -1;
-            }
-            showLogo(breathBrightness);
-            handler.postDelayed(this, BREATH_STEP_MS);
-        }
-    };
+    private final Runnable frameRunnable = this::renderFrame;
 
     MatrixGlyphEngine(Context context, GlyphDevice device) {
         this.context = context.getApplicationContext();
         this.device = device;
-        logoLevels = loadLogo();
-        logoFrame = logoLevels == null ? null : new int[logoLevels.length];
+        side = matrixSide();
+        images = new EnumMap<>(GlyphEvent.class);
+        for (GlyphEvent event : GlyphEvent.values()) {
+            String[] rows = GlyphMatrixIcons.forEvent(event, side);
+            if (rows != null) {
+                images.put(event, GlyphMatrixImage.parse(rows));
+            }
+        }
+        String[] logoRows = GlyphMatrixIcons.forEvent(null, side);
+        if (logoRows == null) {
+            FileLog.e("glyph: no icons for a matrix with side " + side);
+            logo = null;
+            channels = null;
+            frame = null;
+            bars = null;
+            timer = null;
+        } else {
+            logo = GlyphMatrixImage.parse(logoRows);
+            channels = GlyphChannel.matrix(side);
+            frame = new int[side * side];
+            bars = new GlyphMatrixBars(side);
+            timer = new GlyphMatrixTimer(side);
+        }
     }
 
     @Override
@@ -162,18 +116,20 @@ final class MatrixGlyphEngine implements GlyphEngine {
     }
 
     @Override
-    public void play(Set<String> zoneIds, GlyphEffect effect) {
+    public void play(Set<String> zoneIds, GlyphEffect effect, GlyphEvent event, GlyphMatrixScene scene) {
         if (effect == null) {
             return;
         }
-        handler.post(() -> playNow(effect));
+        handler.post(() -> playNow(effect, event, scene));
     }
 
     @Override
     public void stopEffect() {
         handler.post(() -> {
             pendingEffect = null;
-            stopBreathing();
+            pendingEvent = null;
+            pendingScene = null;
+            finishEffect();
         });
     }
 
@@ -217,10 +173,14 @@ final class MatrixGlyphEngine implements GlyphEngine {
             return;
         }
         GlyphEffect pending = pendingEffect;
+        GlyphEvent pendingGlyphEvent = pendingEvent;
+        GlyphMatrixScene pendingGlyphScene = pendingScene;
         boolean fresh = SystemClock.uptimeMillis() - pendingAt < PENDING_PLAY_MS;
         pendingEffect = null;
+        pendingEvent = null;
+        pendingScene = null;
         if (pending != null && fresh) {
-            playNow(pending);
+            playNow(pending, pendingGlyphEvent, pendingGlyphScene);
         }
     }
 
@@ -233,9 +193,11 @@ final class MatrixGlyphEngine implements GlyphEngine {
         releaseBinding();
     }
 
-    private void playNow(GlyphEffect effect) {
+    private void playNow(GlyphEffect effect, GlyphEvent event, GlyphMatrixScene scene) {
         if (!registered) {
             pendingEffect = effect;
+            pendingEvent = event;
+            pendingScene = scene;
             pendingAt = SystemClock.uptimeMillis();
             if (bound && pendingAt - boundAt > REBIND_AFTER_MS) {
                 releaseBinding();
@@ -243,82 +205,94 @@ final class MatrixGlyphEngine implements GlyphEngine {
             bind();
             return;
         }
-        handler.removeCallbacks(breathRunnable);
-        handler.removeCallbacks(hideLogoRunnable);
-        if (effect.durationMs() >= 0) {
-            breathing = false;
-            showLogo(BREATH_MAX);
-            handler.postDelayed(hideLogoRunnable, LOGO_SHOW_MS);
-        } else {
-            breathing = true;
-            breathSteps = 0;
-            breathBrightness = BREATH_MAX;
-            breathDirection = -1;
-            handler.post(breathRunnable);
+        handler.removeCallbacks(frameRunnable);
+        GlyphMatrixScene playing = scene != null ? scene : GlyphMatrixScene.ICON;
+        GlyphMatrixImage numberPicture =
+                playing.kind == GlyphMatrixScene.Kind.NUMBER && playing.number > 0
+                        ? numberImage(playing.number)
+                        : null;
+        current = numberPicture != null ? numberPicture : event == null ? logo : images.get(event);
+        this.scene = playing;
+        if (playing.kind == GlyphMatrixScene.Kind.VOICE && bars != null) {
+            bars.reset();
         }
+        this.effect = effect;
+        effectStartedAt = SystemClock.uptimeMillis();
+        renderFrame();
     }
 
-    private void stopBreathing() {
-        breathing = false;
-        handler.removeCallbacks(breathRunnable);
-        handler.removeCallbacks(hideLogoRunnable);
-        hideLogo();
+    /** The picture for an unread number, reusing the last one when it is the same. */
+    private GlyphMatrixImage numberImage(int number) {
+        int clamped = Math.min(Math.max(number, 1), GlyphMatrixDigits.MAX + 1);
+        if (clamped == lastNumber && lastNumberImage != null) {
+            return lastNumberImage;
+        }
+        String[] rows = GlyphMatrixDigits.rows(clamped, side);
+        if (rows == null) {
+            return null;
+        }
+        lastNumber = clamped;
+        lastNumberImage = GlyphMatrixImage.parse(rows);
+        return lastNumberImage;
     }
 
-    private void showLogo(int brightness) {
-        if (!registered || logoLevels == null) {
+    private void renderFrame() {
+        GlyphEffect currentEffect = effect;
+        if (currentEffect == null) {
             return;
         }
-        int bright = MAX_LED * Math.max(0, Math.min(BREATH_MAX, brightness)) / BREATH_MAX;
-        int dim = bright * LOGO_DIM_PERCENT / 100;
-        for (int i = 0; i < logoLevels.length; i++) {
-            byte level = logoLevels[i];
-            logoFrame[i] = level == LEVEL_BRIGHT ? bright : level == LEVEL_DIM ? dim : 0;
+        long t = SystemClock.uptimeMillis() - effectStartedAt;
+        long duration = currentEffect.durationMs();
+        if (duration >= 0 && t >= duration || duration < 0 && t >= MAX_LASTING_MS) {
+            finishEffect();
+            return;
+        }
+        if (!registered || current == null || frame == null) {
+            effect = null;
+            return;
+        }
+        GlyphMatrixScene playing = scene != null ? scene : GlyphMatrixScene.ICON;
+        switch (playing.kind) {
+            case VOICE:
+                bars.render(t, GlyphEffects.voiceLevel(playing.level, t),
+                        playing.light.brightness(t, channels[0]), frame);
+                break;
+            case TIMER:
+                timer.render(currentEffect, playing.light, t, frame);
+                break;
+            case ICON:
+            case NUMBER:
+            default:
+                current.render(currentEffect, t, channels, frame);
+                break;
         }
         try {
             // The app layer sits below Glyph Toys, so the two never fight over the matrix.
-            manager.setAppMatrixFrame(logoFrame);
-        } catch (Throwable t) {
-            FileLog.e(t);
+            manager.setAppMatrixFrame(frame);
+        } catch (Throwable e) {
+            FileLog.e(e);
+            effect = null;
+            return;
         }
+        handler.postDelayed(frameRunnable, FRAME_MS);
     }
 
-    private static byte[] loadLogo() {
-        int side = 0;
+    private void finishEffect() {
+        effect = null;
+        handler.removeCallbacks(frameRunnable);
+        hideImage();
+    }
+
+    private static int matrixSide() {
         try {
-            side = Common.getDeviceMatrixLength();
+            return Common.getDeviceMatrixLength();
         } catch (Throwable t) {
             FileLog.e(t);
+            return 0;
         }
-        String[] rows;
-        if (side == Glyph.DEVICE_23112_MATRIX_LENGTH) {
-            rows = LOGO_25;
-        } else if (side == Glyph.DEVICE_25111p_MATRIX_LENGTH) {
-            rows = LOGO_13;
-        } else {
-            FileLog.e("glyph: no logo for a matrix with side " + side);
-            return null;
-        }
-        if (rows.length != side) {
-            FileLog.e("glyph: the logo does not fit a matrix with side " + side);
-            return null;
-        }
-        byte[] levels = new byte[side * side];
-        for (int row = 0; row < side; row++) {
-            String line = rows[row];
-            if (line.length() != side) {
-                FileLog.e("glyph: the logo does not fit a matrix with side " + side);
-                return null;
-            }
-            for (int col = 0; col < side; col++) {
-                char c = line.charAt(col);
-                levels[row * side + col] = c == '#' ? LEVEL_BRIGHT : c == '-' ? LEVEL_DIM : LEVEL_OFF;
-            }
-        }
-        return levels;
     }
 
-    private void hideLogo() {
+    private void hideImage() {
         if (!registered) {
             return;
         }
@@ -331,16 +305,17 @@ final class MatrixGlyphEngine implements GlyphEngine {
 
     private void unbind() {
         pendingEffect = null;
-        hideLogo();
+        pendingEvent = null;
+        pendingScene = null;
+        hideImage();
         releaseBinding();
     }
 
     /** Forgets the current binding and everything that depended on it. */
     private void releaseBinding() {
         generation++;
-        breathing = false;
-        handler.removeCallbacks(breathRunnable);
-        handler.removeCallbacks(hideLogoRunnable);
+        effect = null;
+        handler.removeCallbacks(frameRunnable);
         registered = false;
         if (bound) {
             bound = false;

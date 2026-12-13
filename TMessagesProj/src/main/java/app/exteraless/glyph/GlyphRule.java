@@ -129,10 +129,34 @@ public final class GlyphRule {
         return withMessageSettings(animation, animation.oneShotEffect(unread));
     }
 
+    /** What a message plays on the Glyph Matrix: the unread number, held on screen. */
+    GlyphEffect matrixCountEffect() {
+        return brightnessOrDefault().apply(GlyphEffects.COUNT_HOLD);
+    }
+
     /** What a call or a recording plays while it lasts. */
     GlyphEffect lastingEffect(GlyphEvent event) {
         GlyphAnimation animation = lastingAnimationOrDefault(event);
         return withLastingSettings(animation, animation.lastingEffect(timerLoop));
+    }
+
+    /** What the Glyph Matrix draws for the event. */
+    GlyphMatrixScene matrixScene(GlyphEvent event, boolean preview) {
+        if (event != GlyphEvent.RECORDING) {
+            return GlyphMatrixScene.ICON;
+        }
+        GlyphAnimation animation = lastingAnimationOrDefault(event);
+        GlyphEffect light = lastingBrightnessOrDefault().apply(GlyphEffects.SOLID);
+        switch (animation) {
+            case VOICE:
+                // The level stays raw: brightness must dim the bars, not shorten them.
+                return GlyphMatrixScene.voice(
+                        preview ? GlyphEffects.VOICE_PREVIEW : GlyphEffects.VOICE, light);
+            case TIMER:
+                return GlyphMatrixScene.timer(light);
+            default:
+                return GlyphMatrixScene.ICON;
+        }
     }
 
     /** What the editor plays: stand-ins for Count, Voice and the timer. */

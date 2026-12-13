@@ -955,6 +955,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             final int startPosition = getStartPosition();
             if (viewPager.getCurrentPosition() != startPosition) {
                 if (invoked) {
+                    selectTab(startPosition, true);
                     viewPager.scrollToPosition(startPosition);
                 }
                 return false;

@@ -25,15 +25,12 @@
     <string name="QrLoginHint">Этот код входит в аккаунт. Используйте Настройки → Устройства → Подключить устройство: тот экран проверяет код и защищает аккаунт.</string>
     <string name="QrLoginConfirm">Этот код входит в ваш аккаунт с нового устройства. Разрешайте, только если входите сами на своём устройстве.</string>
     <string name="AppIconExteraless" translatable="false">mauve</string>
-    <string name="AppIconBlueprint" translatable="false">Blueprint</string>
+    <string name="AppIconBlueprint" translatable="false">Draft</string>
     <string name="AppIconRed" translatable="false">Red</string>
     <string name="AppIconNya" translatable="false">Nya</string>
     <string name="AppIconAyu" translatable="false">Ayu</string>
     <string name="AppIconQuack" translatable="false">Quack</string>
     <string name="OpenExteraPreferences">Настройки mauve</string>
-    <string name="OpenExteraDesignSection">Дизайн</string>
-    <string name="OpenExteraDesigner">Иконки и дизайн</string>
-    <string name="OpenExteraDesignStudio">Студия дизайна</string>
     <string name="OEDownloadEmojiPacks">Загружать наборы эмодзи</string>
     <string name="OEChooseSubtitles">Выбрать субтитры</string>
     <string name="OEDisableSubtitles">Выключить субтитры</string>
@@ -49,6 +46,7 @@
     <string name="MainTabsHideCallsSettings">Скрыть вкладку «Звонки»</string>
     <string name="MainTabsHideProfile">Скрыть вкладку профиля</string>
     <string name="OEBotWebViewUpdate">Обновить WebView</string>
+    <string name="OEBotWebViewInitFailed">Не удалось запустить WebView. Попробуйте перезапустить приложение.\n\n%1$s\n%2$s</string>
     <string name="OEProfilerStart">Запустить профайлер</string>
     <string name="OEProfilerStop">Остановить профайлер и отправить отчёт</string>
     <string name="OEProfilerStarted">Профайлер запущен. Пользуйтесь приложением как обычно, потом остановите его здесь же.</string>

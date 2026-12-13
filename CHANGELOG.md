@@ -7,6 +7,85 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-13
+
+### Added
+
+- **Message filters:** a list of chats where filters, shadow bans and hiding of
+  blocked users don't apply.
+- **Chat list:** an optional Saved Messages button next to search. It's off by
+  default, turn it on in Appearance.
+- **Pinned messages:** the message menu in the pinned messages list now has
+  Show in chat. It works with Wide posts and compact mode too, which hide the
+  button next to the message.
+
+### Changed
+
+- **Glyph:** everything new on the Glyph Matrix of Phone (3) and Phone (4a) Pro
+  below is not tested on a real phone yet and may look off. The hint at the
+  bottom of the Glyph screen says so too.
+- **Glyph:** the Glyph Matrix now shows what happened instead of the mauve logo:
+  a speech bubble for messages, a phone for calls and a microphone for voice
+  and video recording.
+- **Glyph:** the Glyph Matrix now plays the animation picked in the rule over
+  the event icon instead of a fixed picture. Wave and Ping-pong run as rings
+  from the center, Chase rotates around the matrix, Fill fills it clockwise like
+  a clock, Sparkle twinkles single pixels, and the rest change the brightness
+  of the whole icon. Brightness, speed and repeats in a rule, and advanced
+  mode, work there too.
+- **Glyph:** with the Unread count animation, the Glyph Matrix shows how many
+  unread messages the chat has instead of the speech bubble: 1 to 99, and 99+
+  past that. The number stays lit for about two and a half seconds instead of
+  flashing.
+- **Glyph:** with the Voice animation, the Glyph Matrix shows how loud you are
+  while you record: bars that scroll like the waveform of a voice message,
+  instead of the microphone.
+- **Glyph:** with the Recording timer animation, a ring along the edge of the
+  Glyph Matrix fills up over a minute, with a dim microphone in the middle.
+- **Upstream:** synced with exteraless, now based on Telegram for Android 13.4.3.
+  This brings captions for videos and stories, dictation languages, Gram staking
+  and spam labels on chats. Some of these depend on your account.
+- **Icons:** the Solar, Remix and interface icons are rebuilt from the official
+  open-source sets. The design credits are gone from the settings with them.
+- **Chats marked as spam** don't show name badges, the same way they don't show
+  an emoji status.
+- **Plugins:** direct access to the message database and session files now goes
+  through plugin permissions.
+- **Camera:** the camera tile in the attach menu shows the live camera again.
+  Disable Instant Camera is now off by default, unless you turned it on
+  yourself.
+- **Settings:** the hint about the ID and data center is now right under Show ID
+  and DC instead of below the whole Profile section.
+
+### Fixed
+
+- **Plugins:** if an update fails to load, the previous version and its
+  permissions come back.
+- **Proxy:** reading a QR code from an image works on more pictures.
+- **Emoji:** the Segoe emoji pack now applies.
+- **Settings:** the settings page no longer stops responding to touch when
+  Hide Settings Sections is on.
+- **Floating window:** the window no longer has a forced minimum size, so the app
+  should work in floating window mode.
+- **Channels and groups:** if you are still over the public link limit after
+  removing a link in the limit window, the window now opens again on its own.
+  Before, you had to edit the link first.
+- **Channels and groups:** removing several selected links at once in the limit
+  window now works. Before, none of them were removed.
+- **Navigation bar:** the icon of the tab you leave with the back gesture no
+  longer stays filled.
+- **Wide posts:** selecting messages no longer pushes wide posts off the right
+  edge of the screen. They stay in place without a checkbox, like posts that are
+  wide on their own.
+- **Camera:** opening the camera from the attach menu no longer shows an empty
+  background until it starts. The blurred placeholder stays until the first
+  frame.
+- **Camera:** with Disable Instant Camera on, closing the full camera now turns
+  the camera off and puts the placeholder back in the tile, instead of keeping
+  a live preview there.
+- **Camera:** with Disable Instant Camera on, going back from a photo you just
+  took now resets the zoom and hides the status bar again.
+
 ## [0.4.0] - 2026-12-07
 
 ### Added
