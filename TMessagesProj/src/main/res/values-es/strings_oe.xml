@@ -7,7 +7,10 @@
     <string name="OpenExteraGeneral">General</string>
     <string name="OpenExteraAppearance">Apariencia</string>
     <string name="OpenExteraOther">Otros</string>
-    <string name="OpenExteraLinks">Enlaces</string>
+    <string name="OpenExteraWebsite">Sitio web de mauve</string>
+    <string name="OpenExteraForDevelopers">Para desarrolladores</string>
+    <string name="OpenExteraLabs">Labs</string>
+    <string name="OpenExteraDocumentation">Documentación</string>
     <string name="OpenExteraSource">Código fuente</string>
     <string name="QrTitleLink">Enlace</string>
     <string name="QrTitleWifi">Red Wi-Fi</string>

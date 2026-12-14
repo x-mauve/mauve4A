@@ -14,7 +14,11 @@
     <string name="OpenExteraAppearance">Appearance</string>
     <string name="OpenExteraOther">Other</string>
 
-    <string name="OpenExteraLinks">Links</string>
+    <string name="OpenExteraWebsite">Mauve\'s Website</string>
+    <string name="OpenExteraForDevelopers">For Developers</string>
+    <string name="OpenExteraDevChannel" translatable="false">Mauve For Developers</string>
+    <string name="OpenExteraLabs">Labs</string>
+    <string name="OpenExteraDocumentation">Documentation</string>
     <string name="OpenExteraSource">Source Code</string>
     <string name="QrTitleLink">Link</string>
     <string name="QrTitleWifi">Wi-Fi network</string>

@@ -7,7 +7,10 @@
     <string name="OpenExteraGeneral">通用</string>
     <string name="OpenExteraAppearance">外观</string>
     <string name="OpenExteraOther">其他</string>
-    <string name="OpenExteraLinks">链接</string>
+    <string name="OpenExteraWebsite">mauve 官网</string>
+    <string name="OpenExteraForDevelopers">开发者</string>
+    <string name="OpenExteraLabs">实验室</string>
+    <string name="OpenExteraDocumentation">文档</string>
     <string name="OpenExteraSource">源代码</string>
     <string name="QrTitleLink">链接</string>
     <string name="QrTitleWifi">Wi-Fi 网络</string>

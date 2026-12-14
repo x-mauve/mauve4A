@@ -47,8 +47,15 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
 
     private int linksHeaderRow;
     private int channelRow;
-    private int sourceRow;
+    private int websiteRow;
     private int linksDividerRow;
+
+    private int developersHeaderRow;
+    private int devChannelRow;
+    private int labsRow;
+    private int docsRow;
+    private int sourceRow;
+    private int developersDividerRow;
 
     @Override
     protected void updateRows() {
@@ -70,8 +77,15 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
 
         linksHeaderRow = addRow("linksHeader");
         channelRow = addRow("channel");
-        sourceRow = addRow("source");
+        websiteRow = addRow("website");
         linksDividerRow = addRow();
+
+        developersHeaderRow = addRow("developersHeader");
+        devChannelRow = addRow("devChannel");
+        labsRow = addRow("labs");
+        docsRow = addRow("docs");
+        sourceRow = addRow("source");
+        developersDividerRow = addRow();
     }
 
     /**
@@ -208,6 +222,17 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
             presentFragment(new OpenExteraExperimentalActivity());
         } else if (position == channelRow) {
             getMessagesController().openByUserName("mauveApp", this, 1);
+        } else if (position == devChannelRow) {
+            getMessagesController().openByUserName("mauveDev", this, 1);
+        } else if (position == websiteRow) {
+            org.telegram.messenger.browser.Browser.openUrl(getParentActivity(),
+                    "https://mauve.xchunk.org");
+        } else if (position == labsRow) {
+            org.telegram.messenger.browser.Browser.openUrl(getParentActivity(),
+                    "https://mauve.xchunk.org/labs");
+        } else if (position == docsRow) {
+            org.telegram.messenger.browser.Browser.openUrl(getParentActivity(),
+                    "https://mauve.xchunk.org/docs");
         } else if (position == sourceRow) {
             org.telegram.messenger.browser.Browser.openUrl(getParentActivity(),
                     "https://github.com/x-mauve/mauve4A");
@@ -264,7 +289,9 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
                     if (position == categoriesHeaderRow) {
                         cell.setText(getString(R.string.OpenExteraCategories));
                     } else if (position == linksHeaderRow) {
-                        cell.setText(getString(R.string.OpenExteraLinks));
+                        cell.setText(getString(R.string.OpenExteraGeneral));
+                    } else if (position == developersHeaderRow) {
+                        cell.setText(getString(R.string.OpenExteraForDevelopers));
                     }
                     break;
                 }
@@ -285,9 +312,21 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
                     } else if (position == channelRow) {
                         cell.setTextAndValueAndIcon(getString(R.string.ProfileChannel),
                                 "@mauveApp", R.drawable.msg_channel, true);
+                    } else if (position == websiteRow) {
+                        cell.setTextAndValueAndIcon(getString(R.string.OpenExteraWebsite),
+                                "mauve.xchunk.org", R.drawable.msg_language, false);
+                    } else if (position == devChannelRow) {
+                        cell.setTextAndValueAndIcon(getString(R.string.OpenExteraDevChannel),
+                                "@mauveDev", R.drawable.msg_channel, true);
+                    } else if (position == labsRow) {
+                        cell.setTextAndValueAndIcon(getString(R.string.OpenExteraLabs),
+                                "/labs", R.drawable.msg_labs, true);
+                    } else if (position == docsRow) {
+                        cell.setTextAndValueAndIcon(getString(R.string.OpenExteraDocumentation),
+                                "/docs", R.drawable.msg_log, true);
                     } else if (position == sourceRow) {
                         cell.setTextAndValueAndIcon(getString(R.string.OpenExteraSource),
-                                "GitHub", R.drawable.msg_language, false);
+                                "GitHub", R.drawable.github_logo_white, false);
                     }
                     // ВАЖНО: только после setTextAndIcon* — они сбрасывают imageLeft в 16dp.
                     cell.setImageLeft(21);
@@ -296,7 +335,7 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
                 }
                 case TYPE_INFO_PRIVACY: {
                     TextInfoPrivacyCell cell = (TextInfoPrivacyCell) holder.itemView;
-                    if (position == linksDividerRow) {
+                    if (position == developersDividerRow) {
                         cell.setText(null);
                         cell.setBackground(Theme.getThemedDrawable(mContext,
                                 R.drawable.greydivider_bottom, Theme.key_windowBackgroundGrayShadow));
@@ -315,13 +354,14 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
         public int getItemViewType(int position) {
             if (position == aboutRow) {
                 return TYPE_ABOUT;
-            } else if (position == categoriesHeaderRow || position == linksHeaderRow) {
+            } else if (position == categoriesHeaderRow || position == linksHeaderRow
+                    || position == developersHeaderRow) {
                 return TYPE_HEADER;
-            } else if (position == categoriesDividerRow) {
+            } else if (position == categoriesDividerRow || position == linksDividerRow) {
                 // Промежуток между секциями — тень фиксированной высоты. TextInfoPrivacyCell
                 // здесь держал высоту под подпись, которой нет, и оставлял пустое поле.
                 return TYPE_SHADOW;
-            } else if (position == linksDividerRow) {
+            } else if (position == developersDividerRow) {
                 return TYPE_INFO_PRIVACY;
             }
             return TYPE_TEXT;

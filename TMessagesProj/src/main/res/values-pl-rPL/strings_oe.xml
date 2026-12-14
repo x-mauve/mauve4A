@@ -7,7 +7,10 @@
     <string name="OpenExteraGeneral">Ogólne</string>
     <string name="OpenExteraAppearance">Wygląd</string>
     <string name="OpenExteraOther">Inne</string>
-    <string name="OpenExteraLinks">Linki</string>
+    <string name="OpenExteraWebsite">Strona mauve</string>
+    <string name="OpenExteraForDevelopers">Dla deweloperów</string>
+    <string name="OpenExteraLabs">Labs</string>
+    <string name="OpenExteraDocumentation">Dokumentacja</string>
     <string name="OpenExteraSource">Kod źródłowy</string>
     <string name="QrTitleLink">Link</string>
     <string name="QrTitleWifi">Sieć Wi-Fi</string>

@@ -7,7 +7,10 @@
     <string name="OpenExteraGeneral">عام</string>
     <string name="OpenExteraAppearance">المظهر</string>
     <string name="OpenExteraOther">أخرى</string>
-    <string name="OpenExteraLinks">الروابط</string>
+    <string name="OpenExteraWebsite">موقع mauve</string>
+    <string name="OpenExteraForDevelopers">للمطورين</string>
+    <string name="OpenExteraLabs">المختبر</string>
+    <string name="OpenExteraDocumentation">التوثيق</string>
     <string name="OpenExteraSource">الشيفرة المصدرية</string>
     <string name="QrTitleLink">رابط</string>
     <string name="QrTitleWifi">شبكة Wi-Fi</string>

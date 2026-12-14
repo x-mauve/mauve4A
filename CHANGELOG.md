@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **mauve Preferences:** Links is now General, with a link to the mauve website
+  instead of the source code. A new For Developers section links to the
+  @mauveDev channel, Labs, the documentation and the source code.
+
 ## [0.5.0] - 2026-12-13
 
 ### Added
