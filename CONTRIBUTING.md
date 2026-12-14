@@ -7,13 +7,13 @@
 * `master` only gets a merge from `mauve-X.Y` when a release ships.
 * Direct commits to `mauve-X.Y` or `master` aren't welcome. Make your changes
   on a separate branch and open a pull request into the current `mauve-X.Y`.
-* `origin` is this repository: `git@github.com:x-mauve/mauve4A.git`.
-* `upstream` is the original project: `git@github.com:exteraless/exteraless`, branch `main`.
+* `origin` is this repository: `https://github.com/x-mauve/mauve4A.git`.
+* `upstream` is the original project: `https://github.com/exteraless/exteraless.git`, branch `main`.
 
 After cloning, add the upstream remote:
 
 ```bash
-git remote add upstream git@github.com:exteraless/exteraless
+git remote add upstream https://github.com/exteraless/exteraless.git
 ```
 
 ## Syncing with upstream
