@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Version names:** the version now reads like Mauve 0.5 Developer Preview 1
+  in About and the updater. Tap it to copy the raw version. Other → Appearance →
+  Enable legacy version render brings back the old look.
+
 ### Changed
 
 - **mauve Preferences:** Links is now General, with a link to the mauve website
