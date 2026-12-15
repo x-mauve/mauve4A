@@ -11,10 +11,13 @@ import android.view.Gravity;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import app.exteraless.icons.IconPacksConfig;
 import app.exteraless.icons.IconShapeHelper;
+import app.exteraless.general.GeneralConfig;
 import app.exteraless.updater.GitHubUpdater;
+import app.exteraless.updater.MauveVersion;
 import app.exteraless.updater.UpdateButton;
 
 import org.telegram.messenger.AndroidUtilities;
@@ -89,10 +92,8 @@ public class AboutHeaderCell extends LinearLayout {
         title.setTypeface(AndroidUtilities.bold());
         title.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 20);
         title.setGravity(Gravity.CENTER);
-        title.setSingleLine(true);
-        title.setText(LocaleController.getString(R.string.OpenExtera));
-        addView(title, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT,
-                Gravity.TOP | Gravity.CENTER_HORIZONTAL, 50, 16, 50, 0));
+        title.setMaxLines(2);
+        title.setEllipsize(TextUtils.TruncateAt.END);
 
         TextView version = new TextView(context);
         version.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText));
@@ -100,9 +101,13 @@ public class AboutHeaderCell extends LinearLayout {
         version.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
         version.setGravity(Gravity.CENTER);
         version.setLineSpacing(AndroidUtilities.dp(2), 1f);
-        version.setText(buildVersionString());
-        versionView = version;
+        bindVersion(title, version);
+        // The bottom margin belongs to whichever line ends the text block
+        boolean legacy = version.getVisibility() == VISIBLE;
+        versionView = legacy ? version : title;
         versionBottomMargin = 28;
+        addView(title, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT,
+                Gravity.TOP | Gravity.CENTER_HORIZONTAL, 50, 16, 50, legacy ? 0 : versionBottomMargin));
         addView(version, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT,
                 Gravity.TOP | Gravity.CENTER_HORIZONTAL, 60, 2, 60, versionBottomMargin));
 
@@ -148,6 +153,32 @@ public class AboutHeaderCell extends LinearLayout {
 
     public void setOnLogoClickListener(OnClickListener listener) {
         logo.setOnClickListener(listener);
+    }
+
+    /**
+     * Fills the title and version lines: one "Mauve 0.5" line by default, or the
+     * "mauve" title over the raw version when the legacy render is on. Tapping the
+     * visible version copies the raw string either way.
+     */
+    public static void bindVersion(TextView title, TextView version) {
+        TextView tappable;
+        if (GeneralConfig.legacyVersionRender()) {
+            title.setText(LocaleController.getString(R.string.OpenExtera));
+            version.setText(buildVersionString());
+            version.setVisibility(VISIBLE);
+            tappable = version;
+        } else {
+            title.setText(MauveVersion.displayName(BuildVars.MAUVE_VERSION_STRING));
+            version.setVisibility(GONE);
+            tappable = title;
+        }
+        tappable.setOnClickListener(v -> copyVersion(v.getContext()));
+    }
+
+    public static void copyVersion(Context context) {
+        String text = buildVersionString();
+        AndroidUtilities.addToClipboard(text);
+        Toast.makeText(context, text, Toast.LENGTH_SHORT).show();
     }
 
     /** "0.1.0-preview.1 (10000)": the mauve version plus versionCode from PackageInfo. */
