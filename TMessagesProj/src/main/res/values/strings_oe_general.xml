@@ -205,6 +205,7 @@
     <string name="OEUpdaterChecking">Checking for updates…</string>
     <string name="OEUpdaterLatest">You have the latest version</string>
     <string name="OEUpdaterAvailable">Version %1$s is available</string>
+    <string name="OEUpdaterAvailableName">%1$s is available</string>
     <string name="OEUpdaterFailedInfo">Check your connection and try again</string>
     <string name="OEUpdaterCheckedJustNow">Checked just now</string>
     <string name="OEUpdaterCheckedAt">Checked %1$s</string>

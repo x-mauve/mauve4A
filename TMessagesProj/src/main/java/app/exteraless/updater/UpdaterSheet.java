@@ -38,6 +38,7 @@ import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.LineProgressView;
 import org.telegram.ui.Components.RadialProgressView;
 
+import app.exteraless.general.GeneralConfig;
 import app.exteraless.icons.IconShapeHelper;
 import app.exteraless.settings.AboutHeaderCell;
 import tw.nekomimi.nekogram.helpers.remote.UpdateHelper;
@@ -398,9 +399,7 @@ public class UpdaterSheet extends BottomSheet {
                 statusImage.setImageResource(R.drawable.msg_download);
                 iconColor = getThemedColor(Theme.key_featuredStickers_buttonText);
                 iconBackground = accent;
-                statusTitle.setText(release != null
-                        ? LocaleController.formatString(R.string.OEUpdaterAvailable, release.displayVersion())
-                        : getString(R.string.OEUpdateTitle));
+                statusTitle.setText(availableTitle(release));
                 subtitle = releaseDetails();
                 break;
             case STATE_FAILED:
@@ -520,5 +519,16 @@ public class UpdaterSheet extends BottomSheet {
         GitHubUpdater.removeListener(stateListener);
         // Background downloads keep running after the sheet closes
         super.dismiss();
+    }
+
+    private static String availableTitle(GitHubUpdater.Release release) {
+        if (release == null) {
+            return getString(R.string.OEUpdateTitle);
+        }
+        MauveVersion remote = MauveVersion.parseFirst(release.tag, release.name, release.apkName);
+        if (remote != null && !GeneralConfig.legacyVersionRender()) {
+            return LocaleController.formatString(R.string.OEUpdaterAvailableName, remote.displayName());
+        }
+        return LocaleController.formatString(R.string.OEUpdaterAvailable, release.displayVersion());
     }
 }
