@@ -80,6 +80,15 @@ object GeneralConfig {
         return contentCapture.Bool()
     }
 
+    @JvmField
+    val legacyVersionRender = addConfig("OEGeneralLegacyVersionRender", ConfigItem.configTypeBool, false)
+
+    @JvmStatic
+    fun legacyVersionRender(): Boolean {
+        loadConfig(false)
+        return legacyVersionRender.Bool()
+    }
+
     @JvmStatic
     fun crashReports(): Boolean {
         loadConfig(false)

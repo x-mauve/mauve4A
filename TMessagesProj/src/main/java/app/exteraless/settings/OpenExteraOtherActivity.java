@@ -81,6 +81,10 @@ public class OpenExteraOtherActivity extends BaseNekoSettingsActivity {
     private int ayuMomentsRow;
     private int nagramDividerRow;
 
+    private int appearanceHeaderRow;
+    private int legacyVersionRenderRow;
+    private int appearanceDividerRow;
+
     private int experimentalHeaderRow;
     private int allowExperimentalFeaturesRow;
     private int experimentalDividerRow;
@@ -129,6 +133,10 @@ public class OpenExteraOtherActivity extends BaseNekoSettingsActivity {
         nagramSettingsRow = -1;
         ayuMomentsRow = addRow("ayuMoments");
         nagramDividerRow = addRow();
+
+        appearanceHeaderRow = addRow("appearanceHeader");
+        legacyVersionRenderRow = addRow("legacyVersionRender");
+        appearanceDividerRow = addRow();
 
         experimentalHeaderRow = addRow("experimentalHeader");
         allowExperimentalFeaturesRow = addRow("allowExperimentalFeatures");
@@ -195,6 +203,12 @@ public class OpenExteraOtherActivity extends BaseNekoSettingsActivity {
             // построен и на свои уведомления её не пересобирает — поэтому
             // пересобираем вьюхи стека целиком, как это делают остальные
             // настройки, меняющие чужие экраны.
+            if (getParentLayout() != null) {
+                getParentLayout().rebuildAllFragmentViews(false, false);
+            }
+        } else if (position == legacyVersionRenderRow) {
+            toggleCheck(view, GeneralConfig.legacyVersionRender);
+            // The About header lives in the Preferences screen below this one
             if (getParentLayout() != null) {
                 getParentLayout().rebuildAllFragmentViews(false, false);
             }
@@ -481,6 +495,8 @@ public class OpenExteraOtherActivity extends BaseNekoSettingsActivity {
                         cell.setText(getString(R.string.OEGeneralNagramHeader));
                     } else if (position == experimentalHeaderRow) {
                         cell.setText(getString(R.string.Experimental));
+                    } else if (position == appearanceHeaderRow) {
+                        cell.setText(getString(R.string.OEGeneralAppearanceHeader));
                     } else if (position == googleHeaderRow) {
                         cell.setText(getString(R.string.OEGeneralGoogleHeader));
                     }
@@ -497,6 +513,11 @@ public class OpenExteraOtherActivity extends BaseNekoSettingsActivity {
                         cell.setTextAndValueAndCheck(getString(R.string.OEGeneralContentCapture),
                                 getString(R.string.OEGeneralContentCaptureInfo), GeneralConfig.contentCapture(), true, false);
                         cell.setIcon(R.drawable.msg_photo_text_framed3);
+                    } else if (position == legacyVersionRenderRow) {
+                        cell.setIcon(0);
+                        cell.setTextAndValueAndCheck(getString(R.string.OEGeneralLegacyVersionRender),
+                                getString(R.string.OEGeneralLegacyVersionRenderInfo),
+                                GeneralConfig.legacyVersionRender(), true, false);
                     } else if (position == nagramSettingsRow) {
                         cell.setTextAndCheck(getString(R.string.OEGeneralNagramSettings),
                                 GeneralConfig.showNagramSettings(), true);
@@ -551,9 +572,11 @@ public class OpenExteraOtherActivity extends BaseNekoSettingsActivity {
         @Override
         public int getItemViewType(int position) {
             if (position == nagramHeaderRow || position == googleHeaderRow
-                    || position == experimentalHeaderRow || position == backupHeaderRow) {
+                    || position == experimentalHeaderRow || position == backupHeaderRow
+                    || position == appearanceHeaderRow) {
                 return TYPE_HEADER;
             } else if (position == nagramDividerRow || position == experimentalDividerRow
+                    || position == appearanceDividerRow
                     || position == etgDividerRow) {
                 return TYPE_SHADOW;
             } else if (position == googleDividerRow || position == bottomDividerRow) {
