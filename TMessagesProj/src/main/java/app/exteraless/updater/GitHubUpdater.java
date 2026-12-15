@@ -12,6 +12,9 @@ import androidx.core.content.FileProvider;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
+
+import app.exteraless.general.GeneralConfig;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BuildConfig;
@@ -471,9 +474,14 @@ public final class GitHubUpdater {
         }
         String size = release.apkSize > 0 ? AndroidUtilities.formatFileSize(release.apkSize) : "";
         MauveVersion remote = MauveVersion.parseFirst(release.tag, release.name, release.apkName);
-        StringBuilder subtitle = new StringBuilder(TextUtils.isEmpty(release.name) ? release.tag : release.name);
-        if (remote != null) {
-            subtitle.append(" · ").append(remote.tag());
+        StringBuilder subtitle = new StringBuilder();
+        if (remote != null && !GeneralConfig.legacyVersionRender()) {
+            subtitle.append(remote.displayName());
+        } else {
+            subtitle.append(TextUtils.isEmpty(release.name) ? release.tag : release.name);
+            if (remote != null) {
+                subtitle.append(" · ").append(remote.tag());
+            }
         }
         if (!size.isEmpty()) {
             subtitle.append(" · ").append(size);

@@ -109,14 +109,13 @@ public class UpdaterSheet extends BottomSheet {
         title.setTypeface(AndroidUtilities.bold());
         title.setTextColor(getThemedColor(Theme.key_dialogTextBlack));
         title.setGravity(Gravity.CENTER);
-        title.setText(getString(R.string.OpenExtera));
         content.addView(title, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 12, 0, 0));
 
         TextView version = new TextView(context);
         version.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
         version.setTextColor(getThemedColor(Theme.key_dialogTextGray2));
         version.setGravity(Gravity.CENTER);
-        version.setText(AboutHeaderCell.buildVersionString());
+        AboutHeaderCell.bindVersion(title, version);
         content.addView(version, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 2, 0, 0));
 
         LinearLayout card = new LinearLayout(context);
