@@ -34,8 +34,6 @@ import java.util.Locale;
 import java.util.TimeZone;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import okhttp3.Call;
 import okhttp3.OkHttpClient;
@@ -58,9 +56,6 @@ public final class GitHubUpdater {
     private static final String KEY_READY_TAG = "ready_tag";
     private static final String KEY_READY_PATH = "ready_path";
     private static final String KEY_READY_SIZE = "ready_size";
-    private static final Pattern VERSION = Pattern.compile("(\\d+)\\.(\\d+)\\.(\\d+)(?:-(preview|rc)\\.(\\d+))?");
-    // A preview comes before an rc, and both come before the final release
-    private static final int STAGE_PREVIEW = 0, STAGE_RC = 1, STAGE_FINAL = 2;
 
     public static final int STATE_NONE = 0, STATE_AVAILABLE = 1, STATE_DOWNLOADING = 2, STATE_READY = 3;
 
@@ -422,54 +417,20 @@ public final class GitHubUpdater {
         return universal != null ? universal : any;
     }
 
-    private static int[] version(String... sources) {
-        for (String source : sources) {
-            if (source == null) {
-                continue;
-            }
-            Matcher matcher = VERSION.matcher(source);
-            if (matcher.find()) {
-                String stage = matcher.group(4);
-                return new int[]{
-                        Integer.parseInt(matcher.group(1)), Integer.parseInt(matcher.group(2)), Integer.parseInt(matcher.group(3)),
-                        stage == null ? STAGE_FINAL : "rc".equals(stage) ? STAGE_RC : STAGE_PREVIEW,
-                        stage == null ? 0 : Integer.parseInt(matcher.group(5))
-                };
-            }
-        }
-        return null;
-    }
-
     private static Integer compareVersion(Release release) {
-        int[] remote = version(release.tag, release.name, release.apkName);
-        int[] local = version(BuildVars.MAUVE_VERSION_STRING);
+        MauveVersion remote = MauveVersion.parseFirst(release.tag, release.name, release.apkName);
+        MauveVersion local = MauveVersion.parse(BuildVars.MAUVE_VERSION_STRING);
         if (remote == null || local == null) {
             return null;
         }
-        for (int i = 0; i < remote.length; i++) {
-            if (remote[i] != local[i]) {
-                return Integer.compare(remote[i], local[i]);
-            }
-        }
-        return 0;
+        return remote.compareTo(local);
     }
 
     /** Same order as compareVersion, but for a plain tag string. */
     private static int compareVersionTag(String tag) {
-        Integer order = compareVersionBaselines(version(tag, tag), version(BuildVars.MAUVE_VERSION_STRING));
-        return order == null ? 0 : order;
-    }
-
-    private static Integer compareVersionBaselines(int[] remote, int[] local) {
-        if (remote == null || local == null) {
-            return null;
-        }
-        for (int i = 0; i < remote.length; i++) {
-            if (remote[i] != local[i]) {
-                return Integer.compare(remote[i], local[i]);
-            }
-        }
-        return 0;
+        MauveVersion remote = MauveVersion.parse(tag);
+        MauveVersion local = MauveVersion.parse(BuildVars.MAUVE_VERSION_STRING);
+        return remote == null || local == null ? 0 : remote.compareTo(local);
     }
 
     private static Boolean isNewer(Release release) throws Exception {
@@ -509,13 +470,10 @@ public final class GitHubUpdater {
             return;
         }
         String size = release.apkSize > 0 ? AndroidUtilities.formatFileSize(release.apkSize) : "";
-        int[] remote = version(release.tag, release.name, release.apkName);
+        MauveVersion remote = MauveVersion.parseFirst(release.tag, release.name, release.apkName);
         StringBuilder subtitle = new StringBuilder(TextUtils.isEmpty(release.name) ? release.tag : release.name);
         if (remote != null) {
-            subtitle.append(" · ").append(remote[0]).append('.').append(remote[1]).append('.').append(remote[2]);
-            if (remote[3] != STAGE_FINAL) {
-                subtitle.append(remote[3] == STAGE_RC ? "-rc." : "-preview.").append(remote[4]);
-            }
+            subtitle.append(" · ").append(remote.tag());
         }
         if (!size.isEmpty()) {
             subtitle.append(" · ").append(size);
