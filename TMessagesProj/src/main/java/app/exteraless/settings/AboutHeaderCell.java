@@ -8,6 +8,10 @@ import android.graphics.Path;
 import android.view.HapticFeedbackConstants;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -27,6 +31,7 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.Components.SnowflakesEffect;
 
 /**
  * About-шапка корневого экрана exteraless.
@@ -173,6 +178,87 @@ public class AboutHeaderCell extends LinearLayout {
             tappable = title;
         }
         tappable.setOnClickListener(v -> copyVersion(v.getContext()));
+        tappable.setOnLongClickListener(v -> {
+            v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS,
+                    HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
+            startSnowfall(v);
+            Toast.makeText(v.getContext(), LocaleController.getString(R.string.AboutNewYearToast),
+                    Toast.LENGTH_SHORT).show();
+            return true;
+        });
+    }
+
+    private static final long SNOWFALL_DURATION_MS = 4000;
+    private static SnowfallOverlay activeSnowfall;
+
+    private static void startSnowfall(View anchor) {
+        View root = anchor.getRootView();
+        if (!(root instanceof ViewGroup)) {
+            return;
+        }
+        ViewGroup parent = (ViewGroup) root;
+        if (activeSnowfall != null) {
+            if (activeSnowfall.getParent() == parent) {
+                activeSnowfall.extend();
+                return;
+            }
+            activeSnowfall.dismiss();
+        }
+        SnowfallOverlay overlay = new SnowfallOverlay(anchor.getContext());
+        activeSnowfall = overlay;
+        parent.addView(overlay, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        overlay.extend();
+    }
+
+    private static final class SnowfallOverlay extends View {
+        private final SnowflakesEffect effect = new SnowflakesEffect(0);
+        private final Handler handler = new Handler(Looper.getMainLooper());
+        private final Runnable removeRunnable = this::dismiss;
+        private boolean dismissed;
+
+        SnowfallOverlay(Context context) {
+            super(context);
+            setWillNotDraw(false);
+        }
+
+        void extend() {
+            handler.removeCallbacks(removeRunnable);
+            handler.postDelayed(removeRunnable, SNOWFALL_DURATION_MS);
+            invalidate();
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            if (!dismissed) {
+                effect.onDraw(this, canvas);
+            }
+        }
+
+        void dismiss() {
+            if (dismissed) {
+                return;
+            }
+            dismissed = true;
+            handler.removeCallbacks(removeRunnable);
+            if (activeSnowfall == this) {
+                activeSnowfall = null;
+            }
+            ViewGroup parent = getParent() instanceof ViewGroup ? (ViewGroup) getParent() : null;
+            if (parent != null) {
+                parent.removeView(this);
+            }
+        }
+
+        @Override
+        protected void onDetachedFromWindow() {
+            super.onDetachedFromWindow();
+            dismissed = true;
+            handler.removeCallbacks(removeRunnable);
+            if (activeSnowfall == this) {
+                activeSnowfall = null;
+            }
+        }
     }
 
     public static void copyVersion(Context context) {

@@ -64,6 +64,7 @@
     <string name="AppIconInfoNox"><!-- сюда подпись --></string>
     <string name="OEGlyphAnimationFireworks">Fireworks</string>
     <string name="OEGlyphAnimationSnowfall">Snowfall</string>
+    <string name="AboutNewYearToast">Happy New Year!</string>
     <string name="OpenExteraPreferences">mauve Preferences</string>
     <string name="OEDownloadEmojiPacks">Download emoji packs</string>
 
