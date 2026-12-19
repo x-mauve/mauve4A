@@ -279,6 +279,7 @@ import tw.nekomimi.nekogram.helpers.remote.EmojiHelper;
 import tw.nekomimi.nekogram.helpers.remote.PagePreviewRulesHelper;
 import tw.nekomimi.nekogram.helpers.remote.UpdateHelper;
 import app.exteraless.chats.UserLookup;
+import app.exteraless.general.HolidaySheet;
 import app.exteraless.settings.OpenExteraSettingsActivity;
 import tw.nekomimi.nekogram.utils.AlertUtil;
 import tw.nekomimi.nekogram.utils.AndroidUtil;
@@ -360,6 +361,15 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         return null;
     }
 
+    public boolean isStartupOverlayShowing() {
+        return (passcodeDialog != null
+                    && (passcodeDialog.isShowing() || passcodeDialog.passcodeView.getVisibility() == View.VISIBLE))
+                || !overlayPasscodeViews.isEmpty()
+                || (termsOfServiceView != null && termsOfServiceView.getVisibility() == View.VISIBLE)
+                || (blockingUpdateView != null && blockingUpdateView.getVisibility() == View.VISIBLE)
+                || loadingLocaleDialog;
+    }
+
     public FrameLayout getFrameLayout() {
         return frameLayout;
     }
@@ -437,6 +447,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        HolidaySheet.resetLaunchState();
         isActive = true;
         activeInstanceCount++;
         if (BuildVars.DEBUG_VERSION) {
@@ -7632,6 +7643,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             // Re-check if the user updated their email from another client
             MessagesController.getInstance(currentAccount).checkPromoInfo(true);
         }
+        HolidaySheet.maybeShow(getLastFragmentIncludeMainTabs());
         //if (refreshRateController != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
         //    refreshRateController.start();
         //}

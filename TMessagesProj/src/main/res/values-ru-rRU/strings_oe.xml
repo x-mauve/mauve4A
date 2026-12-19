@@ -97,4 +97,13 @@
     <string name="ClientMarkSheetDownloadTitle">Бесплатно и открыто</string>
     <string name="ClientMarkSheetDownloadText">Приложение бесплатное, а его код открыт: любой может его проверить или присоединиться к разработке.</string>
     <string name="ClientMarkBulletinText">Отметка показывается автоматически у тех, кто пользуется приложением mauve.</string>
+    <string name="HolidayWelcomeTitle">С Новым годом от mauve ❄️</string>
+    <string name="HolidayWelcomeBody1">Спасибо, что были с нами в этом году. Желаем вам спокойного и тёплого 2027-го, хороших разговоров и людей, которые отвечают.</string>
+    <string name="HolidayWelcomeBody2">mauve остаётся полностью бесплатным и открытым: без рекламы, платных функций и слежки. И мы не останавливаемся: в следующем году будет ещё много нового.</string>
+    <string name="HolidayChristmasTitle">С Рождеством 🎄</string>
+    <string name="HolidayChristmasBody">Желаем уютного вечера и тёплых сообщений от близких.</string>
+    <string name="HolidayNewYearTitle">С Новым годом! ✨</string>
+    <string name="HolidayNewYearBody">Пусть 2027-й принесёт покой, хорошие новости и всё, чего вы ждали.</string>
+    <string name="HolidayThanks">Спасибо!</string>
+    <string name="HolidayOpenChannel">Открыть наш канал</string>
 </resources>

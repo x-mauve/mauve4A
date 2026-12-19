@@ -128,4 +128,13 @@
     <string name="ClientMarkSheetDownloadTitle">Free and Open</string>
     <string name="ClientMarkSheetDownloadText">The app is free and its source code is public, so anyone can check it or join the development.</string>
     <string name="ClientMarkBulletinText">The mark is shown automatically to people who use the mauve app.</string>
+    <string name="HolidayWelcomeTitle">Happy New Year from mauve ❄️</string>
+    <string name="HolidayWelcomeBody1">Thank you for being with us this year. We wish you a calm, warm 2027 full of good conversations and people who write back.</string>
+    <string name="HolidayWelcomeBody2">mauve stays completely free and open source: no ads, no paid features, no tracking. And we\'re not stopping: there\'s a lot more coming next year.</string>
+    <string name="HolidayChristmasTitle">Merry Christmas 🎄</string>
+    <string name="HolidayChristmasBody">Wishing you a cozy evening and warm messages from the people you love.</string>
+    <string name="HolidayNewYearTitle">Happy New Year! ✨</string>
+    <string name="HolidayNewYearBody">May 2027 bring you peace, good news and everything you\'ve been waiting for.</string>
+    <string name="HolidayThanks">Thanks!</string>
+    <string name="HolidayOpenChannel">Open our channel</string>
 </resources>
