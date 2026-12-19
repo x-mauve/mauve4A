@@ -466,6 +466,7 @@ public class ApplicationLoader extends Application implements CameraXConfig.Prov
         org.osmdroid.config.Configuration.getInstance().setOsmdroidBasePath(osmdroidBasePath);
         org.osmdroid.config.Configuration.getInstance().setOsmdroidTileCache(new File(osmdroidBasePath, "tiles"));
 
+        LauncherIconController.migrateToNewYearIconIfNeeded();
         LauncherIconController.tryFixLauncherIconIfNeeded();
         ProxyRotationController.init();
         app.exteraless.proxy.ProxyPingController.init();

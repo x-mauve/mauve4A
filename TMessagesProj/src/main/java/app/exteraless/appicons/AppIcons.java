@@ -31,6 +31,7 @@ public final class AppIcons {
 
     // пока все подписи пустые, строка под названием не показывается
     static {
+        DESCRIPTIONS.put("NEW_YEAR", R.string.AppIconInfoNewYear);
         DESCRIPTIONS.put("EXTERALESS", R.string.AppIconInfoExteraless);
         DESCRIPTIONS.put("BLUEPRINT", R.string.AppIconInfoBlueprint);
         DESCRIPTIONS.put("RED", R.string.AppIconInfoRed);
@@ -96,7 +97,7 @@ public final class AppIcons {
                 return icon;
             }
         }
-        return LauncherIcon.EXTERALESS;
+        return LauncherIcon.NEW_YEAR;
     }
 
     public static void apply(LauncherIcon icon) {

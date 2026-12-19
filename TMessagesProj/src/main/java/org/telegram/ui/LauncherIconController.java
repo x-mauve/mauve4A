@@ -15,17 +15,34 @@ public class LauncherIconController {
             }
         }
 
-        setIcon(LauncherIcon.EXTERALESS);
+        setIcon(LauncherIcon.NEW_YEAR);
+    }
+
+    // Users who picked an icon before the New Year alias existed have that alias
+    // enabled and the new one in the default state, which would show two icons.
+    public static void migrateToNewYearIconIfNeeded() {
+        Context ctx = ApplicationLoader.applicationContext;
+        PackageManager pm = ctx.getPackageManager();
+        ComponentName newYear = LauncherIcon.NEW_YEAR.getComponentName(ctx);
+        if (pm.getComponentEnabledSetting(newYear) != PackageManager.COMPONENT_ENABLED_STATE_DEFAULT) {
+            return;
+        }
+        for (LauncherIcon icon : LauncherIcon.values()) {
+            if (icon != LauncherIcon.NEW_YEAR
+                    && pm.getComponentEnabledSetting(icon.getComponentName(ctx)) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {
+                pm.setComponentEnabledSetting(newYear, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+                return;
+            }
+        }
     }
 
     public static boolean isEnabled(LauncherIcon icon) {
         Context ctx = ApplicationLoader.applicationContext;
         int i = ctx.getPackageManager().getComponentEnabledSetting(icon.getComponentName(ctx));
-        // Пока пользователь ничего не выбирал, включённой считается наша иконка:
-        // именно она стоит у <application> в манифесте, и переключатель должен
-        // показывать выбранным то, что человек видит на рабочем столе.
+        // Until the user picks an icon, the default one is the one the manifest
+        // enables, so the picker should show what is actually on the home screen.
         return i == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                || i == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && icon == LauncherIcon.EXTERALESS;
+                || i == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && icon == LauncherIcon.NEW_YEAR;
     }
 
     public static void setIcon(LauncherIcon icon) {
@@ -38,6 +55,8 @@ public class LauncherIconController {
     }
 
     public enum LauncherIcon {
+        NEW_YEAR("NewYearIcon", R.drawable.newyear_icon_background,
+                R.drawable.newyear_icon_foreground, R.string.AppIconNewYear),
         EXTERALESS("ExteralessIcon", R.drawable.exteraless_icon_background,
                 R.drawable.exteraless_icon_foreground, R.string.AppIconExteraless),
         BLUEPRINT("BlueprintIcon", R.drawable.blueprint_icon_background,
