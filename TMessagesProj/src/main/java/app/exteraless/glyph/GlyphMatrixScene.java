@@ -6,10 +6,13 @@ package app.exteraless.glyph;
  */
 final class GlyphMatrixScene {
 
-    enum Kind { ICON, NUMBER, VOICE, TIMER }
+    enum Kind { ICON, NUMBER, VOICE, TIMER, FULL }
 
     /** The event picture, the plain case for every event and every strip phone. */
     static final GlyphMatrixScene ICON = new GlyphMatrixScene(Kind.ICON, 0, null, null);
+
+    /** Draws the effect over the whole panel instead of over the event picture. */
+    static final GlyphMatrixScene FULL = new GlyphMatrixScene(Kind.FULL, 0, null, null);
 
     final Kind kind;
     /** The unread number for NUMBER, 0 otherwise. */

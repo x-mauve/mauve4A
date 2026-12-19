@@ -18,13 +18,23 @@ final class GlyphChannel {
     final int segmentCount;
     /** Where the channel sits along the path of moving effects, 0 at the start and 1 at the end. */
     final double position;
+    /** Side of the LED grid, 0 for a strip channel. */
+    final int grid;
+    /** Horizontal position on the grid, 0 at the left and 1 at the right. */
+    final double x;
+    /** Vertical position on the grid, 0 at the top and 1 at the bottom. */
+    final double y;
 
-    private GlyphChannel(int index, int count, int segment, int segmentCount, double position) {
+    private GlyphChannel(int index, int count, int segment, int segmentCount, double position,
+                         int grid, double x, double y) {
         this.index = index;
         this.count = count;
         this.segment = segment;
         this.segmentCount = segmentCount;
         this.position = position;
+        this.grid = grid;
+        this.x = x;
+        this.y = y;
     }
 
     /**
@@ -49,7 +59,8 @@ final class GlyphChannel {
             }
             for (int i = 0; i < size; i++) {
                 double position = count > 1 ? (double) index / (count - 1) : 0;
-                channels[index] = new GlyphChannel(index, count, segment, segmentCount, position);
+                channels[index] = new GlyphChannel(index, count, segment, segmentCount, position,
+                        0, 0, 0);
                 index++;
             }
             segment++;
@@ -101,8 +112,12 @@ final class GlyphChannel {
             ranks[order[rank]] = rank;
         }
         GlyphChannel[] channels = new GlyphChannel[count];
+        double span = side > 1 ? side - 1 : 1;
         for (int i = 0; i < count; i++) {
-            channels[i] = new GlyphChannel(ranks[i], count, segments[i], MATRIX_SECTORS, positions[i]);
+            int col = i % side;
+            int row = i / side;
+            channels[i] = new GlyphChannel(ranks[i], count, segments[i], MATRIX_SECTORS, positions[i],
+                    side, col / span, row / span);
         }
         return channels;
     }
@@ -145,9 +160,12 @@ final class GlyphChannel {
             return byDistance != 0 ? byDistance : Integer.compare(a, b);
         });
         GlyphChannel[] channels = new GlyphChannel[count];
+        double span = side > 1 ? side - 1 : 1;
         for (int rank = 0; rank < n; rank++) {
+            int led = order[rank];
             double position = n > 1 ? (double) rank / (n - 1) : 0;
-            channels[order[rank]] = new GlyphChannel(rank, n, 0, 1, position);
+            channels[led] = new GlyphChannel(rank, n, 0, 1, position,
+                    side, (led % side) / span, (led / side) / span);
         }
         return channels;
     }

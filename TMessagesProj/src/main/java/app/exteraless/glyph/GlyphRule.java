@@ -142,10 +142,12 @@ public final class GlyphRule {
 
     /** What the Glyph Matrix draws for the event. */
     GlyphMatrixScene matrixScene(GlyphEvent event, boolean preview) {
+        GlyphAnimation animation = event == GlyphEvent.MESSAGE
+                ? messageAnimationOrDefault()
+                : lastingAnimationOrDefault(event);
         if (event != GlyphEvent.RECORDING) {
-            return GlyphMatrixScene.ICON;
+            return usesFullMatrix(animation) ? GlyphMatrixScene.FULL : GlyphMatrixScene.ICON;
         }
-        GlyphAnimation animation = lastingAnimationOrDefault(event);
         GlyphEffect light = lastingBrightnessOrDefault().apply(GlyphEffects.SOLID);
         switch (animation) {
             case VOICE:
@@ -155,8 +157,12 @@ public final class GlyphRule {
             case TIMER:
                 return GlyphMatrixScene.timer(light);
             default:
-                return GlyphMatrixScene.ICON;
+                return usesFullMatrix(animation) ? GlyphMatrixScene.FULL : GlyphMatrixScene.ICON;
         }
+    }
+
+    private static boolean usesFullMatrix(GlyphAnimation animation) {
+        return animation == GlyphAnimation.FIREWORKS || animation == GlyphAnimation.SNOWFALL;
     }
 
     /** What the editor plays: stand-ins for Count, Voice and the timer. */

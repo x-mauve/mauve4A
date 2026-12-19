@@ -87,6 +87,33 @@ final class GlyphEffects {
     /** Percent of slots in which a channel twinkles on its own, outside its turn. */
     private static final int SPARKLE_CHANCE = 35;
 
+    private static final long FIREWORKS_RISE_MS = 650;
+    private static final long FIREWORKS_BURST_MS = 1150;
+    private static final long FIREWORKS_TOTAL_MS = FIREWORKS_RISE_MS + FIREWORKS_BURST_MS;
+    private static final double FIREWORKS_RISE_Y = 0.95;
+    private static final double FIREWORKS_BURST_Y = 0.4;
+    private static final double FIREWORKS_RING_RADIUS = 0.38;
+    private static final double FIREWORKS_RING_WIDTH = 1.35;
+    private static final double FIREWORKS_POINT_RADIUS = 1.55;
+    private static final int FIREWORKS_SPARKS = 12;
+    private static final long FIREWORKS_LOOP_BURST_MS = 1100;
+    private static final long FIREWORKS_LOOP_MS = 1400;
+    private static final long FIREWORKS_STRIP_TOTAL_MS = 520;
+    private static final long FIREWORKS_STRIP_SPREAD_MS = 140;
+    private static final long FIREWORKS_STRIP_DECAY_MS =
+            FIREWORKS_STRIP_TOTAL_MS - FIREWORKS_STRIP_SPREAD_MS;
+    private static final long FIREWORKS_STRIP_LOOP_MS = 1100;
+
+    private static final long SNOWFALL_TOTAL_MS = 3000;
+    private static final long SNOWFALL_FADE_MS = 200;
+    private static final int SNOWFALL_SOFT_PERCENT = 70;
+    private static final int SNOWFALL_FLAKES_25 = 16;
+    private static final int SNOWFALL_FLAKES_13 = 10;
+    private static final double SNOWFALL_DOT_RADIUS = 1.25;
+    private static final long SNOWFALL_STRIP_SLOT_MS = 750;
+    private static final int SNOWFALL_STRIP_SLOTS = 4;
+    private static final int SNOWFALL_STRIP_CHANCE = 45;
+
     /** Four syllables a second is about the pace of speech. */
     private static final long VOICE_SYLLABLE_MS = 250;
     private static final long VOICE_GAP_MS = 70;
@@ -372,6 +399,97 @@ final class GlyphEffects {
                 return 0;
             }
             return sparkle(tMs, channel, false);
+        }
+    };
+
+    /** A point rising from the bottom, then a ring of sparks fading out, for one-off events. */
+    static final GlyphEffect FIREWORKS = new GlyphEffect() {
+        @Override
+        public long durationMs() {
+            return FIREWORKS_TOTAL_MS;
+        }
+
+        @Override
+        public int brightness(long tMs, GlyphChannel channel) {
+            if (tMs < 0 || tMs >= FIREWORKS_TOTAL_MS) {
+                return 0;
+            }
+            if (channel.grid == 0) {
+                return fireworksStrip(tMs, channel);
+            }
+            if (tMs < FIREWORKS_RISE_MS) {
+                double progress = (double) tMs / FIREWORKS_RISE_MS;
+                double y = FIREWORKS_RISE_Y + (FIREWORKS_BURST_Y - FIREWORKS_RISE_Y) * progress;
+                return fireworksPoint(channel, 0.5, y);
+            }
+            double progress = (double) (tMs - FIREWORKS_RISE_MS) / FIREWORKS_BURST_MS;
+            return fireworksRing(channel, 0.5, FIREWORKS_BURST_Y, FIREWORKS_RING_RADIUS, progress);
+        }
+    };
+
+    /** Bursts at random places with short pauses, for events that last. */
+    static final GlyphEffect FIREWORKS_LOOP = new GlyphEffect() {
+        @Override
+        public long durationMs() {
+            return -1;
+        }
+
+        @Override
+        public int brightness(long tMs, GlyphChannel channel) {
+            if (tMs < 0) {
+                return 0;
+            }
+            if (channel.grid == 0) {
+                long local = tMs % FIREWORKS_STRIP_LOOP_MS;
+                return local < FIREWORKS_STRIP_TOTAL_MS ? fireworksStrip(local, channel) : 0;
+            }
+            long cycle = tMs / FIREWORKS_LOOP_MS;
+            long local = tMs % FIREWORKS_LOOP_MS;
+            if (local >= FIREWORKS_LOOP_BURST_MS) {
+                return 0;
+            }
+            double cx = 0.28 + (noise(cycle, 11) % 440) / 1000.0;
+            double cy = 0.28 + (noise(cycle, 23) % 440) / 1000.0;
+            double progress = (double) local / FIREWORKS_LOOP_BURST_MS;
+            return fireworksRing(channel, cx, cy, FIREWORKS_RING_RADIUS, progress);
+        }
+    };
+
+    /** Sparse dots falling from top to bottom, for one-off events. */
+    static final GlyphEffect SNOWFALL = new GlyphEffect() {
+        @Override
+        public long durationMs() {
+            return SNOWFALL_TOTAL_MS;
+        }
+
+        @Override
+        public int brightness(long tMs, GlyphChannel channel) {
+            if (tMs < 0 || tMs >= SNOWFALL_TOTAL_MS) {
+                return 0;
+            }
+            if (channel.grid == 0) {
+                return snowfallStrip(tMs, channel, true);
+            }
+            return snowfallMatrix(tMs, channel, true);
+        }
+    };
+
+    /** Sparse dots falling forever, for events that last. */
+    static final GlyphEffect SNOWFALL_LOOP = new GlyphEffect() {
+        @Override
+        public long durationMs() {
+            return -1;
+        }
+
+        @Override
+        public int brightness(long tMs, GlyphChannel channel) {
+            if (tMs < 0) {
+                return 0;
+            }
+            if (channel.grid == 0) {
+                return snowfallStrip(tMs, channel, false);
+            }
+            return snowfallMatrix(tMs, channel, false);
         }
     };
 
@@ -689,6 +807,118 @@ final class GlyphEffects {
         boolean lit = channel.index == noise(slot, -1) % channel.count
                 || noise(slot, channel.index) % 100 < SPARKLE_CHANCE;
         return lit ? triangle(local % SPARKLE_SLOT_MS, SPARKLE_RAMP_MS) : 0;
+    }
+
+    /** A fast flash that spreads across the channels and decays, for strips. */
+    private static int fireworksStrip(long tMs, GlyphChannel channel) {
+        long local = tMs - Math.round(channel.position * FIREWORKS_STRIP_SPREAD_MS);
+        if (local < 0 || local >= FIREWORKS_STRIP_DECAY_MS) {
+            return 0;
+        }
+        long left = FIREWORKS_STRIP_DECAY_MS - local;
+        return (int) (MAX_BRIGHTNESS * left * left
+                / (FIREWORKS_STRIP_DECAY_MS * FIREWORKS_STRIP_DECAY_MS));
+    }
+
+    private static int fireworksPoint(GlyphChannel channel, double px, double py) {
+        int span = channel.grid - 1;
+        double dx = (channel.x - px) * span;
+        double dy = (channel.y - py) * span;
+        double distance = Math.hypot(dx, dy);
+        if (distance >= FIREWORKS_POINT_RADIUS) {
+            return 0;
+        }
+        double level = 1 - distance / FIREWORKS_POINT_RADIUS;
+        return (int) (MAX_BRIGHTNESS * level);
+    }
+
+    private static int fireworksRing(GlyphChannel channel, double cx, double cy,
+                                     double maxRadius, double progress) {
+        int span = channel.grid - 1;
+        double dx = (channel.x - cx) * span;
+        double dy = (channel.y - cy) * span;
+        double distance = Math.hypot(dx, dy);
+        double eased = 1 - (1 - progress) * (1 - progress);
+        double radius = maxRadius * span * eased;
+        double delta = Math.abs(distance - radius);
+        if (delta >= FIREWORKS_RING_WIDTH) {
+            return 0;
+        }
+        double radial = 1 - delta / FIREWORKS_RING_WIDTH;
+        double angle = Math.atan2(dy, dx);
+        double sparks = 0.55 + 0.45
+                * Math.pow(Math.max(0, Math.cos(angle * FIREWORKS_SPARKS)), 2);
+        double fade = 1 - progress;
+        return (int) (MAX_BRIGHTNESS * radial * sparks * fade);
+    }
+
+    /** Slow random twinkles with soft peaks, for strips. */
+    private static int snowfallStrip(long tMs, GlyphChannel channel, boolean oneShot) {
+        if (channel.count <= 1) {
+            return (oneShot ? PULSE : BREATHE).brightness(tMs, channel);
+        }
+        long offset = noise(-1, channel.index) % SNOWFALL_STRIP_SLOT_MS;
+        long local = tMs - offset;
+        if (local < 0) {
+            return 0;
+        }
+        long slot = local / SNOWFALL_STRIP_SLOT_MS;
+        if (oneShot && slot >= SNOWFALL_STRIP_SLOTS) {
+            return 0;
+        }
+        boolean lit = channel.index == noise(slot, -1) % channel.count
+                || noise(slot, channel.index) % 100 < SNOWFALL_STRIP_CHANCE;
+        if (!lit) {
+            return 0;
+        }
+        int level = triangle(local % SNOWFALL_STRIP_SLOT_MS, SNOWFALL_STRIP_SLOT_MS / 2);
+        return level * SNOWFALL_SOFT_PERCENT / 100;
+    }
+
+    /** Falling dots on the LED grid, with slight sideways sway and soft brightness. */
+    private static int snowfallMatrix(long tMs, GlyphChannel channel, boolean oneShot) {
+        int side = channel.grid;
+        int flakes = side >= 20 ? SNOWFALL_FLAKES_25 : SNOWFALL_FLAKES_13;
+        double envelope = 1;
+        if (oneShot) {
+            long edge = Math.min(tMs, SNOWFALL_TOTAL_MS - tMs);
+            if (edge <= 0) {
+                return 0;
+            }
+            envelope = edge >= SNOWFALL_FADE_MS ? 1 : (double) edge / SNOWFALL_FADE_MS;
+        }
+        double best = 0;
+        for (int i = 0; i < flakes; i++) {
+            double baseX = 0.12 + (noise(i, 101) % 760) / 1000.0;
+            double drift = 0.02 + (noise(i, 103) % 50) / 1000.0;
+            double speed = 0.78 + (noise(i, 105) % 44) / 100.0;
+            long period = Math.round(SNOWFALL_TOTAL_MS / speed);
+            double offset = oneShot
+                    ? (noise(i, 107) % 150) / 1000.0
+                    : (noise(i, 107) % 1000) / 1000.0;
+            long local = oneShot ? tMs : tMs % period;
+            double phase = (double) local / period + offset;
+            if (oneShot && phase >= 1) {
+                continue;
+            }
+            if (!oneShot) {
+                phase -= Math.floor(phase);
+            }
+            double fy = -0.15 + phase * 1.3;
+            double fx = baseX + drift * Math.sin(2 * Math.PI * ((double) local / period + offset));
+            double dx = (channel.x - fx) * (side - 1);
+            double dy = (channel.y - fy) * (side - 1);
+            double distance = Math.hypot(dx, dy);
+            if (distance >= SNOWFALL_DOT_RADIUS) {
+                continue;
+            }
+            double soft = 1 - distance / SNOWFALL_DOT_RADIUS;
+            double level = soft * soft;
+            if (level > best) {
+                best = level;
+            }
+        }
+        return (int) (MAX_BRIGHTNESS * SNOWFALL_SOFT_PERCENT / 100.0 * best * envelope);
     }
 
     /** Hash of a slot and a channel, in 0..Integer.MAX_VALUE. */

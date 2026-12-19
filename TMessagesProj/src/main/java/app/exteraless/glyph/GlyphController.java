@@ -174,7 +174,8 @@ public final class GlyphController {
             handler.removeCallbacks(previewStopRunnable);
             local.play(zones, showNumber ? rule.matrixCountEffect() : rule.messageEffect(unread),
                     GlyphEvent.MESSAGE,
-                    showNumber ? GlyphMatrixScene.number(unread) : GlyphMatrixScene.ICON);
+                    showNumber ? GlyphMatrixScene.number(unread)
+                            : rule.matrixScene(GlyphEvent.MESSAGE, false));
         });
     }
 

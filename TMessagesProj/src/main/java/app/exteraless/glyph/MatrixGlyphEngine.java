@@ -247,11 +247,12 @@ final class MatrixGlyphEngine implements GlyphEngine {
             finishEffect();
             return;
         }
-        if (!registered || current == null || frame == null) {
+        GlyphMatrixScene playing = scene != null ? scene : GlyphMatrixScene.ICON;
+        if (!registered || frame == null
+                || current == null && playing.kind != GlyphMatrixScene.Kind.FULL) {
             effect = null;
             return;
         }
-        GlyphMatrixScene playing = scene != null ? scene : GlyphMatrixScene.ICON;
         switch (playing.kind) {
             case VOICE:
                 bars.render(t, GlyphEffects.voiceLevel(playing.level, t),
@@ -259,6 +260,12 @@ final class MatrixGlyphEngine implements GlyphEngine {
                 break;
             case TIMER:
                 timer.render(currentEffect, playing.light, t, frame);
+                break;
+            case FULL:
+                for (int i = 0; i < channels.length; i++) {
+                    frame[i] = Math.max(0, Math.min(GlyphEffects.MAX_BRIGHTNESS,
+                            currentEffect.brightness(t, channels[i])));
+                }
                 break;
             case ICON:
             case NUMBER:

@@ -22,6 +22,8 @@ public enum GlyphAnimation {
     CHASE("chase", GlyphEffects.CHASE, GlyphEffects.CHASE_LOOP),
     PING_PONG("pingpong", GlyphEffects.PING_PONG, GlyphEffects.PING_PONG_LOOP),
     SPARKLE("sparkle", GlyphEffects.SPARKLE, GlyphEffects.SPARKLE_LOOP),
+    FIREWORKS("fireworks", GlyphEffects.FIREWORKS, GlyphEffects.FIREWORKS_LOOP),
+    SNOWFALL("snowfall", GlyphEffects.SNOWFALL, GlyphEffects.SNOWFALL_LOOP),
     FILL("fill", GlyphEffects.FILL, GlyphEffects.FILL_LOOP),
     VOICE("voice", null, GlyphEffects.VOICE, true),
     TIMER("timer", null, GlyphEffects.RECORDING_TIMER, true),

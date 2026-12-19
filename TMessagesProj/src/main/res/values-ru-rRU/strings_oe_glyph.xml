@@ -36,6 +36,8 @@
     <string name="OEGlyphAnimationChase">Бегущий огонь</string>
     <string name="OEGlyphAnimationPingPong">Пинг-понг</string>
     <string name="OEGlyphAnimationSparkle">Искры</string>
+    <string name="OEGlyphAnimationFireworks">Фейерверк</string>
+    <string name="OEGlyphAnimationSnowfall">Снегопад</string>
     <string name="OEGlyphAnimationFill">Заполнение</string>
     <string name="OEGlyphAnimationVoice">Голос</string>
     <string name="OEGlyphAnimationTimer">Таймер записи</string>

@@ -62,6 +62,8 @@
     <string name="AppIconInfoPremium"><!-- сюда подпись --></string>
     <string name="AppIconInfoTurbo"><!-- сюда подпись --></string>
     <string name="AppIconInfoNox"><!-- сюда подпись --></string>
+    <string name="OEGlyphAnimationFireworks">Fireworks</string>
+    <string name="OEGlyphAnimationSnowfall">Snowfall</string>
     <string name="OpenExteraPreferences">mauve Preferences</string>
     <string name="OEDownloadEmojiPacks">Download emoji packs</string>
 
