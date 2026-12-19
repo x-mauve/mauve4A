@@ -7,11 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-19
+
 ### Added
 
-- **Version names:** the version now reads like Mauve 0.5 Developer Preview 1
+- **Version names:** the version now reads like Mauve 0.6
   in About and the updater. Tap it to copy the raw version. Other → Appearance →
   Enable legacy version render brings back the old look.
+- **Holiday greetings:** greeting sheets over the chat list for Christmas and
+  New Year, and a welcome sheet for 0.6 that stays until mid-January.
+- **New Year icon:** the New Year icon is now the default launcher icon.
+- **About:** a snowfall easter egg on the version.
+- **Glyph:** Fireworks and Snowfall animations on the Glyph Matrix of Phone (3)
+  and Phone (4a) Pro. They're not tested on a real phone yet.
 
 ### Changed
 
