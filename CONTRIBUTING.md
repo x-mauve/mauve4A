@@ -78,3 +78,4 @@ git remote add upstream https://github.com/exteraless/exteraless.git
 * One commit, one logical change.
 * Write commit messages and code comments in American English.
 * Don't commit `local.properties` or signing keys.
+* Every commit must raise `MAUVE_VERSION_CODE` by `1`.
