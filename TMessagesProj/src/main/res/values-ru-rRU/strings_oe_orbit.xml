@@ -8,4 +8,7 @@
     <string name="OEOrbitPreferences">Настройки mauve</string>
     <string name="OEOrbitShowInTab">Показывать здесь Orbit</string>
     <string name="OEOrbitHideTab">Скрыть вкладку</string>
+    <string name="OESecondTab">Вторая вкладка</string>
+    <string name="OESecondTabHidden">Скрыта</string>
+    <string name="OESecondTabFeed">Пока вкладка ленты включена, это место занимает она.</string>
 </resources>

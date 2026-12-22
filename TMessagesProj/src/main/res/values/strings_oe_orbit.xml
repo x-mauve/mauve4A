@@ -10,4 +10,7 @@
     <string name="OEOrbitPreferences">mauve Preferences</string>
     <string name="OEOrbitShowInTab">Show Orbit in this tab</string>
     <string name="OEOrbitHideTab">Hide tab</string>
+    <string name="OESecondTab">Second tab</string>
+    <string name="OESecondTabHidden">Hidden</string>
+    <string name="OESecondTabFeed">Feed takes this place while its tab is on.</string>
 </resources>

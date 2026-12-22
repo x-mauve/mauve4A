@@ -8,14 +8,17 @@ import android.view.View;
 import android.widget.FrameLayout;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
 import app.exteraless.appearance.AppearanceConfig;
 import app.exteraless.appearance.AvatarCornersSeekBar;
+import app.exteraless.appearance.SecondTab;
 import app.exteraless.drawer.MainMenuHelper;
 import app.exteraless.drawer.MainMenuItem;
 import app.exteraless.drawer.MainMenuLayout;
+import app.exteraless.orbit.Orbit;
 import app.exteraless.settings.utils.SettingsRowMenu;
 import app.exteraless.utils.UtilsConfig;
 
@@ -65,7 +68,7 @@ public class OpenExteraAppNavigationActivity extends BaseFragment {
     private static final int ID_DRAWER = -104;
     private static final int ID_IMMERSIVE = -105;
     private static final int ID_HIDE_TAB_TITLES = -107;
-    private static final int ID_HIDE_CONTACTS_TAB = -108;
+    private static final int ID_SECOND_TAB = -108;
     private static final int ID_HIDE_CALLS_TAB = -109;
     private static final int ID_HIDE_PROFILE_TAB = -110;
     private static final int ID_ALWAYS_DOWNLOADS = -111;
@@ -168,14 +171,14 @@ public class OpenExteraAppNavigationActivity extends BaseFragment {
         if (hasBottomTabs()) {
             items.add(UItem.asCheck(ID_HIDE_TAB_TITLES, getString(R.string.MainTabsHideTitles))
                     .setChecked(NaConfig.INSTANCE.getMainTabsHideTitles().Bool()));
-            items.add(UItem.asCheck(ID_HIDE_CONTACTS_TAB, getString(R.string.MainTabsHideContacts))
-                    .setChecked(NaConfig.INSTANCE.getMainTabsHideContacts().Bool()));
+            items.add(UItem.asButton(ID_SECOND_TAB, getString(R.string.OESecondTab), secondTabName(SecondTab.chosen())));
             items.add(UItem.asCheck(ID_HIDE_CALLS_TAB, getString(R.string.MainTabsHideCallsSettings))
                     .setChecked(NaConfig.INSTANCE.getMainTabsHideCallsSettings().Bool()));
             items.add(UItem.asCheck(ID_HIDE_PROFILE_TAB, getString(R.string.MainTabsHideProfile))
                     .setChecked(NaConfig.INSTANCE.getMainTabsHideProfile().Bool()));
         }
-        items.add(UItem.asShadow(null));
+        items.add(UItem.asShadow(hasBottomTabs() && SecondTab.current() == SecondTab.FEED
+                ? getString(R.string.OESecondTabFeed) : null));
 
         items.add(UItem.asHeader(getString(R.string.OEAppNavigation)));
         items.add(UItem.asCheck(ID_DRAWER, getString(R.string.OENavigationDrawer))
@@ -264,13 +267,16 @@ public class OpenExteraAppNavigationActivity extends BaseFragment {
 
     private static final int[] LINK_IDS = {
             ID_TABLET_MODE, ID_BACK_ANIMATION, ID_PREDICTIVE_INTENSITY, ID_BOTTOM_NAVIGATION_BAR,
-            ID_HIDE_TAB_TITLES, ID_HIDE_CONTACTS_TAB, ID_HIDE_CALLS_TAB, ID_HIDE_PROFILE_TAB,
-            ID_DRAWER, ID_IMMERSIVE, ID_ALWAYS_DOWNLOADS
+            ID_HIDE_TAB_TITLES, ID_SECOND_TAB, ID_HIDE_CALLS_TAB, ID_HIDE_PROFILE_TAB,
+            ID_DRAWER, ID_IMMERSIVE, ID_ALWAYS_DOWNLOADS,
+            // Links made before the second tab became a choice
+            ID_SECOND_TAB
     };
     private static final String[] LINK_KEYS = {
             "tabletMode", "backAnimation", "predictiveBackIntensity", "bottomNavigationBar",
-            "MainTabsHideTitles", "MainTabsHideContacts", "MainTabsHideCallsSettings", "MainTabsHideProfile",
-            "navigationDrawer", "immersiveDrawerAnimation", "AlwaysShowDownloadIcon"
+            "MainTabsHideTitles", "secondTab", "MainTabsHideCallsSettings", "MainTabsHideProfile",
+            "navigationDrawer", "immersiveDrawerAnimation", "AlwaysShowDownloadIcon",
+            "MainTabsHideContacts"
     };
 
     private static String linkKey(int id) {
@@ -378,8 +384,19 @@ public class OpenExteraAppNavigationActivity extends BaseFragment {
             update();
             return;
         }
-        if (id == ID_HIDE_TAB_TITLES || id == ID_HIDE_CONTACTS_TAB
-                || id == ID_HIDE_CALLS_TAB || id == ID_HIDE_PROFILE_TAB) {
+        if (id == ID_SECOND_TAB) {
+            final SecondTab[] tabs = secondTabs();
+            final CharSequence[] names = new CharSequence[tabs.length];
+            for (int i = 0; i < tabs.length; i++) {
+                names[i] = secondTabName(tabs[i]);
+            }
+            showChoice(getString(R.string.OESecondTab), names, Arrays.asList(tabs).indexOf(SecondTab.chosen()), which -> {
+                SecondTab.choose(tabs[which]);
+                update();
+            });
+            return;
+        }
+        if (id == ID_HIDE_TAB_TITLES || id == ID_HIDE_CALLS_TAB || id == ID_HIDE_PROFILE_TAB) {
             toggleMainTab(mainTabConfig(id));
             return;
         }
@@ -510,8 +527,6 @@ public class OpenExteraAppNavigationActivity extends BaseFragment {
     private static ConfigItem mainTabConfig(int id) {
         if (id == ID_HIDE_TAB_TITLES) {
             return NaConfig.INSTANCE.getMainTabsHideTitles();
-        } else if (id == ID_HIDE_CONTACTS_TAB) {
-            return NaConfig.INSTANCE.getMainTabsHideContacts();
         } else if (id == ID_HIDE_CALLS_TAB) {
             return NaConfig.INSTANCE.getMainTabsHideCallsSettings();
         }
@@ -530,6 +545,23 @@ public class OpenExteraAppNavigationActivity extends BaseFragment {
         // Со скрытой нижней панелью «Настройки» — единственный вход в настройки,
         // и прятать их нельзя.
         return MainTabsLayout.isBottomNavigationVisible();
+    }
+
+    private static SecondTab[] secondTabs() {
+        return Orbit.isConfigured()
+                ? new SecondTab[]{SecondTab.ORBIT, SecondTab.CONTACTS, SecondTab.NONE}
+                : new SecondTab[]{SecondTab.CONTACTS, SecondTab.NONE};
+    }
+
+    private static String secondTabName(SecondTab tab) {
+        switch (tab) {
+            case ORBIT:
+                return getString(R.string.OEOrbit);
+            case CONTACTS:
+                return getString(R.string.Contacts);
+            default:
+                return getString(R.string.OESecondTabHidden);
+        }
     }
 
     private CharSequence[] tabletModes() {
