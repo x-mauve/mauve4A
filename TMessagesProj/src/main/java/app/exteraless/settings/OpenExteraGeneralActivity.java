@@ -202,9 +202,10 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
         savePathRow = addRow("savePath");
         storageDividerRow = addRow();
 
-        botPrivacyHeaderRow = addRow("botPrivacyHeader");
-        botPrivacyAccountRow = addRow("botPrivacyAccount", "OEBotPrivacyAccount");
-        botPrivacyInfoRow = addRow();
+        boolean botPrivacy = app.exteraless.privacy.BotAccountRouter.isAvailable();
+        botPrivacyHeaderRow = botPrivacy ? addRow("botPrivacyHeader") : -1;
+        botPrivacyAccountRow = botPrivacy ? addRow("botPrivacyAccount", "OEBotPrivacyAccount") : -1;
+        botPrivacyInfoRow = botPrivacy ? addRow() : -1;
 
         profileHeaderRow = addRow("profileHeader");
         relativeLastSeenRow = addRow("relativeLastSeen");

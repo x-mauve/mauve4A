@@ -43,6 +43,10 @@ public final class BotAccountRouter {
 
     private BotAccountRouter() {}
 
+    public static boolean isAvailable() {
+        return app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.PRIVACY_BOT_ACCOUNTS);
+    }
+
     public static boolean enabled() {
         GeneralConfig.init();
         boolean enabled = GeneralConfig.botPrivacyEnabled.Bool();
@@ -57,7 +61,7 @@ public final class BotAccountRouter {
             lastAlwaysAsk = alwaysAsk;
             lastConfigured = configured;
         }
-        return BotAccountPolicy.isEnabled(enabled, alwaysAsk);
+        return isAvailable() && BotAccountPolicy.isEnabled(enabled, alwaysAsk);
     }
 
     public static int configuredAccount() {

@@ -35,6 +35,7 @@ public final class OrbitFeatures {
     public static final String CHATS_USER_LOOKUP = "chats.user_lookup";
     public static final String FEED = "feed";
     public static final String GLYPH = "glyph";
+    public static final String PRIVACY_BOT_ACCOUNTS = "privacy.bot_accounts";
 
     private OrbitFeatures() {
     }
