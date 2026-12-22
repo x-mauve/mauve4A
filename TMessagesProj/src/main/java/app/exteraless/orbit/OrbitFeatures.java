@@ -18,6 +18,8 @@ public final class OrbitFeatures {
     public static final String MATH_CURRENCY = "math.currency";
     public static final String PILLSTACK = "pillstack";
     public static final String PILLSTACK_EXCHANGE_RATES = "pillstack.exchange_rates";
+    public static final String PLAYER = "player";
+    public static final String PLAYER_ONLINE_LYRICS = "player.online_lyrics";
 
     private OrbitFeatures() {
     }

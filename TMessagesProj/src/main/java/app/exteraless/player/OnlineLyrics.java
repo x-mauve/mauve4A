@@ -195,6 +195,11 @@ public final class OnlineLyrics {
         });
     }
 
+    /** Also covers artwork, which comes from the same providers. */
+    static boolean isAvailable() {
+        return app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.PLAYER_ONLINE_LYRICS);
+    }
+
     public static void fetch(Query query, Callback callback) {
         String key = query.key();
         Lyrics hit = memory.get(key);

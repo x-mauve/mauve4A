@@ -1562,7 +1562,7 @@ public class PlayerSheet extends BottomSheet implements NotificationCenter.Notif
             }
         }
         OnlineLyrics.Query q = query(mo);
-        if (!q.valid()) {
+        if (!q.valid() || !OnlineLyrics.isAvailable()) {
             if (fileLyrics == null) {
                 lyricsView.showState(LyricsView.STATE_NOT_FOUND);
                 sourceView.setText(null);
@@ -1603,7 +1603,7 @@ public class PlayerSheet extends BottomSheet implements NotificationCenter.Notif
         }
         String key = currentKey;
         OnlineLyrics.Query q = query(mo);
-        if (!q.valid() || OnlineLyrics.knownMissing(q)) {
+        if (!q.valid() || !OnlineLyrics.isAvailable() || OnlineLyrics.knownMissing(q)) {
             if (fileLyrics == null) {
                 lyricsView.showState(LyricsView.STATE_NOT_FOUND);
             }
