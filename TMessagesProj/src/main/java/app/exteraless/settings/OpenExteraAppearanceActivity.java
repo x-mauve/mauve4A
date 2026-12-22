@@ -210,7 +210,7 @@ public class OpenExteraAppearanceActivity extends BaseNekoSettingsActivity {
         // до секции общего вида.
         linksHeaderRow = addRow("linksHeader");
         appNavigationRow = addRow("appNavigation");
-        iconPacksRow = addRow("iconPacks");
+        iconPacksRow = app.exteraless.icons.IconPacksConfig.isAvailable() ? addRow("iconPacks") : -1;
         emojiSetsRow = addRow("emojiSets", "EmojiSets");
         pillStackRow = app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.PILLSTACK) ? addRow("pillStack") : -1;
         playerStyleRow = app.exteraless.player.Md3Player.isAvailable() ? addRow("playerStyle") : -1;
