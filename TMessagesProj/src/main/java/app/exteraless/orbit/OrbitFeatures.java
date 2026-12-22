@@ -13,6 +13,7 @@ public final class OrbitFeatures {
     public static final String BACKUP = "orbit.backup";
     public static final String AI = "ai";
     public static final String AI_TELEGRAM_REPLACEMENT = "ai.telegram_replacement";
+    public static final String LINKS_CLEANER = "links.cleaner";
 
     private OrbitFeatures() {
     }

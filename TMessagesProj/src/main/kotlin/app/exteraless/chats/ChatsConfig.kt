@@ -306,13 +306,13 @@ object ChatsConfig {
     @JvmStatic
     fun stripTrackingOnOpen(): Boolean {
         ensureLoaded()
-        return stripTrackingOnOpen.Bool()
+        return stripTrackingOnOpen.Bool() && app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.LINKS_CLEANER)
     }
 
     @JvmStatic
     fun stripTrackingOnPaste(): Boolean {
         ensureLoaded()
-        return stripTrackingOnPaste.Bool()
+        return stripTrackingOnPaste.Bool() && app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.LINKS_CLEANER)
     }
 
     // ---- Камера (расширенные) ----

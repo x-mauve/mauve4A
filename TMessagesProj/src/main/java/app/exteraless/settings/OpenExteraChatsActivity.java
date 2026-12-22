@@ -539,14 +539,15 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
         } else {
             confirmAVMessageRow = askBeforeCallRow = repeatConfirmRow = disableClickCommandToSendRow = -1;
         }
-        stripTrackingGroupRow = addRow("stripTracking");
-        if (stripTrackingExpanded) {
+        boolean linkCleaner = app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.LINKS_CLEANER);
+        stripTrackingGroupRow = linkCleaner ? addRow("stripTracking") : -1;
+        if (linkCleaner && stripTrackingExpanded) {
             stripTrackingOpenRow = addRow();
             stripTrackingPasteRow = addRow();
         } else {
             stripTrackingOpenRow = stripTrackingPasteRow = -1;
         }
-        trackingFilterRow = addRow("trackingFilter");
+        trackingFilterRow = linkCleaner ? addRow("trackingFilter") : -1;
         linkConfirmationsDividerRow = addRow();
 
         channelPostsHeaderRow = addRow("channelPostsHeader");
