@@ -206,6 +206,10 @@
     <string name="OEUserLookupStartButton">Start</string>
     <string name="OEUserLookupNotFound">User %1$d not found</string>
     <string name="OEUpdateTitle">Update available</string>
+    <string name="OEUpdateRecommendedTitle">Time to update</string>
+    <string name="OEUpdateRecommendedText">%1$s is out. This version of mauve still works, but we recommend updating it.</string>
+    <string name="OEUpdateRequiredTitle">This version of mauve is no longer supported</string>
+    <string name="OEUpdateRequiredText">Badges and cloud backup are off. Tap to update.</string>
     <string name="OEUpdateDownloadProgress">%1$s of %2$s</string>
     <string name="OEAyuSaveInArchived">Save in archived chats</string>
     <string name="OEAyuSaveInArchivedInfo">Deleted and edited messages from chats in the archive are saved too.</string>

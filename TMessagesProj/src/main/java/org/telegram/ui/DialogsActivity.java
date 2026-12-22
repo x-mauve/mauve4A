@@ -5081,6 +5081,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 deviceSize = totalSize;
                 updateDialogsHint();
             });
+            NotificationCenter.getGlobalInstance().listen(dialogsHintCell, NotificationCenter.orbitConfigDidLoad, args -> updateDialogsHint());
             topPanelLayout.addView(dialogsHintCell);
 
 
@@ -6274,6 +6275,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 false,
                 true
             );
+        } else if (folderId == 0 && communityId == 0 && app.exteraless.updater.SupportedVersions.isUpdateRequired()) {
+            // No close button on purpose: Orbit features stay off until the update
+            dialogsHintCellVisible = true;
+            dialogsHintCell.setOnClickListener(v -> app.exteraless.updater.SupportedVersions.openRelease(getContext()));
+            dialogsHintCell.setText(getString(R.string.OEUpdateRequiredTitle), getString(R.string.OEUpdateRequiredText), true, true);
         } else if (folderId == 0 && communityId == 0 && getMessagesController().pendingSuggestions.contains("SETUP_PASSKEY") && BuildVars.SUPPORTS_PASSKEYS) {
             dialogsHintCellVisible = true;
             dialogsHintCell.setOnClickListener(v -> {

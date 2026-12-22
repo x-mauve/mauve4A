@@ -183,6 +183,10 @@
     <string name="OEUserLookupStartButton">Запустить</string>
     <string name="OEUserLookupNotFound">Пользователь %1$d не найден</string>
     <string name="OEUpdateTitle">Доступно обновление</string>
+    <string name="OEUpdateRecommendedTitle">Пора обновиться</string>
+    <string name="OEUpdateRecommendedText">Вышла версия %1$s. Эта версия mauve ещё работает, но мы советуем обновить её.</string>
+    <string name="OEUpdateRequiredTitle">Эта версия mauve больше не поддерживается</string>
+    <string name="OEUpdateRequiredText">Бейджи и облачный бэкап выключены. Нажмите, чтобы обновить.</string>
     <string name="OEUpdateDownloadProgress">%1$s из %2$s</string>
     <string name="OEAyuSaveInArchived">Сохранять в архивных чатах</string>
     <string name="OEAyuSaveInArchivedInfo">Удалённые и изменённые сообщения из чатов в архиве тоже сохраняются.</string>

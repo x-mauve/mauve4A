@@ -7647,6 +7647,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             MessagesController.getInstance(currentAccount).checkPromoInfo(true);
         }
         HolidaySheet.maybeShow(getLastFragmentIncludeMainTabs());
+        app.exteraless.updater.SupportedVersions.onResume();
         //if (refreshRateController != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
         //    refreshRateController.start();
         //}
