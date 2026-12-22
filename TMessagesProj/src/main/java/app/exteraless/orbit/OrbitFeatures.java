@@ -22,6 +22,8 @@ public final class OrbitFeatures {
     public static final String PLAYER_ONLINE_LYRICS = "player.online_lyrics";
     public static final String PLUGINS = "plugins";
     public static final String PROXY_PING = "proxy.ping";
+    public static final String SPEECH_VOSK = "speech.vosk";
+    public static final String SPEECH_SYSTEM_STT = "speech.system_stt";
 
     private OrbitFeatures() {
     }

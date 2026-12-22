@@ -53,6 +53,7 @@ import org.telegram.ui.ThemeActivity;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.IntPredicate;
 import java.util.Locale;
 
 import app.exteraless.OpenExteraConfig;
@@ -736,11 +737,11 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
         transcribeProviderRow = addRow("transcribeProvider", "TranscribeProviderShort");
         cloudflareCredentialsRow = addRow("cloudflareCredentials", "CloudflareCredentials");
         geminiApiKeyRow = addRow("llmProviderGeminiKey", "LlmProviderGeminiKey");
-        openAiCredentialsRow = NaConfig.INSTANCE.getTranscribeProvider().Int() == TranscribeHelper.TRANSCRIBE_OPENAI
+        openAiCredentialsRow = TranscribeHelper.provider() == TranscribeHelper.TRANSCRIBE_OPENAI
                 ? addRow("transcribeProviderOpenAI", "TranscribeProviderOpenAI") : -1;
-        voskModelsRow = NaConfig.INSTANCE.getTranscribeProvider().Int() == TranscribeHelper.TRANSCRIBE_VOSK
+        voskModelsRow = TranscribeHelper.provider() == TranscribeHelper.TRANSCRIBE_VOSK
                 ? addRow("voskModels", "VoskModelsShort") : -1;
-        systemSttServiceRow = NaConfig.INSTANCE.getTranscribeProvider().Int() == TranscribeHelper.TRANSCRIBE_SYSTEM
+        systemSttServiceRow = TranscribeHelper.provider() == TranscribeHelper.TRANSCRIBE_SYSTEM
                 ? addRow("systemSttService", "SystemSttService") : -1;
         transcribeDividerRow = addRow();
     }
@@ -1605,6 +1606,19 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
         void run(int index);
     }
 
+    /** Leaves out the options that can't be used right now; {@code onSelected} still gets the original index. */
+    private void showOptions(View view, CharSequence[] options, IntPredicate available, OnIndexSelected onSelected) {
+        ArrayList<CharSequence> shown = new ArrayList<>();
+        ArrayList<Integer> indexes = new ArrayList<>();
+        for (int i = 0; i < options.length; i++) {
+            if (available.test(i)) {
+                shown.add(options[i]);
+                indexes.add(i);
+            }
+        }
+        showOptions(view, shown.toArray(new CharSequence[0]), index -> onSelected.run(indexes.get(index)));
+    }
+
     private void showOptions(View view, CharSequence[] options, OnIndexSelected onSelected) {
         PopupBuilder builder = new PopupBuilder(view);
         builder.setItems(new ArrayList<CharSequence>(Arrays.asList(options)), (index, text) -> {
@@ -1899,7 +1913,7 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
             });
             return;
         } else if (position == transcribeProviderRow) {
-            showOptions(view, transcribeProviderOptions(), index -> {
+            showOptions(view, transcribeProviderOptions(), TranscribeHelper::isProviderAvailable, index -> {
                 NaConfig.INSTANCE.getTranscribeProvider().setConfigInt(index);
                 reloadList();
             });
@@ -3063,7 +3077,7 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
             } else if (position == transcribeProviderRow) {
                 CharSequence[] options = transcribeProviderOptions();
                 cell.setTextAndValue(getString(R.string.TranscribeProviderShort),
-                        options[clampIndex(NaConfig.INSTANCE.getTranscribeProvider().Int(), options.length)], true);
+                        options[clampIndex(TranscribeHelper.provider(), options.length)], true);
             } else if (position == cloudflareCredentialsRow) {
                 cell.setText(getString(R.string.CloudflareCredentials), true);
             } else if (position == geminiApiKeyRow) {
