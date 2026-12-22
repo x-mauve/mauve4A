@@ -76,7 +76,7 @@ public final class HolidaySheet extends BottomSheet {
 
     /** Applies the date windows, per-year preferences and one-sheet-per-launch rules. */
     public static void maybeShow(BaseFragment fragment) {
-        if (attemptedThisLaunch || fragment == null) {
+        if (attemptedThisLaunch || fragment == null || !app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.HOLIDAYS)) {
             return;
         }
         attemptedThisLaunch = true;

@@ -196,7 +196,7 @@ public class OpenExteraAyuMomentsActivity extends BaseNekoSettingsActivity {
         regexRow = addRow(NaConfig.INSTANCE.getRegexFiltersEnabled().getKey());
         forwardProtectedRow = addRow(NaConfig.INSTANCE.getForwardProtectedAsCopy().getKey());
         exportDbRow = addRow("databaseExport");
-        importDbRow = addRow("databaseImport");
+        importDbRow = AyuDatabaseImport.isAvailable() ? addRow("databaseImport") : -1;
         otherDividerRow = addRow();
 
         dangerHeaderRow = addRow("ayuDangerHeader");

@@ -1,0 +1,291 @@
+package app.exteraless.backup;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import com.google.gson.JsonObject;
+
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.ApplicationLoader;
+import org.telegram.messenger.FileLog;
+import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.R;
+import org.telegram.messenger.UserConfig;
+import org.telegram.messenger.Utilities;
+import org.telegram.ui.Components.BulletinFactory;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+
+import app.exteraless.badges.ClientMarkSync;
+import app.exteraless.orbit.Orbit;
+import app.exteraless.orbit.OrbitAccounts;
+import app.exteraless.orbit.OrbitBackup;
+import app.exteraless.orbit.OrbitBackup.Status;
+import app.exteraless.orbit.OrbitFeatures;
+import tw.nekomimi.nekogram.helpers.PasscodeHelper;
+
+/**
+ * Cloud backup of the settings on Mauve Orbit.
+ *
+ * A device backs up to one account. The same account on several devices shares one
+ * copy. Call from the UI thread; callbacks come back on it too.
+ */
+public final class CloudBackup {
+
+    /** Follows every change of mauve's settings, see NekoConfig. */
+    public static final SharedPreferences.OnSharedPreferenceChangeListener listener =
+            (preferences, key) -> AndroidUtilities.runOnUIThread(() -> onSettingChanged(key));
+
+    private static final long QUIET_PERIOD = TimeUnit.SECONDS.toMillis(60);
+    private static final String PREFS_NAME = "mauve_cloud_backup";
+    private static final String KEY_AUTO_SYNC = "auto_sync";
+    private static final String KEY_ACCOUNT = "account";
+    /** Local changes that never made it to the cloud, e.g. because the app was closed. */
+    private static final String KEY_PENDING = "pending";
+    private static final String KEY_REVISION = "revision_";
+    private static final String KEY_SYNCED = "synced_";
+
+    // One operation at a time, or two uploads would conflict with each other
+    private static final Object operationLock = new Object();
+    private static final Runnable autoSyncRunnable = CloudBackup::autoSync;
+    private static boolean warned;
+
+    private CloudBackup() {
+    }
+
+    public static boolean isAvailable() {
+        return Orbit.hasModule(Orbit.MODULE_BACKUP) && OrbitFeatures.isEnabled(OrbitFeatures.BACKUP);
+    }
+
+    // ---- Backup account ----
+
+    /** Accounts to choose from, the first one that logged in on this device goes first. Hidden ones stay hidden. */
+    public static List<Integer> accounts() {
+        ArrayList<Integer> result = new ArrayList<>();
+        for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
+            if (UserConfig.getInstance(account).isClientActivated() && !PasscodeHelper.isAccountHidden(account)) {
+                result.add(account);
+            }
+        }
+        Collections.sort(result, (a, b) -> Integer.compare(UserConfig.getInstance(a).loginTime, UserConfig.getInstance(b).loginTime));
+        return result;
+    }
+
+    /** The account that holds the backup, or -1. Moves on to the next one when the chosen account logged out. */
+    public static int account() {
+        List<Integer> accounts = accounts();
+        long chosen = prefs().getLong(KEY_ACCOUNT, 0);
+        for (int account : accounts) {
+            if (UserConfig.getInstance(account).getClientUserId() == chosen) {
+                return account;
+            }
+        }
+        if (accounts.isEmpty()) {
+            return -1;
+        }
+        int account = accounts.get(0);
+        setAccount(account);
+        return account;
+    }
+
+    public static void setAccount(int account) {
+        prefs().edit().putLong(KEY_ACCOUNT, UserConfig.getInstance(account).getClientUserId()).apply();
+    }
+
+    // ---- State ----
+
+    public static boolean isAutoSync() {
+        if (!prefs().contains(KEY_AUTO_SYNC)) {
+            // Whoever synced with the old cloud goes on syncing, starting with a full upload
+            boolean wasOn = ApplicationLoader.applicationContext
+                    .getSharedPreferences("nekocloud", Context.MODE_PRIVATE).getBoolean("auto_sync", false);
+            prefs().edit().putBoolean(KEY_AUTO_SYNC, wasOn).putBoolean(KEY_PENDING, wasOn).apply();
+        }
+        return prefs().getBoolean(KEY_AUTO_SYNC, false);
+    }
+
+    public static void setAutoSync(boolean value) {
+        prefs().edit().putBoolean(KEY_AUTO_SYNC, value).apply();
+        if (!value) {
+            AndroidUtilities.cancelRunOnUIThread(autoSyncRunnable);
+        }
+    }
+
+    /** When this device last uploaded or restored its settings, 0 for never. */
+    public static long lastSynced() {
+        int account = account();
+        return account < 0 ? 0 : prefs().getLong(KEY_SYNCED + UserConfig.getInstance(account).getClientUserId(), 0);
+    }
+
+    /** Whether the cloud copy is the one this device wrote or restored last. */
+    public static boolean isOwnCopy(OrbitBackup.Result meta) {
+        int account = account();
+        return account >= 0 && meta.revision != 0
+                && meta.revision == prefs().getLong(KEY_REVISION + UserConfig.getInstance(account).getClientUserId(), 0);
+    }
+
+    // ---- Operations ----
+
+    private interface Operation {
+        OrbitBackup.Result run(OrbitBackup backup, long userId);
+    }
+
+    public static void check(Utilities.Callback<OrbitBackup.Result> callback) {
+        run(false, (backup, userId) -> backup.meta(), callback);
+    }
+
+    /** @param replace the user agreed to replace a copy made by another device */
+    public static void upload(boolean replace, Utilities.Callback<OrbitBackup.Result> callback) {
+        upload(replace, false, callback);
+    }
+
+    private static void upload(boolean replace, boolean background, Utilities.Callback<OrbitBackup.Result> callback) {
+        AndroidUtilities.cancelRunOnUIThread(autoSyncRunnable);
+        run(background, (backup, userId) -> {
+            // Changes made from here on count as new
+            prefs().edit().putBoolean(KEY_PENDING, false).apply();
+            OrbitBackup.Result result = backup.save(CloudSettings.collect(), CloudSettings.knownKeys(),
+                    prefs().getLong(KEY_REVISION + userId, 0), replace);
+            if (result.status == Status.OK) {
+                remember(userId, result.revision);
+            } else {
+                prefs().edit().putBoolean(KEY_PENDING, true).apply();
+            }
+            return result;
+        }, callback);
+    }
+
+    /** Replaces the local settings. The app has to restart after a success. */
+    public static void restore(Utilities.Callback<OrbitBackup.Result> callback) {
+        AndroidUtilities.cancelRunOnUIThread(autoSyncRunnable);
+        run(false, (backup, userId) -> {
+            OrbitBackup.Result result = backup.load();
+            if (result.status == Status.OK) {
+                try {
+                    CloudSettings.apply(result.settings);
+                    remember(userId, result.revision);
+                } catch (Exception e) {
+                    FileLog.e(e);
+                    return null;
+                }
+            }
+            return result;
+        }, callback);
+    }
+
+    public static void delete(Utilities.Callback<OrbitBackup.Result> callback) {
+        AndroidUtilities.cancelRunOnUIThread(autoSyncRunnable);
+        run(false, (backup, userId) -> {
+            OrbitBackup.Result result = backup.delete();
+            if (result.status == Status.EMPTY) {
+                forget(userId);
+            }
+            return result;
+        }, callback);
+    }
+
+    /** Calls back with null when something went wrong outside of Orbit. */
+    private static void run(boolean background, Operation operation, Utilities.Callback<OrbitBackup.Result> callback) {
+        int account = account();
+        if (account < 0 || !isAvailable()) {
+            callback.run(null);
+            return;
+        }
+        long userId = UserConfig.getInstance(account).getClientUserId();
+        Orbit.execute(() -> {
+            OrbitBackup.Result result = null;
+            try {
+                synchronized (operationLock) {
+                    result = operation.run(OrbitBackup.forAccount(account, userId, background), userId);
+                }
+            } catch (Exception e) {
+                FileLog.e(e);
+            }
+            if (result != null && result.status == Status.FAILED) {
+                FileLog.e("orbit: backup failed: " + result.error);
+            }
+            OrbitBackup.Result finalResult = result;
+            AndroidUtilities.runOnUIThread(() -> callback.run(finalResult));
+        });
+    }
+
+    private static void remember(long userId, long revision) {
+        prefs().edit().putLong(KEY_REVISION + userId, revision).putLong(KEY_SYNCED + userId, System.currentTimeMillis()).commit();
+    }
+
+    private static void forget(long userId) {
+        prefs().edit().remove(KEY_REVISION + userId).remove(KEY_SYNCED + userId).apply();
+    }
+
+    /**
+     * Deletes everything Orbit holds about an account, then stops the features that
+     * would put it back. Waits for a running upload, which would otherwise outlive it.
+     */
+    public static void eraseAccountData(int account, Utilities.Callback<Boolean> callback) {
+        long userId = UserConfig.getInstance(account).getClientUserId();
+        Orbit.execute(() -> {
+            boolean success;
+            synchronized (operationLock) {
+                success = OrbitAccounts.eraseData(account, userId);
+            }
+            AndroidUtilities.runOnUIThread(() -> {
+                if (success) {
+                    forget(userId);
+                    if (prefs().getLong(KEY_ACCOUNT, 0) == userId) {
+                        setAutoSync(false);
+                    }
+                    ClientMarkSync.onDataErased(userId);
+                }
+                callback.run(success);
+            });
+        });
+    }
+
+    // ---- Auto-sync ----
+
+    /** Call when the app comes to the foreground. */
+    public static void onResume() {
+        if (isAutoSync() && prefs().getBoolean(KEY_PENDING, false)) {
+            schedule();
+        }
+    }
+
+    private static void onSettingChanged(String key) {
+        if (isAutoSync() && CloudSettings.isSynced(key)) {
+            prefs().edit().putBoolean(KEY_PENDING, true).apply();
+            schedule();
+        }
+    }
+
+    private static void schedule() {
+        AndroidUtilities.cancelRunOnUIThread(autoSyncRunnable);
+        AndroidUtilities.runOnUIThread(autoSyncRunnable, QUIET_PERIOD);
+    }
+
+    private static void autoSync() {
+        if (!isAutoSync() || !isAvailable()) {
+            return;
+        }
+        upload(false, true, result -> {
+            // The rest goes away by itself: the next change or app start tries again
+            if (result == null || warned) {
+                return;
+            }
+            int text = result.status == Status.FOREIGN ? R.string.OECloudAutoSyncForeign
+                    : result.status == Status.NEWER_FORMAT ? R.string.OECloudNewerFormat
+                    : result.status == Status.TOO_LARGE ? R.string.OECloudTooLarge : 0;
+            if (text != 0) {
+                warned = true;
+                BulletinFactory.global().createSimpleBulletin(R.raw.error,
+                        LocaleController.getString(R.string.CloudConfigSyncFailed), LocaleController.getString(text)).show();
+            }
+        });
+    }
+
+    private static SharedPreferences prefs() {
+        return ApplicationLoader.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+    }
+}

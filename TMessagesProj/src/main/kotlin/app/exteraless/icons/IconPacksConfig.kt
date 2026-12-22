@@ -69,7 +69,10 @@ object IconPacksConfig {
     }
 
     @JvmStatic
-    fun enabled(): Boolean = enabled.Bool()
+    fun enabled(): Boolean = enabled.Bool() && isAvailable()
+
+    @JvmStatic
+    fun isAvailable(): Boolean = app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.ICON_PACKS)
 
     /** Id редактируемого пака или null. */
     @JvmStatic

@@ -193,6 +193,27 @@ public class SettingsHelper {
         }
     }
 
+    /** Screens of features that Orbit switched off can't be opened by a link either. */
+    private static boolean isSwitchedOff(String screen) {
+        switch (screen) {
+            case "exteraless_cloud":
+                return !app.exteraless.backup.CloudBackup.isAvailable();
+            case "exteraless_ai":
+                return !app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.AI);
+            case "pillstack":
+            case "pillstackweather":
+                return !app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.PILLSTACK);
+            case "plugins":
+                return !app.exteraless.plugins.PluginsController.isAvailable();
+            case "iconpacks":
+                return !app.exteraless.icons.IconPacksConfig.isAvailable();
+            case "exteraless_glyph":
+                return !app.exteraless.glyph.GlyphConfig.isAvailable();
+            default:
+                return false;
+        }
+    }
+
     public static void processDeepLink(Activity activity, Uri uri, Callback callback, Runnable unknown) {
         if (uri == null) {
             unknown.run();
@@ -232,6 +253,10 @@ public class SettingsHelper {
             if (moved != null) {
                 screen = moved;
             }
+        }
+        if (isSwitchedOff(screen != null ? screen : segments.get(segments.size() - 1))) {
+            unknown.run();
+            return;
         }
         if (screen != null) {
             switch (screen) {
@@ -456,9 +481,13 @@ public class SettingsHelper {
         exteralessFragments.add(new OpenExteraChatsActivity(OpenExteraChatsActivity.SCREEN_HIDING));
         exteralessFragments.add(new OpenExteraOtherActivity());
         exteralessFragments.add(new OpenExteraAyuMomentsActivity());
-        exteralessFragments.add(new PillStackSettingsActivity());
-        exteralessFragments.add(new AiSettingsActivity());
-        if (app.exteraless.glyph.GlyphController.getInstance().isSupported()) {
+        if (app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.PILLSTACK)) {
+            exteralessFragments.add(new PillStackSettingsActivity());
+        }
+        if (app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.AI)) {
+            exteralessFragments.add(new AiSettingsActivity());
+        }
+        if (app.exteraless.glyph.GlyphController.getInstance().isSupported() && app.exteraless.glyph.GlyphConfig.isAvailable()) {
             exteralessFragments.add(new OpenExteraGlyphActivity());
         }
 

@@ -52,8 +52,12 @@ public final class AyuDatabaseImport {
     private AyuDatabaseImport() {
     }
 
+    public static boolean isAvailable() {
+        return app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.BACKUP_AYU_IMPORT);
+    }
+
     public static boolean isAyuGramExport(String name) {
-        return AYUGRAM_EXPORT_NAME.equals(name);
+        return isAvailable() && AYUGRAM_EXPORT_NAME.equals(name);
     }
 
     public static void importFromUri(BaseFragment fragment, Uri uri) {

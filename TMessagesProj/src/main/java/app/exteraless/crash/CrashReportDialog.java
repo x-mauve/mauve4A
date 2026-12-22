@@ -29,7 +29,8 @@ public final class CrashReportDialog {
     }
 
     public static void showIfPending(Activity activity) {
-        if (shown || activity == null || activity.isFinishing()) {
+        if (shown || activity == null || activity.isFinishing()
+                || !app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.CRASH_REPORTS)) {
             return;
         }
         final String report = CrashLog.take();

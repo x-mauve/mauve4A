@@ -205,8 +205,29 @@ public class PluginsController extends com.exteragram.messenger.plugins.PluginsC
         return preferences;
     }
 
+    /** False while Orbit has plugins switched off for this version of mauve. */
+    public static boolean isAvailable() {
+        return app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.PLUGINS);
+    }
+
+    /** Orbit switched plugins off or back on. The user's own switch stays as it is. */
+    public void onAvailabilityChanged() {
+        if (PluginSinkGate.refuseFromPlugin("onAvailabilityChanged", false)) {
+            return;
+        }
+        if (!isAvailable()) {
+            unloadAll();
+        } else if (initialized && isEngineEnabled()) {
+            PythonPluginsEngine.getInstance().ensureStarted(appContext, ok -> {
+                if (ok) {
+                    rescanAndLoadEnabled();
+                }
+            });
+        }
+    }
+
     public boolean isEngineEnabled() {
-        return preferences != null && preferences.getBoolean(PluginsConstants.KEY_ENGINE_ENABLED, false);
+        return isAvailable() && preferences != null && preferences.getBoolean(PluginsConstants.KEY_ENGINE_ENABLED, false);
     }
 
     public void setEngineEnabled(boolean enabled) {
@@ -1473,7 +1494,7 @@ public class PluginsController extends com.exteragram.messenger.plugins.PluginsC
         String linkAlias = data.getQueryParameter("s");
         AndroidUtilities.runOnUIThread(() -> {
             BaseFragment fragment = LaunchActivity.getSafeLastFragment();
-            if (fragment == null) {
+            if (fragment == null || !isAvailable()) {
                 return;
             }
             PluginsController controller = getInstance();

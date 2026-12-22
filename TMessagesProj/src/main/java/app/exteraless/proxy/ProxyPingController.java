@@ -33,7 +33,8 @@ public final class ProxyPingController {
     }
 
     private static boolean isActive() {
-        return !ApplicationLoader.mainInterfacePaused && SharedConfig.isProxyEnabled() && SharedConfig.currentProxy != null;
+        return !ApplicationLoader.mainInterfacePaused && SharedConfig.isProxyEnabled() && SharedConfig.currentProxy != null
+                && app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.PROXY_PING);
     }
 
     private static void ping() {

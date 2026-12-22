@@ -127,7 +127,7 @@ public final class InlineResults {
         options.grouping = ChatsConfig.inlineMathGrouping.Bool();
         options.imperial = isImperial();
         options.cyrillicLabels = cyrillicLabels();
-        if (everything || ChatsConfig.inlineMathCurrency.Bool()) {
+        if ((everything || ChatsConfig.inlineMathCurrency.Bool()) && app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.MATH_CURRENCY)) {
             options.rates = new CachedRates(onRatesUpdated);
             options.localCurrency = localCurrency(options.rates);
         }

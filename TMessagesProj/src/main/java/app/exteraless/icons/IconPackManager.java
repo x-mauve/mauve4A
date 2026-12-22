@@ -774,7 +774,7 @@ public class IconPackManager {
 
     /** Похоже ли вложение сообщения на пак иконок (.icons). */
     public static boolean isIconPack(org.telegram.messenger.MessageObject messageObject) {
-        if (messageObject == null || messageObject.getDocument() == null) {
+        if (messageObject == null || messageObject.getDocument() == null || !IconPacksConfig.isAvailable()) {
             return false;
         }
         String name = messageObject.getDocumentName();

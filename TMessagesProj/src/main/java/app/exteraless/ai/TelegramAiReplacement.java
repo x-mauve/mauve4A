@@ -29,12 +29,16 @@ public final class TelegramAiReplacement {
     private TelegramAiReplacement() {
     }
 
+    public static boolean isAvailable() {
+        return app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.AI_TELEGRAM_REPLACEMENT);
+    }
+
     public static boolean replacesEditor(int account) {
-        return AiConfig.getReplaceTelegramEditor(account) && AiController.canUseAI();
+        return isAvailable() && AiConfig.getReplaceTelegramEditor(account) && AiController.canUseAI();
     }
 
     public static boolean replacesSummaries(int account) {
-        return AiConfig.getReplaceTelegramSummaries(account) && AiController.canUseAI();
+        return isAvailable() && AiConfig.getReplaceTelegramSummaries(account) && AiController.canUseAI();
     }
 
     public static Runnable compose(TLRPC.TL_messages_composeMessageWithAI req, TL_aicompose.AiComposeTone selectedTone, String fromLanguage,

@@ -121,8 +121,12 @@ public final class RateInstances {
         return id >= FIRST_ID;
     }
 
+    public static boolean isAvailable() {
+        return app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.PILLSTACK_EXCHANGE_RATES);
+    }
+
     public static boolean canAddMore() {
-        return getAll().size() < MAX_COUNT;
+        return isAvailable() && getAll().size() < MAX_COUNT;
     }
 
     public static Instance create(String from, String to) {

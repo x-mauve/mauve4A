@@ -36,7 +36,6 @@ import java.util.UUID;
 
 import tw.nekomimi.nekogram.NekoConfig;
 import tw.nekomimi.nekogram.helpers.AppRestartHelper;
-import tw.nekomimi.nekogram.helpers.CloudSettingsHelper;
 import tw.nekomimi.nekogram.helpers.PasscodeHelper;
 import tw.nekomimi.nekogram.helpers.SettingsBackupHelper;
 import tw.nekomimi.nekogram.utils.AlertUtil;
@@ -77,8 +76,9 @@ public class NekoSettingsActivity extends BaseNekoSettingsActivity {
         experimentRow = addRow();
         categoriesEndRow = addRow();
 
-        exportSettingsRow = addRow();
-        importSettingsRow = addRow();
+        boolean backup = app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.BACKUP_LOCAL);
+        exportSettingsRow = backup ? addRow() : -1;
+        importSettingsRow = backup ? addRow() : -1;
         resetSettingsRow = addRow();
         appRestartRow = addRow();
         nSettingsEndRow = addRow();
@@ -92,7 +92,9 @@ public class NekoSettingsActivity extends BaseNekoSettingsActivity {
 
         ActionBarMenu menu = actionBar.createMenu();
         menu.addItem(MENU_SEARCH, R.drawable.outline_header_search, resourcesProvider);
-        menu.addItem(MENU_SYNC, R.drawable.cloud_sync, resourcesProvider);
+        if (app.exteraless.backup.CloudBackup.isAvailable()) {
+            menu.addItem(MENU_SYNC, R.drawable.cloud_sync, resourcesProvider);
+        }
 
         actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
             @Override
@@ -147,6 +149,7 @@ public class NekoSettingsActivity extends BaseNekoSettingsActivity {
                     true,
                     () -> {
                         ApplicationLoader.applicationContext.getSharedPreferences("nekocloud", Activity.MODE_PRIVATE).edit().clear().commit();
+                        ApplicationLoader.applicationContext.getSharedPreferences("mauve_cloud_backup", Activity.MODE_PRIVATE).edit().clear().commit();
                         ApplicationLoader.applicationContext.getSharedPreferences("nekox_config", Activity.MODE_PRIVATE).edit().clear().commit();
                         NekoConfig.getPreferences().edit().clear().commit();
                         AppRestartHelper.triggerRebirth(getParentActivity(), new Intent(getParentActivity(), LaunchActivity.class));

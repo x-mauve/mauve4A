@@ -211,7 +211,7 @@ public class NekoExperimentalSettingsActivity extends BaseNekoXSettingsActivity 
             cellGroup.rows.remove(saveDeletedMessageInBotChatRow);
         }
         cellGroup.rows.remove(springAnimationCrossfadeRow);
-        if (!GlyphController.getInstance().isSupported()) {
+        if (!GlyphController.getInstance().isSupported() || !app.exteraless.glyph.GlyphConfig.isAvailable()) {
             cellGroup.rows.remove(glyphRow);
         }
         checkStoriesRows();

@@ -30,7 +30,6 @@ import java.util.Map;
 import java.util.Set;
 
 import tw.nekomimi.nekogram.config.ConfigItem;
-import tw.nekomimi.nekogram.helpers.CloudSettingsHelper;
 
 @SuppressLint("ApplySharedPref")
 @SuppressWarnings("unused")
@@ -285,7 +284,7 @@ public class NekoConfig {
                 }
             }
             if (!configLoaded)
-                getPreferences().registerOnSharedPreferenceChangeListener(CloudSettingsHelper.listener);
+                getPreferences().registerOnSharedPreferenceChangeListener(app.exteraless.backup.CloudBackup.listener);
             for (int a = 1; a <= 5; a++) {
                 datacenterInfos.add(new DatacenterInfo(a));
             }

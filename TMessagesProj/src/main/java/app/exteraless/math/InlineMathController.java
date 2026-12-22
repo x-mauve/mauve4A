@@ -73,11 +73,12 @@ public final class InlineMathController {
 
     private static boolean enabled() {
         ChatsConfig.ensureLoaded();
-        return ChatsConfig.inlineMathResult.Bool();
+        return ChatsConfig.inlineMathResult.Bool() && app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.MATH_INLINE);
     }
 
     private static boolean botAllowed() {
-        return ChatsConfig.inlineMathCurrency.Bool() && ChatsConfig.inlineMathCalcmula.Bool();
+        return ChatsConfig.inlineMathCurrency.Bool() && ChatsConfig.inlineMathCalcmula.Bool()
+                && app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.MATH_CURRENCY);
     }
 
     private InlineOptions options() {

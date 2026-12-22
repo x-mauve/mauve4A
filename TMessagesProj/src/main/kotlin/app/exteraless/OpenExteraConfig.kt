@@ -36,13 +36,13 @@ object OpenExteraConfig {
     @JvmField
     val relativeLastSeen = addConfig("OERelativeLastSeen", ConfigItem.configTypeBool, false)
 
-    // ---- extraBadges ----
+    // ---- Mauve Orbit ----
 
-    /** Tells the extraBadges server that this account uses the client. */
+    /** Tells Orbit that the logged-in accounts use mauve. */
     @JvmField
     val showClientMark = addConfig("OEShowClientMark", ConfigItem.configTypeBool, true)
 
-    /** Loads and draws extraBadges badges and client marks of other users. */
+    /** Loads and draws badges and client marks of other users. */
     @JvmField
     val showExtraBadges = addConfig("OEShowExtraBadges", ConfigItem.configTypeBool, true)
 

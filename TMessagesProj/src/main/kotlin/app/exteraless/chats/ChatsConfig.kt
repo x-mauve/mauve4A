@@ -306,13 +306,13 @@ object ChatsConfig {
     @JvmStatic
     fun stripTrackingOnOpen(): Boolean {
         ensureLoaded()
-        return stripTrackingOnOpen.Bool()
+        return stripTrackingOnOpen.Bool() && app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.LINKS_CLEANER)
     }
 
     @JvmStatic
     fun stripTrackingOnPaste(): Boolean {
         ensureLoaded()
-        return stripTrackingOnPaste.Bool()
+        return stripTrackingOnPaste.Bool() && app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.LINKS_CLEANER)
     }
 
     // ---- Камера (расширенные) ----
@@ -393,9 +393,13 @@ object ChatsConfig {
 
     /** Тип камеры для кружков: 0 системная, 1 Camera2, 2 CameraX, 3 новый рекордер Telegram. */
     @JvmStatic
+    fun isCameraXAvailable(): Boolean = app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.CAMERA_CAMERAX)
+
+    @JvmStatic
     fun cameraType(): Int {
         ensureLoaded()
         val type = cameraType.Int()
+        if (type == CAMERA_TYPE_CAMERA_X && !isCameraXAvailable()) return CAMERA_TYPE_SYSTEM
         return if (type in CAMERA_TYPE_SYSTEM..CAMERA_TYPE_TELEGRAM) type else CAMERA_TYPE_SYSTEM
     }
 

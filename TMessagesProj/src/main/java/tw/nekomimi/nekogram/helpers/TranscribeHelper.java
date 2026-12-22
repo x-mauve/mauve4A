@@ -104,15 +104,31 @@ public class TranscribeHelper {
         AndroidUtilities.runOnUIThread(() -> activity.scrollToRow("transcribeProvider", () -> {}));
     }
 
-    public static boolean useTranscribeAI(int account) {
+    /** The chosen provider, or the automatic one while Orbit has the chosen one switched off. */
+    public static int provider() {
         int provider = NaConfig.INSTANCE.getTranscribeProvider().Int();
+        return isProviderAvailable(provider) ? provider : TRANSCRIBE_AUTO;
+    }
+
+    public static boolean isProviderAvailable(int provider) {
+        if (provider == TRANSCRIBE_VOSK) {
+            return app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.SPEECH_VOSK);
+        }
+        if (provider == TRANSCRIBE_SYSTEM) {
+            return app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.SPEECH_SYSTEM_STT);
+        }
+        return true;
+    }
+
+    public static boolean useTranscribeAI(int account) {
+        int provider = provider();
         return provider == TRANSCRIBE_WORKERSAI || provider == TRANSCRIBE_GEMINI || provider == TRANSCRIBE_OPENAI ||
                 provider == TRANSCRIBE_VOSK || provider == TRANSCRIBE_SYSTEM ||
                 (!UserConfig.getInstance(account).isPremium() && provider == TRANSCRIBE_AUTO);
     }
 
     public static boolean hasConfiguredProvider() {
-        switch (NaConfig.INSTANCE.getTranscribeProvider().Int()) {
+        switch (provider()) {
             case TRANSCRIBE_WORKERSAI:
             case TRANSCRIBE_GEMINI:
             case TRANSCRIBE_OPENAI:
@@ -137,7 +153,7 @@ public class TranscribeHelper {
     }
 
     public static boolean isOnDeviceProvider() {
-        int provider = NaConfig.INSTANCE.getTranscribeProvider().Int();
+        int provider = provider();
         return provider == TRANSCRIBE_VOSK || provider == TRANSCRIBE_SYSTEM;
     }
 
@@ -430,7 +446,7 @@ public class TranscribeHelper {
     }
 
     public static void sendRequest(String path, boolean video, BiConsumer<String, Exception> callback) {
-        switch (NaConfig.INSTANCE.getTranscribeProvider().Int()) {
+        switch (provider()) {
             case TRANSCRIBE_AUTO:
                 if (!TextUtils.isEmpty(NaConfig.INSTANCE.getTranscribeProviderGeminiApiKey().String()) ||
                         !TextUtils.isEmpty(NaConfig.INSTANCE.getLlmProviderGeminiKey().String())

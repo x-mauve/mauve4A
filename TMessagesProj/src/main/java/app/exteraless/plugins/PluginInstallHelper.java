@@ -71,7 +71,7 @@ public final class PluginInstallHelper {
     }
 
     private static String pluginExtension(String name) {
-        if (TextUtils.isEmpty(name)) {
+        if (TextUtils.isEmpty(name) || !PluginsController.isAvailable()) {
             return null;
         }
         name = name.toLowerCase(Locale.ROOT);

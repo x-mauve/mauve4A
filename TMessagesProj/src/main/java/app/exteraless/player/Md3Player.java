@@ -17,12 +17,16 @@ public final class Md3Player {
     private Md3Player() {
     }
 
+    public static boolean isAvailable() {
+        return app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.PLAYER);
+    }
+
     public static boolean enabled() {
-        return AppearanceConfig.md3Player();
+        return isAvailable() && AppearanceConfig.md3Player();
     }
 
     public static boolean miniEnabled() {
-        return AppearanceConfig.md3MiniPlayer();
+        return isAvailable() && AppearanceConfig.md3MiniPlayer();
     }
 
     private static boolean handles(MessageObject messageObject) {

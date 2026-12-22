@@ -50,7 +50,7 @@ final class PlayerArtwork {
 
     static void fetch(MessageObject messageObject, Callback callback) {
         OnlineLyrics.Query query = query(messageObject);
-        if (query == null) {
+        if (query == null || !OnlineLyrics.isAvailable()) {
             return;
         }
         String key = query.key();

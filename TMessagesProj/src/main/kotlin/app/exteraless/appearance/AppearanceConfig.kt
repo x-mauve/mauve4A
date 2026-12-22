@@ -501,7 +501,7 @@ object AppearanceConfig {
     @JvmStatic
     fun showFeedTab(): Boolean {
         ensureLoaded()
-        return showFeedTab.Bool()
+        return showFeedTab.Bool() && app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.FEED)
     }
 
     /** Счётчик непрочитанных постов на вкладке ленты. */

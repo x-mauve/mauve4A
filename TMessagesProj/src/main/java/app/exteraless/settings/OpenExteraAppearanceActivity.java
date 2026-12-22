@@ -210,10 +210,10 @@ public class OpenExteraAppearanceActivity extends BaseNekoSettingsActivity {
         // до секции общего вида.
         linksHeaderRow = addRow("linksHeader");
         appNavigationRow = addRow("appNavigation");
-        iconPacksRow = addRow("iconPacks");
+        iconPacksRow = app.exteraless.icons.IconPacksConfig.isAvailable() ? addRow("iconPacks") : -1;
         emojiSetsRow = addRow("emojiSets", "EmojiSets");
-        pillStackRow = addRow("pillStack");
-        playerStyleRow = addRow("playerStyle");
+        pillStackRow = app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.PILLSTACK) ? addRow("pillStack") : -1;
+        playerStyleRow = app.exteraless.player.Md3Player.isAvailable() ? addRow("playerStyle") : -1;
         hidingRow = addRow("hiding");
         linksDividerRow = addRow();
 
@@ -232,8 +232,8 @@ public class OpenExteraAppearanceActivity extends BaseNekoSettingsActivity {
             md3ChatHeaderRow = addRow("md3ChatHeader");
             md3NavBarRow = addRow("md3NavBar");
             md3ListItemsRow = addRow("md3ListItems");
-            md3PlayerRow = addRow("md3Player");
-            md3MiniPlayerRow = addRow("md3MiniPlayer");
+            md3PlayerRow = app.exteraless.player.Md3Player.isAvailable() ? addRow("md3Player") : -1;
+            md3MiniPlayerRow = app.exteraless.player.Md3Player.isAvailable() ? addRow("md3MiniPlayer") : -1;
             md3QrScannerRow = addRow("md3QrScanner");
         } else {
             md3LoadingRow = md3SliderRow = md3SwitchRow = md3ChatHeaderRow = md3NavBarRow = md3ListItemsRow = -1;

@@ -2352,7 +2352,8 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
         });
         sendPopupLayout2.setShownFromBottom(false);
 
-        if (commentTextView != null && commentTextView.getText() != null && commentTextView.getText().toString().trim().length() != 0) {
+        if (commentTextView != null && commentTextView.getText() != null && commentTextView.getText().toString().trim().length() != 0
+                && app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.CHATS_TRANSLATE_BEFORE_SEND)) {
             TranslateBeforeSendWrapper translateBeforeSend = new TranslateBeforeSendWrapper(getContext(), true, true, resourcesProvider) {
                 @Override
                 public void onClick() {

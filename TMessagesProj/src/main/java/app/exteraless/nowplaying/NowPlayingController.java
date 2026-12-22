@@ -8,6 +8,6 @@ public final class NowPlayingController {
     }
 
     public static boolean shouldShowCard(TLRPC.Document savedMusic) {
-        return savedMusic != null;
+        return savedMusic != null && app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.NOWPLAYING);
     }
 }

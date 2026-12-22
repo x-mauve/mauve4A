@@ -142,10 +142,11 @@ public class OpenExteraOtherActivity extends BaseNekoSettingsActivity {
         allowExperimentalFeaturesRow = addRow("allowExperimentalFeatures");
         experimentalDividerRow = addRow();
 
-        backupHeaderRow = addRow("backupHeader");
-        exportEtgRow = addRow("exportEtgSettings");
-        importEtgRow = addRow("importEtgSettings");
-        etgDividerRow = addRow();
+        boolean backup = app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.BACKUP_LOCAL);
+        backupHeaderRow = backup ? addRow("backupHeader") : -1;
+        exportEtgRow = backup ? addRow("exportEtgSettings") : -1;
+        importEtgRow = backup ? addRow("importEtgSettings") : -1;
+        etgDividerRow = backup ? addRow() : -1;
 
         resetSettingsRow = addRow("resetSettings");
         deleteAccountRow = addRow("deleteAccount");

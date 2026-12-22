@@ -20,19 +20,26 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.TextCell;
 import org.telegram.ui.Cells.TextCheckCell;
+import org.telegram.ui.Cells.TextInfoPrivacyCell;
 import org.telegram.ui.Cells.TextSettingsCell;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.LaunchActivity;
 
+import java.util.List;
+
+import app.exteraless.backup.CloudBackup;
+import app.exteraless.orbit.OrbitBackup;
+import app.exteraless.orbit.OrbitBackup.Status;
+import app.exteraless.privacy.BotAccountRouter;
 import tw.nekomimi.nekogram.helpers.AppRestartHelper;
-import tw.nekomimi.nekogram.helpers.CloudSettingsHelper;
 import tw.nekomimi.nekogram.settings.BaseNekoSettingsActivity;
 import tw.nekomimi.nekogram.ui.cells.HeaderCell;
 
@@ -44,9 +51,11 @@ public class OpenExteraCloudActivity extends BaseNekoSettingsActivity {
     private static final int UPLOADING = 1;
     private static final int RESTORING = 2;
     private static final int CLEARING = 3;
+    private static final int CHECKING = 4;
 
     private int heroRow;
     private int statusHeaderRow;
+    private int accountRow;
     private int localDateRow;
     private int cloudDateRow;
     private int statusShadowRow;
@@ -57,15 +66,16 @@ public class OpenExteraCloudActivity extends BaseNekoSettingsActivity {
     private int actionsShadowRow;
     private int optionsHeaderRow;
     private int autoSyncRow;
-    private int apiKeysRow;
-    private int bottomShadowRow;
+    private int infoRow;
 
     private int state = IDLE;
-    private boolean cloudDateLoaded;
+    /** Answer to the last look at the cloud, null while it is on its way. */
+    private OrbitBackup.Result cloud;
+    private int checks;
 
     @Override
     public boolean onFragmentCreate() {
-        refreshCloudDate();
+        checkCloud();
         return super.onFragmentCreate();
     }
 
@@ -74,6 +84,7 @@ public class OpenExteraCloudActivity extends BaseNekoSettingsActivity {
         super.updateRows();
         heroRow = addRow();
         statusHeaderRow = addRow("cloudStatus");
+        accountRow = CloudBackup.accounts().size() > 1 ? addRow("cloudAccount") : -1;
         localDateRow = addRow();
         cloudDateRow = addRow();
         statusShadowRow = addRow();
@@ -84,8 +95,7 @@ public class OpenExteraCloudActivity extends BaseNekoSettingsActivity {
         actionsShadowRow = addRow();
         optionsHeaderRow = addRow("cloudOptions");
         autoSyncRow = addRow("cloudAutoSync");
-        apiKeysRow = addRow("cloudApiKeys");
-        bottomShadowRow = addRow();
+        infoRow = addRow();
     }
 
     @Override
@@ -118,19 +128,31 @@ public class OpenExteraCloudActivity extends BaseNekoSettingsActivity {
         return new ListAdapter(context);
     }
 
-    private CloudSettingsHelper helper() {
-        return CloudSettingsHelper.getInstance();
-    }
-
     private boolean hasCloudCopy() {
-        return helper().getCloudSyncedDate() > 0;
+        return cloud != null && cloud.status == Status.OK;
     }
 
-    private void refreshCloudDate() {
-        helper().fetchCloudSyncedDate(date -> AndroidUtilities.runOnUIThread(() -> {
-            cloudDateLoaded = true;
-            notifyRows(cloudDateRow, restoreRow, clearRow);
-        }));
+    private void checkCloud() {
+        cloud = null;
+        int check = ++checks;
+        notifyRows(cloudDateRow, restoreRow, clearRow);
+        CloudBackup.check(result -> {
+            if (check != checks) {
+                // Another account was chosen meanwhile
+                return;
+            }
+            setCloud(result);
+        });
+    }
+
+    private void setCloud(OrbitBackup.Result result) {
+        checks++;
+        cloud = result != null ? result : OrbitBackup.Result.UNKNOWN;
+        notifyRows(localDateRow, cloudDateRow, restoreRow, clearRow);
+    }
+
+    private static String formatDate(long date) {
+        return date > 0 ? LocaleController.formatDateTime(date / 1000, true) : getString(R.string.CloudConfigSyncDateNever);
     }
 
     private void notifyRows(int... rows) {
@@ -146,40 +168,36 @@ public class OpenExteraCloudActivity extends BaseNekoSettingsActivity {
 
     private void setState(int newState) {
         state = newState;
-        notifyRows(uploadRow, restoreRow, clearRow, localDateRow, cloudDateRow);
+        notifyRows(uploadRow, restoreRow, clearRow, accountRow, localDateRow, cloudDateRow);
     }
 
-    private void showError(int title, String error) {
-        if (error == null) {
+    private void showError(int title, OrbitBackup.Result result) {
+        int reason = result == null ? 0
+                : result.status == Status.NEWER_FORMAT ? R.string.OECloudNewerFormat
+                : result.status == Status.TOO_LARGE ? R.string.OECloudTooLarge
+                : result.status == Status.FAILED ? R.string.OECloudUnavailable : 0;
+        if (reason == 0) {
             BulletinFactory.of(this).createSimpleBulletin(R.raw.error, getString(title)).show();
         } else {
-            BulletinFactory.of(this).createSimpleBulletin(R.raw.error, getString(title), error).show();
+            BulletinFactory.of(this).createSimpleBulletin(R.raw.error, getString(title), getString(reason)).show();
         }
     }
 
     @Override
     protected void onItemClick(View view, int position, float x, float y) {
-        if (position == autoSyncRow) {
-            boolean value = !helper().isAutoSync();
-            helper().setAutoSync(value);
-            if (view instanceof TextCheckCell) {
-                ((TextCheckCell) view).setChecked(value);
-            }
-            return;
-        }
-        if (position == apiKeysRow) {
-            boolean value = !helper().isIncludeApiKeys();
-            helper().setIncludeApiKeys(value);
-            if (view instanceof TextCheckCell) {
-                ((TextCheckCell) view).setChecked(value);
-            }
-            return;
-        }
         if (state != IDLE) {
             return;
         }
-        if (position == uploadRow) {
-            upload();
+        if (position == autoSyncRow) {
+            if (CloudBackup.isAutoSync()) {
+                setAutoSync(false);
+            } else {
+                turnOnAutoSync();
+            }
+        } else if (position == accountRow) {
+            chooseAccount();
+        } else if (position == uploadRow) {
+            upload(false);
         } else if (position == restoreRow && hasCloudCopy()) {
             confirmRestore();
         } else if (position == clearRow && hasCloudCopy()) {
@@ -187,16 +205,92 @@ public class OpenExteraCloudActivity extends BaseNekoSettingsActivity {
         }
     }
 
-    private void upload() {
-        setState(UPLOADING);
-        helper().sync((success, error) -> {
+    private void setAutoSync(boolean value) {
+        CloudBackup.setAutoSync(value);
+        notifyRows(autoSyncRow);
+    }
+
+    /** A copy from another device must not be overwritten by the first change here, so ask what to keep. */
+    private void turnOnAutoSync() {
+        setState(CHECKING);
+        CloudBackup.check(result -> {
             setState(IDLE);
-            if (success) {
-                BulletinFactory.of(this).createSimpleBulletin(R.raw.done, getString(R.string.OECloudUploaded)).show();
+            setCloud(result);
+            if (result != null && result.status == Status.OK && !CloudBackup.isOwnCopy(result)) {
+                if (getParentActivity() == null) {
+                    return;
+                }
+                showDialog(new AlertDialog.Builder(getParentActivity(), getResourceProvider())
+                        .setTitle(getString(R.string.OECloudFoundTitle))
+                        .setMessage(LocaleController.formatString(R.string.OECloudFoundText, formatDate(result.updatedAt)))
+                        .setPositiveButton(getString(R.string.OECloudRestoreAction), (dialog, which) -> restore(true))
+                        .setNegativeButton(getString(R.string.OECloudReplaceAction), (dialog, which) -> {
+                            setAutoSync(true);
+                            upload(true);
+                        })
+                        .setNeutralButton(getString(R.string.Cancel), null)
+                        .create());
+            } else if (result != null && (result.status == Status.OK || result.status == Status.EMPTY)) {
+                setAutoSync(true);
+                upload(false);
             } else {
-                showError(R.string.CloudConfigSyncFailed, error);
+                showError(R.string.CloudConfigSyncFailed, result);
             }
         });
+    }
+
+    private void chooseAccount() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        List<Integer> accounts = CloudBackup.accounts();
+        CharSequence[] names = new CharSequence[accounts.size()];
+        int[] icons = new int[accounts.size()];
+        for (int i = 0; i < names.length; i++) {
+            names[i] = BotAccountRouter.accountName(accounts.get(i));
+            icons[i] = R.drawable.msg_openprofile;
+        }
+        showDialog(new AlertDialog.Builder(getParentActivity(), getResourceProvider())
+                .setTitle(getString(R.string.OECloudAccount))
+                .setItems(names, icons, (dialog, which) -> {
+                    if (accounts.get(which) == CloudBackup.account()) {
+                        return;
+                    }
+                    CloudBackup.setAccount(accounts.get(which));
+                    // The other account may hold a copy from another device
+                    setAutoSync(false);
+                    notifyRows(accountRow, localDateRow);
+                    checkCloud();
+                })
+                .setNegativeButton(getString(R.string.Cancel), null)
+                .create());
+    }
+
+    private void upload(boolean replace) {
+        setState(UPLOADING);
+        CloudBackup.upload(replace, result -> {
+            setState(IDLE);
+            if (result != null && result.status == Status.OK) {
+                setCloud(result);
+                BulletinFactory.of(this).createSimpleBulletin(R.raw.done, getString(R.string.OECloudUploaded)).show();
+            } else if (result != null && result.status == Status.FOREIGN) {
+                confirmReplace();
+            } else {
+                showError(R.string.CloudConfigSyncFailed, result);
+            }
+        });
+    }
+
+    private void confirmReplace() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        showDialog(new AlertDialog.Builder(getParentActivity(), getResourceProvider())
+                .setTitle(getString(R.string.OECloudUpload))
+                .setMessage(getString(R.string.OECloudReplaceConfirm))
+                .setPositiveButton(getString(R.string.OECloudReplaceAction), (dialog, which) -> upload(true))
+                .setNegativeButton(getString(R.string.Cancel), null)
+                .create());
     }
 
     private void confirmRestore() {
@@ -206,18 +300,21 @@ public class OpenExteraCloudActivity extends BaseNekoSettingsActivity {
         showDialog(new AlertDialog.Builder(getParentActivity(), getResourceProvider())
                 .setTitle(getString(R.string.OECloudRestore))
                 .setMessage(getString(R.string.OECloudRestoreConfirm))
-                .setPositiveButton(getString(R.string.OECloudRestoreAction), (dialog, which) -> restore())
+                .setPositiveButton(getString(R.string.OECloudRestoreAction), (dialog, which) -> restore(false))
                 .setNegativeButton(getString(R.string.Cancel), null)
                 .create());
     }
 
-    private void restore() {
+    private void restore(boolean turnOnAutoSync) {
         setState(RESTORING);
-        helper().restore((success, error) -> {
+        CloudBackup.restore(result -> {
             setState(IDLE);
-            if (!success) {
-                showError(R.string.CloudConfigRestoreFailed, error);
+            if (result == null || result.status != Status.OK) {
+                showError(R.string.CloudConfigRestoreFailed, result);
                 return;
+            }
+            if (turnOnAutoSync) {
+                CloudBackup.setAutoSync(true);
             }
             Context context = getParentActivity();
             if (context != null) {
@@ -242,14 +339,13 @@ public class OpenExteraCloudActivity extends BaseNekoSettingsActivity {
 
     private void clear() {
         setState(CLEARING);
-        helper().delete((success, error) -> {
+        CloudBackup.delete(result -> {
             setState(IDLE);
-            if (success) {
+            if (result != null && result.status == Status.EMPTY) {
+                setCloud(result);
                 BulletinFactory.of(this).createSimpleBulletin(R.raw.done, getString(R.string.DeleteCloudBackupSuccess)).show();
-            } else if (error == null) {
-                BulletinFactory.of(this).createSimpleBulletin(R.raw.info, getString(R.string.CloudConfigNoBackupToDelete)).show();
             } else {
-                showError(R.string.DeleteCloudBackupFailed, error);
+                showError(R.string.DeleteCloudBackupFailed, result);
             }
         });
     }
@@ -331,15 +427,18 @@ public class OpenExteraCloudActivity extends BaseNekoSettingsActivity {
                 case TYPE_SETTINGS: {
                     TextSettingsCell cell = (TextSettingsCell) holder.itemView;
                     cell.setTextColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
-                    if (position == localDateRow) {
-                        cell.setTextAndValue(getString(R.string.OECloudLocal),
-                                CloudSettingsHelper.formatSyncDate(helper().getLocalSyncedDate()), true);
+                    if (position == accountRow) {
+                        int account = CloudBackup.account();
+                        cell.setTextAndValue(getString(R.string.OECloudAccount), account >= 0 ? BotAccountRouter.accountName(account) : "", true);
+                    } else if (position == localDateRow) {
+                        cell.setTextAndValue(getString(R.string.OECloudLocal), formatDate(CloudBackup.lastSynced()), true);
                     } else if (position == cloudDateRow) {
                         String value;
-                        if (state == UPLOADING || state == CLEARING || !cloudDateLoaded) {
+                        if (state == UPLOADING || state == CLEARING || cloud == null) {
                             value = getString(R.string.OECloudChecking);
                         } else {
-                            value = CloudSettingsHelper.formatSyncDate(helper().getCloudSyncedDate());
+                            value = cloud.status == Status.OK || cloud.status == Status.EMPTY
+                                    ? formatDate(cloud.updatedAt) : getString(R.string.OECloudUnknown);
                         }
                         cell.setTextAndValue(getString(R.string.OECloudRemote), value, false);
                     }
@@ -366,14 +465,17 @@ public class OpenExteraCloudActivity extends BaseNekoSettingsActivity {
                     }
                     break;
                 }
+                case TYPE_INFO_PRIVACY: {
+                    TextInfoPrivacyCell cell = (TextInfoPrivacyCell) holder.itemView;
+                    cell.setText(getString(R.string.OECloudInfo));
+                    cell.setBackground(Theme.getThemedDrawable(mContext, R.drawable.greydivider_bottom, Theme.key_windowBackgroundGrayShadow));
+                    break;
+                }
                 case TYPE_CHECK: {
                     TextCheckCell cell = (TextCheckCell) holder.itemView;
                     if (position == autoSyncRow) {
                         cell.setTextAndValueAndCheck(getString(R.string.OECloudAutoSync),
-                                getString(R.string.OECloudAutoSyncInfo), helper().isAutoSync(), true, true);
-                    } else if (position == apiKeysRow) {
-                        cell.setTextAndValueAndCheck(getString(R.string.CloudConfigIncludeApiKeys),
-                                getString(R.string.CloudConfigIncludeApiKeysDesc), helper().isIncludeApiKeys(), true, false);
+                                getString(R.string.OECloudAutoSyncInfo), CloudBackup.isAutoSync(), true, false);
                     }
                     break;
                 }
@@ -386,10 +488,12 @@ public class OpenExteraCloudActivity extends BaseNekoSettingsActivity {
                 return TYPE_HERO;
             } else if (position == statusHeaderRow || position == actionsHeaderRow || position == optionsHeaderRow) {
                 return TYPE_HEADER;
-            } else if (position == localDateRow || position == cloudDateRow) {
+            } else if (position == accountRow || position == localDateRow || position == cloudDateRow) {
                 return TYPE_SETTINGS;
-            } else if (position == statusShadowRow || position == actionsShadowRow || position == bottomShadowRow) {
+            } else if (position == statusShadowRow || position == actionsShadowRow) {
                 return TYPE_SHADOW;
+            } else if (position == infoRow) {
+                return TYPE_INFO_PRIVACY;
             } else if (position == uploadRow || position == restoreRow || position == clearRow) {
                 return TYPE_TEXT;
             }

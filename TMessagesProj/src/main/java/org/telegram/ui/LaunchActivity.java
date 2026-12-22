@@ -7546,8 +7546,11 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         app.exteraless.plugins.PluginsController.getInstance().executeOnAppEvent(app.exteraless.plugins.PluginsConstants.EVENT_APP_RESUME);
         app.exteraless.plugins.PluginDenialNotice.flush();
         app.exteraless.crash.CrashReportDialog.showIfPending(this);
+        app.exteraless.general.FeatureSwitches.init();
+        app.exteraless.orbit.Orbit.onResume();
         app.exteraless.badges.ExtraBadgesController.warmUp();
-        app.exteraless.badges.ExtraBadgesRegistration.checkAll();
+        app.exteraless.badges.ClientMarkSync.checkAll();
+        app.exteraless.backup.CloudBackup.onResume();
         PipCoordinator.getInstance().onActivityResume(this);
         if (onResumeStaticCallback != null) {
             onResumeStaticCallback.run();
@@ -7644,6 +7647,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             MessagesController.getInstance(currentAccount).checkPromoInfo(true);
         }
         HolidaySheet.maybeShow(getLastFragmentIncludeMainTabs());
+        app.exteraless.updater.SupportedVersions.onResume();
         //if (refreshRateController != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
         //    refreshRateController.start();
         //}

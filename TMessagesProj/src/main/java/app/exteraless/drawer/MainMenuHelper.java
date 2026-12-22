@@ -304,6 +304,9 @@ public final class MainMenuHelper {
                     fragment.presentFragment(new ChatActivity(args));
                 }, null);
             case FEED:
+                if (!app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.FEED)) {
+                    return null;
+                }
                 return new MenuItemInfo(R.drawable.ic_feed, LocaleController.getString(R.string.Feed),
                         () -> FeedActivity.presentFeed(fragment), null);
             case SETTINGS:
@@ -313,6 +316,9 @@ public final class MainMenuHelper {
                 return new MenuItemInfo(R.drawable.msg2_language, LocaleController.getString(R.string.BrowserSettingsTitle),
                         () -> openBrowserHomepage(fragment), null);
             case PLUGINS:
+                if (!app.exteraless.plugins.PluginsController.isAvailable()) {
+                    return null;
+                }
                 return new MenuItemInfo(R.drawable.msg_plugins, LocaleController.getString(R.string.OpenExteraPlugins),
                         () -> fragment.presentFragment(new PluginsActivity()), null);
             case QR:
