@@ -6,4 +6,6 @@
     <string name="OEOrbitUnreachable">Orbit не отвечает</string>
     <string name="OEOrbitShowContacts">Показывать здесь контакты</string>
     <string name="OEOrbitPreferences">Настройки mauve</string>
+    <string name="OEOrbitShowInTab">Показывать здесь Orbit</string>
+    <string name="OEOrbitHideTab">Скрыть вкладку</string>
 </resources>

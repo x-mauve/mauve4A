@@ -1,7 +1,7 @@
 package tw.nekomimi.nekogram.helpers;
 
-import app.exteraless.appearance.AppearanceConfig;
 import app.exteraless.appearance.MainTabsUiHelper;
+import app.exteraless.appearance.SecondTab;
 
 import org.telegram.messenger.UserConfig;
 import org.telegram.ui.MainTabsActivity;
@@ -39,8 +39,8 @@ public final class MainTabsHelper {
         return getMainTabsHeight() + getMainTabsMargin() * 2;
     }
 
-    public static boolean isContactsTabHidden() {
-        return NaConfig.INSTANCE.getMainTabsHideContacts().Bool();
+    public static boolean isContactsTabShown() {
+        return SecondTab.current() == SecondTab.CONTACTS;
     }
 
     public static boolean isCallsTabHidden() {
@@ -55,36 +55,32 @@ public final class MainTabsHelper {
         return NaConfig.INSTANCE.getMainTabsHideProfile().Bool();
     }
 
-    public static boolean isFeedTabShown() {
-        return AppearanceConfig.showFeedTab();
-    }
-
-    public static boolean hasContactsOrFeedTab() {
-        return !isContactsTabHidden() || isFeedTabShown();
+    public static boolean hasSecondTab() {
+        return SecondTab.current() != SecondTab.NONE;
     }
 
     public static int getChatsPosition() {
         return 0;
     }
 
-    public static int getContactsPosition() {
+    public static int getSecondTabPosition() {
         return 1;
     }
 
     public static int getCallsOrSettingsPosition() {
-        return hasContactsOrFeedTab() ? 2 : 1;
+        return hasSecondTab() ? 2 : 1;
     }
 
     public static int getProfilePosition() {
         if (isProfileTabHidden()) {
             return -1;
         }
-        return hasContactsOrFeedTab() ? 3 : 2;
+        return hasSecondTab() ? 3 : 2;
     }
 
     public static int getFragmentsCount() {
         int count = MainTabsActivity.TABS_COUNT;
-        if (!hasContactsOrFeedTab()) {
+        if (!hasSecondTab()) {
             count--;
         }
         if (isProfileTabHidden()) {

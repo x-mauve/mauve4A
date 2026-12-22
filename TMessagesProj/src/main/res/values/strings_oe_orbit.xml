@@ -8,4 +8,6 @@
     <string name="OEOrbitUnreachable">Can\'t reach Orbit</string>
     <string name="OEOrbitShowContacts">Show Contacts in this tab</string>
     <string name="OEOrbitPreferences">mauve Preferences</string>
+    <string name="OEOrbitShowInTab">Show Orbit in this tab</string>
+    <string name="OEOrbitHideTab">Hide tab</string>
 </resources>
