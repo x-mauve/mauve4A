@@ -272,7 +272,11 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
         public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
             if (viewType == TYPE_ABOUT) {
                 AboutHeaderCell view = new AboutHeaderCell(mContext);
-                view.setOnLogoClickListener(v -> showDialog(new app.exteraless.updater.UpdaterSheet(OpenExteraSettingsActivity.this)));
+                view.setOnLogoClickListener(v -> {
+                    if (GitHubUpdater.isAvailable()) {
+                        showDialog(new app.exteraless.updater.UpdaterSheet(OpenExteraSettingsActivity.this));
+                    }
+                });
                 view.setUpdateDelegate(OpenExteraSettingsActivity.this::onUpdateHeaderClicked);
                 // У экстеры шапка лежит на фоне окна, а не в карточке-секции.
                 view.setTag(RecyclerListView.TAG_NOT_SECTION);

@@ -127,7 +127,14 @@ public final class GitHubUpdater {
         return ApplicationLoader.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
+    public static boolean isAvailable() {
+        return app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.UPDATER);
+    }
+
     public static void check(boolean force) {
+        if (!isAvailable()) {
+            return;
+        }
         int channel = NaConfig.INSTANCE.getAutoUpdateChannel().Int();
         if (!force) {
             if (channel == UpdateHelper.UPDATE_OFF) {
@@ -208,6 +215,9 @@ public final class GitHubUpdater {
     }
 
     public static int getState() {
+        if (!isAvailable()) {
+            return STATE_NONE;
+        }
         ensureLoaded();
         if (isDownloading()) {
             return STATE_DOWNLOADING;
@@ -304,7 +314,7 @@ public final class GitHubUpdater {
      */
     public static void refreshQuietly() {
         int channel = NaConfig.INSTANCE.getAutoUpdateChannel().Int();
-        if (available != null || channel == UpdateHelper.UPDATE_OFF || checking || isDownloading()) {
+        if (!isAvailable() || available != null || channel == UpdateHelper.UPDATE_OFF || checking || isDownloading()) {
             return;
         }
         long now = System.currentTimeMillis();

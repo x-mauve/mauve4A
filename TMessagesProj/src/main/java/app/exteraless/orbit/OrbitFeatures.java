@@ -25,6 +25,7 @@ public final class OrbitFeatures {
     public static final String SPEECH_VOSK = "speech.vosk";
     public static final String SPEECH_SYSTEM_STT = "speech.system_stt";
     public static final String CAMERA_CAMERAX = "camera.camerax";
+    public static final String UPDATER = "updater";
 
     private OrbitFeatures() {
     }
