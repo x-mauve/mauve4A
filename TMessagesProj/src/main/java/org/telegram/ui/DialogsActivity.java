@@ -2863,7 +2863,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             addToGroupAlertString = arguments.getString("addToGroupAlertString");
             allowSwitchAccount = arguments.getBoolean("allowSwitchAccount");
             if (arguments.containsKey("forwardSourceAccount")) {
-                allowSwitchAccount = true;
+                allowSwitchAccount = app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.CHATS_CROSS_ACCOUNT_FORWARD);
                 currentAccount = arguments.getInt("forwardTargetAccount", currentAccount);
                 if (currentAccount != arguments.getInt("forwardSourceAccount")) {
                     forwardOriginalChannel = 0;
@@ -12721,7 +12721,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         final boolean multipleMedia = sharedMediaEntries != null && sharedMediaEntries.size() > 1;
 
         final ItemOptions options = ItemOptions.makeOptions(this, view);
-        if (commentView != null && !TextUtils.isEmpty(commentView.getFieldText())) {
+        if (commentView != null && !TextUtils.isEmpty(commentView.getFieldText())
+                && app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.CHATS_TRANSLATE_BEFORE_SEND)) {
             options.addView(new TranslateBeforeSendWrapper(getContext(), true, false, getResourceProvider()) {
                 @Override
                 public void onClick() {

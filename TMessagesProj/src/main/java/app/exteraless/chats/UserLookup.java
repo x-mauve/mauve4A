@@ -115,6 +115,10 @@ public final class UserLookup {
             onResult.run(known);
             return;
         }
+        if (!app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.CHATS_USER_LOOKUP)) {
+            onResult.run(null);
+            return;
+        }
         new Session(context, account, resourcesProvider, userId, onResult).run(0);
     }
 
