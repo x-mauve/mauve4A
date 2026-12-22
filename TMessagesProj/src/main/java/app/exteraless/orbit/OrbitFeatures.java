@@ -34,6 +34,7 @@ public final class OrbitFeatures {
     public static final String CHATS_TRANSLATE_BEFORE_SEND = "chats.translate_before_send";
     public static final String CHATS_USER_LOOKUP = "chats.user_lookup";
     public static final String FEED = "feed";
+    public static final String GLYPH = "glyph";
 
     private OrbitFeatures() {
     }

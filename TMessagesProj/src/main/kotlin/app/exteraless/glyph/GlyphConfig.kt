@@ -44,7 +44,10 @@ object GlyphConfig {
     val rules = addConfig("OEGlyphRules", ConfigItem.configTypeString, "")
 
     @JvmStatic
-    fun enabled(): Boolean = enabled.Bool()
+    fun enabled(): Boolean = enabled.Bool() && isAvailable()
+
+    @JvmStatic
+    fun isAvailable(): Boolean = app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.GLYPH)
 
     @JvmStatic
     fun screenOffOnly(): Boolean = screenOffOnly.Bool()

@@ -207,6 +207,8 @@ public class SettingsHelper {
                 return !app.exteraless.plugins.PluginsController.isAvailable();
             case "iconpacks":
                 return !app.exteraless.icons.IconPacksConfig.isAvailable();
+            case "exteraless_glyph":
+                return !app.exteraless.glyph.GlyphConfig.isAvailable();
             default:
                 return false;
         }
@@ -485,7 +487,7 @@ public class SettingsHelper {
         if (app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.AI)) {
             exteralessFragments.add(new AiSettingsActivity());
         }
-        if (app.exteraless.glyph.GlyphController.getInstance().isSupported()) {
+        if (app.exteraless.glyph.GlyphController.getInstance().isSupported() && app.exteraless.glyph.GlyphConfig.isAvailable()) {
             exteralessFragments.add(new OpenExteraGlyphActivity());
         }
 
