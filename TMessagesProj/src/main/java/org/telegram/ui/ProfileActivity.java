@@ -2137,7 +2137,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             }
             overlaysView.invalidate();
             final float textWidth = textPaint.measureText(getCurrentTitle());
-            indicatorRect.right = getMeasuredWidth() - dp(54f);
+            // left of the glass pill of the header's buttons, 6dp from the edge and never narrower than one button
+            final float pillWidth = simpleActionBar != null ? simpleActionBar.createMenu().getTargetPillWidth() : 0;
+            indicatorRect.right = getMeasuredWidth() - dp(6) - Math.max(pillWidth, dp(46)) - dp(BaseFragmentSimpleGlass.PILLS_GAP_DP);
             indicatorRect.left = indicatorRect.right - (textWidth + dpf2(16f));
             indicatorRect.top = (actionBar != null && actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0) + dp(15f);
             indicatorRect.bottom = indicatorRect.top + dp(26);
@@ -8495,6 +8497,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         // the media's ⋮ takes the place of the profile's ⋮ (both the last in the pill): the same button, nothing to animate
         final boolean optionsSwap = sharedMediaLayout != null && sharedMediaLayout.hasSimpleOptions() && !sharedMediaLayout.isReordering();
         setHeaderItemShown(otherItem, profile, animated && !optionsSwap);
+        if (avatarsViewPagerIndicatorView != null) {
+            avatarsViewPagerIndicatorView.invalidateIndicatorRect(false);
+        }
         if (sharedMediaLayout != null) {
             sharedMediaLayout.setSimpleMenuItemsAllowed(mediaHeaderVisible, animated, animated && !optionsSwap);
         }

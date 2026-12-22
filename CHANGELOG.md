@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Link previews:** previews of posts padded with spaces no longer stretch past
   the edge of the screen.
+- **Profiles:** the photo counter over an expanded photo no longer hides behind
+  the edit button.
 
 ## [0.6.0] - 2026-12-19
 
