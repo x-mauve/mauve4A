@@ -28,6 +28,8 @@ public final class OrbitFeatures {
     public static final String UPDATER = "updater";
     public static final String APP_ICONS = "app_icons";
     public static final String ICON_PACKS = "icon_packs";
+    public static final String BACKUP_LOCAL = "backup.local";
+    public static final String BACKUP_AYU_IMPORT = "backup.ayu_import";
 
     private OrbitFeatures() {
     }

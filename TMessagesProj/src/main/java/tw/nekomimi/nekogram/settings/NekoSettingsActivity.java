@@ -76,8 +76,9 @@ public class NekoSettingsActivity extends BaseNekoSettingsActivity {
         experimentRow = addRow();
         categoriesEndRow = addRow();
 
-        exportSettingsRow = addRow();
-        importSettingsRow = addRow();
+        boolean backup = app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.BACKUP_LOCAL);
+        exportSettingsRow = backup ? addRow() : -1;
+        importSettingsRow = backup ? addRow() : -1;
         resetSettingsRow = addRow();
         appRestartRow = addRow();
         nSettingsEndRow = addRow();
