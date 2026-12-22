@@ -15,6 +15,8 @@ final class FakeServer {
 
     final List<Request> requests = new ArrayList<>();
     final List<Long> sleeps = new ArrayList<>();
+    /** Runs before each answer, while the request is on its way. */
+    Runnable onRequest = () -> {};
     private final ArrayDeque<Response.Builder> answers = new ArrayDeque<>();
 
     FakeServer answer(int status, String body, String... headers) {
@@ -33,6 +35,7 @@ final class FakeServer {
     OrbitHttp http() {
         OkHttpClient client = new OkHttpClient.Builder().addInterceptor(chain -> {
             requests.add(chain.request());
+            onRequest.run();
             return answers.remove().request(chain.request()).build();
         }).build();
         return new OrbitHttp("https://orbit.test/", "Mauve/1.0.0 (10200; Android 34)", client, sleeps::add);

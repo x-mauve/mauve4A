@@ -1,7 +1,6 @@
 package app.exteraless.orbit;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.net.Uri;
 import android.text.TextUtils;
 
@@ -18,8 +17,6 @@ import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
 
 import java.time.Instant;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
@@ -35,74 +32,52 @@ import okhttp3.Request;
 public final class OrbitAccounts {
 
     private static final String PREFS_NAME = "mauve_orbit_tokens";
-    private static final String KEY_TOKEN = "token_";
-    private static final String KEY_EXPIRES = "expires_";
-    private static final long RENEW_BEFORE = TimeUnit.DAYS.toMillis(7);
     private static final long INIT_DATA_TIMEOUT_SECONDS = 30;
 
-    static final String ERROR_LOGIN = "login_failed";
     static final String ERROR_UNSUPPORTED = "unsupported_version";
 
-    private static final Object[] locks = new Object[UserConfig.MAX_ACCOUNT_COUNT];
-    // Accounts whose fresh token was refused; no more requests for them until the next app start
-    private static final Set<Long> refused = ConcurrentHashMap.newKeySet();
-
-    static {
-        for (int i = 0; i < locks.length; i++) {
-            locks[i] = new Object();
-        }
-    }
+    private static OrbitSession session;
 
     private OrbitAccounts() {
     }
 
-    /** Sends a request on behalf of an account, logging in first when needed. Blocks. */
+    private static synchronized OrbitSession session() {
+        if (session == null) {
+            session = new OrbitSession(Orbit.http(),
+                    ApplicationLoader.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE),
+                    OrbitConnections.get(), System::currentTimeMillis);
+        }
+        return session;
+    }
+
+    private static boolean isSupported() {
+        return Orbit.isConfigured() && !Orbit.isBelowMinimumVersion();
+    }
+
+    /** Sends a request on behalf of a connected account, logging in first when needed. Blocks. */
     static OrbitHttp.Response send(int account, long userId, Request.Builder request, OrbitHttp.Retry retry) {
-        if (!Orbit.isConfigured() || Orbit.isBelowMinimumVersion()) {
+        if (!isSupported()) {
             return OrbitHttp.Response.failure(ERROR_UNSUPPORTED);
         }
-        if (refused.contains(userId)) {
-            return OrbitHttp.Response.failure(ERROR_LOGIN);
-        }
-        String token = token(account, userId, null);
-        if (token == null) {
-            return OrbitHttp.Response.failure(ERROR_LOGIN);
-        }
-        OrbitHttp.Response response = Orbit.http().send(authorize(request, token), retry);
-        if (!response.is(401)) {
-            return response;
-        }
-        token = token(account, userId, token);
-        if (token == null) {
-            refused.add(userId);
-            return OrbitHttp.Response.failure(ERROR_LOGIN);
-        }
-        response = Orbit.http().send(authorize(request, token), retry);
-        if (response.is(401)) {
-            refused.add(userId);
-        }
-        return response;
+        return session().send(userId, request, retry, oldToken -> login(account, userId, oldToken));
     }
 
-    private static Request authorize(Request.Builder request, String token) {
-        return request.header("Authorization", "Bearer " + token).build();
+    /** Logs in and remembers that the account uses Orbit. Blocks. */
+    static boolean connect(int account, long userId) {
+        return isSupported() && session().connect(userId, oldToken -> login(account, userId, oldToken));
     }
 
-    /** Returns a token other than {@code rejected}, or null when the login failed. */
-    private static String token(int account, long userId, String rejected) {
-        synchronized (locks[account]) {
-            String token = prefs().getString(KEY_TOKEN + userId, null);
-            long left = prefs().getLong(KEY_EXPIRES + userId, 0) - System.currentTimeMillis();
-            boolean usable = token != null && !token.equals(rejected) && left > 0;
-            if (usable && left > RENEW_BEFORE) {
-                return token;
-            }
-            String fresh = login(account, userId, token);
-            return fresh != null ? fresh : usable ? token : null;
-        }
+    /** Hides the client mark, then ends the login. The account stays connected if either fails. Blocks. */
+    public static boolean disconnect(int account, long userId) {
+        return isSupported() && session().disconnect(userId, oldToken -> login(account, userId, oldToken));
     }
 
-    private static String login(int account, long userId, String oldToken) {
+    /** When the current login ends, 0 for none. */
+    public static long tokenExpiresAt(long userId) {
+        return Orbit.isConfigured() ? session().expiresAt(userId) : 0;
+    }
+
+    private static OrbitSession.Token login(int account, long userId, String oldToken) {
         String initData = requestInitData(account, userId);
         if (initData == null) {
             return null;
@@ -132,25 +107,23 @@ public final class OrbitAccounts {
             FileLog.e(e);
             return null;
         }
-        if (UserConfig.getInstance(account).getClientUserId() != userId) {
-            // The account logged out meanwhile, nobody would revoke this token later
-            revoke(token);
-            return null;
-        }
-        prefs().edit().putString(KEY_TOKEN + userId, token).putLong(KEY_EXPIRES + userId, expiresAt).apply();
-        return token;
+        return new OrbitSession.Token(token, expiresAt);
     }
 
-    /** Forgets the account's token and revokes it on the server. Call before the account is cleared. */
+    /** Ends the connection and revokes the token on the server. Call before the account is cleared. */
     public static void onLogout(int account) {
         long userId = UserConfig.getInstance(account).getClientUserId();
         if (!Orbit.isConfigured() || userId == 0) {
             return;
         }
-        String token = prefs().getString(KEY_TOKEN + userId, null);
-        forget(userId);
+        String token = session().storedToken(userId);
+        session().forget(userId);
         if (token != null) {
-            Orbit.execute(() -> revoke(token));
+            Orbit.execute(() -> {
+                if (!session().revoke(token, OrbitHttp.Retry.BACKGROUND)) {
+                    FileLog.e("orbit: logout failed");
+                }
+            });
         }
     }
 
@@ -161,25 +134,8 @@ public final class OrbitAccounts {
             FileLog.e("orbit: erasing data failed: " + response);
             return false;
         }
-        forget(userId);
+        session().forget(userId);
         return true;
-    }
-
-    static void forget(long userId) {
-        prefs().edit().remove(KEY_TOKEN + userId).remove(KEY_EXPIRES + userId).apply();
-        refused.remove(userId);
-    }
-
-    private static void revoke(String token) {
-        Request.Builder request = Orbit.http().request("/v1/auth/session").delete();
-        OrbitHttp.Response response = Orbit.http().send(authorize(request, token), OrbitHttp.Retry.BACKGROUND);
-        if (!response.isSuccessful() && !response.is(401)) {
-            FileLog.e("orbit: logout failed: " + response);
-        }
-    }
-
-    private static SharedPreferences prefs() {
-        return ApplicationLoader.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
     }
 
     private static String requestInitData(int account, long userId) {
