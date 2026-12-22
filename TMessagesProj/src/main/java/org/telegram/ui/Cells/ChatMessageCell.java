@@ -7960,6 +7960,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                                 }
                                 descriptionLayoutRight = (int) Math.max(descriptionLayoutRight, descriptionLayout.getLineRight(a) + addright);
                             }
+                            // trailing whitespace can hang past the layout, don't let it widen the bubble
+                            descriptionLayoutRight = Math.min(descriptionLayoutRight, linkPreviewMaxWidth);
                             descriptionLayoutWidth = Math.abs(descriptionLayoutRight - descriptionLayoutLeft);
                             this.descriptionLayoutLeft = descriptionLayoutLeft;
                             if (maxWebWidth < descriptionLayoutWidth + additinalWidth) {
