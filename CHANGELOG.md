@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the edit button.
 - **Video player:** the seek bar uses the real length of a video when the sender
   declared a longer one.
+- **Video player:** videos whose file header claims a shorter length no longer
+  run past the end of the seek bar, and can be seeked to the very end.
 
 ## [0.6.0] - 2026-12-19
 

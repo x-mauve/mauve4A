@@ -10,11 +10,14 @@ import androidx.media3.extractor.ExtractorOutput;
 import androidx.media3.extractor.ExtractorsFactory;
 import androidx.media3.extractor.ForwardingExtractor;
 import androidx.media3.extractor.ForwardingExtractorOutput;
+import androidx.media3.extractor.ForwardingSeekMap;
+import androidx.media3.extractor.ForwardingTrackOutput;
 import androidx.media3.extractor.PositionHolder;
 import androidx.media3.extractor.SeekMap;
 import androidx.media3.extractor.SeekPoint;
 import androidx.media3.extractor.TrackOutput;
 import androidx.media3.extractor.mp4.FragmentedMp4Extractor;
+import androidx.media3.extractor.mp4.Mp4Extractor;
 import androidx.media3.extractor.text.SubtitleParser;
 
 import java.io.IOException;
@@ -59,11 +62,97 @@ public final class SeekableFragmentsExtractorsFactory implements ExtractorsFacto
 
     private static Extractor[] wrap(Extractor[] extractors) {
         for (int i = 0; i < extractors.length; i++) {
-            if (extractors[i].getUnderlyingImplementation() instanceof FragmentedMp4Extractor) {
+            final Extractor implementation = extractors[i].getUnderlyingImplementation();
+            if (implementation instanceof FragmentedMp4Extractor) {
                 extractors[i] = new SeekableFragmentsExtractor(extractors[i]);
+            } else if (implementation instanceof Mp4Extractor) {
+                extractors[i] = new SampleDurationExtractor(extractors[i]);
             }
         }
         return extractors;
+    }
+
+    /**
+     * Mp4Extractor takes the duration from the file header, and a header can claim less than
+     * the samples add up to. ExoPlayer plays past such a duration but can't seek past it.
+     */
+    static final class SampleDurationExtractor extends ForwardingExtractor {
+
+        private static final long TOLERANCE_US = C.MICROS_PER_SECOND;
+
+        private ExtractorOutput output;
+        private SeekMap seekMap;
+        private long reportedDurationUs = C.TIME_UNSET;
+        private long lastSampleTimeUs;
+        private boolean hasVideo;
+
+        SampleDurationExtractor(Extractor delegate) {
+            super(delegate);
+        }
+
+        @Override
+        public void init(ExtractorOutput extractorOutput) {
+            output = extractorOutput;
+            super.init(new ForwardingExtractorOutput(extractorOutput) {
+                @Override
+                public TrackOutput track(int id, int type) {
+                    final TrackOutput track = super.track(id, type);
+                    if (type != C.TRACK_TYPE_VIDEO && type != C.TRACK_TYPE_AUDIO) {
+                        return track;
+                    }
+                    hasVideo |= type == C.TRACK_TYPE_VIDEO;
+                    return new ForwardingTrackOutput(track) {
+                        @Override
+                        public void sampleMetadata(long timeUs, int flags, int size, int offset, CryptoData cryptoData) {
+                            lastSampleTimeUs = Math.max(lastSampleTimeUs, timeUs);
+                            super.sampleMetadata(timeUs, flags, size, offset, cryptoData);
+                        }
+                    };
+                }
+
+                @Override
+                public void seekMap(SeekMap map) {
+                    seekMap = map;
+                    reportedDurationUs = map.getDurationUs();
+                    // The last keyframe is known up front, the exact end only once it is loaded.
+                    // Without a video track the seek point just echoes the requested time.
+                    if (hasVideo) {
+                        lastSampleTimeUs = Math.max(lastSampleTimeUs, map.getSeekPoints(Long.MAX_VALUE).first.timeUs);
+                    }
+                    if (!extendDuration()) {
+                        super.seekMap(map);
+                    }
+                }
+            });
+        }
+
+        @Override
+        public int read(ExtractorInput input, PositionHolder seekPosition) throws IOException {
+            final int result = super.read(input, seekPosition);
+            if (result == RESULT_END_OF_INPUT) {
+                extendDuration();
+            }
+            return result;
+        }
+
+        private boolean extendDuration() {
+            if (seekMap == null || reportedDurationUs == C.TIME_UNSET || lastSampleTimeUs <= reportedDurationUs) {
+                return false;
+            }
+            // Samples may end slightly after the header duration in a regular file.
+            if (lastSampleTimeUs <= seekMap.getDurationUs() + TOLERANCE_US) {
+                return false;
+            }
+            final long durationUs = lastSampleTimeUs;
+            reportedDurationUs = durationUs;
+            output.seekMap(new ForwardingSeekMap(seekMap) {
+                @Override
+                public long getDurationUs() {
+                    return durationUs;
+                }
+            });
+            return true;
+        }
     }
 
     static final class SeekableFragmentsExtractor extends ForwardingExtractor {
