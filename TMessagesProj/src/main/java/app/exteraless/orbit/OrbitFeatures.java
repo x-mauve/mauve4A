@@ -11,6 +11,8 @@ public final class OrbitFeatures {
     public static final String BADGES = "orbit.badges";
     public static final String CLIENT_MARK = "orbit.client_mark";
     public static final String BACKUP = "orbit.backup";
+    public static final String AI = "ai";
+    public static final String AI_TELEGRAM_REPLACEMENT = "ai.telegram_replacement";
 
     private OrbitFeatures() {
     }

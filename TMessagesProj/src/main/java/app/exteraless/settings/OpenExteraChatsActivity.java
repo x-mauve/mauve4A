@@ -471,7 +471,7 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
         linksHeaderRow = addRow("linksHeader");
         menusRow = addRow("menus");
         mediaRow = addRow("media");
-        aiChatRow = addRow("aiChat");
+        aiChatRow = app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.AI) ? addRow("aiChat") : -1;
         chatSettingsRow = addRow("chatSettings");
         linksDividerRow = addRow();
 

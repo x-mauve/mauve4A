@@ -145,10 +145,11 @@ public class AiSettingsActivity extends BaseNekoSettingsActivity {
         clearHistoryRow = addRow("clearHistory");
         generationDividerRow = addRow();
 
-        telegramHeaderRow = addRow("telegramHeader");
-        replaceEditorRow = addRow("replaceEditor");
-        replaceSummariesRow = addRow("replaceSummaries");
-        telegramDividerRow = addRow();
+        boolean replacement = app.exteraless.ai.TelegramAiReplacement.isAvailable();
+        telegramHeaderRow = replacement ? addRow("telegramHeader") : -1;
+        replaceEditorRow = replacement ? addRow("replaceEditor") : -1;
+        replaceSummariesRow = replacement ? addRow("replaceSummaries") : -1;
+        telegramDividerRow = replacement ? addRow() : -1;
     }
 
     @Override

@@ -198,6 +198,8 @@ public class SettingsHelper {
         switch (screen) {
             case "exteraless_cloud":
                 return !app.exteraless.backup.CloudBackup.isAvailable();
+            case "exteraless_ai":
+                return !app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.AI);
             default:
                 return false;
         }
@@ -471,7 +473,9 @@ public class SettingsHelper {
         exteralessFragments.add(new OpenExteraOtherActivity());
         exteralessFragments.add(new OpenExteraAyuMomentsActivity());
         exteralessFragments.add(new PillStackSettingsActivity());
-        exteralessFragments.add(new AiSettingsActivity());
+        if (app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.AI)) {
+            exteralessFragments.add(new AiSettingsActivity());
+        }
         if (app.exteraless.glyph.GlyphController.getInstance().isSupported()) {
             exteralessFragments.add(new OpenExteraGlyphActivity());
         }
