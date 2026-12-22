@@ -8034,7 +8034,30 @@ public class MessageObject {
                 }
                 addUrlsByPattern(isOutOwner(), linkDescription, false, hashtagsType, 0, false);
             }
+            // Must go after the entities, their offsets point into the original text.
+            linkDescription = trimLineEndSpaces(linkDescription);
         }
+    }
+
+    // Some channels pad lines with hundreds of spaces. Layout counts the spaces before a line break
+    // in the line's width, so the preview would grow past the screen.
+    private static CharSequence trimLineEndSpaces(CharSequence text) {
+        SpannableStringBuilder builder = null;
+        int lineEnd = text.length();
+        while (lineEnd >= 0) {
+            int end = lineEnd;
+            while (end > 0 && (text.charAt(end - 1) == ' ' || text.charAt(end - 1) == '\t')) {
+                end--;
+            }
+            if (end < lineEnd) {
+                if (builder == null) {
+                    builder = new SpannableStringBuilder(text);
+                }
+                builder.delete(end, lineEnd);
+            }
+            lineEnd = TextUtils.lastIndexOf(text, '\n', end - 1);
+        }
+        return builder != null ? builder : text;
     }
 
     public CharSequence getVoiceTranscription() {
