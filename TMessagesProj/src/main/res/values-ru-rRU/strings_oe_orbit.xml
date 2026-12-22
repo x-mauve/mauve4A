@@ -12,4 +12,25 @@
     <string name="OESecondTabHidden">Скрыта</string>
     <string name="OESecondTabFeed">Пока вкладка ленты включена, это место занимает она.</string>
     <string name="OEMauveServices">Сервисы Mauve</string>
+    <string name="OEOrbitNotConnected">Не подключено</string>
+    <string name="OEOrbitConnected">Подключено</string>
+    <string name="OEOrbitConnectTitle">Подключите Orbit</string>
+    <string name="OEOrbitConnectText">Orbit хранит ваши настройки mauve и показывает другим, что вы пользуетесь mauve.</string>
+    <string name="OEOrbitConnectAs">Подключить: %1$s</string>
+    <string name="OEOrbitSignInNote">Вход идёт через @MauveOrbitBot. Пароль и номер телефона не нужны.</string>
+    <string name="OEOrbitWhatYouGet">Что это даёт</string>
+    <string name="OEOrbitBackup">Облачный бэкап</string>
+    <string name="OEOrbitBackupPitch">Ваши настройки mauve на всех устройствах</string>
+    <string name="OEOrbitMark">Метка mauve</string>
+    <string name="OEOrbitMarkPitch">Включена сразу, её можно выключить</string>
+    <string name="OEOrbitMarkOff">Выключена, её можно включить</string>
+    <string name="OEOrbitBadges">Бейджи</string>
+    <string name="OEOrbitBadgesPitch">Видны рядом с именами в чатах</string>
+    <string name="OEOrbitSheetText">mauve будет сохранять настройки в Orbit после каждого изменения. Это можно выключить сейчас или потом.</string>
+    <string name="OEOrbitAutoSave">Сохранять автоматически</string>
+    <string name="OEOrbitAutoSaveInfo">После каждого изменения настроек</string>
+    <string name="OEOrbitConnect">Подключить</string>
+    <string name="OEOrbitConnecting">Подключение…</string>
+    <string name="OEOrbitConnectFailed">Не удалось подключиться к Orbit</string>
+    <string name="OEOrbitLoginFailed">Telegram или @MauveOrbitBot не подтвердил аккаунт. Попробуйте ещё раз.</string>
 </resources>

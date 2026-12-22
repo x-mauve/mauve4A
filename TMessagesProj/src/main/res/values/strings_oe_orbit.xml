@@ -14,4 +14,25 @@
     <string name="OESecondTabHidden">Hidden</string>
     <string name="OESecondTabFeed">Feed takes this place while its tab is on.</string>
     <string name="OEMauveServices">Mauve Services</string>
+    <string name="OEOrbitNotConnected">Not connected</string>
+    <string name="OEOrbitConnected">Connected</string>
+    <string name="OEOrbitConnectTitle">Connect to Orbit</string>
+    <string name="OEOrbitConnectText">Orbit keeps your mauve settings safe and shows other people that you use mauve.</string>
+    <string name="OEOrbitConnectAs">Connect as %1$s</string>
+    <string name="OEOrbitSignInNote">Sign-in goes through @MauveOrbitBot. No password or phone number needed.</string>
+    <string name="OEOrbitWhatYouGet">What you get</string>
+    <string name="OEOrbitBackup">Cloud backup</string>
+    <string name="OEOrbitBackupPitch">Your mauve settings on every device</string>
+    <string name="OEOrbitMark">mauve mark</string>
+    <string name="OEOrbitMarkPitch">On from the start, you can turn it off</string>
+    <string name="OEOrbitMarkOff">Off, you can turn it on</string>
+    <string name="OEOrbitBadges">Badges</string>
+    <string name="OEOrbitBadgesPitch">See them next to names in chats</string>
+    <string name="OEOrbitSheetText">mauve will save your settings to Orbit after every change. You can turn this off now or later.</string>
+    <string name="OEOrbitAutoSave">Save automatically</string>
+    <string name="OEOrbitAutoSaveInfo">After every change in settings</string>
+    <string name="OEOrbitConnect">Connect</string>
+    <string name="OEOrbitConnecting">Connecting…</string>
+    <string name="OEOrbitConnectFailed">Couldn\'t connect to Orbit</string>
+    <string name="OEOrbitLoginFailed">Telegram or @MauveOrbitBot didn\'t confirm the account. Try again.</string>
 </resources>
