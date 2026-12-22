@@ -211,8 +211,8 @@ public final class SettingsBackupHelper {
         }
     }
 
-    @SuppressLint("ApplySharedPref")
-    public static void importSettings(JsonObject configJson) throws JSONException {
+    /** Every setting this version of the app knows, with its type. */
+    public static Map<String, Integer> getConfigTypes() {
         Map<String, Integer> configTypes = new HashMap<>();
         try {
             configTypes.putAll(NekoConfig.getConfigTypes());
@@ -230,6 +230,12 @@ public final class SettingsBackupHelper {
             configTypes.putAll(app.exteraless.general.GeneralConfig.getConfigTypes());
         } catch (Throwable ignore) {
         }
+        return configTypes;
+    }
+
+    @SuppressLint("ApplySharedPref")
+    public static void importSettings(JsonObject configJson) throws JSONException {
+        Map<String, Integer> configTypes = getConfigTypes();
         String[] preservePrefixes = {
                 AyuGhostPreferences.ghostReadExclusionPrefix,
                 AyuGhostPreferences.ghostTypingExclusionPrefix,
