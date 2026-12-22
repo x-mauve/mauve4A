@@ -16,7 +16,8 @@ public final class OwnLastSeen {
     }
 
     public static int seconds(int account, TLRPC.User user) {
-        if (user == null || !(user.status instanceof TLRPC.TL_userStatusOffline)) {
+        if (user == null || !(user.status instanceof TLRPC.TL_userStatusOffline)
+                || !app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.GHOST_OWN_LAST_SEEN)) {
             return 0;
         }
         int expires = user.status.expires;

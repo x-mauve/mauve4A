@@ -36,6 +36,10 @@ public final class OrbitFeatures {
     public static final String FEED = "feed";
     public static final String GLYPH = "glyph";
     public static final String PRIVACY_BOT_ACCOUNTS = "privacy.bot_accounts";
+    public static final String CRASH_REPORTS = "crash.reports";
+    public static final String GHOST_OWN_LAST_SEEN = "ghost.own_last_seen";
+    public static final String HOLIDAYS = "holidays";
+    public static final String NOWPLAYING = "nowplaying";
 
     private OrbitFeatures() {
     }
