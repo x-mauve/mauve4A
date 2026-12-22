@@ -1,0 +1,23 @@
+package app.exteraless.orbit;
+
+/**
+ * IDs of the features that Orbit can switch off without a release.
+ *
+ * The registry lives in docs/api-v1.md of the Orbit repository: IDs never change
+ * meaning, and a new one is added there in the same release that adds the check.
+ */
+public final class OrbitFeatures {
+
+    public static final String BADGES = "orbit.badges";
+    public static final String CLIENT_MARK = "orbit.client_mark";
+    public static final String BACKUP = "orbit.backup";
+
+    private OrbitFeatures() {
+    }
+
+    /** Cheap enough for drawing code. A feature is on unless the last config says otherwise. */
+    public static boolean isEnabled(String id) {
+        OrbitConfig config = Orbit.config();
+        return config == null || !config.isFeatureOff(id);
+    }
+}
