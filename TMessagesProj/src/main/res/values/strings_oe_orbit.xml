@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="OEOrbit" translatable="false">Orbit</string>
+    <string name="OEOrbitFull" translatable="false">Mauve Orbit</string>
+    <string name="OEOrbitPlaceholder">Your cloud backup, mark and badges will live here.</string>
+    <string name="OEOrbitRefresh">Refresh</string>
+    <string name="OEOrbitRefreshed">Orbit is up to date</string>
+    <string name="OEOrbitUnreachable">Can\'t reach Orbit</string>
+    <string name="OEOrbitShowContacts">Show Contacts in this tab</string>
+    <string name="OEOrbitPreferences">mauve Preferences</string>
+</resources>

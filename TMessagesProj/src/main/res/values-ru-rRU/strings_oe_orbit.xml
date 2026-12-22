@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="OEOrbitPlaceholder">Здесь будут облачный бэкап, метка и бейджи.</string>
+    <string name="OEOrbitRefresh">Обновить</string>
+    <string name="OEOrbitRefreshed">Данные Orbit обновлены</string>
+    <string name="OEOrbitUnreachable">Orbit не отвечает</string>
+    <string name="OEOrbitShowContacts">Показывать здесь контакты</string>
+    <string name="OEOrbitPreferences">Настройки mauve</string>
+</resources>
