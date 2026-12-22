@@ -96,11 +96,9 @@
     <string name="AskBeforeOpeningStoryNormal">مشاهدة</string>
     <string name="GhostScheduledSend">الإرسال كرسالة مجدولة</string>
     <string name="GhostScheduledSendNotice">ما دامت حالة اتصالك مخفية، تُرسل الرسائل كرسائل مجدولة بعد 12 ثانية حتى لا تظهر متصلًا.</string>
-    <string name="CloudConfigIncludeApiKeys">حفظ مفاتيح الذكاء الاصطناعي</string>
-    <string name="CloudConfigIncludeApiKeysDesc">تُرفع مفاتيح API لخدمات الذكاء الاصطناعي والترجمة إلى السحابة أيضًا.</string>
     <string name="OECloudTitle">السحابة</string>
     <string name="OECloudHeroTitle">الإعدادات في السحابة</string>
-    <string name="OECloudHeroText">احتفظ بإعدادات mauve في Telegram واستعدها على أي جهاز مسجّل الدخول إلى هذا الحساب.</string>
+    <string name="OECloudHeroText">احتفظ بإعدادات mauve على خادم mauve واستعدها على أي جهاز مسجّل الدخول إلى حساب Telegram نفسه.</string>
     <string name="OECloudStatus">الحالة</string>
     <string name="OECloudLocal">هذا الجهاز</string>
     <string name="OECloudRemote">السحابة</string>

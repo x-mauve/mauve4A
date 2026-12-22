@@ -339,6 +339,10 @@ public class SettingsHelper {
                     fragment = neko_fragment = new AiSettingsActivity();
                     break;
                 case "exteraless_cloud":
+                    if (!app.exteraless.backup.CloudBackup.isAvailable()) {
+                        unknown.run();
+                        return;
+                    }
                     fragment = neko_fragment = new OpenExteraCloudActivity();
                     break;
                 case "exteraless_glyph":

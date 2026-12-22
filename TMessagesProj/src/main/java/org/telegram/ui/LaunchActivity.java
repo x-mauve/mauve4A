@@ -7549,6 +7549,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         app.exteraless.orbit.Orbit.onResume();
         app.exteraless.badges.ExtraBadgesController.warmUp();
         app.exteraless.badges.ClientMarkSync.checkAll();
+        app.exteraless.backup.CloudBackup.onResume();
         PipCoordinator.getInstance().onActivityResume(this);
         if (onResumeStaticCallback != null) {
             onResumeStaticCallback.run();
