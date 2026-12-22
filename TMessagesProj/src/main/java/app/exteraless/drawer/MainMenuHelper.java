@@ -304,6 +304,9 @@ public final class MainMenuHelper {
                     fragment.presentFragment(new ChatActivity(args));
                 }, null);
             case FEED:
+                if (!app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.FEED)) {
+                    return null;
+                }
                 return new MenuItemInfo(R.drawable.ic_feed, LocaleController.getString(R.string.Feed),
                         () -> FeedActivity.presentFeed(fragment), null);
             case SETTINGS:
