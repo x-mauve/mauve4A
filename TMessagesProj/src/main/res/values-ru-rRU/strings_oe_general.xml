@@ -21,8 +21,9 @@
     <string name="OEGeneralFormatTimeWithSecondsValue">12:34 → 12:34:56</string>
     <string name="OEGeneralRelativeLastSeen">Относительное время в сети</string>
     <string name="OEGeneralShowClientMark">Показывать, что я пользуюсь mauve</string>
-    <string name="OEGeneralShowClientMarkInfo">Другие пользователи mauve увидят метку в вашем профиле. Сервер бейджей узнаёт, чьи профили и чаты вы открываете.</string>
-    <string name="OEGeneralShowExtraBadges">Показывать бейджи extraBadges</string>
+    <string name="OEGeneralShowClientMarkInfo">Другие пользователи mauve увидят метку в вашем профиле.</string>
+    <string name="OEGeneralShowExtraBadges">Показывать бейджи mauve</string>
+    <string name="OEGeneralShowExtraBadgesInfo">Сервер mauve получает ID людей, которых вы видите, но не узнаёт, кто спрашивает. Он их не хранит.</string>
     <string name="OEGeneralInAppVibration">Вибрация в приложении</string>
     <string name="OEGeneralFilterZalgo">Фильтровать «Zalgo»</string>
     <string name="OEGeneralFilterZalgoInfo">Убирает комбинируемые символы, ломающие вёрстку текста: Z̷͍͌ā̸̜l̸̞̂g̷͍̝o̶̩̓ превращается в Zalgo.</string>

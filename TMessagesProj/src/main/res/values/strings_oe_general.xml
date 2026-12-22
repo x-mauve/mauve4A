@@ -24,8 +24,9 @@
     <string name="OEGeneralFormatTimeWithSecondsValue">12:34 → 12:34:56</string>
     <string name="OEGeneralRelativeLastSeen">Relative Last Seen</string>
     <string name="OEGeneralShowClientMark">Show that I use mauve</string>
-    <string name="OEGeneralShowClientMarkInfo">Others with mauve see a mark in your profile. The badge server learns which profiles and chats you open.</string>
-    <string name="OEGeneralShowExtraBadges">Show extraBadges badges</string>
+    <string name="OEGeneralShowClientMarkInfo">Others with mauve see a mark in your profile.</string>
+    <string name="OEGeneralShowExtraBadges">Show mauve badges</string>
+    <string name="OEGeneralShowExtraBadgesInfo">The mauve server receives the IDs of the people you see, but not who is asking. It doesn\'t store them.</string>
     <string name="OEGeneralInAppVibration">In-App Vibration</string>
     <string name="OEGeneralFilterZalgo">Filter \"Zalgo\"</string>
     <string name="OEGeneralFilterZalgoInfo">Removes stacked combining marks that break text layout. Example: %1$s</string>

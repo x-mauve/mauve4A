@@ -1,8 +1,7 @@
 package app.exteraless.settings;
 
-import org.telegram.messenger.BuildConfig;
+import app.exteraless.badges.ClientMarkSync;
 import app.exteraless.badges.ExtraBadgesController;
-import app.exteraless.badges.ExtraBadgesRegistration;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.getString;
 
@@ -208,10 +207,9 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
         relativeLastSeenRow = addRow("relativeLastSeen");
         hidePhoneRow = addRow("hidePhone");
         showIdAndDcRow = addRow("showIdAndDc");
-        // The extraBadges switches make no sense in builds without a server
-        boolean extraBadges = !TextUtils.isEmpty(BuildConfig.EXTRABADGES_URL);
-        showClientMarkRow = extraBadges ? addRow("showClientMark") : -1;
-        showExtraBadgesRow = extraBadges ? addRow("showExtraBadges") : -1;
+        // Both need Orbit, which may have them turned off
+        showClientMarkRow = ClientMarkSync.isAvailable() ? addRow("showClientMark") : -1;
+        showExtraBadgesRow = ExtraBadgesController.isAvailable() ? addRow("showExtraBadges") : -1;
         profileDividerRow = addRow();
 
         archiveHeaderRow = addRow("archiveHeader");
@@ -498,7 +496,7 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
                     LocaleController.formatDateOnline(fiveMinutesAgo, new boolean[1], new boolean[1]));
         }
         if (position == showClientMarkRow) {
-            ExtraBadgesRegistration.onClientMarkChanged();
+            ClientMarkSync.onSwitchChanged();
         }
         if (position == showExtraBadgesRow) {
             ExtraBadgesController.clear();
@@ -1060,8 +1058,8 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
                         cell.setTextAndValueAndCheck(getString(R.string.OEGeneralShowClientMark),
                                 getString(R.string.OEGeneralShowClientMarkInfo), OpenExteraConfig.showClientMark.Bool(), true, true);
                     } else if (position == showExtraBadgesRow) {
-                        cell.setTextAndCheck(getString(R.string.OEGeneralShowExtraBadges),
-                                OpenExteraConfig.showExtraBadges.Bool(), true);
+                        cell.setTextAndValueAndCheck(getString(R.string.OEGeneralShowExtraBadges),
+                                getString(R.string.OEGeneralShowExtraBadgesInfo), OpenExteraConfig.showExtraBadges.Bool(), true, true);
                     } else if (position == hidePhoneRow) {
                         cell.setTextAndCheck(getString(R.string.OEGeneralHidePhone),
                                 NekoConfig.hidePhone.Bool(), true);
