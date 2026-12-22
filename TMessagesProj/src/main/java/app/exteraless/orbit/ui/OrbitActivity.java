@@ -406,6 +406,15 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
             }
         });
         updateState(false);
+        if (!hasMainTabs) {
+            OrbitTabHint.onOpened();
+        }
+    }
+
+    // As a tab the page is resumed ahead of time, before anybody sees it
+    @Override
+    public void onParentTabAppear() {
+        OrbitTabHint.onOpened();
     }
 
     @Override

@@ -48,6 +48,7 @@ import app.exteraless.feed.ui.FeedActivity;
 import app.exteraless.feed.ui.FeedChannelsActivity;
 import app.exteraless.orbit.Orbit;
 import app.exteraless.orbit.ui.OrbitActivity;
+import app.exteraless.orbit.ui.OrbitTabHint;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
@@ -366,9 +367,16 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         }
         blur3_updateColors();
         checkContactsTabBadge();
+        checkOrbitTabBadge();
         checkUnreadCount(true);
 
         showAccountChangeHint();
+    }
+
+    private void checkOrbitTabBadge() {
+        if (tabsView != null && tabs[INDEX_ORBIT] != null) {
+            tabs[INDEX_ORBIT].setCounter(OrbitTabHint.isNeeded() ? "!" : null, true, true);
+        }
     }
 
     private void checkContactsTabBadge() {
@@ -1300,6 +1308,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             }
         } else if (id == NotificationCenter.contactsPermissionBadgeCheck) {
             checkContactsTabBadge();
+        } else if (id == NotificationCenter.orbitStateDidChange) {
+            checkOrbitTabBadge();
         }
     }
 
@@ -1322,7 +1332,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             .addGlobal(NotificationCenter.appUpdateLoading)
             .addGlobal(NotificationCenter.needSetDayNightTheme)
             .addGlobal(NotificationCenter.secondTabDidChange)
-            .addGlobal(NotificationCenter.orbitConfigDidLoad);
+            .addGlobal(NotificationCenter.orbitConfigDidLoad)
+            .addGlobal(NotificationCenter.orbitStateDidChange);
 
         return super.onFragmentCreate();
     }
