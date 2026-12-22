@@ -33,4 +33,9 @@
     <string name="OEOrbitConnecting">Подключение…</string>
     <string name="OEOrbitConnectFailed">Не удалось подключиться к Orbit</string>
     <string name="OEOrbitLoginFailed">Telegram или @MauveOrbitBot не подтвердил аккаунт. Попробуйте ещё раз.</string>
+    <string name="OEOrbitDisconnect">Отключить</string>
+    <string name="OEOrbitDisconnectTitle">Отключить Orbit?</string>
+    <string name="OEOrbitDisconnectText">Другие перестанут видеть, что %1$s пользуется mauve, а настройки больше не будут сохраняться сами. Бэкап останется в Orbit.</string>
+    <string name="OEOrbitDisconnectTextMark">Другие перестанут видеть, что %1$s пользуется mauve.</string>
+    <string name="OEOrbitDisconnectFailed">Не удалось отключить. Чтобы скрыть метку, нужна связь с Orbit.</string>
 </resources>

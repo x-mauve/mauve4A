@@ -21,14 +21,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   To bring Contacts back, hold the tab or open Preferences → Appearance → App
   Navigation → Second tab. The page is always in Preferences → Mauve Services
   too.
+- **Orbit is opt-in:** nothing about your account goes to the mauve server until
+  you tap Connect on the Orbit page. Each account connects separately and can
+  disconnect at any time.
 
 ### Changed
 
 - **Cloud backup:** settings are saved to the mauve server instead of Telegram's
-  Mini App storage. Old cloud copies aren't moved: upload your settings again,
-  or leave auto-sync on and it happens by itself. With several accounts you can
-  choose which one holds the backup, and a copy from another device is never
-  replaced without asking.
+  Mini App storage. Old cloud copies aren't moved: connect to Orbit and save
+  your settings again. If auto-sync was on in 0.6, it goes on after you connect.
+  With several accounts you can choose which one holds the backup, and a copy
+  from another device is never replaced without asking.
 
 ### Removed
 

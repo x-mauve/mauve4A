@@ -26,6 +26,7 @@ import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
+import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
@@ -62,9 +63,11 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
     private static final int MENU_REFRESH = 1;
     private static final int MENU_SHOW_CONTACTS = 2;
     private static final int MENU_PREFERENCES = 3;
+    private static final int MENU_DISCONNECT = 4;
 
     private static final int ITEM_BACKUP = 1;
 
+    private ActionBarMenuItem otherItem;
     private UniversalRecyclerView listView;
     private OrbitHeroView heroView;
     private FrameLayout connectView;
@@ -146,17 +149,21 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
                     AndroidUtilities.runOnUIThread(() -> SecondTab.choose(SecondTab.CONTACTS));
                 } else if (id == MENU_PREFERENCES) {
                     presentFragment(new OpenExteraSettingsActivity());
+                } else if (id == MENU_DISCONNECT) {
+                    askAndDisconnect();
                 }
             }
         });
 
-        ActionBarMenuItem otherItem = simpleActionBar.createMenu().addItem(MENU_OTHER, R.drawable.ic_ab_other);
+        otherItem = simpleActionBar.createMenu().addItem(MENU_OTHER, R.drawable.ic_ab_other);
         otherItem.setContentDescription(getString(R.string.AccDescrMoreOptions));
         otherItem.addSubItem(MENU_REFRESH, R.drawable.msg_retry, getString(R.string.OEOrbitRefresh));
         if (hasMainTabs) {
             otherItem.addSubItem(MENU_SHOW_CONTACTS, R.drawable.msg_contacts, getString(R.string.OEOrbitShowContacts));
         }
         otherItem.addSubItem(MENU_PREFERENCES, R.drawable.msg_settings, getString(R.string.OEOrbitPreferences));
+        otherItem.addSubItem(MENU_DISCONNECT, R.drawable.msg_leave, getString(R.string.OEOrbitDisconnect))
+                .setColorKeys(Theme.key_text_RedRegular, Theme.key_text_RedRegular);
 
         createStateViews(context);
 
@@ -274,6 +281,7 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
         connectButton.setEnabled(!connecting);
         connectButton.setAlpha(connecting ? 0.6f : 1f);
         markPitchView.setSubtitle(getString(OpenExteraConfig.showClientMark.Bool() ? R.string.OEOrbitMarkPitch : R.string.OEOrbitMarkOff));
+        otherItem.setSubItemShown(MENU_DISCONNECT, connected && !Orbit.isBelowMinimumVersion());
         listView.adapter.update(animated);
     }
 
@@ -339,6 +347,38 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
         int reason = outcome == OrbitConnector.Outcome.UNREACHABLE ? R.string.OECloudUnavailable
                 : outcome == OrbitConnector.Outcome.OUTDATED ? R.string.OEUpdateRequiredTitle : R.string.OEOrbitLoginFailed;
         BulletinFactory.of(this).createSimpleBulletin(R.raw.error, getString(R.string.OEOrbitConnectFailed), getString(reason)).show();
+    }
+
+    private void askAndDisconnect() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        boolean holdsBackup = CloudBackup.account() == currentAccount;
+        showDialog(new AlertDialog.Builder(getParentActivity(), getResourceProvider())
+                .setTitle(getString(R.string.OEOrbitDisconnectTitle))
+                .setMessage(LocaleController.formatString(
+                        holdsBackup ? R.string.OEOrbitDisconnectText : R.string.OEOrbitDisconnectTextMark,
+                        UserObject.getUserName(getUserConfig().getCurrentUser())))
+                .setPositiveButton(getString(R.string.OEOrbitDisconnect), (dialog, which) -> disconnect())
+                .setNegativeButton(getString(R.string.Cancel), null)
+                .makeRed(AlertDialog.BUTTON_POSITIVE)
+                .create());
+    }
+
+    private void disconnect() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        AlertDialog progress = new AlertDialog(getParentActivity(), AlertDialog.ALERT_TYPE_SPINNER);
+        progress.setCanCancel(false);
+        progress.show();
+        OrbitConnector.disconnect(currentAccount, success -> {
+            progress.dismiss();
+            updateState(true);
+            if (!success && BulletinFactory.canShowBulletin(this)) {
+                BulletinFactory.of(this).createSimpleBulletin(R.raw.error, getString(R.string.OEOrbitDisconnectFailed), 4).show();
+            }
+        });
     }
 
     private void refresh() {

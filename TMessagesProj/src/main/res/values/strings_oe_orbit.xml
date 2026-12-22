@@ -35,4 +35,9 @@
     <string name="OEOrbitConnecting">Connecting…</string>
     <string name="OEOrbitConnectFailed">Couldn\'t connect to Orbit</string>
     <string name="OEOrbitLoginFailed">Telegram or @MauveOrbitBot didn\'t confirm the account. Try again.</string>
+    <string name="OEOrbitDisconnect">Disconnect</string>
+    <string name="OEOrbitDisconnectTitle">Disconnect from Orbit?</string>
+    <string name="OEOrbitDisconnectText">Others will stop seeing that %1$s uses mauve, and settings will no longer be saved automatically. The backup stays in Orbit.</string>
+    <string name="OEOrbitDisconnectTextMark">Others will stop seeing that %1$s uses mauve.</string>
+    <string name="OEOrbitDisconnectFailed">Couldn\'t disconnect. Your mark can only be hidden with a connection to Orbit.</string>
 </resources>
