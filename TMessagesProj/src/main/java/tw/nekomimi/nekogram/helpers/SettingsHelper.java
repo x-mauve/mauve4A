@@ -75,6 +75,7 @@ public class SettingsHelper {
         SEARCH_TITLE_ALIASES.put("OEGeneral:translator", "TranslatorSettings");
         SEARCH_TITLE_ALIASES.put("OEGeneral:translateInSheet", "OEChatsTranslateInSheet");
         SEARCH_TITLE_ALIASES.put("OpenExtera:channel", "ProfileChannel");
+        SEARCH_TITLE_ALIASES.put("OpenExtera:orbit", "OEOrbitFull");
         SEARCH_TITLE_ALIASES.put("OEGeneral:downloadSpeed", "OEGeneralSpeedHeader");
         SEARCH_TITLE_ALIASES.put("OEAppearance:md3Styles", "OEAppearanceMaterialDesign3");
         SEARCH_TITLE_ALIASES.put("OEAppearance:md3Loading", "OEAppearanceNewLoadingStyle");
@@ -146,7 +147,7 @@ public class SettingsHelper {
 
     private static final Set<String> EXTERALESS_SCREENS = new HashSet<>(Arrays.asList(
             "settings", "general", "appearance", "chats", "plugins", "pillstack", "other",
-            "ayumoments", "navigation", "menus", "media", "hiding"));
+            "ayumoments", "navigation", "menus", "media", "hiding", "orbit"));
 
     public static boolean isDeepLink(String path) {
         if (path == null) {
@@ -196,6 +197,8 @@ public class SettingsHelper {
     /** Screens of features that Orbit switched off can't be opened by a link either. */
     private static boolean isSwitchedOff(String screen) {
         switch (screen) {
+            case "orbit":
+                return !app.exteraless.orbit.Orbit.isConfigured();
             case "exteraless_cloud":
                 return !app.exteraless.backup.CloudBackup.isAvailable();
             case "exteraless_ai":
@@ -301,6 +304,9 @@ public class SettingsHelper {
                     break;
                 case "navigation":
                     fragment = navigation_fragment = new OpenExteraAppNavigationActivity();
+                    break;
+                case "orbit":
+                    fragment = new app.exteraless.orbit.ui.OrbitActivity();
                     break;
                 case "privacy":
                     fragment = new PrivacySettingsActivity();
@@ -511,6 +517,10 @@ public class SettingsHelper {
                     continue;
                 }
                 Runnable open = () -> {
+                    if (fragment instanceof OpenExteraSettingsActivity && "orbit".equals(key)) {
+                        callback.presentFragment(new app.exteraless.orbit.ui.OrbitActivity());
+                        return;
+                    }
                     callback.presentFragment(fragment);
                     AndroidUtilities.runOnUIThread(() -> fragment.scrollToRow(key, null));
                 };

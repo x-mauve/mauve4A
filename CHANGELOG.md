@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Supported versions:** mauve asks to update when your version is outdated.
   When it's no longer supported, badges and the cloud backup turn off and a
   banner stays in the chat list. Messaging keeps working.
+- **Orbit page:** Mauve Orbit has its own page, the second tab at the bottom.
+  To bring Contacts back, hold the tab or open Preferences → Appearance → App
+  Navigation → Second tab. The page is always in Preferences → Mauve Services
+  too.
 
 ### Changed
 

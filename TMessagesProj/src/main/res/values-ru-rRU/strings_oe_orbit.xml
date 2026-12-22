@@ -11,4 +11,5 @@
     <string name="OESecondTab">Вторая вкладка</string>
     <string name="OESecondTabHidden">Скрыта</string>
     <string name="OESecondTabFeed">Пока вкладка ленты включена, это место занимает она.</string>
+    <string name="OEMauveServices">Сервисы Mauve</string>
 </resources>
