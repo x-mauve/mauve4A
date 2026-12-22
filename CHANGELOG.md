@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the edge of the screen.
 - **Profiles:** the photo counter over an expanded photo no longer hides behind
   the edit button.
+- **Video player:** the seek bar uses the real length of a video when the sender
+  declared a longer one.
 
 ## [0.6.0] - 2026-12-19
 
