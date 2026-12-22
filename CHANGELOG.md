@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Mauve Orbit:** badges, the client mark and the cloud backup now use Mauve's
+  own server. If it switches a broken feature off, the feature hides until it's
+  fixed, without an app update.
+- **Your data:** Preferences → General can delete everything the mauve server
+  keeps about an account.
+- **Supported versions:** mauve asks to update when your version is outdated.
+  When it's no longer supported, badges and the cloud backup turn off and a
+  banner stays in the chat list. Messaging keeps working.
+
+### Changed
+
+- **Cloud backup:** settings are saved to the mauve server instead of Telegram's
+  Mini App storage. Old cloud copies aren't moved: upload your settings again,
+  or leave auto-sync on and it happens by itself. With several accounts you can
+  choose which one holds the backup, and a copy from another device is never
+  replaced without asking.
+
+### Removed
+
+- **Cloud backup:** API keys, local names, bookmarks and per-chat filters are no
+  longer uploaded, because the cloud copy isn't encrypted yet. Exporting to a
+  file still includes them.
+
 ## [0.6.0] - 2026-12-19
 
 ### Added
