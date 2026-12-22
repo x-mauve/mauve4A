@@ -118,6 +118,7 @@ public final class OrbitAccounts {
         }
         String token = session().storedToken(userId);
         session().forget(userId);
+        Orbit.notifyStateChanged();
         if (token != null) {
             Orbit.execute(() -> {
                 if (!session().revoke(token, OrbitHttp.Retry.BACKGROUND)) {
@@ -135,6 +136,7 @@ public final class OrbitAccounts {
             return false;
         }
         session().forget(userId);
+        Orbit.notifyStateChanged();
         return true;
     }
 

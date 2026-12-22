@@ -215,7 +215,8 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
         showClientMarkRow = ClientMarkSync.isAvailable() ? addRow("showClientMark") : -1;
         showExtraBadgesRow = ExtraBadgesController.isAvailable() ? addRow("showExtraBadges") : -1;
         // Works whatever modules are on, so the data never gets stuck on the server
-        eraseDataRow = Orbit.config() != null && !Orbit.isBelowMinimumVersion() ? addRow("eraseOrbitData") : -1;
+        eraseDataRow = Orbit.config() != null && !Orbit.isBelowMinimumVersion() && !CloudBackup.accounts().isEmpty()
+                ? addRow("eraseOrbitData") : -1;
         profileDividerRow = addRow();
 
         archiveHeaderRow = addRow("archiveHeader");
@@ -319,8 +320,9 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
             progress.dismiss();
             if (success) {
                 BulletinFactory.of(this).createSimpleBulletin(R.raw.done, getString(R.string.OEOrbitErased)).show();
-                if (listAdapter != null && showClientMarkRow >= 0) {
-                    listAdapter.notifyItemChanged(showClientMarkRow);
+                updateRows();
+                if (listAdapter != null) {
+                    listAdapter.notifyDataSetChanged();
                 }
             } else {
                 BulletinFactory.of(this).createSimpleBulletin(R.raw.error, getString(R.string.OEOrbitEraseFailed), getString(R.string.OECloudUnavailable)).show();

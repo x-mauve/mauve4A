@@ -24,6 +24,7 @@ import app.exteraless.orbit.Orbit;
 import app.exteraless.orbit.OrbitAccounts;
 import app.exteraless.orbit.OrbitBackup;
 import app.exteraless.orbit.OrbitBackup.Status;
+import app.exteraless.orbit.OrbitConnections;
 import app.exteraless.orbit.OrbitFeatures;
 import tw.nekomimi.nekogram.helpers.PasscodeHelper;
 
@@ -62,11 +63,13 @@ public final class CloudBackup {
 
     // ---- Backup account ----
 
-    /** Accounts to choose from, the first one that logged in on this device goes first. Hidden ones stay hidden. */
+    /** Connected accounts to choose from, the first one that logged in on this device goes first. Hidden ones stay hidden. */
     public static List<Integer> accounts() {
         ArrayList<Integer> result = new ArrayList<>();
         for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
-            if (UserConfig.getInstance(account).isClientActivated() && !PasscodeHelper.isAccountHidden(account)) {
+            UserConfig config = UserConfig.getInstance(account);
+            if (config.isClientActivated() && !PasscodeHelper.isAccountHidden(account)
+                    && OrbitConnections.get().isConnected(config.getClientUserId())) {
                 result.add(account);
             }
         }
@@ -74,7 +77,7 @@ public final class CloudBackup {
         return result;
     }
 
-    /** The account that holds the backup, or -1. Moves on to the next one when the chosen account logged out. */
+    /** The account that holds the backup, or -1 when none is connected. Moves on to the next one when the chosen account is gone. */
     public static int account() {
         List<Integer> accounts = accounts();
         long chosen = prefs().getLong(KEY_ACCOUNT, 0);
@@ -93,6 +96,12 @@ public final class CloudBackup {
 
     public static void setAccount(int account) {
         prefs().edit().putLong(KEY_ACCOUNT, UserConfig.getInstance(account).getClientUserId()).apply();
+        Orbit.notifyStateChanged();
+    }
+
+    private static boolean isBackupAccount(long userId) {
+        int account = account();
+        return account >= 0 && UserConfig.getInstance(account).getClientUserId() == userId;
     }
 
     // ---- State ----
@@ -112,6 +121,7 @@ public final class CloudBackup {
         if (!value) {
             AndroidUtilities.cancelRunOnUIThread(autoSyncRunnable);
         }
+        Orbit.notifyStateChanged();
     }
 
     /** When this device last uploaded or restored its settings, 0 for never. */
@@ -214,31 +224,55 @@ public final class CloudBackup {
 
     private static void remember(long userId, long revision) {
         prefs().edit().putLong(KEY_REVISION + userId, revision).putLong(KEY_SYNCED + userId, System.currentTimeMillis()).commit();
+        Orbit.notifyStateChanged();
     }
 
     private static void forget(long userId) {
         prefs().edit().remove(KEY_REVISION + userId).remove(KEY_SYNCED + userId).apply();
+        Orbit.notifyStateChanged();
     }
 
-    /**
-     * Deletes everything Orbit holds about an account, then stops the features that
-     * would put it back. Waits for a running upload, which would otherwise outlive it.
-     */
+    /** Deletes everything Orbit holds about an account and ends its connection. */
     public static void eraseAccountData(int account, Utilities.Callback<Boolean> callback) {
         long userId = UserConfig.getInstance(account).getClientUserId();
-        Orbit.execute(() -> {
-            boolean success;
-            synchronized (operationLock) {
-                success = OrbitAccounts.eraseData(account, userId);
+        endConnection(userId, () -> OrbitAccounts.eraseData(account, userId), success -> {
+            if (success) {
+                forget(userId);
             }
-            AndroidUtilities.runOnUIThread(() -> {
-                if (success) {
-                    forget(userId);
-                    if (prefs().getLong(KEY_ACCOUNT, 0) == userId) {
-                        setAutoSync(false);
-                    }
-                    ClientMarkSync.onDataErased(userId);
+            callback.run(success);
+        });
+    }
+
+    /** Ends the connection of an account and leaves its backup in Orbit. */
+    public static void disconnectAccount(int account, Utilities.Callback<Boolean> callback) {
+        long userId = UserConfig.getInstance(account).getClientUserId();
+        endConnection(userId, () -> OrbitAccounts.disconnect(account, userId), callback);
+    }
+
+    private interface Request {
+        boolean send();
+    }
+
+    /** Waits for a running upload, which would otherwise outlive the connection. */
+    private static void endConnection(long userId, Request request, Utilities.Callback<Boolean> callback) {
+        // Once the connection is gone, account() already answers with another one
+        boolean holdsBackup = isBackupAccount(userId);
+        ClientMarkSync.pause(userId);
+        Orbit.execute(() -> {
+            boolean result = false;
+            try {
+                synchronized (operationLock) {
+                    result = request.send();
                 }
+            } catch (Exception e) {
+                FileLog.e(e);
+            }
+            boolean success = result;
+            AndroidUtilities.runOnUIThread(() -> {
+                if (success && holdsBackup) {
+                    setAutoSync(false);
+                }
+                ClientMarkSync.resume(userId);
                 callback.run(success);
             });
         });

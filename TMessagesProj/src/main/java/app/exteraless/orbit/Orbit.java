@@ -204,6 +204,15 @@ public final class Orbit {
         return parsed;
     }
 
+    /**
+     * Tells the screens that a connection, the backup account, auto-save or the last save changed.
+     * Any thread. Never posts right away, so a screen can't be asked to update while it reads the state.
+     */
+    public static void notifyStateChanged() {
+        AndroidUtilities.runOnUIThread(() ->
+                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.orbitStateDidChange));
+    }
+
     static SharedPreferences prefs() {
         return ApplicationLoader.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
     }

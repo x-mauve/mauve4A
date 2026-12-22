@@ -7,14 +7,17 @@ import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.UserConfig;
 
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.concurrent.TimeUnit;
 
 import app.exteraless.OpenExteraConfig;
 import app.exteraless.orbit.Orbit;
 import app.exteraless.orbit.OrbitClientMark;
+import app.exteraless.orbit.OrbitConnections;
 import app.exteraless.orbit.OrbitFeatures;
 
-/** Keeps the client mark of every logged-in account in line with the switch in settings. */
+/** Keeps the client mark of every account connected to Orbit in line with the switch in settings. */
 public final class ClientMarkSync {
 
     private static final long RENEW_INTERVAL = TimeUnit.HOURS.toMillis(24);
@@ -22,12 +25,14 @@ public final class ClientMarkSync {
     private static final String PREFS_NAME = "mauve_client_mark";
     /** When the mark was last sent. Present as long as the server may still show it. */
     private static final String KEY_SENT = "sent_";
-    /** Accounts that erased their Orbit data. The mark stays off for them until the switch is used again. */
-    private static final String KEY_ERASED = "erased_";
 
     // UI thread only
     private static final boolean[] running = new boolean[UserConfig.MAX_ACCOUNT_COUNT];
     private static final long[] failedAt = new long[UserConfig.MAX_ACCOUNT_COUNT];
+    /** Accounts whose connection is being ended. */
+    private static final HashSet<Long> paused = new HashSet<>();
+    /** Requests that started before a pause: their answer says nothing about the mark anymore. */
+    private static final boolean[] outdated = new boolean[UserConfig.MAX_ACCOUNT_COUNT];
     private static boolean observing;
 
     private ClientMarkSync() {
@@ -50,42 +55,45 @@ public final class ClientMarkSync {
 
     /** Applies a change of the switch right away. */
     public static void onSwitchChanged() {
-        SharedPreferences.Editor editor = prefs().edit();
-        for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
-            editor.remove(KEY_ERASED + UserConfig.getInstance(account).getClientUserId());
-            failedAt[account] = 0;
-        }
-        editor.apply();
+        Arrays.fill(failedAt, 0);
         checkAll();
     }
 
-    /** The server just deleted everything about the account; don't put the mark back. */
-    public static void onDataErased(long userId) {
-        prefs().edit().remove(KEY_SENT + userId).putBoolean(KEY_ERASED + userId, true).apply();
-        for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
-            UserConfig config = UserConfig.getInstance(account);
-            if (config.isClientActivated() && !prefs().getBoolean(KEY_ERASED + config.getClientUserId(), false)) {
-                ExtraBadgesController.invalidate(userId);
-                return;
-            }
-        }
-        // No account shows the mark anymore, so the switch shouldn't claim otherwise
-        OpenExteraConfig.showClientMark.setConfigBool(false);
-        ExtraBadgesController.invalidate(userId);
+    /** Sends nothing for the account until {@link #resume}. A new request could put the mark back after it was hidden. */
+    public static void pause(long userId) {
+        paused.add(userId);
     }
 
-    private static boolean isWanted(long userId) {
-        return OpenExteraConfig.showClientMark.Bool() && !prefs().getBoolean(KEY_ERASED + userId, false);
+    /** Whether or not the connection ended, the mark may be gone now. An account that is still connected shows it again. */
+    public static void resume(long userId) {
+        paused.remove(userId);
+        if (OrbitConnections.get().isConnected(userId)) {
+            // Due at once, and a mark that still has to be hidden isn't forgotten
+            if (prefs().contains(KEY_SENT + userId)) {
+                prefs().edit().putLong(KEY_SENT + userId, 0).apply();
+            }
+        } else {
+            prefs().edit().remove(KEY_SENT + userId).apply();
+        }
+        for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
+            if (UserConfig.getInstance(account).getClientUserId() == userId) {
+                failedAt[account] = 0;
+                outdated[account] = running[account];
+                check(account);
+            }
+        }
+        ExtraBadgesController.invalidate(userId);
     }
 
     private static void check(int account) {
         UserConfig config = UserConfig.getInstance(account);
         long userId = config.getClientUserId();
-        if (!isAvailable() || !config.isClientActivated() || userId == 0 || running[account]) {
+        if (!isAvailable() || !config.isClientActivated() || userId == 0 || running[account]
+                || paused.contains(userId) || !OrbitConnections.get().isConnected(userId)) {
             return;
         }
         long now = System.currentTimeMillis();
-        boolean show = isWanted(userId);
+        boolean show = OpenExteraConfig.showClientMark.Bool();
         long sinceSent = now - prefs().getLong(KEY_SENT + userId, 0);
         boolean due = show ? sinceSent < 0 || sinceSent >= RENEW_INTERVAL : prefs().contains(KEY_SENT + userId);
         if (!due || Math.abs(now - failedAt[account]) < RETRY_INTERVAL) {
@@ -104,6 +112,11 @@ public final class ClientMarkSync {
 
     private static void onSent(int account, long userId, boolean show, boolean success) {
         running[account] = false;
+        if (outdated[account]) {
+            outdated[account] = false;
+            check(account);
+            return;
+        }
         if (success) {
             SharedPreferences.Editor editor = prefs().edit();
             if (show) {
@@ -117,7 +130,7 @@ public final class ClientMarkSync {
         } else {
             failedAt[account] = System.currentTimeMillis();
         }
-        if (isWanted(userId) != show) {
+        if (OpenExteraConfig.showClientMark.Bool() != show) {
             // The switch moved while the request was on its way
             failedAt[account] = 0;
             check(account);
