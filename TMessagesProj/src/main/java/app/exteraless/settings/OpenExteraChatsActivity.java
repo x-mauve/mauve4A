@@ -1854,7 +1854,7 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
             });
             return;
         } else if (position == cameraTypeRow) {
-            showOptions(view, cameraTypeOptions(), index -> {
+            showOptions(view, cameraTypeOptions(), index -> index != CAMERA_TYPE_CAMERA_X || ChatsConfig.isCameraXAvailable(), index -> {
                 setCameraTypeIndex(index);
                 // от типа камеры зависит, показывать ли группу расширенных настроек
                 reloadList();
