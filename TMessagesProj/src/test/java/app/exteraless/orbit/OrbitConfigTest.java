@@ -12,7 +12,7 @@ import org.junit.Test;
 public class OrbitConfigTest {
 
     private static final String FULL = "{"
-            + "\"modules\": {\"badges\": {\"version\": 1}, \"clients\": {\"version\": 1, \"mark\": {\"emoji_id\": 5368324170671202286, \"text\": \"Mauve user\"}}},"
+            + "\"modules\": {\"badges\": {\"version\": 1}, \"clients\": {\"version\": 1}, \"backup\": {\"version\": 1, \"max_data_bytes\": 524288}},"
             + "\"features\": {\"feed\": {\"enabled\": false}, \"glyph\": {\"enabled\": true},"
             + " \"player.online_lyrics\": {\"enabled\": false, \"max_version_code\": 10201}},"
             + "\"client_versions\": {\"recommended\": {\"version_code\": 10205, \"version_name\": \"1.0.2\"},"
@@ -27,8 +27,8 @@ public class OrbitConfigTest {
     public void readsTheContractExample() {
         OrbitConfig config = parse(FULL, 10200);
         assertTrue(config.hasModule("badges"));
-        assertFalse(config.hasModule("backup"));
-        assertEquals(5368324170671202286L, OrbitConfig.number(OrbitConfig.object(config.module("clients"), "mark"), "emoji_id", 0));
+        assertFalse(config.hasModule("future"));
+        assertEquals(524288, OrbitConfig.number(config.module("backup"), "max_data_bytes", 0));
         assertEquals(10205, config.recommended.code);
         assertEquals("1.0.0", config.minimum.name);
         assertEquals("https://example.com/latest", config.releaseUrl);
