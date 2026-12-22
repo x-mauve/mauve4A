@@ -24,6 +24,10 @@
     <string name="OEGeneralShowClientMarkInfo">Другие пользователи mauve увидят метку в вашем профиле.</string>
     <string name="OEGeneralShowExtraBadges">Показывать бейджи mauve</string>
     <string name="OEGeneralShowExtraBadgesInfo">Сервер mauve получает ID людей, которых вы видите, но не узнаёт, кто спрашивает. Он их не хранит.</string>
+    <string name="OEOrbitErase">Удалить мои данные с сервера mauve</string>
+    <string name="OEOrbitEraseConfirm">Всё, что сервер mauve хранит о %1$s, удалится навсегда: бейдж, метка о том, что вы пользуетесь mauve, и копия настроек в облаке. Метка и автосинхронизация для этого аккаунта выключатся.</string>
+    <string name="OEOrbitErased">Ваши данные удалены</string>
+    <string name="OEOrbitEraseFailed">Не удалось удалить данные</string>
     <string name="OEGeneralInAppVibration">Вибрация в приложении</string>
     <string name="OEGeneralFilterZalgo">Фильтровать «Zalgo»</string>
     <string name="OEGeneralFilterZalgoInfo">Убирает комбинируемые символы, ломающие вёрстку текста: Z̷͍͌ā̸̜l̸̞̂g̷͍̝o̶̩̓ превращается в Zalgo.</string>

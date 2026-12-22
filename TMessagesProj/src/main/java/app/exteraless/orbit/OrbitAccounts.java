@@ -154,6 +154,17 @@ public final class OrbitAccounts {
         }
     }
 
+    /** Deletes everything Orbit holds about the account: its badge, client mark, backup and tokens. Blocks. */
+    public static boolean eraseData(int account, long userId) {
+        OrbitHttp.Response response = send(account, userId, Orbit.http().request("/v1/me").delete(), OrbitHttp.Retry.NONE);
+        if (!response.isSuccessful()) {
+            FileLog.e("orbit: erasing data failed: " + response);
+            return false;
+        }
+        forget(userId);
+        return true;
+    }
+
     static void forget(long userId) {
         prefs().edit().remove(KEY_TOKEN + userId).remove(KEY_EXPIRES + userId).apply();
         refused.remove(userId);

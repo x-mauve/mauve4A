@@ -27,6 +27,10 @@
     <string name="OEGeneralShowClientMarkInfo">Others with mauve see a mark in your profile.</string>
     <string name="OEGeneralShowExtraBadges">Show mauve badges</string>
     <string name="OEGeneralShowExtraBadgesInfo">The mauve server receives the IDs of the people you see, but not who is asking. It doesn\'t store them.</string>
+    <string name="OEOrbitErase">Delete my data from the mauve server</string>
+    <string name="OEOrbitEraseConfirm">Everything the mauve server keeps about %1$s will be deleted for good: the badge, the mark that you use mauve, and the cloud copy of your settings. The mark and auto-sync turn off for this account.</string>
+    <string name="OEOrbitErased">Your data has been deleted</string>
+    <string name="OEOrbitEraseFailed">Couldn\'t delete your data</string>
     <string name="OEGeneralInAppVibration">In-App Vibration</string>
     <string name="OEGeneralFilterZalgo">Filter \"Zalgo\"</string>
     <string name="OEGeneralFilterZalgoInfo">Removes stacked combining marks that break text layout. Example: %1$s</string>

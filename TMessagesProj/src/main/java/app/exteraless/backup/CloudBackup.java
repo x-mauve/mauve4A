@@ -19,7 +19,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+import app.exteraless.badges.ClientMarkSync;
 import app.exteraless.orbit.Orbit;
+import app.exteraless.orbit.OrbitAccounts;
 import app.exteraless.orbit.OrbitBackup;
 import app.exteraless.orbit.OrbitBackup.Status;
 import app.exteraless.orbit.OrbitFeatures;
@@ -218,12 +220,28 @@ public final class CloudBackup {
         prefs().edit().remove(KEY_REVISION + userId).remove(KEY_SYNCED + userId).apply();
     }
 
-    /** The server just deleted everything about the account; don't upload it again. */
-    public static void onDataErased(long userId) {
-        forget(userId);
-        if (prefs().getLong(KEY_ACCOUNT, 0) == userId) {
-            setAutoSync(false);
-        }
+    /**
+     * Deletes everything Orbit holds about an account, then stops the features that
+     * would put it back. Waits for a running upload, which would otherwise outlive it.
+     */
+    public static void eraseAccountData(int account, Utilities.Callback<Boolean> callback) {
+        long userId = UserConfig.getInstance(account).getClientUserId();
+        Orbit.execute(() -> {
+            boolean success;
+            synchronized (operationLock) {
+                success = OrbitAccounts.eraseData(account, userId);
+            }
+            AndroidUtilities.runOnUIThread(() -> {
+                if (success) {
+                    forget(userId);
+                    if (prefs().getLong(KEY_ACCOUNT, 0) == userId) {
+                        setAutoSync(false);
+                    }
+                    ClientMarkSync.onDataErased(userId);
+                }
+                callback.run(success);
+            });
+        });
     }
 
     // ---- Auto-sync ----

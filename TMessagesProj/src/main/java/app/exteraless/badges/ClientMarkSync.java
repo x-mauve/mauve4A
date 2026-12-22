@@ -106,7 +106,7 @@ public final class ClientMarkSync {
         running[account] = false;
         if (success) {
             SharedPreferences.Editor editor = prefs().edit();
-            if (show && !prefs().getBoolean(KEY_ERASED + userId, false)) {
+            if (show) {
                 editor.putLong(KEY_SENT + userId, System.currentTimeMillis());
             } else {
                 editor.remove(KEY_SENT + userId);

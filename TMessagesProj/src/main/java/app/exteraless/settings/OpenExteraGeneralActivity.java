@@ -1,7 +1,9 @@
 package app.exteraless.settings;
 
+import app.exteraless.backup.CloudBackup;
 import app.exteraless.badges.ClientMarkSync;
 import app.exteraless.badges.ExtraBadgesController;
+import app.exteraless.orbit.Orbit;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.getString;
 
@@ -130,6 +132,7 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
     private int hidePhoneRow;
     private int showClientMarkRow;
     private int showExtraBadgesRow;
+    private int eraseDataRow;
     private int showIdAndDcRow;
     private int profileDividerRow;
 
@@ -210,6 +213,8 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
         // Both need Orbit, which may have them turned off
         showClientMarkRow = ClientMarkSync.isAvailable() ? addRow("showClientMark") : -1;
         showExtraBadgesRow = ExtraBadgesController.isAvailable() ? addRow("showExtraBadges") : -1;
+        // Works whatever modules are on, so the data never gets stuck on the server
+        eraseDataRow = Orbit.config() != null && !Orbit.isBelowMinimumVersion() ? addRow("eraseOrbitData") : -1;
         profileDividerRow = addRow();
 
         archiveHeaderRow = addRow("archiveHeader");
@@ -268,6 +273,58 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
     @Override
     protected BaseListAdapter createAdapter(Context context) {
         return new ListAdapter(context);
+    }
+
+    private void chooseAccountToErase() {
+        java.util.List<Integer> accounts = CloudBackup.accounts();
+        if (getParentActivity() == null || accounts.isEmpty()) {
+            return;
+        }
+        if (accounts.size() == 1) {
+            confirmErase(accounts.get(0));
+            return;
+        }
+        CharSequence[] names = new CharSequence[accounts.size()];
+        int[] icons = new int[accounts.size()];
+        for (int i = 0; i < names.length; i++) {
+            names[i] = app.exteraless.privacy.BotAccountRouter.accountName(accounts.get(i));
+            icons[i] = R.drawable.msg_openprofile;
+        }
+        showDialog(new AlertDialog.Builder(getParentActivity(), getResourceProvider())
+                .setTitle(getString(R.string.OEOrbitErase))
+                .setItems(names, icons, (dialog, which) -> confirmErase(accounts.get(which)))
+                .setNegativeButton(getString(R.string.Cancel), null)
+                .create());
+    }
+
+    private void confirmErase(int account) {
+        if (getParentActivity() == null) {
+            return;
+        }
+        showDialog(new AlertDialog.Builder(getParentActivity(), getResourceProvider())
+                .setTitle(getString(R.string.OEOrbitErase))
+                .setMessage(LocaleController.formatString(R.string.OEOrbitEraseConfirm, app.exteraless.privacy.BotAccountRouter.accountName(account)))
+                .setPositiveButton(getString(R.string.Delete), (dialog, which) -> eraseData(account))
+                .setNegativeButton(getString(R.string.Cancel), null)
+                .makeRed(AlertDialog.BUTTON_POSITIVE)
+                .create());
+    }
+
+    private void eraseData(int account) {
+        AlertDialog progress = new AlertDialog(getParentActivity(), AlertDialog.ALERT_TYPE_SPINNER);
+        progress.setCanCancel(false);
+        progress.show();
+        CloudBackup.eraseAccountData(account, success -> {
+            progress.dismiss();
+            if (success) {
+                BulletinFactory.of(this).createSimpleBulletin(R.raw.done, getString(R.string.OEOrbitErased)).show();
+                if (listAdapter != null && showClientMarkRow >= 0) {
+                    listAdapter.notifyItemChanged(showClientMarkRow);
+                }
+            } else {
+                BulletinFactory.of(this).createSimpleBulletin(R.raw.error, getString(R.string.OEOrbitEraseFailed), getString(R.string.OECloudUnavailable)).show();
+            }
+        });
     }
 
     private void setBotPrivacyMode(boolean useSelectedAccount, boolean alwaysAsk) {
@@ -355,6 +412,10 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
     protected void onItemClick(View view, int position, float x, float y) {
         if (position == botPrivacyAccountRow) {
             showBotPrivacyDialog();
+            return;
+        }
+        if (position == eraseDataRow) {
+            chooseAccountToErase();
             return;
         }
         if (position == translatorRow) {
@@ -1117,6 +1178,8 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
                         int preview = NekoConfig.mapPreviewProvider.Int();
                         cell.setTextAndValue(getString(R.string.OEGeneralMapPreview),
                                 previews[preview < 0 || preview >= previews.length ? 0 : preview], false);
+                    } else if (position == eraseDataRow) {
+                        cell.setText(getString(R.string.OEOrbitErase), false);
                     } else if (position == botPrivacyAccountRow) {
                         cell.setTextAndValue(getString(R.string.OEBotPrivacyAccount), botPrivacyValue(), false);
                     } else if (position == dnsTypeRow) {
@@ -1199,7 +1262,7 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
                 return TYPE_SHADOW;
             } else if (position == downloadSpeedRow) {
                 return TYPE_SLIDE;
-            } else if (position == botPrivacyAccountRow || position == dnsTypeRow || position == customDoHRow
+            } else if (position == eraseDataRow || position == botPrivacyAccountRow || position == dnsTypeRow || position == customDoHRow
                     || position == pushServiceTypeRow || position == pushGatewayRow) {
                 return TYPE_SETTINGS;
             } else if (position == mapProviderRow || position == mapPreviewRow
