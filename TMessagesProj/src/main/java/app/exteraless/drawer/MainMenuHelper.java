@@ -313,6 +313,9 @@ public final class MainMenuHelper {
                 return new MenuItemInfo(R.drawable.msg2_language, LocaleController.getString(R.string.BrowserSettingsTitle),
                         () -> openBrowserHomepage(fragment), null);
             case PLUGINS:
+                if (!app.exteraless.plugins.PluginsController.isAvailable()) {
+                    return null;
+                }
                 return new MenuItemInfo(R.drawable.msg_plugins, LocaleController.getString(R.string.OpenExteraPlugins),
                         () -> fragment.presentFragment(new PluginsActivity()), null);
             case QR:

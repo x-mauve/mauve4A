@@ -67,7 +67,7 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
         generalRow = addRow("general");
         appearanceRow = addRow("appearance");
         chatsRow = addRow("chats");
-        pluginsRow = addRow("plugins");
+        pluginsRow = app.exteraless.plugins.PluginsController.isAvailable() ? addRow("plugins") : -1;
         otherRow = addRow("other");
         // Появляется только с включённым «Allow Experimental Features»: флаг
         // меняется в Other, поэтому строки пересчитываются ещё и в onResume.

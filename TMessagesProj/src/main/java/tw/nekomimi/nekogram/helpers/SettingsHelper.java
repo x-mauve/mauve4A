@@ -203,6 +203,8 @@ public class SettingsHelper {
             case "pillstack":
             case "pillstackweather":
                 return !app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.PILLSTACK);
+            case "plugins":
+                return !app.exteraless.plugins.PluginsController.isAvailable();
             default:
                 return false;
         }
