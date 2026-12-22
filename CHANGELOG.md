@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   declared a longer one.
 - **Video player:** videos whose file header claims a shorter length no longer
   run past the end of the seek bar, and can be seeked to the very end.
+- **Chats:** the timer on an autoplaying video counts down from its real length
+  when the sender declared a longer one.
 
 ## [0.6.0] - 2026-12-19
 

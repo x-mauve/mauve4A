@@ -5270,9 +5270,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             AnimatedFileDrawable animation = photoImage.getAnimation();
             if (animation != null) {
                 duration = animation.getDurationMs() / 1000;
-                if (duration > 0 && currentMessageObject.getDuration() > duration + 1) {
-                    duration = currentMessageObject.getDuration();
-                }
                 currentMessageObject.audioPlayerDuration = (int) duration;
                 if (currentMessageObject.messageOwner.ttl > 0 && currentMessageObject.messageOwner.destroyTime == 0 && !currentMessageObject.needDrawBluredPreview() && currentMessageObject.isVideo() && animation.hasBitmap()) {
                     delegate.didStartVideoStream(currentMessageObject);
