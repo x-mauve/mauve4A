@@ -54,6 +54,10 @@ and delete their data.
 8. Build order: the tab first, then the content.
 9. Auto-save is offered while connecting and is opt-out: the switch is already on,
    and the person can turn it off before anything is sent.
+10. One device saves by itself at a time. When another device updates the copy,
+    auto-save here turns off and says so once. "Which settings to keep?" is asked only
+    after the person starts something: connecting with auto-save on, turning auto-save
+    on, or Save now.
 
 ### Agent's calls, accepted with the design
 
@@ -72,6 +76,11 @@ and delete their data.
    marks and badges.
 7. **The tab icon has an outline and a filled version** that switch on selection,
    without a Lottie animation.
+8. **The conflict card has "Not now".** It turns auto-save off and leaves the copy
+   alone; without it Save now, tapped by mistake, could only end in replacing one of
+   the two copies.
+9. **The notice doesn't say that the other device saves automatically.** It may have
+   saved by hand, and this device can't tell.
 
 ## Approaches
 
@@ -115,6 +124,8 @@ that rebuilt. Colors, title alignment and time format follow the app, not the mo
   A copy from another device: ask. With auto-save off nothing is uploaded until
   Save now.
 - If login fails, the screen stays, the button comes back and a bulletin says why.
+- Whoever turns auto-save on takes over: the device writes the copy under its own name
+  right away, also after restoring it, so the device that saved before notices and stops.
 - Auto-sync that was on in 0.6 continues after Connect, unless it is turned off in
   the sheet. The changelog must say so instead of "it happens by itself".
 - Disconnect asks first, then hides the mark, revokes the token and turns auto-save off
@@ -134,12 +145,15 @@ The page shows the account that is open in the app. One of these states, first m
 | Backup off | Module or feature switched off | Cloud backup is off for now | none |
 | Checking | Waiting for the first answer | Checking your backup… | none |
 | Newer format | Copy made by a newer mauve | This backup needs a newer mauve | Get the update |
-| Conflict | Copy from another device | Which settings to keep? | Use this, twice |
+| Conflict | Copy from another device, and the person wants to save here | Which settings to keep? | Use this, twice; Not now |
+| Saved elsewhere | Copy from another device | Settings saved | Save now, Restore |
 | Empty | No copy | No backup yet | Save now |
 | Saved | Own copy | Settings saved | Save now, Restore |
 
 - Outdated, First launch, No connection, Conflict and Saved follow the mockups. The
-  other four reuse the same card.
+  others reuse the same card.
+- Saved elsewhere looks like Saved, with the other device's name. Its auto-save switch
+  is off and says that turning it on saves from this device.
 - While saving or restoring, the buttons are disabled and the title says what happens.
 - If the backup is kept in another account, the card's subtitle names that account.
 - Restore and "Use this" for the copy in Orbit ask first, then restart the app.

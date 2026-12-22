@@ -48,7 +48,7 @@
 
 ```java
 final class OrbitPageRows {
-    enum Row { AUTO_SAVE, MARK_SWITCH, MARK_VALUE, BADGE, COMING_SOON, MY_DATA, MY_DATA_DISABLED, WHAT_YOU_GET, OFF_UNTIL_UPDATE }
+    enum Row { AUTO_SAVE, NOT_NOW, MARK_SWITCH, MARK_VALUE, BADGE, COMING_SOON, MY_DATA, MY_DATA_DISABLED, WHAT_YOU_GET, OFF_UNTIL_UPDATE }
 
     /** @param marksOn false only when a loaded config has the module or feature off; the same for badges */
     static EnumSet<Row> select(OrbitPageState state, boolean marksOn, boolean badgesOn, boolean hasBadge);
@@ -61,13 +61,14 @@ final class OrbitPageRows {
 @Test
 public void everydayStates() {
     assertEquals(EnumSet.of(AUTO_SAVE, MARK_SWITCH, BADGE, COMING_SOON, MY_DATA), select(SAVED, true, true, true));
+    assertEquals(select(SAVED, true, true, true), select(SAVED_ELSEWHERE, true, true, true));
     assertEquals(EnumSet.of(AUTO_SAVE, MARK_SWITCH, COMING_SOON, MY_DATA), select(EMPTY, true, true, false));
     assertEquals(EnumSet.of(MARK_SWITCH, BADGE, COMING_SOON, MY_DATA), select(BACKUP_OFF, true, true, true));
 }
 
 @Test
 public void autoSaveWaitsForAChoice() {
-    assertFalse(select(CONFLICT, true, true, true).contains(AUTO_SAVE));
+    assertEquals(EnumSet.of(NOT_NOW, MARK_SWITCH, BADGE, COMING_SOON, MY_DATA), select(CONFLICT, true, true, true));
     assertFalse(select(NEWER_FORMAT, true, true, true).contains(AUTO_SAVE));
 }
 
@@ -106,7 +107,7 @@ public void statesWithTheirOwnList() {
 - Produces: `OrbitHeroView.Look.ATTENTION`, `OrbitHeroView.setIcon(int res)`; `OrbitChoiceCell.setCloud(String device, long date)`, `setLocal(String device, long date)`, `setListeners(Runnable useCloud, Runnable useLocal)`.
 
 - [ ] **Step 1: Hero look `ATTENTION`:** solid inner ring, the cloud circle on the card color with a 2dp accent border and a red 20dp "!" at its top right corner. Card height 296dp minimum.
-- [ ] **Step 2: Two equal columns** in place of the two buttons: icon 26dp (cloud, phone), title, device, date, a 48dp button in the 12% accent color. A missing device or date drops its line; both columns keep the button on one level. Below: the note, its second sentence only with auto-save on.
+- [ ] **Step 2: Two equal columns** in place of the two buttons: icon 26dp (cloud, phone), title, device, date, a 48dp button in the 12% accent color. A missing device or date drops its line; both columns keep the button on one level. Below: the note, its second sentence only with auto-save on, then the Not now row from plan 3, which isn't in the mockup.
 
 | Key | English | Russian |
 |-----|---------|---------|
@@ -118,7 +119,7 @@ public void statesWithTheirOwnList() {
 
 `OEOrbitUseCloud` and `OEOrbitUseLocal` from plan 3 become the buttons' content descriptions for TalkBack.
 
-- [ ] **Step 3: Behavior:** the copy in Orbit asks first, then restarts the app; this device's copy saves right away. Both buttons are disabled while either runs.
+- [ ] **Step 3: Behavior:** the copy in Orbit asks first, then restarts the app; this device's copy saves right away. Both buttons and Not now are disabled while either runs.
 - [ ] **Step 4: Device check** against the mockup in light and dark, with and without device names. Double tap on "Use this": one `PUT` in the server log.
 - [ ] **Step 5: Commit** `Lay out the choice between two backups`
 
@@ -168,7 +169,7 @@ public void statesWithTheirOwnList() {
 
 **Files:** whatever the findings need; one commit per fix, message by the fix.
 
-- [ ] **Step 1: Go through the page and the three nested screens** in First launch, Saved, No connection, Conflict and Outdated:
+- [ ] **Step 1: Go through the page and the three nested screens** in First launch, Saved, Saved elsewhere, No connection, Conflict and Outdated:
 
 | What | Variants |
 |------|----------|
@@ -187,7 +188,7 @@ Expected: nothing cut or overlapping, contrast at least 4.5:1 for texts, taps of
 
 - [ ] **Step 3: Russian texts:** read all `OEOrbit*` strings in place on the device. Same terms everywhere: Orbit, метка, бейдж, бэкап.
 
-- [ ] **Step 4: Full pass of the main scenario** on a real phone and Waydroid with one account: fresh install, Connect with auto-save on, change a setting on the phone, wait 60 seconds, open Orbit on Waydroid, resolve the conflict, Disconnect, Delete all my data.
+- [ ] **Step 4: Full pass of the main scenario** on a real phone and Waydroid with one account: fresh install, Connect with auto-save on, change a setting on the phone, wait 60 seconds, Connect on Waydroid with auto-save on and pick From this device, open Orbit on the phone (one notice, switch off), turn the switch on there and pick From Orbit, change a setting, open Orbit on Waydroid (now it stops there), Disconnect, Delete all my data.
 
 - [ ] **Step 5: Final checks.** Run all unit tests, `python3 -m pytest tests/ -q` and a release build with R8. Expected: PASS and BUILD SUCCESSFUL. Read `[Unreleased]` in `CHANGELOG.md` as a user would: one entry per change, no leftovers of the Cloud screen.
 

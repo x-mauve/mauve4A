@@ -119,7 +119,7 @@ public void aChoiceMadeAfterTheSplitStays() {
 The weather location isn't in the mockup, but `CloudSettings` leaves it out as well.
 
 - [ ] **Step 2: Deleting turns auto-save off.** Today it stays on, and the next settings change would put the deleted backup back.
-- [ ] **Step 3: The hero** on the Orbit page opens this screen in Saved, Empty and Conflict.
+- [ ] **Step 3: The hero** on the Orbit page opens this screen in Saved, Saved elsewhere, Empty and Conflict.
 - [ ] **Step 4: Device check.** Expected: values match a `GET /v1/backup/meta` answer; a copy without a device name has no Device row; after Delete, a settings change and 60 seconds there is still no copy; choosing another account updates both screens.
 - [ ] **Step 5: Commit** `Add the Cloud Backup screen` (the base class first, `Share the list setup of Orbit screens`)
 
