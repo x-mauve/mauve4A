@@ -16,6 +16,8 @@ public final class OrbitFeatures {
     public static final String LINKS_CLEANER = "links.cleaner";
     public static final String MATH_INLINE = "math.inline";
     public static final String MATH_CURRENCY = "math.currency";
+    public static final String PILLSTACK = "pillstack";
+    public static final String PILLSTACK_EXCHANGE_RATES = "pillstack.exchange_rates";
 
     private OrbitFeatures() {
     }

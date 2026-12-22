@@ -212,7 +212,7 @@ public class OpenExteraAppearanceActivity extends BaseNekoSettingsActivity {
         appNavigationRow = addRow("appNavigation");
         iconPacksRow = addRow("iconPacks");
         emojiSetsRow = addRow("emojiSets", "EmojiSets");
-        pillStackRow = addRow("pillStack");
+        pillStackRow = app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.PILLSTACK) ? addRow("pillStack") : -1;
         playerStyleRow = addRow("playerStyle");
         hidingRow = addRow("hiding");
         linksDividerRow = addRow();

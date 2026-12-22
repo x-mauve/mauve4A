@@ -116,7 +116,13 @@ public class PillStackController implements PillStackEvents.Listener {
             stackView.clearPills();
             stackView = null;
         }
-        List<Integer> active = new ArrayList<>(PillStackConfig.getActivePills());
+        List<Integer> active = new ArrayList<>();
+        if (app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.PILLSTACK)) {
+            active.addAll(PillStackConfig.getActivePills());
+        }
+        if (!RateInstances.isAvailable()) {
+            active.removeIf(RateInstances::isRateInstance);
+        }
         if (active.isEmpty()) {
             if (stackView != null) {
                 stackView.clearPills();

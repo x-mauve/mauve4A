@@ -200,6 +200,9 @@ public class SettingsHelper {
                 return !app.exteraless.backup.CloudBackup.isAvailable();
             case "exteraless_ai":
                 return !app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.AI);
+            case "pillstack":
+            case "pillstackweather":
+                return !app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.PILLSTACK);
             default:
                 return false;
         }
@@ -472,7 +475,9 @@ public class SettingsHelper {
         exteralessFragments.add(new OpenExteraChatsActivity(OpenExteraChatsActivity.SCREEN_HIDING));
         exteralessFragments.add(new OpenExteraOtherActivity());
         exteralessFragments.add(new OpenExteraAyuMomentsActivity());
-        exteralessFragments.add(new PillStackSettingsActivity());
+        if (app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.PILLSTACK)) {
+            exteralessFragments.add(new PillStackSettingsActivity());
+        }
         if (app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.AI)) {
             exteralessFragments.add(new AiSettingsActivity());
         }
