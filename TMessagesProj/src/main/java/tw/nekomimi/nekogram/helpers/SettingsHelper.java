@@ -193,6 +193,16 @@ public class SettingsHelper {
         }
     }
 
+    /** Screens of features that Orbit switched off can't be opened by a link either. */
+    private static boolean isSwitchedOff(String screen) {
+        switch (screen) {
+            case "exteraless_cloud":
+                return !app.exteraless.backup.CloudBackup.isAvailable();
+            default:
+                return false;
+        }
+    }
+
     public static void processDeepLink(Activity activity, Uri uri, Callback callback, Runnable unknown) {
         if (uri == null) {
             unknown.run();
@@ -232,6 +242,10 @@ public class SettingsHelper {
             if (moved != null) {
                 screen = moved;
             }
+        }
+        if (isSwitchedOff(screen != null ? screen : segments.get(segments.size() - 1))) {
+            unknown.run();
+            return;
         }
         if (screen != null) {
             switch (screen) {
@@ -339,10 +353,6 @@ public class SettingsHelper {
                     fragment = neko_fragment = new AiSettingsActivity();
                     break;
                 case "exteraless_cloud":
-                    if (!app.exteraless.backup.CloudBackup.isAvailable()) {
-                        unknown.run();
-                        return;
-                    }
                     fragment = neko_fragment = new OpenExteraCloudActivity();
                     break;
                 case "exteraless_glyph":

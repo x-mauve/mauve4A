@@ -121,7 +121,7 @@ public final class Orbit {
         }
         refreshing = true;
         execute(() -> {
-            boolean changed = false;
+            OrbitConfig fresh = null;
             boolean received = false;
             try {
                 Request.Builder request = http().request("/v1/config");
@@ -135,31 +135,37 @@ public final class Orbit {
                     prefs().edit().putLong(KEY_CONFIG_TIME, System.currentTimeMillis()).apply();
                 } else if (response.isSuccessful() && response.body != null) {
                     received = true;
-                    changed = true;
-                    save(response.body, response.etag);
+                    fresh = save(response.body, response.etag);
                 } else {
                     FileLog.e("orbit: config failed: " + response);
                 }
             } catch (Exception e) {
                 FileLog.e(e);
             }
-            final boolean notify = changed;
+            final OrbitConfig newConfig = fresh;
             final boolean success = received;
             AndroidUtilities.runOnUIThread(() -> {
                 refreshing = false;
+                if (newConfig != null) {
+                    // Swapped on the UI thread, so no screen sees a feature go off halfway through its own work
+                    synchronized (lock) {
+                        config = newConfig;
+                        loaded = true;
+                    }
+                }
                 // After a failure the next resume tries again
                 refreshedSinceStart |= success;
                 if (success) {
                     refreshIfDue();
                 }
-                if (notify) {
+                if (newConfig != null) {
                     NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.orbitConfigDidLoad);
                 }
             });
         });
     }
 
-    private static void save(JsonObject json, String etag) {
+    private static OrbitConfig save(JsonObject json, String etag) {
         OrbitConfig parsed = OrbitConfig.parse(json, BuildConfig.VERSION_CODE);
         SharedPreferences.Editor editor = prefs().edit()
                 .putString(KEY_CONFIG, json.toString())
@@ -170,10 +176,7 @@ public final class Orbit {
             editor.remove(KEY_CONFIG_ETAG);
         }
         editor.apply();
-        synchronized (lock) {
-            config = parsed;
-            loaded = true;
-        }
+        return parsed;
     }
 
     static SharedPreferences prefs() {
