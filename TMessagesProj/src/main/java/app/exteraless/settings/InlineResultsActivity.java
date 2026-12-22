@@ -151,13 +151,16 @@ public class InlineResultsActivity extends BaseFragment {
 
     private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         ChatsConfig.ensureLoaded();
+        boolean currencies = app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.MATH_CURRENCY);
         items.add(UItem.asRippleCheck(ID_MASTER, getString(R.string.OEInlineShow)).setChecked(ChatsConfig.inlineMathResult.Bool()));
         items.add(UItem.asShadow(getString(R.string.OEChatsInlineMathInfo)));
 
         if (ChatsConfig.inlineMathResult.Bool()) {
             items.add(UItem.asHeader(getString(R.string.OEInlineFeatures)));
             items.add(check(ID_CALCULATOR, R.string.OEInlineCalculator, ChatsConfig.inlineMathCalculator));
-            items.add(check(ID_CURRENCIES, R.string.OEInlineCurrencies, ChatsConfig.inlineMathCurrency));
+            if (currencies) {
+                items.add(check(ID_CURRENCIES, R.string.OEInlineCurrencies, ChatsConfig.inlineMathCurrency));
+            }
             items.add(check(ID_UNITS, R.string.OEInlineUnits, ChatsConfig.inlineMathUnits));
             items.add(check(ID_TIME_ZONES, R.string.OEInlineTimeZones, ChatsConfig.inlineMathTimeZones));
             items.add(UItem.asShadow(null));
@@ -168,7 +171,7 @@ public class InlineResultsActivity extends BaseFragment {
             if (ChatsConfig.inlineMathUnits.Bool()) {
                 items.add(UItem.asButton(ID_MEASURE, getString(R.string.OEInlineMeasure), measureValue()));
             }
-            if (ChatsConfig.inlineMathCurrency.Bool()) {
+            if (currencies && ChatsConfig.inlineMathCurrency.Bool()) {
                 items.add(UItem.asButton(ID_TARGET_CURRENCY, getString(R.string.OEInlineTargetCurrency), currencyValue()));
                 items.add(check(ID_BOT, R.string.OEChatsInlineMathCurrency, ChatsConfig.inlineMathCalcmula));
                 items.add(UItem.asShadow(getString(R.string.OEChatsInlineMathCurrencyInfo)));
@@ -180,6 +183,9 @@ public class InlineResultsActivity extends BaseFragment {
         String[][] examples = examples();
         InlineOptions options = InlineResults.options(decimalSeparator(), this::update, true);
         for (int group = 0; group < examples.length; group++) {
+            if (!currencies && GROUP_TITLES[group] == R.string.OEInlineCurrencies) {
+                continue;
+            }
             items.add(UItem.asHeader(getString(GROUP_TITLES[group])));
             for (int i = 0; i < examples[group].length; i++) {
                 String example = examples[group][i];

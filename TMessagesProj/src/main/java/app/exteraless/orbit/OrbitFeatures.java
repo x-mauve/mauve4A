@@ -14,6 +14,8 @@ public final class OrbitFeatures {
     public static final String AI = "ai";
     public static final String AI_TELEGRAM_REPLACEMENT = "ai.telegram_replacement";
     public static final String LINKS_CLEANER = "links.cleaner";
+    public static final String MATH_INLINE = "math.inline";
+    public static final String MATH_CURRENCY = "math.currency";
 
     private OrbitFeatures() {
     }

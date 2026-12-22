@@ -502,8 +502,9 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
 
         inputHeaderRow = addRow("inputHeader");
         addCommaRow = addRow("addCommaAfterMention");
-        inlineMathRow = addRow("inlineMathResult");
-        inlineMathSettingsRow = addRow("inlineMathSettings");
+        boolean inlineMath = app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.MATH_INLINE);
+        inlineMathRow = inlineMath ? addRow("inlineMathResult") : -1;
+        inlineMathSettingsRow = inlineMath ? addRow("inlineMathSettings") : -1;
         tapToSwitchRecordRow = addRow("tapToSwitchRecord", "UseChatAttachEnterMenu");
         keepAttachButtonRow = addRow("keepAttachButton");
         inputDividerRow = addRow();
