@@ -418,6 +418,7 @@ public class NotificationCenter {
     public static final int pillStackLayoutChanged = totalEvents++;
     public static final int audioInfoLoaded = totalEvents++;
     public static final int extraBadgesDidLoad = totalEvents++;
+    public static final int orbitConfigDidLoad = totalEvents++;
 
     private final SparseArray<ArrayList<NotificationCenterDelegate>> observers = new SparseArray<>();
     private final SparseArray<ArrayList<NotificationCenterDelegate>> removeAfterBroadcast = new SparseArray<>();

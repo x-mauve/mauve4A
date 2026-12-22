@@ -7546,6 +7546,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         app.exteraless.plugins.PluginsController.getInstance().executeOnAppEvent(app.exteraless.plugins.PluginsConstants.EVENT_APP_RESUME);
         app.exteraless.plugins.PluginDenialNotice.flush();
         app.exteraless.crash.CrashReportDialog.showIfPending(this);
+        app.exteraless.orbit.Orbit.onResume();
         app.exteraless.badges.ExtraBadgesController.warmUp();
         app.exteraless.badges.ExtraBadgesRegistration.checkAll();
         PipCoordinator.getInstance().onActivityResume(this);
