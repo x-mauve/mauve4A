@@ -145,4 +145,11 @@ public class AetherSignerTest {
         }
         assertEquals(1000, nonces.size());
     }
+
+    @Test
+    public void understandsTheKeysOfThePhone() throws Exception {
+        AetherKeys keys = new FakeKeys();
+        PublicKey key = AetherSigner.parsePublicKey(keys.create(1));
+        assertTrue(AetherSigner.verify(key, "text", AetherSigner.sign(keys.get(1), "text")));
+    }
 }

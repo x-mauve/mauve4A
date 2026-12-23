@@ -285,11 +285,11 @@ final class AetherKeyStore implements AetherKeys { }
 
   - `FakeKeys implements AetherKeys`: in memory, P-256, for tests here and in later stages
 
-- [ ] **Step 1: Implement `AetherKeyStore`.** Alias `mauve_aether_native_<userId>`, `AndroidKeyStore`, EC on `secp256r1`, `PURPOSE_SIGN`, `DIGEST_SHA256`. No user authentication, because the feed signs in the background, and no StrongBox. Every call catches `Exception`, logs it without the alias and returns null. Precedent: `java/app/exteraless/plugins/SignedGrantPreferences.java`.
-- [ ] **Step 2: Implement `FakeKeys`** and add one test to `AetherSignerTest`: a key from `FakeKeys.create` parses with `parsePublicKey` and verifies a signature made with `get`.
-- [ ] **Step 3: Run it.** Expected: PASS.
+- [x] **Step 1: Implement `AetherKeyStore`.** Alias `mauve_aether_native_<userId>`, `AndroidKeyStore`, EC on `secp256r1`, `PURPOSE_SIGN`, `DIGEST_SHA256`. No user authentication, because the feed signs in the background, and no StrongBox. Every call catches `Exception`, logs it without the alias and returns null. Precedent: `java/app/exteraless/plugins/SignedGrantPreferences.java`.
+- [x] **Step 2: Implement `FakeKeys`** and add one test to `AetherSignerTest`: a key from `FakeKeys.create` parses with `parsePublicKey` and verifies a signature made with `get`.
+- [x] **Step 3: Run it.** Expected: PASS.
 - [ ] **Step 4: Check the real store on Waydroid** in Task 6, because unit tests have no Keystore.
-- [ ] **Step 5: Commit** `Keep the Aether key of an account in Keystore`
+- [x] **Step 5: Commit** `Keep the Aether key of an account in Keystore`
 
 ---
 
