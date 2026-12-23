@@ -51,6 +51,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import app.exteraless.privatechats.PrivateChats;
 import tw.nekomimi.nekogram.NekoConfig;
 import tw.nekomimi.nekogram.helpers.MessageHelper;
 
@@ -1672,6 +1673,9 @@ public class ContactsController extends BaseController {
                         contactsByPhonesDict.put(user.phone, value);
                         contactsByPhonesShortDict.put(user.phone.substring(Math.max(0, user.phone.length() - 7)), value);
                     }
+                    if (PrivateChats.getInstance(currentAccount).isHidden(value.user_id)) {
+                        continue;
+                    }
 
                     String key = UserObject.getFirstName(user);
                     if (key.length() > 1) {
@@ -1890,6 +1894,40 @@ public class ContactsController extends BaseController {
         });
     }
 
+    /** Without the users whose chats are in private folders. For everything that shows contacts. */
+    public ArrayList<TLRPC.TL_contact> getVisibleContacts() {
+        return PrivateChats.getInstance(currentAccount).visible(contacts, contact -> contact.user_id);
+    }
+
+    /** Hiding or returning a chat changes who is in the sections. */
+    public void updateVisibleContacts() {
+        buildContactsSectionsArrays(false);
+        final HashMap<String, ArrayList<TLRPC.TL_contact>> mutualDict = new HashMap<>();
+        final ArrayList<String> mutualArray = new ArrayList<>();
+        for (String key : sortedUsersSectionsArray) {
+            final ArrayList<TLRPC.TL_contact> section = new ArrayList<>();
+            for (TLRPC.TL_contact contact : usersSectionsDict.get(key)) {
+                final TLRPC.User user = getMessagesController().getUser(contact.user_id);
+                if (user != null && user.mutual_contact) {
+                    section.add(contact);
+                }
+            }
+            if (!section.isEmpty()) {
+                mutualDict.put(key, section);
+                mutualArray.add(key);
+            }
+        }
+        usersMutualSectionsDict = mutualDict;
+        sortedUsersMutualSectionsArray = mutualArray;
+        getNotificationCenter().postNotificationName(NotificationCenter.contactsDidLoad);
+    }
+
+    /** Is this row of the phone book a user whose chat is in a private folder? */
+    public boolean isHiddenContact(Object contact) {
+        final TLRPC.User user = contact instanceof Contact ? ((Contact) contact).user : (TLRPC.User) contact;
+        return user != null && PrivateChats.getInstance(currentAccount).isHidden(user.id);
+    }
+
     private void updateUnregisteredContacts() {
         final HashMap<String, TLRPC.TL_contact> contactsPhonesShort = new HashMap<>();
 
@@ -1954,7 +1992,7 @@ public class ContactsController extends BaseController {
         for (int a = 0; a < contacts.size(); a++) {
             TLRPC.TL_contact value = contacts.get(a);
             TLRPC.User user = getMessagesController().getUser(value.user_id);
-            if (user == null) {
+            if (user == null || PrivateChats.getInstance(currentAccount).isHidden(value.user_id)) {
                 continue;
             }
 

@@ -58,6 +58,8 @@ import java.util.Objects;
 import me.vkryl.android.animator.BoolAnimator;
 import me.vkryl.android.animator.FactorAnimator;
 
+import app.exteraless.privatechats.PrivateChats;
+
 @SuppressLint("ViewConstructor")
 public class ChatAttachAlertContactsLayout extends ChatAttachAlert.AttachAlertLayout implements Theme.Colorable, NotificationCenter.NotificationCenterDelegate, FactorAnimator.Target {
     private static final int ANIMATOR_ID_FADE_VISIBLE = 0;
@@ -842,9 +844,31 @@ public class ChatAttachAlertContactsLayout extends ChatAttachAlert.AttachAlertLa
 
         private int currentAccount = UserConfig.selectedAccount;
         private Context mContext;
+        private HashMap<String, ArrayList<Object>> sections;
+        private ArrayList<String> letters;
 
         public ShareAdapter(Context context) {
             mContext = context;
+            updateSections();
+        }
+
+        private void updateSections() {
+            final ContactsController controller = ContactsController.getInstance(currentAccount);
+            sections = controller.phoneBookSectionsDict;
+            letters = controller.phoneBookSectionsArray;
+            if (!PrivateChats.getInstance(currentAccount).isActive()) {
+                return;
+            }
+            sections = new HashMap<>();
+            letters = new ArrayList<>();
+            for (String letter : controller.phoneBookSectionsArray) {
+                final ArrayList<Object> section = new ArrayList<>(controller.phoneBookSectionsDict.get(letter));
+                section.removeIf(controller::isHiddenContact);
+                if (!section.isEmpty()) {
+                    sections.put(letter, section);
+                    letters.add(letter);
+                }
+            }
         }
 
         public Object getItem(int section, int position) {
@@ -852,8 +876,8 @@ public class ChatAttachAlertContactsLayout extends ChatAttachAlert.AttachAlertLa
                 return null;
             }
             section--;
-            HashMap<String, ArrayList<Object>> usersSectionsDict = ContactsController.getInstance(currentAccount).phoneBookSectionsDict;
-            ArrayList<String> sortedUsersSectionsArray = ContactsController.getInstance(currentAccount).phoneBookSectionsArray;
+            HashMap<String, ArrayList<Object>> usersSectionsDict = sections;
+            ArrayList<String> sortedUsersSectionsArray = letters;
             if (section < sortedUsersSectionsArray.size()) {
                 ArrayList<Object> arr = usersSectionsDict.get(sortedUsersSectionsArray.get(section));
                 if (position < arr.size()) {
@@ -869,14 +893,14 @@ public class ChatAttachAlertContactsLayout extends ChatAttachAlert.AttachAlertLa
                 return false;
             }
             section--;
-            HashMap<String, ArrayList<Object>> usersSectionsDict = ContactsController.getInstance(currentAccount).phoneBookSectionsDict;
-            ArrayList<String> sortedUsersSectionsArray = ContactsController.getInstance(currentAccount).phoneBookSectionsArray;
+            HashMap<String, ArrayList<Object>> usersSectionsDict = sections;
+            ArrayList<String> sortedUsersSectionsArray = letters;
             return row < usersSectionsDict.get(sortedUsersSectionsArray.get(section)).size();
         }
 
         @Override
         public int getSectionCount() {
-            ArrayList<String> sortedUsersSectionsArray = ContactsController.getInstance(currentAccount).phoneBookSectionsArray;
+            ArrayList<String> sortedUsersSectionsArray = letters;
             return sortedUsersSectionsArray.size() + 2;
         }
 
@@ -886,8 +910,8 @@ public class ChatAttachAlertContactsLayout extends ChatAttachAlert.AttachAlertLa
                 return 1;
             }
             section--;
-            HashMap<String, ArrayList<Object>> usersSectionsDict = ContactsController.getInstance(currentAccount).phoneBookSectionsDict;
-            ArrayList<String> sortedUsersSectionsArray = ContactsController.getInstance(currentAccount).phoneBookSectionsArray;
+            HashMap<String, ArrayList<Object>> usersSectionsDict = sections;
+            ArrayList<String> sortedUsersSectionsArray = letters;
             if (section < sortedUsersSectionsArray.size()) {
                 return usersSectionsDict.get(sortedUsersSectionsArray.get(section)).size();
             }
@@ -973,6 +997,7 @@ public class ChatAttachAlertContactsLayout extends ChatAttachAlert.AttachAlertLa
 
         @Override
         public void notifyDataSetChanged() {
+            updateSections();
             super.notifyDataSetChanged();
             updateEmptyView();
         }
@@ -1009,7 +1034,8 @@ public class ChatAttachAlertContactsLayout extends ChatAttachAlert.AttachAlertLa
             AndroidUtilities.runOnUIThread(() -> {
                 final int currentAccount = UserConfig.selectedAccount;
                 final ArrayList<ContactsController.Contact> contactsCopy = new ArrayList<>(ContactsController.getInstance(currentAccount).contactsBook.values());
-                final ArrayList<TLRPC.TL_contact> contactsCopy2 = new ArrayList<>(ContactsController.getInstance(currentAccount).contacts);
+                contactsCopy.removeIf(ContactsController.getInstance(currentAccount)::isHiddenContact);
+                final ArrayList<TLRPC.TL_contact> contactsCopy2 = new ArrayList<>(ContactsController.getInstance(currentAccount).getVisibleContacts());
                 Utilities.searchQueue.postRunnable(() -> {
                     String search1 = query.trim().toLowerCase();
                     if (search1.length() == 0) {

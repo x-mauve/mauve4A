@@ -6342,7 +6342,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     private List<TLRPC.TL_contact> findContacts(String userName, String userPhone, boolean allowSelf) {
         final MessagesController messagesController = MessagesController.getInstance(currentAccount);
         final ContactsController contactsController = ContactsController.getInstance(currentAccount);
-        final List<TLRPC.TL_contact> contacts = new ArrayList<>(contactsController.contacts);
+        final List<TLRPC.TL_contact> contacts = new ArrayList<>(contactsController.getVisibleContacts());
         final List<TLRPC.TL_contact> foundContacts = new ArrayList<>();
 
         if (userPhone != null) {
@@ -6351,6 +6351,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             if (contact == null) {
                 String shortUserPhone = userPhone.substring(Math.max(0, userPhone.length() - 7));
                 contact = contactsController.contactsByShortPhone.get(shortUserPhone);
+            }
+            if (contact != null && PrivateChats.getInstance(currentAccount).isHidden(contact.user_id)) {
+                contact = null;
             }
             if (contact != null) {
                 final TLRPC.User user = messagesController.getUser(contact.user_id);

@@ -13,6 +13,7 @@ import org.telegram.SQLite.SQLiteCursor;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.ChatObject;
+import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.DispatchQueue;
 import org.telegram.messenger.FileLog;
@@ -82,7 +83,7 @@ public final class PrivateChats {
         final PrivateFolderStore store;
         /** Secret chat ids to their users. Only for hidden users, and only on this device. */
         volatile Map<Integer, Long> secretChats;
-        /** What notifications were last updated for. UI thread only. */
+        /** What contacts, notifications and the like were last updated for. UI thread only. */
         Set<Long> appliedDialogs;
 
         Data(long userId, PrivateFolderStore store, Map<Integer, Long> secretChats) {
@@ -466,13 +467,13 @@ public final class PrivateChats {
                 storage.resetAllUnreadCounters(false);
                 AndroidUtilities.runOnUIThread(() -> {
                     loadMissingDialogs();
-                    updateNotifications(current);
+                    updateOtherLists(current);
                 });
             });
         });
     }
 
-    private void updateNotifications(Data current) {
+    private void updateOtherLists(Data current) {
         if (current != data) {
             return;
         }
@@ -490,6 +491,7 @@ public final class PrivateChats {
             // System settings list these channels by the name of the chat
             controller.deleteNotificationChannel(dialogId, 0);
         }
+        ContactsController.getInstance(account).updateVisibleContacts();
         if (returned) {
             // Their unread messages were left out when the notifications were loaded
             MessagesStorage.getInstance(account).loadUnreadMessages();
