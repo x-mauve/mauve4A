@@ -67,6 +67,9 @@ public final class CloudBackup {
     // The switch and the reason to turn it off are read on one thread and written on another
     private static final Object autoSyncLock = new Object();
     private static boolean warned;
+    // An upload clears KEY_PENDING only when no change came after it began. Guards both
+    private static final Object pendingLock = new Object();
+    private static int changes;
 
     private CloudBackup() {
     }
@@ -204,13 +207,14 @@ public final class CloudBackup {
                 // Turned off while the upload was waiting, maybe because the copy was deleted
                 return null;
             }
-            // Changes made from here on count as new
-            prefs().edit().putBoolean(KEY_PENDING, false).apply();
+            // Nothing is cleared before the answer, or closing the app meanwhile would lose the changes
+            int before = countChanges();
             OrbitBackup.Result result = backup.save(CloudSettings.collect(), CloudSettings.knownKeys(), memory(userId), replace);
             if (result.status == Status.OK) {
                 remember(userId, result);
+                clearPending(before);
             } else {
-                prefs().edit().putBoolean(KEY_PENDING, true).apply();
+                markPending();
                 if (background) {
                     stopIfMoved(userId, result);
                 } else if (result.status == Status.FOREIGN) {
@@ -428,8 +432,29 @@ public final class CloudBackup {
         // Also without auto-sync: whoever chooses between two copies wants to know how old this one is
         prefs().edit().putLong(KEY_CHANGED, System.currentTimeMillis()).apply();
         if (isAutoSync()) {
-            prefs().edit().putBoolean(KEY_PENDING, true).apply();
+            markPending();
             schedule();
+        }
+    }
+
+    private static void markPending() {
+        synchronized (pendingLock) {
+            changes++;
+            prefs().edit().putBoolean(KEY_PENDING, true).apply();
+        }
+    }
+
+    private static int countChanges() {
+        synchronized (pendingLock) {
+            return changes;
+        }
+    }
+
+    private static void clearPending(int before) {
+        synchronized (pendingLock) {
+            if (changes == before) {
+                prefs().edit().putBoolean(KEY_PENDING, false).apply();
+            }
         }
     }
 
