@@ -329,7 +329,7 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
                 return;
             }
             // The switch may have moved while the answer was on its way
-            switch (OrbitConnector.backupStep(true, CloudBackup.isAutoSync(), cloud.status, CloudBackup.isOwnCopy(cloud))) {
+            switch (OrbitConnector.backupStep(true, CloudBackup.isAutoSync(), cloud.status, cloud.own)) {
                 case SAVE:
                     backupActions.save();
                     break;

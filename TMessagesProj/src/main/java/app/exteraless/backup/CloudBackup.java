@@ -48,6 +48,10 @@ public final class CloudBackup {
     private static final String KEY_PENDING = "pending";
     private static final String KEY_REVISION = "revision_";
     private static final String KEY_SYNCED = "synced_";
+    /** Who made the copy this device wrote or restored last. */
+    private static final String KEY_DEVICE = "device_";
+    /** When a setting that belongs in the cloud last changed on this device. */
+    private static final String KEY_CHANGED = "changed";
     /** Tells an upload whose answer was lost from a copy made elsewhere. */
     private static final String KEY_HASH = "hash_";
 
@@ -126,17 +130,21 @@ public final class CloudBackup {
         Orbit.notifyStateChanged();
     }
 
-    /** When this device last uploaded or restored its settings, 0 for never. */
+    /** When the copy this device wrote or restored last was made, 0 for none. */
     public static long lastSynced() {
         int account = account();
         return account < 0 ? 0 : prefs().getLong(KEY_SYNCED + UserConfig.getInstance(account).getClientUserId(), 0);
     }
 
-    /** Whether the cloud copy is the one this device wrote or restored last. */
-    public static boolean isOwnCopy(OrbitBackup.Result meta) {
+    /** Model of the device that made that copy, null when unknown. */
+    public static String lastDevice() {
         int account = account();
-        return account >= 0 && meta.revision != 0
-                && meta.revision == prefs().getLong(KEY_REVISION + UserConfig.getInstance(account).getClientUserId(), 0);
+        return account < 0 ? null : prefs().getString(KEY_DEVICE + UserConfig.getInstance(account).getClientUserId(), null);
+    }
+
+    /** When the settings on this device last changed, 0 when unknown. */
+    public static long lastChanged() {
+        return prefs().getLong(KEY_CHANGED, 0);
     }
 
     // ---- Operations ----
@@ -146,7 +154,7 @@ public final class CloudBackup {
     }
 
     public static void check(Utilities.Callback<OrbitBackup.Result> callback) {
-        run(false, (backup, userId) -> backup.meta(), callback);
+        run(false, (backup, userId) -> backup.check(memory(userId)), callback);
     }
 
     /** @param replace the user agreed to replace a copy made by another device */
@@ -161,7 +169,7 @@ public final class CloudBackup {
             prefs().edit().putBoolean(KEY_PENDING, false).apply();
             OrbitBackup.Result result = backup.save(CloudSettings.collect(), CloudSettings.knownKeys(), memory(userId), replace);
             if (result.status == Status.OK) {
-                remember(userId, result.revision);
+                remember(userId, result);
             } else {
                 prefs().edit().putBoolean(KEY_PENDING, true).apply();
             }
@@ -177,7 +185,7 @@ public final class CloudBackup {
             if (result.status == Status.OK) {
                 try {
                     CloudSettings.apply(result.settings);
-                    remember(userId, result.revision);
+                    remember(userId, result);
                 } catch (Exception e) {
                     FileLog.e(e);
                     return null;
@@ -237,7 +245,7 @@ public final class CloudBackup {
 
             @Override
             public void onRecognized(OrbitBackup.Result copy) {
-                remember(userId, copy.revision);
+                remember(userId, copy);
             }
 
             @Override
@@ -247,13 +255,18 @@ public final class CloudBackup {
         };
     }
 
-    private static void remember(long userId, long revision) {
-        prefs().edit().putLong(KEY_REVISION + userId, revision).putLong(KEY_SYNCED + userId, System.currentTimeMillis()).commit();
+    private static void remember(long userId, OrbitBackup.Result copy) {
+        prefs().edit()
+                .putLong(KEY_REVISION + userId, copy.revision)
+                .putLong(KEY_SYNCED + userId, copy.updatedAt > 0 ? copy.updatedAt : System.currentTimeMillis())
+                .putString(KEY_DEVICE + userId, copy.deviceName)
+                .commit();
         Orbit.notifyStateChanged();
     }
 
     private static void forget(long userId) {
-        prefs().edit().remove(KEY_REVISION + userId).remove(KEY_SYNCED + userId).remove(KEY_HASH + userId).apply();
+        prefs().edit().remove(KEY_REVISION + userId).remove(KEY_SYNCED + userId)
+                .remove(KEY_HASH + userId).remove(KEY_DEVICE + userId).apply();
         Orbit.notifyStateChanged();
     }
 
@@ -313,7 +326,12 @@ public final class CloudBackup {
     }
 
     private static void onSettingChanged(String key) {
-        if (isAutoSync() && CloudSettings.isSynced(key)) {
+        if (!CloudSettings.isSynced(key)) {
+            return;
+        }
+        // Also without auto-sync: whoever chooses between two copies wants to know how old this one is
+        prefs().edit().putLong(KEY_CHANGED, System.currentTimeMillis()).apply();
+        if (isAutoSync()) {
             prefs().edit().putBoolean(KEY_PENDING, true).apply();
             schedule();
         }

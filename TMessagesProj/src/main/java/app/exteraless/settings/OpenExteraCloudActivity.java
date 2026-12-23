@@ -228,7 +228,7 @@ public class OpenExteraCloudActivity extends BaseNekoSettingsActivity implements
             checking = false;
             onBusyChanged();
             setCloud(result);
-            if (result != null && result.status == Status.OK && !CloudBackup.isOwnCopy(result)) {
+            if (result != null && result.status == Status.OK && !result.own) {
                 actions.askWhatToKeep(result);
             } else if (result != null && (result.status == Status.OK || result.status == Status.EMPTY)) {
                 CloudBackup.setAutoSync(true);
