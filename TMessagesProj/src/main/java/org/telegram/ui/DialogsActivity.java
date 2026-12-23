@@ -16,6 +16,7 @@ import app.exteraless.drawer.MainMenuItem;
 import app.exteraless.drawer.MainMenuLayout;
 import app.exteraless.privatechats.PrivateChats;
 import app.exteraless.privatechats.PrivateScreen;
+import app.exteraless.privatechats.PrivateScreens;
 import app.exteraless.utils.AppUtils;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -3529,6 +3530,26 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                         showSearch(true, false, true);
                     }
                 }
+                final PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
+                if (!isMainFolderList() || searchString != null || !privateChats.hasFolders() || !PrivateChats.isLongEnough(text)) {
+                    search(text);
+                    return;
+                }
+                // The phrase of a private folder must not reach the search, and with it the server
+                privateChats.unlock(text, found -> {
+                    if (!TextUtils.equals(text, editText.getText())) {
+                        return;
+                    }
+                    if (found) {
+                        actionBar.closeSearchField();
+                        PrivateScreens.openFolder(DialogsActivity.this);
+                    } else {
+                        search(text);
+                    }
+                });
+            }
+
+            private void search(String text) {
                 if (searchViewPager != null) {
                     searchViewPager.onTextChanged(text);
                 }
