@@ -1,7 +1,5 @@
 package app.exteraless.orbit;
 
-import android.os.Build;
-
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -60,7 +58,7 @@ public final class OrbitBackup {
         public final long dataBytes;
         /** The mauve that made the copy, null when unknown. */
         public final String versionName;
-        /** Model of the device that made the copy, null when unknown. */
+        /** Name of the device that made the copy, null when unknown. */
         public final String deviceName;
         /** This device wrote or restored exactly this copy. */
         public final boolean own;
@@ -148,8 +146,7 @@ public final class OrbitBackup {
                 return OrbitAccounts.send(account, userId, request, retry);
             }
         }, org.telegram.messenger.BuildConfig.VERSION_CODE, org.telegram.messenger.BuildConfig.MAUVE_VERSION_STRING,
-                // Not the name the user gave the device: it often holds a real name
-                Build.MODEL, maxDataBytes > 0 ? maxDataBytes : Long.MAX_VALUE);
+                OrbitDevice.name(), maxDataBytes > 0 ? maxDataBytes : Long.MAX_VALUE);
     }
 
     /** Whether a copy exists and how old it is. */
