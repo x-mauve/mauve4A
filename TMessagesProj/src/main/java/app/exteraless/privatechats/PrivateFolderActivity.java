@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.Cells.TextCheckCell;
 import org.telegram.ui.Cells.TextInfoPrivacyCell;
 import org.telegram.ui.Cells.TextSettingsCell;
 import org.telegram.ui.Components.BulletinFactory;
@@ -22,6 +23,8 @@ public class PrivateFolderActivity extends BaseNekoSettingsActivity implements P
     private int openRow;
     private int changePhraseRow;
     private int deleteRow;
+    private int hideInSavedRow;
+    private int hideInSavedInfoRow;
 
     private boolean screenCreated;
 
@@ -57,6 +60,8 @@ public class PrivateFolderActivity extends BaseNekoSettingsActivity implements P
         changePhraseRow = addRow();
         deleteRow = addRow();
         addRow();
+        hideInSavedRow = addRow();
+        hideInSavedInfoRow = addRow();
     }
 
     @Override
@@ -77,6 +82,10 @@ public class PrivateFolderActivity extends BaseNekoSettingsActivity implements P
             changePhrase(null);
         } else if (position == deleteRow) {
             confirmDelete();
+        } else if (position == hideInSavedRow) {
+            final PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
+            privateChats.setHidesInSaved(!privateChats.hidesInSaved());
+            ((TextCheckCell) view).setChecked(privateChats.hidesInSaved());
         }
     }
 
@@ -118,7 +127,10 @@ public class PrivateFolderActivity extends BaseNekoSettingsActivity implements P
 
         @Override
         public void onBindViewHolder(RecyclerView.ViewHolder holder, int position, boolean partial) {
-            if (holder.getItemViewType() == TYPE_SETTINGS) {
+            if (holder.getItemViewType() == TYPE_CHECK) {
+                ((TextCheckCell) holder.itemView).setTextAndCheck(getString(R.string.OEPrivateChatsHideInSaved),
+                        PrivateChats.getInstance(currentAccount).hidesInSaved(), false);
+            } else if (holder.getItemViewType() == TYPE_SETTINGS) {
                 TextSettingsCell cell = (TextSettingsCell) holder.itemView;
                 cell.setTextColor(Theme.getColor(position == deleteRow
                         ? Theme.key_text_RedRegular : Theme.key_windowBackgroundWhiteBlackText, resourcesProvider));
@@ -131,7 +143,7 @@ public class PrivateFolderActivity extends BaseNekoSettingsActivity implements P
                 }
             } else {
                 TextInfoPrivacyCell cell = (TextInfoPrivacyCell) holder.itemView;
-                cell.setText(null);
+                cell.setText(position == hideInSavedInfoRow ? getString(R.string.OEPrivateChatsHideInSavedInfo) : null);
                 cell.setBackground(Theme.getThemedDrawable(mContext,
                         R.drawable.greydivider_bottom, Theme.key_windowBackgroundGrayShadow));
             }
@@ -139,6 +151,9 @@ public class PrivateFolderActivity extends BaseNekoSettingsActivity implements P
 
         @Override
         public int getItemViewType(int position) {
+            if (position == hideInSavedRow) {
+                return TYPE_CHECK;
+            }
             return position <= deleteRow ? TYPE_SETTINGS : TYPE_INFO_PRIVACY;
         }
     }

@@ -24,4 +24,6 @@
     <string name="OEHideSavedMessages">Скрыть «Избранное»</string>
     <string name="OEHideSavedMessagesInfo">Чат и его кнопки исчезнут, а напоминания в нём станут беззвучными. Сохранять и пересылать туда сообщения можно как раньше.\n\nЧтобы открыть «Избранное», удерживайте заголовок списка чатов или выберите его в меню вкладки «Настройки», которое тоже открывается удержанием.</string>
     <string name="OEOpenSavedMessages">Открыть «Избранное»</string>
+    <string name="OEPrivateChatsHideInSaved">Скрывать в «Избранном»</string>
+    <string name="OEPrivateChatsHideInSavedInfo">Чаты из всех приватных папок не появятся на вкладке «Чаты» в «Избранном». Сохранённое из них останется там среди сообщений.</string>
 </resources>

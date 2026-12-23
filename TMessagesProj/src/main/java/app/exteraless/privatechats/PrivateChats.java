@@ -58,6 +58,7 @@ public final class PrivateChats {
     private static final String PREFS_NAME = "mauve_private_chats";
     private static final String KEY_FOLDERS = "folders_";
     private static final String KEY_SECRET_CHATS = "secret_chats_";
+    private static final String KEY_SHOWN_IN_SAVED = "shown_in_saved_";
 
     private static final long SERVICE_NOTIFICATIONS = 777000;
 
@@ -89,6 +90,7 @@ public final class PrivateChats {
         final PrivateFolderStore store;
         /** Secret chat ids to their users. Only for hidden users, and only on this device. */
         volatile Map<Integer, Long> secretChats;
+        volatile boolean shownInSaved;
         /** What contacts, notifications and the like were last updated for. UI thread only. */
         Set<Long> appliedDialogs;
 
@@ -165,8 +167,10 @@ public final class PrivateChats {
         }
         synchronized (this) {
             if (data == null || data.userId != userId) {
-                data = new Data(userId, new PrivateFolderStore(new PrefsStorage(userId), this::onHiddenChatsChanged),
+                final Data loaded = new Data(userId, new PrivateFolderStore(new PrefsStorage(userId), this::onHiddenChatsChanged),
                         readSecretChats(userId));
+                loaded.shownInSaved = prefs().getBoolean(KEY_SHOWN_IN_SAVED + userId, false);
+                data = loaded;
             }
             return data;
         }
@@ -194,7 +198,19 @@ public final class PrivateChats {
 
     /** Left out of the Chats tab in Saved Messages. */
     public boolean isHiddenInSaved(long dialogId) {
-        return isPrivate(dialogId);
+        return !data().shownInSaved && isPrivate(dialogId);
+    }
+
+    public boolean hidesInSaved() {
+        return !data().shownInSaved;
+    }
+
+    /** For all folders of the account. */
+    public void setHidesInSaved(boolean hides) {
+        final Data current = data();
+        current.shownInSaved = !hides;
+        prefs().edit().putBoolean(KEY_SHOWN_IN_SAVED + current.userId, !hides).apply();
+        NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.savedMessagesDialogsUpdate);
     }
 
     /** Also covers pushes about secret messages that don't say which chat they are from. */
@@ -465,7 +481,7 @@ public final class PrivateChats {
             return;
         }
         current.store.clear();
-        prefs().edit().remove(KEY_SECRET_CHATS + current.userId).apply();
+        prefs().edit().remove(KEY_SECRET_CHATS + current.userId).remove(KEY_SHOWN_IN_SAVED + current.userId).apply();
         data = null;
     }
 

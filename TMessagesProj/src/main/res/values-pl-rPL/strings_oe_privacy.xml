@@ -24,4 +24,6 @@
     <string name="OEHideSavedMessages">Ukryj Zapisane wiadomości</string>
     <string name="OEHideSavedMessagesInfo">Usuwa czat i jego przyciski oraz wycisza jego przypomnienia. Nadal możesz zapisywać i przekazywać tam wiadomości.\n\nAby go otworzyć, przytrzymaj tytuł listy czatów albo przytrzymaj kartę Ustawienia i wybierz go z menu.</string>
     <string name="OEOpenSavedMessages">Otwórz Zapisane wiadomości</string>
+    <string name="OEPrivateChatsHideInSaved">Ukryj w Zapisanych wiadomościach</string>
+    <string name="OEPrivateChatsHideInSavedInfo">Czaty ze wszystkich prywatnych folderów nie pojawiają się na karcie Czaty w Zapisanych wiadomościach. To, co z nich zapisano, pozostaje tam wśród wiadomości.</string>
 </resources>

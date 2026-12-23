@@ -24,4 +24,6 @@
     <string name="OEHideSavedMessages">Hide Saved Messages</string>
     <string name="OEHideSavedMessagesInfo">Removes the chat and its buttons, and mutes its reminders. You can still save and forward messages there.\n\nTo open it, hold the title of the chat list, or hold the Settings tab and pick it from the menu.</string>
     <string name="OEOpenSavedMessages">Open Saved Messages</string>
+    <string name="OEPrivateChatsHideInSaved">Hide in Saved Messages</string>
+    <string name="OEPrivateChatsHideInSavedInfo">Leaves chats from all private folders out of the Chats tab in Saved Messages. What you saved from them stays among the messages there.</string>
 </resources>

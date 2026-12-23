@@ -24,4 +24,6 @@
     <string name="OEHideSavedMessages">إخفاء الرسائل المحفوظة</string>
     <string name="OEHideSavedMessagesInfo">يزيل الدردشة وأزرارها ويكتم تذكيراتها. لا يزال بإمكانك حفظ الرسائل وإعادة توجيهها إليها.\n\nلفتحها، اضغط مطولًا على عنوان قائمة الدردشات، أو اضغط مطولًا على تبويب الإعدادات واخترها من القائمة.</string>
     <string name="OEOpenSavedMessages">فتح الرسائل المحفوظة</string>
+    <string name="OEPrivateChatsHideInSaved">إخفاء في الرسائل المحفوظة</string>
+    <string name="OEPrivateChatsHideInSavedInfo">لا تظهر دردشات جميع المجلدات الخاصة في تبويب الدردشات ضمن الرسائل المحفوظة. ما حفظته منها يبقى هناك بين الرسائل.</string>
 </resources>
