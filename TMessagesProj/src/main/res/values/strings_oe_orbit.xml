@@ -72,6 +72,8 @@
     <string name="OEOrbitHowOthers">How others see you</string>
     <string name="OEOrbitMarkInfo">Others see that you use mauve</string>
     <string name="OEOrbitMarkInfoAll">Others see that you use mauve, for all connected accounts</string>
+    <string name="OEOrbitMarkStill">Still visible to others</string>
+    <string name="OEOrbitMarkHidden">Others don\'t see it</string>
     <string name="OEOrbitBadge">Badge</string>
     <string name="OEOrbitBadgeInfo">Shown next to your name</string>
     <string name="OEOrbitComingSoon">Coming soon</string>

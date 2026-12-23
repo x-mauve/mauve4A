@@ -70,6 +70,8 @@
     <string name="OEOrbitHowOthers">Как вас видят другие</string>
     <string name="OEOrbitMarkInfo">Другие видят, что вы пользуетесь mauve</string>
     <string name="OEOrbitMarkInfoAll">Другие видят, что вы пользуетесь mauve, для всех подключённых аккаунтов</string>
+    <string name="OEOrbitMarkStill">Другие всё ещё её видят</string>
+    <string name="OEOrbitMarkHidden">Другие её не видят</string>
     <string name="OEOrbitBadge">Бейдж</string>
     <string name="OEOrbitBadgeInfo">Виден рядом с вашим именем</string>
     <string name="OEOrbitComingSoon">Скоро</string>

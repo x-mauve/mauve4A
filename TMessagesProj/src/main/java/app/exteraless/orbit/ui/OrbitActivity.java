@@ -44,6 +44,7 @@ import org.telegram.ui.MainTabsActivity;
 import org.telegram.utils.glass.source.GlassSourceRenderNode;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 
 import app.exteraless.OpenExteraConfig;
 import app.exteraless.appearance.MainTabsUiHelper;
@@ -57,6 +58,7 @@ import app.exteraless.orbit.OrbitBackup;
 import app.exteraless.orbit.OrbitConfig;
 import app.exteraless.orbit.OrbitConnections;
 import app.exteraless.orbit.OrbitConnector;
+import app.exteraless.orbit.ui.OrbitPageRows.Row;
 import app.exteraless.settings.OpenExteraSettingsActivity;
 import app.exteraless.updater.SupportedVersions;
 
@@ -231,68 +233,96 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
                 .setColorKeys(Theme.key_text_RedRegular, Theme.key_text_RedRegular);
     }
 
+    /** Without a config nothing is known to be off, so the last known values stay. */
+    private static boolean areMarksOn() {
+        return Orbit.config() == null || ClientMarkSync.isAvailable();
+    }
+
+    private static boolean areBadgesOn() {
+        return Orbit.config() == null || OwnBadge.isAvailable();
+    }
+
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+        BadgeDTO badge = OwnBadge.lastKnown(getUserConfig().getClientUserId());
+        EnumSet<Row> rows = OrbitPageRows.select(state, areMarksOn(), areBadgesOn(), badge != null);
         items.add(UItem.asCustom(heroView, LayoutHelper.WRAP_CONTENT));
-        if (state != OrbitPageState.FIRST_LAUNCH) {
-            fillCard(items);
-            fillHowOthersSeeYou(items);
-            if (state != OrbitPageState.OUTDATED) {
-                items.add(UItem.asShadow(null));
-                items.add(UItem.asHeader(getString(R.string.OEOrbitComingSoon)));
-                items.add(UItem.asCustom(comingSoonView, LayoutHelper.WRAP_CONTENT));
-                items.add(UItem.asShadow(null));
-                // Whatever modules are on, so the data never gets stuck on the server
-                items.add(OrbitRowCell.Factory.asLink(ITEM_DATA, R.drawable.msg_info, getString(R.string.OEOrbitData),
-                        getString(R.string.OEOrbitDataInfo), null).setEnabled(state != OrbitPageState.NO_CONNECTION));
-            }
+        if (rows.contains(Row.WHAT_YOU_GET)) {
+            fillFirstLaunch(items);
             return;
         }
+        fillCard(items, rows);
+        fillHowOthersSeeYou(items, rows, badge);
+        if (rows.contains(Row.COMING_SOON)) {
+            items.add(UItem.asShadow(null));
+            items.add(UItem.asHeader(getString(R.string.OEOrbitComingSoon)));
+            items.add(UItem.asCustom(comingSoonView, LayoutHelper.WRAP_CONTENT));
+        }
+        if (rows.contains(Row.MY_DATA) || rows.contains(Row.MY_DATA_DISABLED)) {
+            items.add(UItem.asShadow(null));
+            items.add(OrbitRowCell.Factory.asLink(ITEM_DATA, R.drawable.msg_info, getString(R.string.OEOrbitData),
+                    getString(R.string.OEOrbitDataInfo), null).setEnabled(rows.contains(Row.MY_DATA)));
+        }
+    }
+
+    private void fillFirstLaunch(ArrayList<UItem> items) {
         items.add(UItem.asCustom(connectView, LayoutHelper.WRAP_CONTENT));
         items.add(UItem.asCustom(signInNoteView, LayoutHelper.WRAP_CONTENT));
+        boolean backup = Orbit.config() == null || CloudBackup.isAvailable();
+        boolean marks = areMarksOn();
+        boolean badges = areBadgesOn();
+        if (!backup && !marks && !badges) {
+            return;
+        }
         items.add(UItem.asShadow(null));
         items.add(UItem.asHeader(getString(R.string.OEOrbitWhatYouGet)));
-        items.add(UItem.asCustom(backupPitchView, LayoutHelper.WRAP_CONTENT));
-        items.add(UItem.asCustom(markPitchView, LayoutHelper.WRAP_CONTENT));
-        items.add(OrbitRowCell.Factory.asLink(ITEM_BADGE, R.drawable.msg_fave, getString(R.string.OEOrbitBadges),
-                getString(R.string.OEOrbitBadgesPitch), null));
+        if (backup) {
+            items.add(UItem.asCustom(backupPitchView, LayoutHelper.WRAP_CONTENT));
+        }
+        if (marks) {
+            items.add(UItem.asCustom(markPitchView, LayoutHelper.WRAP_CONTENT));
+        }
+        if (badges) {
+            items.add(OrbitRowCell.Factory.asLink(ITEM_BADGE, R.drawable.msg_fave, getString(R.string.OEOrbitBadges),
+                    getString(R.string.OEOrbitBadgesPitch), null));
+        }
     }
 
     /** What belongs to the backup card. */
-    private void fillCard(ArrayList<UItem> items) {
+    private void fillCard(ArrayList<UItem> items, EnumSet<Row> rows) {
         if (state != OrbitPageState.CHECKING && state != OrbitPageState.BACKUP_OFF) {
             items.add(UItem.asCustom(buttonsView, LayoutHelper.WRAP_CONTENT));
         }
-        switch (state) {
-            case CONFLICT:
-                items.add(UItem.asButton(ITEM_NOT_NOW, getString(R.string.OEOrbitNotNow)).accent());
-                break;
-            case SAVED:
-            case SAVED_ELSEWHERE:
-            case EMPTY:
-            case CHECKING:
-            case NO_CONNECTION:
-                items.add(OrbitRowCell.Factory.asSwitch(ITEM_AUTO_SAVE, R.drawable.orbit_auto_save_24, getString(R.string.OEOrbitAutoSave),
-                        getString(state == OrbitPageState.SAVED_ELSEWHERE ? R.string.OEOrbitAutoSaveHere : R.string.OEOrbitAutoSaveInfo),
-                        CloudBackup.isAutoSync()));
-                break;
+        if (rows.contains(Row.NOT_NOW)) {
+            items.add(UItem.asButton(ITEM_NOT_NOW, getString(R.string.OEOrbitNotNow)).accent());
+        }
+        if (rows.contains(Row.AUTO_SAVE)) {
+            items.add(OrbitRowCell.Factory.asSwitch(ITEM_AUTO_SAVE, R.drawable.orbit_auto_save_24, getString(R.string.OEOrbitAutoSave),
+                    getString(state == OrbitPageState.SAVED_ELSEWHERE ? R.string.OEOrbitAutoSaveHere : R.string.OEOrbitAutoSaveInfo),
+                    CloudBackup.isAutoSync()));
         }
     }
 
-    private void fillHowOthersSeeYou(ArrayList<UItem> items) {
-        BadgeDTO badge = isConnected() && OwnBadge.isAvailable() ? OwnBadge.lastKnown(getUserConfig().getClientUserId()) : null;
-        boolean mark = isConnected() && ClientMarkSync.isAvailable();
-        if (!mark && badge == null) {
+    private void fillHowOthersSeeYou(ArrayList<UItem> items, EnumSet<Row> rows, BadgeDTO badge) {
+        boolean markSwitch = rows.contains(Row.MARK_SWITCH);
+        boolean markValue = rows.contains(Row.MARK_VALUE);
+        if (!markSwitch && !markValue && !rows.contains(Row.BADGE)) {
             return;
         }
         items.add(UItem.asShadow(null));
         items.add(UItem.asHeader(getString(R.string.OEOrbitHowOthers)));
-        if (mark) {
+        if (markSwitch) {
             boolean several = CloudBackup.accounts().size() > 1;
             items.add(OrbitRowCell.Factory.asSwitchAndLink(ITEM_MARK, R.drawable.msg_exteraless_seal, getString(R.string.OEOrbitMark),
                     getString(several ? R.string.OEOrbitMarkInfoAll : R.string.OEOrbitMarkInfo), OpenExteraConfig.showClientMark.Bool()));
+        } else if (markValue) {
+            // What the server shows, which the switch may be ahead of
+            boolean shown = ClientMarkSync.isShown(getUserConfig().getClientUserId());
+            items.add(OrbitRowCell.Factory.asValue(ITEM_MARK, R.drawable.msg_exteraless_seal, getString(R.string.OEOrbitMark),
+                    getString(shown ? R.string.OEOrbitMarkStill : R.string.OEOrbitMarkHidden),
+                    getString(shown ? R.string.NotificationsOn : R.string.NotificationsOff)));
         }
-        if (badge != null) {
+        if (rows.contains(Row.BADGE)) {
             items.add(OrbitRowCell.Factory.asLink(ITEM_BADGE, R.drawable.msg_fave, getString(R.string.OEOrbitBadge),
                     getString(R.string.OEOrbitBadgeInfo), badge.getText()));
         }
