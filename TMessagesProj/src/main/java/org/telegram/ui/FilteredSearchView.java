@@ -99,6 +99,7 @@ import me.vkryl.android.animator.FactorAnimator;
 import kotlin.Unit;
 import app.exteraless.privatechats.HiddenPages;
 import app.exteraless.privatechats.PrivateChats;
+import app.exteraless.privatechats.SavedMessages;
 import tw.nekomimi.nekogram.ui.BottomBuilder;
 import tw.nekomimi.nekogram.utils.AlertUtil;
 import tw.nekomimi.nekogram.utils.ProxyUtil;
@@ -848,7 +849,7 @@ public class FilteredSearchView extends FrameLayout implements Theme.Colorable, 
                         if (finalResultArray != null) {
                             localTipChats.addAll(finalResultArray);
                         }
-                        if (finalQuery != null && finalQuery.length() >= 3 && (LocaleController.getString(R.string.SavedMessages).toLowerCase().startsWith(finalQuery) ||
+                        if (!SavedMessages.isHidden() && finalQuery != null && finalQuery.length() >= 3 && (LocaleController.getString(R.string.SavedMessages).toLowerCase().startsWith(finalQuery) ||
                                 "saved messages".startsWith(finalQuery))) {
                             boolean found = false;
                             for (int i = 0; i < localTipChats.size(); i++) {

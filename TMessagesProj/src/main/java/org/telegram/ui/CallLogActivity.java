@@ -309,7 +309,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 					if (PrivateChats.getInstance(currentAccount).isHidden(userID)) {
 						continue;
 					}
-					userIds.removeIf(PrivateChats.getInstance(currentAccount)::isHidden);
+					userIds.removeIf(PrivateChats.getInstance(currentAccount)::isPrivate);
 					userIds.add(userID);
 					int callType = fromId == getUserConfig().getClientUserId() ? TYPE_OUT : TYPE_IN;
 					if (callType == TYPE_IN && action.missed) {
@@ -1269,7 +1269,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 						final TLRPC.TL_messageActionConferenceCall action = (TLRPC.TL_messageActionConferenceCall) msg.action;
 						userIds.add(userID);
 						userIds.addAll(action.other_participants.stream().map(DialogObject::getPeerDialogId).collect(Collectors.toSet()));
-						userIds.removeIf(PrivateChats.getInstance(currentAccount)::isHidden);
+						userIds.removeIf(PrivateChats.getInstance(currentAccount)::isPrivate);
 						if (callType == TYPE_IN && action.missed) {
 							callType = TYPE_MISSED_IN;
 						}

@@ -21207,9 +21207,12 @@ public class MessagesController extends BaseController implements NotificationCe
             FileLog.e(e);
         }
         final PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
+        // Hidden Saved Messages stay in the lists for forwarding
+        final long selfId = getUserConfig().getClientUserId();
         for (int a = 0, N = allDialogs.size(); a < N; a++) {
             TLRPC.Dialog d = allDialogs.get(a);
-            if (privateChats.isHidden(d.id)) {
+            final boolean isHidden = privateChats.isHidden(d.id);
+            if (isHidden && d.id != selfId) {
                 continue;
             }
             final boolean isCommunity = d instanceof TLRPC.TL_dialogCommunity;
@@ -21231,7 +21234,9 @@ public class MessagesController extends BaseController implements NotificationCe
                     if (canAddToForward(d)) {
                         dialogsForward.add(d);
                     }
-                    dialogs.add(d);
+                    if (!isHidden) {
+                        dialogs.add(d);
+                    }
                 }
             }
         }
@@ -21436,7 +21441,8 @@ public class MessagesController extends BaseController implements NotificationCe
                 }
                 for (int a = 0, N = allDialogs.size(); a < N; a++) {
                     final TLRPC.Dialog d = allDialogs.get(a);
-                    if (archiveFilterMode && d.folder_id != 1 || privateChats.isHidden(d.id)) {
+                    final boolean isHidden = privateChats.isHidden(d.id);
+                    if (archiveFilterMode && d.folder_id != 1 || isHidden && d.id != selfId) {
                         continue;
                     }
                     final boolean isCommunity = d instanceof TLRPC.TL_dialogCommunity;
@@ -21461,7 +21467,9 @@ public class MessagesController extends BaseController implements NotificationCe
                                 dialogsForward.add(d);
                             }
                             // the "Show Unread" mode drops read dialogs at the end, once the community lists are built
-                            dialogs.add(d);
+                            if (!isHidden) {
+                                dialogs.add(d);
+                            }
                         }
                     }
                 }
@@ -21484,6 +21492,11 @@ public class MessagesController extends BaseController implements NotificationCe
                 final TLRPC.Chat chat = d.id < 0 ? getChat(-d.id) : null;
                 if (privateChats.isInOpenFolder(d.id) && (chat == null || chat.migrated_to == null)) {
                     privateDialogs.add(d);
+                }
+                if (d.id == selfId && d instanceof TLRPC.TL_dialog) {
+                    // Forwarding to hidden Saved Messages still works
+                    dialogsForward.add(0, d);
+                    selfAdded = true;
                 }
                 continue;
             }

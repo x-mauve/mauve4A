@@ -104,6 +104,9 @@ public final class PrivateChats {
             for (Integer secretChatId : secretChats.keySet()) {
                 result.add(DialogObject.makeEncryptedDialogId(secretChatId));
             }
+            if (userId != 0 && SavedMessages.isHidden()) {
+                result.add(userId);
+            }
             return result;
         }
     }
@@ -162,7 +165,7 @@ public final class PrivateChats {
         }
         synchronized (this) {
             if (data == null || data.userId != userId) {
-                data = new Data(userId, new PrivateFolderStore(new PrefsStorage(userId), this::onStoreChanged),
+                data = new Data(userId, new PrivateFolderStore(new PrefsStorage(userId), this::onHiddenChatsChanged),
                         readSecretChats(userId));
             }
             return data;
@@ -170,15 +173,21 @@ public final class PrivateChats {
     }
 
     public boolean isActive() {
-        return !data().store.hiddenPeers().isEmpty();
+        return !data().store.hiddenPeers().isEmpty() || SavedMessages.isHidden();
     }
 
     public boolean hasFolders() {
         return !data().store.isEmpty();
     }
 
-    /** Safe on any thread. Secret chats are hidden together with their user. */
+    /** In a private folder, or hidden Saved Messages. Safe on any thread. */
     public boolean isHidden(long dialogId) {
+        return isPrivate(dialogId)
+                || dialogId != 0 && dialogId == data().userId && SavedMessages.isHidden();
+    }
+
+    /** In a private folder. Safe on any thread. Secret chats are hidden together with their user. */
+    public boolean isPrivate(long dialogId) {
         final Data current = data();
         return contains(current, current.store.hiddenPeers(), dialogId);
     }
@@ -460,7 +469,7 @@ public final class PrivateChats {
     }
 
     // Any thread, sometimes in the middle of a loop over the chat list, so everything is posted
-    private void onStoreChanged() {
+    void onHiddenChatsChanged() {
         final Data current = data;
         AndroidUtilities.runOnUIThread(() -> {
             if (current == null || current != data()) {

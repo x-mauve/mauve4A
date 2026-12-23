@@ -95,6 +95,7 @@ import java.util.StringTokenizer;
 
 import app.exteraless.privatechats.HiddenPages;
 import app.exteraless.privatechats.PrivateChats;
+import app.exteraless.privatechats.SavedMessages;
 import tw.nekomimi.nekogram.helpers.remote.EmojiHelper;
 
 public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLayout {
@@ -2053,7 +2054,7 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
                             if (finalResultArray != null) {
                                 localTipChats.addAll(finalResultArray);
                             }
-                            if (query.length() >= 3 && (LocaleController.getString(R.string.SavedMessages).toLowerCase().startsWith(query) || "saved messages".startsWith(query))) {
+                            if (!SavedMessages.isHidden() && query.length() >= 3 && (LocaleController.getString(R.string.SavedMessages).toLowerCase().startsWith(query) || "saved messages".startsWith(query))) {
                                 boolean found = false;
                                 for (int i = 0; i < localTipChats.size(); i++) {
                                     if (localTipChats.get(i) instanceof TLRPC.User)

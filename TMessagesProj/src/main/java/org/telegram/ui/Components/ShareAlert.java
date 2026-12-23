@@ -3288,7 +3288,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                     final PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
                     while (cursor.next()) {
                         long id = cursor.longValue(0);
-                        if (privateChats.isHidden(id)) {
+                        if (privateChats.isPrivate(id)) {
                             continue;
                         }
                         DialogSearchResult dialogSearchResult = new DialogSearchResult();
@@ -3393,7 +3393,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                     cursor = MessagesStorage.getInstance(currentAccount).getDatabase().queryFinalized("SELECT u.data, u.status, u.name, u.uid FROM contacts as c CROSS JOIN users as u ON u.uid = c.uid");
                     while (cursor.next()) {
                         long uid = cursor.longValue(3);
-                        if (dialogsResult.indexOfKey(uid) >= 0 || privateChats.isHidden(uid)) {
+                        if (dialogsResult.indexOfKey(uid) >= 0 || privateChats.isPrivate(uid)) {
                             continue;
                         }
                         String name = cursor.stringValue(2);

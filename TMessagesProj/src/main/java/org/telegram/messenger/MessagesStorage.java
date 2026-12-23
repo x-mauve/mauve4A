@@ -87,6 +87,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
+import java.util.function.LongPredicate;
 
 import me.vkryl.core.BitwiseUtils;
 
@@ -19764,9 +19765,11 @@ public class MessagesStorage extends BaseController {
                 cursor = getDatabase().queryFinalized("SELECT did, date FROM dialogs ORDER BY date DESC LIMIT 600");
             }
             PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
+            // Hidden Saved Messages can still be picked, to forward something there for example
+            LongPredicate isHidden = id -> privateChats.isHidden(id) && (id != selfUserId || dialogsType == DialogsActivity.DIALOGS_TYPE_DEFAULT);
             while (cursor.next()) {
                 long id = cursor.longValue(0);
-                if (privateChats.isHidden(id)) {
+                if (isHidden.test(id)) {
                     continue;
                 }
                 DialogsSearchAdapter.DialogSearchResult dialogSearchResult = new DialogsSearchAdapter.DialogSearchResult();
@@ -19806,7 +19809,7 @@ public class MessagesStorage extends BaseController {
             cursor.dispose();
             cursor = null;
 
-            if (dialogsType != 4 && (savedMessages).startsWith(search1) || savedMessages2.startsWith(search1)) {
+            if (!isHidden.test(selfUserId) && (dialogsType != 4 && (savedMessages).startsWith(search1) || savedMessages2.startsWith(search1))) {
                 TLRPC.User user = UserConfig.getInstance(currentAccount).getCurrentUser();
                 DialogsSearchAdapter.DialogSearchResult dialogSearchResult = new DialogsSearchAdapter.DialogSearchResult();
                 dialogSearchResult.date = Integer.MAX_VALUE;
@@ -20083,7 +20086,7 @@ public class MessagesStorage extends BaseController {
                 cursor = getDatabase().queryFinalized("SELECT u.data, u.status, u.name, u.uid FROM contacts as c CROSS JOIN users as u ON u.uid = c.uid");
                 while (cursor.next()) {
                     long uid = cursor.longValue(3);
-                    if (dialogsResult.indexOfKey(uid) >= 0 || privateChats.isHidden(uid)) {
+                    if (dialogsResult.indexOfKey(uid) >= 0 || isHidden.test(uid)) {
                         continue;
                     }
                     String name = cursor.stringValue(2);

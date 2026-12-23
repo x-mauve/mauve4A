@@ -1760,7 +1760,9 @@ public class StoriesController {
 
     /** Without the chats in private folders. */
     private ArrayList<TL_stories.PeerStories> visible(ArrayList<TL_stories.PeerStories> stories) {
-        return PrivateChats.getInstance(currentAccount).visible(stories, peerStories -> DialogObject.getPeerDialogId(peerStories.peer));
+        // Hidden Saved Messages share their id with the user's own stories, which stay
+        return PrivateChats.without(stories, peerStories -> DialogObject.getPeerDialogId(peerStories.peer),
+                PrivateChats.getInstance(currentAccount)::isPrivate);
     }
 
     public void putStories(long dialogId, TL_stories.PeerStories stories) {
@@ -3203,7 +3205,7 @@ public class StoriesController {
                     for (TL_stories.TL_foundStory s : r.stories) {
                         s.storyItem.dialogId = DialogObject.getPeerDialogId(s.peer);
                         // Stories of the chat that is being searched stay
-                        if (req.peer == null && PrivateChats.getInstance(currentAccount).isHidden(s.storyItem.dialogId)) {
+                        if (req.peer == null && PrivateChats.getInstance(currentAccount).isPrivate(s.storyItem.dialogId)) {
                             continue;
                         }
                         s.storyItem.messageId = messageObjects.size();

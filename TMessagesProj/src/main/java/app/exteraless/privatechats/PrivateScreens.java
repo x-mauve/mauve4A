@@ -49,7 +49,7 @@ public final class PrivateScreens {
         }
     }
 
-    /** A private screen, or a screen of a hidden chat. */
+    /** A private screen, or a screen of a chat from a private folder. */
     public static boolean isPrivate(BaseFragment fragment) {
         if (fragment instanceof PrivateScreen && ((PrivateScreen) fragment).isPrivateScreen()) {
             return true;
@@ -64,7 +64,7 @@ public final class PrivateScreens {
         } else {
             return false;
         }
-        return PrivateChats.getInstance(fragment.getCurrentAccount()).isHidden(dialogId);
+        return PrivateChats.getInstance(fragment.getCurrentAccount()).isPrivate(dialogId);
     }
 
     /** Something in the folder is playing, or there is a call with one of its chats. */
@@ -94,8 +94,8 @@ public final class PrivateScreens {
         return message != null && message.currentAccount == account && chats.isInOpenFolder(message.getDialogId());
     }
 
-    private static boolean isHidden(MessageObject message) {
-        return message != null && PrivateChats.getInstance(message.currentAccount).isHidden(message.getDialogId());
+    private static boolean isPrivate(MessageObject message) {
+        return message != null && PrivateChats.getInstance(message.currentAccount).isPrivate(message.getDialogId());
     }
 
     static void updateSecureFlag() {
@@ -120,15 +120,15 @@ public final class PrivateScreens {
 
     private static void stopPlayback() {
         final MediaController media = MediaController.getInstance();
-        if (isHidden(media.getPlayingMessageObject())) {
+        if (isPrivate(media.getPlayingMessageObject())) {
             media.cleanupPlayer(true, true);
             // Music that a voice message interrupted comes back, and it can be from a hidden chat too
-            if (isHidden(media.getPlayingMessageObject())) {
+            if (isPrivate(media.getPlayingMessageObject())) {
                 media.cleanupPlayer(true, true);
             }
         }
         final PhotoViewer pip = PhotoViewer.getPipInstance();
-        if (pip != null && isHidden(pip.getCurrentMessageObject())) {
+        if (pip != null && isPrivate(pip.getCurrentMessageObject())) {
             pip.destroyPhotoViewer();
         }
     }
