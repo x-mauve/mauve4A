@@ -32,7 +32,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   single chats are gone too.
 - **Everything saved before:** the update erases the messages mauve kept and the
   "Saved Attachments" folder in Downloads. It can't be undone, and there is no
-  export. Files you saved yourself stay.
+  export. Files you saved yourself stay. If you changed the save folder before,
+  delete "Saved Attachments" in the old one yourself.
 - **AyuGram database:** exporting, importing and clearing it.
 - **AyuMoments:** the button that turned all of its features off. Every option has
   its own switch.
