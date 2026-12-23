@@ -146,6 +146,8 @@ import java.util.TimerTask;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 
+import app.exteraless.general.GeneralConfig;
+import app.exteraless.player.TrackQueue;
 import app.exteraless.player.api.PlayerCall;
 import app.exteraless.player.api.PlayerHooks;
 import tw.nekomimi.nekogram.NekoConfig;
@@ -1238,6 +1240,10 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
     private ArrayList<MessageObject> shuffledPlaylist = new ArrayList<>();
     private int currentPlaylistNum;
     private boolean playlistReordered;
+    private final TrackQueue<MessageObject> trackQueue = new TrackQueue<>(MediaController::isSameTrack);
+    // The queued track that is playing, and the playlist track to go on from after the queue.
+    private MessageObject queuedMessageObject;
+    private MessageObject queueReturnObject;
     private boolean forceLoopCurrentPlaylist;
     private boolean[] playlistEndReached = new boolean[]{false, false};
     private boolean loadingPlaylist;
@@ -1783,6 +1789,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         voiceMessagesPlaylist = null;
         voiceMessagesPlaylistMap = null;
         clearPlaylist();
+        trackQueue.clear();
         cancelVideoConvert(null);
     }
 
@@ -1800,6 +1807,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         playlistGlobalSearchParams = null;
         savedMusicPlaylistState = null;
         playlistReordered = false;
+        leaveQueuedTrack();
     }
 
     public void startMediaObserver() {
@@ -1948,6 +1956,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             }
             long channelId = (Long) args[1];
             ArrayList<Integer> markAsDeletedMessages = (ArrayList<Integer>) args[0];
+            if (!NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool()) {
+                trackQueue.removeIf(track -> track.currentAccount == account && channelId == track.messageOwner.peer_id.channel_id && markAsDeletedMessages.contains(track.getId()));
+            }
             if (playingMessageObject != null) {
                 if (channelId == playingMessageObject.messageOwner.peer_id.channel_id) {
                     if (markAsDeletedMessages.contains(playingMessageObject.getId()) && !NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool()) {
@@ -1971,13 +1982,17 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         } else if (id == NotificationCenter.removeAllMessagesFromDialog) {
             long did = (Long) args[0];
             boolean overwrite = (Boolean) args[1];
+            if (!overwrite) {
+                trackQueue.removeIf(track -> track.currentAccount == account && track.getDialogId() == did);
+            }
             if (!overwrite && playingMessageObject != null && playingMessageObject.getDialogId() == did) {
                 cleanupPlayer(false, true);
             }
         } else if (id == NotificationCenter.musicDidLoad) {
             long did = (Long) args[0];
             long topicId = (Long) args[3];
-            if (playingMessageObject != null && playingMessageObject.isMusic() && playingMessageObject.getDialogId() == did && playlistTopicId == topicId && !playingMessageObject.scheduled) {
+            final MessageObject playlistObject = getPlaylistMessageObject();
+            if (playlistObject != null && playlistObject.isMusic() && playlistObject.getDialogId() == did && playlistTopicId == topicId && !playlistObject.scheduled) {
                 ArrayList<MessageObject> arrayListBegin = (ArrayList<MessageObject>) args[1];
                 ArrayList<MessageObject> arrayListEnd = (ArrayList<MessageObject>) args[2];
                 playlist.addAll(0, arrayListBegin);
@@ -1991,7 +2006,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                 if (SharedConfig.shuffleMusic) {
                     buildShuffledPlayList();
                 } else if (playingMessageObject != null) {
-                    int newIndex = playlist.indexOf(playingMessageObject);
+                    int newIndex = playlist.indexOf(getPlaylistMessageObject());
                     if (newIndex >= 0) {
                         currentPlaylistNum = newIndex;
                     }
@@ -2023,7 +2038,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                     playlistMaxId[loadIndex] = Math.min(playlistMaxId[loadIndex], message.getId());
                 }
                 sortPlaylist();
-                int newIndex = playlist.indexOf(playingMessageObject);
+                int newIndex = playlist.indexOf(getPlaylistMessageObject());
                 if (newIndex >= 0) {
                     currentPlaylistNum = newIndex;
                 }
@@ -2072,7 +2087,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                 if (SharedConfig.shuffleMusic) {
                     buildShuffledPlayList();
                 } else if (playingMessageObject != null) {
-                    int newIndex = playlist.indexOf(playingMessageObject);
+                    int newIndex = playlist.indexOf(getPlaylistMessageObject());
                     if (newIndex >= 0) {
                         currentPlaylistNum = newIndex;
                     } else {
@@ -2560,6 +2575,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         if (stopService && restoreMusicPlaylistState()) {
             return;
         }
+        if (stopService) {
+            trackQueue.clear();
+        }
 
         if (audioPlayer != null) {
             if (reporter != null) {
@@ -2850,7 +2868,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             currentSavedMusicList.load();
             return;
         }
-        if (loadingPlaylist || playingMessageObject == null || playingMessageObject.scheduled || DialogObject.isEncryptedDialog(playingMessageObject.getDialogId()) || playlistClassGuid == 0) {
+        final MessageObject playlistObject = getPlaylistMessageObject();
+        if (loadingPlaylist || playlistObject == null || playlistObject.scheduled || DialogObject.isEncryptedDialog(playlistObject.getDialogId()) || playlistClassGuid == 0) {
             return;
         }
         if (playlistGlobalSearchParams != null) {
@@ -2942,10 +2961,10 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         }
         if (!playlistEndReached[0]) {
             loadingPlaylist = true;
-            AccountInstance.getInstance(playingMessageObject.currentAccount).getMediaDataController().loadMedia(playingMessageObject.getDialogId(), 50, playlistMaxId[0], 0, MediaDataController.MEDIA_MUSIC, playlistTopicId, 1, playlistClassGuid, 0, null, null);
+            AccountInstance.getInstance(playlistObject.currentAccount).getMediaDataController().loadMedia(playlistObject.getDialogId(), 50, playlistMaxId[0], 0, MediaDataController.MEDIA_MUSIC, playlistTopicId, 1, playlistClassGuid, 0, null, null);
         } else if (playlistMergeDialogId != 0 && !playlistEndReached[1]) {
             loadingPlaylist = true;
-            AccountInstance.getInstance(playingMessageObject.currentAccount).getMediaDataController().loadMedia(playlistMergeDialogId, 50, playlistMaxId[0], 0, MediaDataController.MEDIA_MUSIC, 0, 1, playlistClassGuid, 0, null, null);
+            AccountInstance.getInstance(playlistObject.currentAccount).getMediaDataController().loadMedia(playlistMergeDialogId, 50, playlistMaxId[0], 0, MediaDataController.MEDIA_MUSIC, 0, 1, playlistClassGuid, 0, null, null);
         }
     }
 
@@ -2973,6 +2992,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         playlistMergeDialogId = mergeDialogId;
         playMusicAgain = !playlist.isEmpty();
         clearPlaylist();
+        trackQueue.removeIf(track -> track.currentAccount != current.currentAccount);
         playlistGlobalSearchParams = params;
         playlistTopicId = topicId;
         boolean isSecretChat = !messageObjects.isEmpty() && DialogObject.isEncryptedDialog(messageObjects.get(0).getDialogId());
@@ -3078,6 +3098,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             return;
         }
         currentPlaylistNum = index;
+        leaveQueuedTrack();
         playMusicAgain = true;
         MessageObject messageObject = playlist.get(currentPlaylistNum);
         if (playingMessageObject != null && !isSamePlayingMessage(messageObject)) {
@@ -3089,12 +3110,13 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
     private void playNextMessageWithoutOrder(boolean byStop) {
         ArrayList<MessageObject> currentPlayList = SharedConfig.shuffleMusic ? shuffledPlaylist : playlist;
 
-        if (byStop && (SharedConfig.repeatMode == 2 || SharedConfig.repeatMode == 1 && currentPlayList.size() == 1) && !forceLoopCurrentPlaylist) {
+        final boolean queued = isPlayingQueuedTrack();
+        if (byStop && (SharedConfig.repeatMode == 2 || SharedConfig.repeatMode == 1 && currentPlayList.size() == 1 && !queued && !hasQueuedTracks()) && !forceLoopCurrentPlaylist) {
             cleanupPlayer(false, false);
             if (currentPlaylistNum < 0 || currentPlaylistNum >= currentPlayList.size()) {
                 return;
             }
-            MessageObject messageObject = currentPlayList.get(currentPlaylistNum);
+            MessageObject messageObject = queued ? queuedMessageObject : currentPlayList.get(currentPlaylistNum);
             messageObject.audioProgress = 0;
             messageObject.audioProgressSec = 0;
             playMessage(messageObject);
@@ -3106,7 +3128,20 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             return;
         }
 
+        if (playQueuedTrack(false)) {
+            return;
+        }
+
+        final int playlistNum = currentPlaylistNum;
         boolean last = traversePlaylist(currentPlayList, isPlaylistOrderReversed() ? +1 : -1);
+        if (last) {
+            final int firstPlaylistNum = currentPlaylistNum;
+            currentPlaylistNum = playlistNum;
+            if (playQueuedTrack(true)) {
+                return;
+            }
+            currentPlaylistNum = firstPlaylistNum;
+        }
         if (last && byStop && SharedConfig.repeatMode == 0 && !forceLoopCurrentPlaylist) {
             stopPlaybackOnTrackEnd();
             return;
@@ -3117,8 +3152,89 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         if (playingMessageObject != null) {
             playingMessageObject.resetPlayingProgress();
         }
+        leaveQueuedTrack();
         playMusicAgain = true;
+        if (queued) {
+            playFromStart(currentPlayList.get(currentPlaylistNum));
+            return;
+        }
         playMessage(currentPlayList.get(currentPlaylistNum));
+    }
+
+    private static boolean isSameTrack(MessageObject a, MessageObject b) {
+        return a.currentAccount == b.currentAccount && a.getDialogId() == b.getDialogId() && a.getId() == b.getId();
+    }
+
+    public TrackQueue<MessageObject> getTrackQueue() {
+        return trackQueue;
+    }
+
+    public boolean isPlayingQueuedTrack() {
+        return queuedMessageObject != null && playingMessageObject == queuedMessageObject;
+    }
+
+    private boolean hasQueuedTracks() {
+        return !trackQueue.tracks(false).isEmpty() || !trackQueue.tracks(true).isEmpty();
+    }
+
+    /** The playing track or, while a queued one plays, the playlist track it interrupted. */
+    public MessageObject getPlaylistMessageObject() {
+        return isPlayingQueuedTrack() ? queueReturnObject : playingMessageObject;
+    }
+
+    public boolean canQueue(MessageObject messageObject) {
+        return messageObject != null && messageObject.isMusic() && !messageObject.scheduled && !messageObject.isSending() && !messageObject.isSendError()
+                && playingMessageObject != null && playingMessageObject.isMusic() && playingMessageObject.currentAccount == messageObject.currentAccount;
+    }
+
+    public void playNext(List<MessageObject> tracks) {
+        trackQueue.addFirst(tracks);
+        checkIsNextMediaFileDownloaded();
+    }
+
+    public void addToQueue(List<MessageObject> tracks) {
+        trackQueue.addLast(tracks, !GeneralConfig.queueBeforePlaylist());
+        checkIsNextMediaFileDownloaded();
+    }
+
+    private MessageObject nextQueuedTrack(boolean afterPlaylist) {
+        final boolean offline = ConnectionsManager.getInstance(UserConfig.selectedAccount).getConnectionState() == ConnectionsManager.ConnectionStateWaitingForNetwork;
+        return trackQueue.peek(afterPlaylist, track -> !offline || track.mediaExists);
+    }
+
+    private boolean playQueuedTrack(boolean afterPlaylist) {
+        final MessageObject track = nextQueuedTrack(afterPlaylist);
+        if (track == null) {
+            return false;
+        }
+        playQueuedTrack(track);
+        return true;
+    }
+
+    /** Skips to a queued track, the rest of the queue stays. */
+    public void playQueuedTrack(MessageObject track) {
+        trackQueue.remove(track);
+        queueReturnObject = getPlaylistMessageObject();
+        queuedMessageObject = track;
+        if (playingMessageObject != null) {
+            playingMessageObject.resetPlayingProgress();
+        }
+        playMusicAgain = true;
+        playFromStart(track);
+    }
+
+    private void leaveQueuedTrack() {
+        queuedMessageObject = null;
+        queueReturnObject = null;
+    }
+
+    /** The queue can bring up the track that has just played, and playMessage() would only resume it. */
+    private void playFromStart(MessageObject messageObject) {
+        if (isSamePlayingMessage(messageObject)) {
+            cleanupPlayer(false, false);
+            messageObject.resetPlayingProgress();
+        }
+        playMessage(messageObject);
     }
 
     private void stopPlaybackOnTrackEnd() {
@@ -3168,9 +3284,17 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         if (currentPlayList.isEmpty() || currentPlaylistNum < 0 || currentPlaylistNum >= currentPlayList.size()) {
             return;
         }
-        MessageObject currentSong = currentPlayList.get(currentPlaylistNum);
+        MessageObject currentSong = isPlayingQueuedTrack() ? queuedMessageObject : currentPlayList.get(currentPlaylistNum);
         if (currentSong.audioProgressSec > 10) {
             seekToProgress(currentSong, 0);
+            return;
+        }
+        if (isPlayingQueuedTrack() && queueReturnObject != null) {
+            final MessageObject previous = queueReturnObject;
+            queuedMessageObject.resetPlayingProgress();
+            leaveQueuedTrack();
+            playMusicAgain = true;
+            playFromStart(previous);
             return;
         }
 
@@ -3247,6 +3371,23 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         }
     }
 
+    private MessageObject getNextMusic() {
+        final MessageObject queued = nextQueuedTrack(false);
+        if (queued != null) {
+            return queued;
+        }
+        final ArrayList<MessageObject> currentPlayList = SharedConfig.shuffleMusic ? shuffledPlaylist : playlist;
+        int nextIndex = currentPlaylistNum + (isPlaylistOrderReversed() ? 1 : -1);
+        if (nextIndex < 0 || nextIndex >= currentPlayList.size()) {
+            final MessageObject queuedLast = nextQueuedTrack(true);
+            if (queuedLast != null) {
+                return queuedLast;
+            }
+            nextIndex = nextIndex < 0 ? currentPlayList.size() - 1 : 0;
+        }
+        return currentPlayList.size() < 2 ? null : currentPlayList.get(nextIndex);
+    }
+
     private void checkIsNextMusicFileDownloaded(int currentAccount) {
         if (!DownloadController.getInstance(currentAccount).canDownloadNextTrack()) {
             return;
@@ -3254,27 +3395,10 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         if (SharedConfig.repeatMode == 2) {
             return;
         }
-        ArrayList<MessageObject> currentPlayList = SharedConfig.shuffleMusic ? shuffledPlaylist : playlist;
-        if (currentPlayList == null || currentPlayList.size() < 2) {
+        final MessageObject nextAudio = getNextMusic();
+        if (nextAudio == null) {
             return;
         }
-        int nextIndex;
-        if (isPlaylistOrderReversed()) {
-            nextIndex = currentPlaylistNum + 1;
-            if (nextIndex >= currentPlayList.size()) {
-                nextIndex = 0;
-            }
-        } else {
-            nextIndex = currentPlaylistNum - 1;
-            if (nextIndex < 0) {
-                nextIndex = currentPlayList.size() - 1;
-            }
-        }
-        if (nextIndex < 0 || nextIndex >= currentPlayList.size()) {
-            return;
-        }
-
-        MessageObject nextAudio = currentPlayList.get(nextIndex);
         File file = null;
         if (!TextUtils.isEmpty(nextAudio.messageOwner.attachPath)) {
             file = new File(nextAudio.messageOwner.attachPath);
@@ -3856,6 +3980,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             }
         }
         cleanupPlayer(notify, false);
+        if (messageObject.isMusic() && messageObject != queuedMessageObject) {
+            leaveQueuedTrack();
+        }
         shouldSavePositionForCurrentAudio = null;
         lastSaveTime = 0;
         playMusicAgain = false;
@@ -4463,7 +4590,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                 buildShuffledPlayList();
             } else {
                 if (playingMessageObject != null) {
-                    currentPlaylistNum = playlist.indexOf(playingMessageObject);
+                    currentPlaylistNum = playlist.indexOf(getPlaylistMessageObject());
                     if (currentPlaylistNum == -1) {
                         clearPlaylist();
                         cleanupPlayer(true, true);
@@ -7407,7 +7534,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             return false;
         }
 
-        MessageObject messageObject = currentPlayList.get(currentPlaylistNum);
+        MessageObject messageObject = state.playingMessage == queuedMessageObject ? queuedMessageObject : currentPlayList.get(currentPlaylistNum);
         if (messageObject == null) {
             return false;
         }

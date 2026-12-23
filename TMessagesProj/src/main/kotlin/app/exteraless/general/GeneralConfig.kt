@@ -89,6 +89,16 @@ object GeneralConfig {
         return legacyVersionRender.Bool()
     }
 
+    /** Where "Add to queue" puts tracks: right after the queue, or behind the whole playlist. */
+    @JvmField
+    val queueBeforePlaylist = addConfig("OEPlayerQueueBeforePlaylist", ConfigItem.configTypeBool, true)
+
+    @JvmStatic
+    fun queueBeforePlaylist(): Boolean {
+        loadConfig(false)
+        return queueBeforePlaylist.Bool()
+    }
+
     @JvmStatic
     fun crashReports(): Boolean {
         loadConfig(false)
