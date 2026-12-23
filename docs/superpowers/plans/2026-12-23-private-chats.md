@@ -112,7 +112,7 @@ Folder format, fields fixed because sync will reuse them:
 {"id": "…", "kdf": {"name": "pbkdf2-sha256", "iterations": 10000, "salt": "<base64>"}, "check": "<base64>", "peers": [123, -456]}
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```java
 // PhraseKeyTest
@@ -140,10 +140,10 @@ Folder format, fields fixed because sync will reuse them:
 @Test public void unknownKdfKeepsPeersButNeverMatches()     // kdf.name "argon2id"; toJson returns it untouched
 ```
 
-- [ ] **Step 2:** Run the unit tests. Expected: compilation fails, the classes don't exist.
-- [ ] **Step 3:** Implement both classes. One PBKDF2 block is enough for 32 bytes. Keep the source `JsonObject` in the folder and write known fields over a copy of it, so unknown ones survive.
-- [ ] **Step 4:** Run the unit tests. Expected: PASS.
-- [ ] **Step 5:** Commit `Add the private folder format`.
+- [x] **Step 2:** Run the unit tests. Expected: compilation fails, the classes don't exist.
+- [x] **Step 3:** Implement both classes. One PBKDF2 block is enough for 32 bytes. Keep the source `JsonObject` in the folder and write known fields over a copy of it, so unknown ones survive.
+- [x] **Step 4:** Run the unit tests. Expected: PASS.
+- [x] **Step 5:** Commit `Add the private folder format`.
 
 ### Task 2: Store and session
 
