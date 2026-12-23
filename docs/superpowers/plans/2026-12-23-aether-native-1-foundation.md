@@ -349,7 +349,7 @@ final class AetherDevice { String id, name, clientVersion, sessionRef; long crea
 
   - `AetherOverview` and `AetherSettings` mirror the contract's fields in camelCase. A setting is `Setting<T> { T value; List<T> options; String lockedTier }`, `options` empty and `lockedTier` null when absent. A limit is `{ String key; long limit; Long used }`, `-1` for no ceiling.
 
-- [ ] **Step 1: Write the failing tests** with `FakeAether`. The bodies are the examples of `docs/modules/native.md`.
+- [x] **Step 1: Write the failing tests** with `FakeAether`. The bodies are the examples of `docs/modules/native.md`.
 
 ```java
 @Test
@@ -392,10 +392,10 @@ public void changesOneSetting()                 // change(signer, "retention_in_
 public void aBrokenAnswerIsTheServersFault()    // ok:true without data, a string where a number belongs: SERVER, no exception
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** `unsigned`, `bad_signature`, `replayed` and a repeated `clock_skew` are `BAD_SIGNATURE`. GET and DELETE send no body, POST and PATCH always do. The server refuses unknown fields, so send only the contract's.
-- [ ] **Step 4: Run them.** Expected: PASS.
-- [ ] **Step 5: Commit** `Add the Aether Native API`
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement.** `unsigned`, `bad_signature`, `replayed` and a repeated `clock_skew` are `BAD_SIGNATURE`. GET and DELETE send no body, POST and PATCH always do. The server refuses unknown fields, so send only the contract's.
+- [x] **Step 4: Run them.** Expected: PASS.
+- [x] **Step 5: Commit** `Add the Aether Native API`
 
 ---
 
