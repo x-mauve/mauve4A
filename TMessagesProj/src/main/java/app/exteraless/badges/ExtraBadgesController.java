@@ -77,7 +77,15 @@ public final class ExtraBadgesController {
     }
 
     public static boolean isEnabled() {
-        return OpenExteraConfig.showExtraBadges.Bool() && isAvailable();
+        return showsBadges() || showsMarks();
+    }
+
+    private static boolean showsBadges() {
+        return OpenExteraConfig.showExtraBadges.Bool() && areBadgesOn();
+    }
+
+    private static boolean showsMarks() {
+        return OpenExteraConfig.showOthersMarks.Bool() && areMarksOn();
     }
 
     public static boolean isAvailable() {
@@ -158,7 +166,7 @@ public final class ExtraBadgesController {
             return null;
         }
         request(user.id);
-        BadgeDTO badge = BadgesController.INSTANCE.getApiBadgeSource().getBadge(user.id, true);
+        BadgeDTO badge = showsBadges() ? BadgesController.INSTANCE.getApiBadgeSource().getBadge(user.id, true) : null;
         if (badge != null) {
             return new NameBadge(badge, false);
         }
@@ -172,7 +180,7 @@ public final class ExtraBadgesController {
     }
 
     public static boolean isClient(long userId) {
-        if (!isEnabled()) {
+        if (!showsMarks()) {
             return false;
         }
         ensureDiskLoaded();
@@ -186,8 +194,16 @@ public final class ExtraBadgesController {
         return config != null ? TimeUnit.SECONDS.toMillis(config.lookupTtlSeconds) : Long.MAX_VALUE;
     }
 
-    /** Forgets every loaded badge and mark, e.g. after badges were turned off. */
-    public static void clear() {
+    /** Call after a switch moved: what was loaded is filtered by the old choice. */
+    public static void onSettingsChanged() {
+        BadgeSettings.onChanged(OpenExteraConfig.getPreferences());
+        // Turning something on must not wait for a pause after an old failure
+        failedAt = 0;
+        clear();
+    }
+
+    /** Forgets every loaded badge and mark. The views that hear of it ask again. */
+    private static void clear() {
         ArrayList<Long> ids = new ArrayList<>(entries.keySet());
         entries.clear();
         BadgesController.INSTANCE.getApiBadgeSource().clear();
@@ -228,9 +244,9 @@ public final class ExtraBadgesController {
                     if (now - time > DISK_TTL) {
                         throw new IllegalStateException("expired");
                     }
-                    entries.putIfAbsent(id, new Entry(time, areMarksOn() && json.optBoolean("c")));
+                    entries.putIfAbsent(id, new Entry(time, showsMarks() && json.optBoolean("c")));
                     long emojiId = json.optLong("e");
-                    if (emojiId > 0 && areBadgesOn() && BadgesController.INSTANCE.getApiBadgeSource().getInfo(id) == null) {
+                    if (emojiId > 0 && showsBadges() && BadgesController.INSTANCE.getApiBadgeSource().getInfo(id) == null) {
                         BadgesController.INSTANCE.getApiBadgeSource().put(id, new BadgeInfo(new BadgeDTO(emojiId, json.optString("d", "")), ProfileStatus.DEFAULT, false));
                     }
                 } catch (Exception e) {
@@ -270,7 +286,7 @@ public final class ExtraBadgesController {
         }
         Orbit.execute(() -> {
             try {
-                // Badges could be switched off while the batch was waiting
+                // Both could be switched off while the batch was waiting
                 JsonObject users = isEnabled() ? OrbitLookup.load(batch) : null;
                 if (users == null) {
                     failedAt = System.currentTimeMillis();
@@ -293,8 +309,8 @@ public final class ExtraBadgesController {
 
     private static void applyLookup(ArrayList<Long> batch, JsonObject users) {
         long now = System.currentTimeMillis();
-        boolean badges = areBadgesOn();
-        boolean marks = areMarksOn();
+        boolean badges = showsBadges();
+        boolean marks = showsMarks();
         SharedPreferences.Editor editor = usersPrefs().edit();
         // Ids missing from the response have neither a mark nor a badge
         for (Long id : batch) {

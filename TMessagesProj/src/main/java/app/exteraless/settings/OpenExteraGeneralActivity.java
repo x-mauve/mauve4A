@@ -563,7 +563,7 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
             ClientMarkSync.onSwitchChanged();
         }
         if (position == showExtraBadgesRow) {
-            ExtraBadgesController.clear();
+            ExtraBadgesController.onSettingsChanged();
             rebuildAll();
         }
         if (position == hidePhoneRow) {
