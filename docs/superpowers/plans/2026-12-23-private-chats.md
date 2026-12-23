@@ -181,7 +181,7 @@ final class PrivateFolderSession {
 
 Document: `{"schema_version": 1, "folders": [ … ]}`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```java
 // PrivateFolderStoreTest, over an in-memory Storage
@@ -201,10 +201,10 @@ Document: `{"schema_version": 1, "folders": [ … ]}`.
 @Test public void aClosedSessionHasNoFolder()
 ```
 
-- [ ] **Step 2:** Run the unit tests. Expected: compilation fails.
-- [ ] **Step 3:** Implement. Folders live in a volatile immutable list; writers are synchronized. `unlock` works on a snapshot without holding the lock.
-- [ ] **Step 4:** Run the unit tests. Expected: PASS.
-- [ ] **Step 5:** Commit `Add the private folder store and session`.
+- [x] **Step 2:** Run the unit tests. Expected: compilation fails.
+- [x] **Step 3:** Implement. Folders live in a volatile immutable list; writers are synchronized. `unlock` works on a snapshot without holding the lock.
+- [x] **Step 4:** Run the unit tests. Expected: PASS.
+- [x] **Step 5:** Commit `Add the private folder store and session`.
 
 ### Task 3: Leave the chat lists and counters
 
