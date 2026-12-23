@@ -178,8 +178,10 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
         if (id == NotificationCenter.orbitConfigDidLoad) {
-            // Otherwise an old failure could hide that the backup is switched off
-            cloud = null;
+            if (state == OrbitPageState.NO_CONNECTION && cloud == null) {
+                // The card stays as it is until the copy answers, or the list would jump twice
+                cloud = OrbitBackup.Result.UNKNOWN;
+            }
             badgeCheckedAt = -CHECK_INTERVAL;
             if (!isPaused) {
                 checkBadge();

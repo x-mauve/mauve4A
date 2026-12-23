@@ -35,6 +35,7 @@ import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.AvatarDrawable;
 import org.telegram.ui.Components.BackupImageView;
 import org.telegram.ui.Components.ColoredImageSpan;
+import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.LayoutHelper;
 
 import java.util.HashSet;
@@ -171,6 +172,14 @@ public class OrbitHeroView extends FrameLayout implements Theme.Colorable {
     }
 
     public void setTexts(CharSequence title, CharSequence subtitle) {
+        if (isAttachedToWindow()) {
+            if (!TextUtils.equals(titleView.getContentDescription(), title)) {
+                fadeIn(titleView);
+            }
+            if (!TextUtils.equals(subtitleView.getText(), subtitle)) {
+                fadeIn(subtitleView);
+            }
+        }
         if (opens) {
             SpannableStringBuilder text = new SpannableStringBuilder(title).append("\u00A0i");
             ColoredImageSpan arrow = new ColoredImageSpan(LocaleController.isRTL ? R.drawable.attach_arrow_left : R.drawable.attach_arrow_right, ColoredImageSpan.ALIGN_CENTER);
@@ -183,6 +192,12 @@ public class OrbitHeroView extends FrameLayout implements Theme.Colorable {
         titleView.setContentDescription(title);
         subtitleView.setText(subtitle);
         subtitleView.setVisibility(TextUtils.isEmpty(subtitle) ? GONE : VISIBLE);
+    }
+
+    private static void fadeIn(View view) {
+        view.animate().cancel();
+        view.setAlpha(0f);
+        view.animate().alpha(1f).setDuration(220).setInterpolator(CubicBezierInterpolator.EASE_OUT).start();
     }
 
     /** The card opens a screen, and the arrow after the title says so. Null for a card that only tells something. */

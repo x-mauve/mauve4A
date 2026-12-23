@@ -7,6 +7,7 @@ import android.view.View;
 
 import com.exteragram.messenger.api.dto.BadgeDTO;
 
+import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.Components.LayoutHelper;
@@ -49,6 +50,15 @@ public class OrbitMarkActivity extends OrbitListActivity {
             updatePreview();
         }
         super.update();
+    }
+
+    @Override
+    public void didReceivedNotification(int id, int account, Object... args) {
+        if (id == NotificationCenter.orbitConfigDidLoad) {
+            // Badges may have just been switched on
+            OwnBadge.refresh(getUserConfig().getClientUserId());
+        }
+        super.didReceivedNotification(id, account, args);
     }
 
     @Override

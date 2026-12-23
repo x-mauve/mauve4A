@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import app.exteraless.backup.CloudBackup;
 import app.exteraless.badges.ClientMarkSync;
 import app.exteraless.badges.OwnBadge;
+import app.exteraless.orbit.Orbit;
 import app.exteraless.orbit.OrbitAccounts;
 import app.exteraless.orbit.OrbitBackup;
 
@@ -40,6 +41,8 @@ public class OrbitDataActivity extends OrbitListActivity {
     /** What the server said about the copy of this account, null while waiting for the first answer. */
     private OrbitBackup.Result backup;
     private int checks;
+    /** Closes by itself once the server answers. */
+    private boolean deleting;
 
     public OrbitDataActivity() {
         this(false);
@@ -59,12 +62,21 @@ public class OrbitDataActivity extends OrbitListActivity {
     @Override
     public void onResume() {
         super.onResume();
+        if (!isConnected()) {
+            // The connection ended while the app was in the background
+            AndroidUtilities.runOnUIThread(this::closeDisconnected);
+            return;
+        }
         // The mark may have been switched on the screen above
         update();
     }
 
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
+        if (!isConnected()) {
+            closeDisconnected();
+            return;
+        }
         checkBackup();
         update();
     }
@@ -127,6 +139,9 @@ public class OrbitDataActivity extends OrbitListActivity {
     }
 
     private CharSequence describeBackup() {
+        if (Orbit.config() == null) {
+            return getString(R.string.OEOrbitUnreachable);
+        }
         if (!CloudBackup.isAvailable()) {
             return getString(R.string.OEOrbitBackupOff);
         }
@@ -172,7 +187,9 @@ public class OrbitDataActivity extends OrbitListActivity {
         AlertDialog progress = new AlertDialog(getParentActivity(), AlertDialog.ALERT_TYPE_SPINNER);
         progress.setCanCancel(false);
         progress.show();
+        deleting = true;
         CloudBackup.eraseAccountData(currentAccount, success -> {
+            deleting = false;
             progress.dismiss();
             if (success) {
                 close();
@@ -183,6 +200,18 @@ public class OrbitDataActivity extends OrbitListActivity {
                 BulletinFactory.of(this).createSimpleBulletin(R.raw.error, getString(R.string.OEOrbitEraseFailed), getString(R.string.OECloudUnavailable)).show();
             }
         });
+    }
+
+    /** There is nothing left to show about an account that isn't connected. */
+    private void closeDisconnected() {
+        if (deleting || isFinishing() || getParentLayout() == null) {
+            return;
+        }
+        if (!isLastFragment()) {
+            removeSelfFromStack();
+        } else if (!isPaused()) {
+            close();
+        }
     }
 
     /** Back to the Orbit page, which offers to connect again. */

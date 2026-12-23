@@ -164,7 +164,7 @@ public class OrbitBackupActivity extends OrbitListActivity {
         if (account >= 0) {
             items.add(UItem.asHeader(getString(R.string.OEOrbitThisBackup)));
             String name = UserObject.getUserName(UserConfig.getInstance(account).getCurrentUser());
-            items.add(CloudBackup.accounts().size() > 1
+            items.add(CloudBackup.isAvailable() && CloudBackup.accounts().size() > 1
                     ? OrbitRowCell.Factory.asLink(ITEM_ACCOUNT, 0, getString(R.string.OECloudAccount), null, name)
                     : OrbitRowCell.Factory.asValue(ITEM_ACCOUNT, 0, getString(R.string.OECloudAccount), null, name));
             if (cloud != null) {
