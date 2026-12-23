@@ -1,5 +1,7 @@
 package app.exteraless.aether;
 
+import org.telegram.messenger.FileLog;
+
 import java.security.GeneralSecurityException;
 import java.security.PublicKey;
 import java.util.Collections;
@@ -54,12 +56,16 @@ final class AetherConfig {
         for (String entry : keys.split(",")) {
             int separator = entry.indexOf(':');
             if (separator < 0) {
+                if (!entry.trim().isEmpty()) {
+                    FileLog.e("aether: a server key of the build has no ID");
+                }
                 continue;
             }
             try {
                 result.put(entry.substring(0, separator).trim(), AetherSigner.parsePublicKey(entry.substring(separator + 1).trim()));
-            } catch (GeneralSecurityException ignored) {
+            } catch (GeneralSecurityException e) {
                 // One broken entry must not take the working key with it
+                FileLog.e("aether: a server key of the build is broken");
             }
         }
         return result;
