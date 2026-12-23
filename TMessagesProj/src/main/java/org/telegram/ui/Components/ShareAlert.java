@@ -68,6 +68,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import app.exteraless.privatechats.PrivateChats;
 import app.exteraless.components.TranslateBeforeSendWrapper;
 
 import org.telegram.SQLite.SQLiteCursor;
@@ -3284,8 +3285,12 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
 
                     LongSparseArray<DialogSearchResult> dialogsResult = new LongSparseArray<>();
                     SQLiteCursor cursor = MessagesStorage.getInstance(currentAccount).getDatabase().queryFinalized("SELECT did, date FROM dialogs ORDER BY date DESC LIMIT 400");
+                    final PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
                     while (cursor.next()) {
                         long id = cursor.longValue(0);
+                        if (privateChats.isPrivate(id)) {
+                            continue;
+                        }
                         DialogSearchResult dialogSearchResult = new DialogSearchResult();
                         dialogSearchResult.date = cursor.intValue(1);
                         dialogsResult.put(id, dialogSearchResult);
@@ -3388,7 +3393,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                     cursor = MessagesStorage.getInstance(currentAccount).getDatabase().queryFinalized("SELECT u.data, u.status, u.name, u.uid FROM contacts as c CROSS JOIN users as u ON u.uid = c.uid");
                     while (cursor.next()) {
                         long uid = cursor.longValue(3);
-                        if (dialogsResult.indexOfKey(uid) >= 0) {
+                        if (dialogsResult.indexOfKey(uid) >= 0 || privateChats.isPrivate(uid)) {
                             continue;
                         }
                         String name = cursor.stringValue(2);
@@ -3671,7 +3676,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                                 cell.setColors(Theme.key_voipgroup_nameText, Theme.key_voipgroup_inviteMembersBackground);
                             }
 
-                            TLRPC.TL_topPeer peer = MediaDataController.getInstance(currentAccount).hints.get(position);
+                            TLRPC.TL_topPeer peer = MediaDataController.getInstance(currentAccount).getVisibleHints().get(position);
                             TLRPC.Chat chat = null;
                             TLRPC.User user = null;
                             long did = 0;
@@ -3699,7 +3704,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                     });
                     horizontalListView.setOnItemClickListener((view1, position) -> {
                         HintDialogCell cell = (HintDialogCell) view1;
-                        TLRPC.TL_topPeer peer = MediaDataController.getInstance(currentAccount).hints.get(position);
+                        TLRPC.TL_topPeer peer = MediaDataController.getInstance(currentAccount).getVisibleHints().get(position);
                         TLRPC.Dialog dialog = new TLRPC.TL_dialog();
                         TLRPC.Chat chat = null;
                         TLRPC.User user = null;

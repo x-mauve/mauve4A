@@ -97,6 +97,9 @@ import me.vkryl.android.animator.BoolAnimator;
 import me.vkryl.android.animator.FactorAnimator;
 
 import kotlin.Unit;
+import app.exteraless.privatechats.HiddenPages;
+import app.exteraless.privatechats.PrivateChats;
+import app.exteraless.privatechats.SavedMessages;
 import tw.nekomimi.nekogram.ui.BottomBuilder;
 import tw.nekomimi.nekogram.utils.AlertUtil;
 import tw.nekomimi.nekogram.utils.ProxyUtil;
@@ -137,6 +140,10 @@ public class FilteredSearchView extends FrameLayout implements Theme.Colorable, 
     private boolean isLoading;
     private boolean endReached;
     private int totalCount;
+    // The next page starts after it, even if it's from a hidden chat
+    private MessageObject lastLoadedMessage;
+    private int hiddenCount;
+    private final HiddenPages hiddenPages = new HiddenPages();
     private int requestIndex;
 
     private String currentDataQuery;
@@ -653,8 +660,8 @@ public class FilteredSearchView extends FrameLayout implements Theme.Colorable, 
                 if (maxDate > 0) {
                     req.max_date = (int) (maxDate / 1000);
                 }
-                if (filterAndQueryIsSame && finalQuery.equals(lastMessagesSearchString) && !messages.isEmpty()) {
-                    MessageObject lastMessage = messages.get(messages.size() - 1);
+                if (filterAndQueryIsSame && finalQuery.equals(lastMessagesSearchString) && lastLoadedMessage != null) {
+                    MessageObject lastMessage = lastLoadedMessage;
                     req.offset_id = lastMessage.getId();
                 } else {
                     req.offset_id = 0;
@@ -679,8 +686,8 @@ public class FilteredSearchView extends FrameLayout implements Theme.Colorable, 
                 if (maxDate > 0) {
                     req.max_date = (int) (maxDate / 1000);
                 }
-                if (filterAndQueryIsSame && finalQuery.equals(lastMessagesSearchString) && !messages.isEmpty()) {
-                    MessageObject lastMessage = messages.get(messages.size() - 1);
+                if (filterAndQueryIsSame && finalQuery.equals(lastMessagesSearchString) && lastLoadedMessage != null) {
+                    MessageObject lastMessage = lastLoadedMessage;
                     req.offset_id = lastMessage.getId();
                     req.offset_rate = nextSearchRate;
                     long id = MessageObject.getPeerId(lastMessage.messageOwner.peer_id);
@@ -738,8 +745,17 @@ public class FilteredSearchView extends FrameLayout implements Theme.Colorable, 
                         messagesById.clear();
                         sections.clear();
                         sectionArrays.clear();
+                        lastLoadedMessage = null;
+                        hiddenCount = 0;
                     }
-                    totalCount = res.count;
+                    final int loadedCount = messageObjects.size();
+                    if (loadedCount > 0) {
+                        lastLoadedMessage = messageObjects.get(loadedCount - 1);
+                        final PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
+                        messageObjects.removeIf(message -> privateChats.isHidden(message.getDialogId()));
+                        hiddenCount += loadedCount - messageObjects.size();
+                    }
+                    totalCount = Math.max(0, res.count - hiddenCount);
                     currentDataQuery = finalQuery;
                     int n = messageObjects.size();
                     for (int i = 0; i < n; i++) {
@@ -762,6 +778,13 @@ public class FilteredSearchView extends FrameLayout implements Theme.Colorable, 
                         totalCount = messages.size();
                     }
                     endReached = messages.size() >= totalCount;
+                    if (!endReached && hiddenPages.shouldSkip(loadedCount, n)) {
+                        AndroidUtilities.runOnUIThread(() -> {
+                            if (requestId == requestIndex) {
+                                search(dialogId, communityId, minDate, maxDate, currentSearchFilter, includeFolder, finalQuery, false);
+                            }
+                        });
+                    }
 
                     if (messages.isEmpty()) {
                         if (currentSearchFilter != null) {
@@ -826,7 +849,7 @@ public class FilteredSearchView extends FrameLayout implements Theme.Colorable, 
                         if (finalResultArray != null) {
                             localTipChats.addAll(finalResultArray);
                         }
-                        if (finalQuery != null && finalQuery.length() >= 3 && (LocaleController.getString(R.string.SavedMessages).toLowerCase().startsWith(finalQuery) ||
+                        if (!SavedMessages.isHidden() && finalQuery != null && finalQuery.length() >= 3 && (LocaleController.getString(R.string.SavedMessages).toLowerCase().startsWith(finalQuery) ||
                                 "saved messages".startsWith(finalQuery))) {
                             boolean found = false;
                             for (int i = 0; i < localTipChats.size(); i++) {

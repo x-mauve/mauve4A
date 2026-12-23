@@ -12,6 +12,7 @@ import org.telegram.messenger.DownloadController;
 import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.ImageReceiver;
 import org.telegram.messenger.MessagesStorage;
+import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.Theme;
@@ -20,6 +21,7 @@ import org.telegram.ui.Components.RLottieDrawable;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import app.exteraless.privatechats.PrivateChats;
 import xyz.nextalone.nagram.NaConfig;
 
 public class DownloadProgressIcon extends View implements NotificationCenter.NotificationCenterDelegate, Theme.Colorable {
@@ -173,8 +175,9 @@ public class DownloadProgressIcon extends View implements NotificationCenter.Not
             DownloadController.getInstance(currentAccount).removeLoadingFileObserver(currentListeners.get(i));
         }
         currentListeners.clear();
-        for (int i = 0; i < downloadController.downloadingFiles.size(); i++) {
-            String filename = downloadController.downloadingFiles.get(i).getFileName();
+        ArrayList<MessageObject> files = PrivateChats.getInstance(currentAccount).visible(downloadController.downloadingFiles, MessageObject::getDialogId);
+        for (int i = 0; i < files.size(); i++) {
+            String filename = files.get(i).getFileName();
             if (FileLoader.getInstance(currentAccount).isLoadingFile(filename)) {
                 ProgressObserver progressObserver = observerHashMap.get(filename);
                 if (progressObserver == null) {

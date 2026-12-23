@@ -15,6 +15,8 @@ import org.telegram.ui.Stories.StoriesController;
 
 import java.util.ArrayList;
 
+import app.exteraless.privatechats.PrivateChats;
+
 public class HashtagsSearchAdapter extends UniversalAdapter {
 
     private final int currentAccount;
@@ -130,11 +132,14 @@ public class HashtagsSearchAdapter extends UniversalAdapter {
                     MessagesController.getInstance(currentAccount).putChats(msgs.chats, false);
                     for (int i = 0; i < msgs.messages.size(); ++i) {
                         final TLRPC.Message msg = msgs.messages.get(i);
+                        if (PrivateChats.getInstance(currentAccount).isHidden(MessageObject.getDialogId(msg))) {
+                            continue;
+                        }
                         final MessageObject messageObject = new MessageObject(currentAccount, msg, false, true);
                         messageObject.setQuery(finalQuery);
                         messages.add(messageObject);
                     }
-                    endReached = messages.size() >= totalCount;
+                    endReached = msgs.messages.isEmpty() || messages.size() >= totalCount;
                     checkBottom();
                 } else {
                     endReached = true;

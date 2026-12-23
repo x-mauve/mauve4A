@@ -116,6 +116,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import app.exteraless.privatechats.PrivateChats;
 import tw.nekomimi.nekogram.NekoConfig;
 
 public class StoryPrivacyBottomSheet extends BottomSheet implements NotificationCenter.NotificationCenterDelegate {
@@ -859,6 +860,13 @@ public class StoryPrivacyBottomSheet extends BottomSheet implements Notification
             } else if (pageType == PAGE_TYPE_CLOSE_FRIENDS) {
                 TLRPC.TL_editCloseFriends req = new TLRPC.TL_editCloseFriends();
                 req.id.addAll(selectedUsers);
+                // Not in the list, so saving must not drop them
+                for (TLRPC.TL_contact contact : ContactsController.getInstance(currentAccount).contacts) {
+                    final TLRPC.User user = messagesController.getUser(contact.user_id);
+                    if (user != null && user.close_friend && PrivateChats.getInstance(currentAccount).isHidden(user.id)) {
+                        req.id.add(user.id);
+                    }
+                }
                 button.setLoading(true);
                 ConnectionsManager.getInstance(currentAccount).sendRequest(req, (res, err) -> AndroidUtilities.runOnUIThread(() -> {
                     button.setLoading(false);
@@ -2895,7 +2903,7 @@ public class StoryPrivacyBottomSheet extends BottomSheet implements Notification
 
     private ArrayList<TLObject> getContacts() {
         final ArrayList<TLObject> chats = new ArrayList<>();
-        final ArrayList<TLRPC.TL_contact> contacts = ContactsController.getInstance(currentAccount).contacts;
+        final ArrayList<TLRPC.TL_contact> contacts = ContactsController.getInstance(currentAccount).getVisibleContacts();
         if (contacts == null || contacts.isEmpty()) {
             ContactsController.getInstance(currentAccount).loadContacts(false, 0);
         }

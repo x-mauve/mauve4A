@@ -377,10 +377,10 @@ public class GiftRecipientSheet extends BottomSheetWithRecyclerListView implemen
             updateButton(false);
         }
 
-        contacts.addAll(ContactsController.getInstance(currentAccount).contacts);
+        contacts.addAll(ContactsController.getInstance(currentAccount).getVisibleContacts());
         contactsMap.putAll(ContactsController.getInstance(currentAccount).usersSectionsDict);
         contactsLetters.addAll(ContactsController.getInstance(currentAccount).sortedUsersSectionsArray);
-        hints.addAll(MediaDataController.getInstance(currentAccount).hints);
+        hints.addAll(MediaDataController.getInstance(currentAccount).getVisibleHints());
         if (!stars && multiSelect == null && transfer == null) {
             BoostRepository.loadGiftOptions(currentAccount, null, options -> {
                 paymentOptions.clear();
@@ -958,14 +958,14 @@ public class GiftRecipientSheet extends BottomSheetWithRecyclerListView implemen
         } else if (id == NotificationCenter.contactsDidLoad) {
             if (contacts.isEmpty()) {
                 final ContactsController contactsController = ContactsController.getInstance(currentAccount);
-                contacts.addAll(contactsController.contacts);
+                contacts.addAll(contactsController.getVisibleContacts());
                 contactsMap.putAll(contactsController.usersSectionsDict);
                 contactsLetters.addAll(contactsController.sortedUsersSectionsArray);
                 adapter.update(true);
             }
         } else if (id == NotificationCenter.reloadHints) {
             if (hints.isEmpty()) {
-                hints.addAll(MediaDataController.getInstance(currentAccount).hints);
+                hints.addAll(MediaDataController.getInstance(currentAccount).getVisibleHints());
                 adapter.update(true);
             }
         } else if (id == NotificationCenter.userInfoDidLoad) {

@@ -24,6 +24,7 @@ import app.exteraless.settings.OpenExteraChatsActivity;
 import app.exteraless.settings.OpenExteraGeneralActivity;
 import app.exteraless.settings.OpenExteraOtherActivity;
 import app.exteraless.settings.OpenExteraPlayerActivity;
+import app.exteraless.settings.OpenExteraPrivacyActivity;
 import app.exteraless.settings.OpenExteraSettingsActivity;
 
 /**
@@ -154,6 +155,7 @@ public class SettingsRegistry {
         icons.put(OpenExteraSettingsActivity.class, R.drawable.msg_settings);
         icons.put(OpenExteraGeneralActivity.class, R.drawable.msg_media);
         icons.put(OpenExteraAppearanceActivity.class, R.drawable.msg_theme);
+        icons.put(OpenExteraPrivacyActivity.class, R.drawable.msg_secret);
         icons.put(OpenExteraChatsActivity.class, R.drawable.msg_discussion);
         icons.put(OpenExteraPlayerActivity.class, R.drawable.msg_filled_data_music);
         icons.put(OpenExteraOtherActivity.class, R.drawable.msg_fave);

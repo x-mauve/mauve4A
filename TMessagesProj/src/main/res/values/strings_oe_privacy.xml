@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="OEPrivacy">Privacy</string>
+    <string name="OEPrivateChats">Private Chats</string>
+    <string name="OEPrivateChatsOpenOrCreate">Open or create a folder</string>
+    <string name="OEPrivateChatsInfo">Chats in a private folder are hidden everywhere else. To open the folder, type its phrase in the chat search.\n\nThe chats stay visible on your other devices, and plugins allowed to read chats may see them. A forgotten phrase can\'t be recovered: only logging out of this account brings the chats back.</string>
+    <string name="OEPrivateChatsPhrase">Secret phrase</string>
+    <string name="OEPrivateChatsPhraseHint">At least 8 characters</string>
+    <string name="OEPrivateChatsRepeatPhrase">Repeat the phrase</string>
+    <string name="OEPrivateChatsCreateTitle">New private folder</string>
+    <string name="OEPrivateChatsCreateText">No folder has this phrase. Repeat it to create one.</string>
+    <string name="OEPrivateChatsMismatch">The phrases don\'t match</string>
+    <string name="OEPrivateChatsPhraseTaken">Choose another phrase</string>
+    <string name="OEPrivateChatsOpen">Open folder</string>
+    <string name="OEPrivateChatsChangePhrase">Change phrase</string>
+    <string name="OEPrivateChatsPhraseChanged">Phrase changed</string>
+    <string name="OEPrivateChatsDelete">Delete folder</string>
+    <string name="OEPrivateChatsDeleteText">Its chats will return to the usual lists. No messages will be deleted.</string>
+    <string name="OEPrivateChatsFolder">Private folder</string>
+    <string name="OEPrivateChatsAdd">Add chats</string>
+    <string name="OEPrivateChatsRemove">Remove from folder</string>
+    <string name="OEPrivateChatsEmpty">No chats here yet</string>
+    <string name="OEPrivateChatsEmptyText">Tap + to add chats. They will disappear everywhere else.</string>
+    <string name="OEHideSavedMessages">Hide Saved Messages</string>
+    <string name="OEHideSavedMessagesInfo">Removes the chat and its buttons, and mutes its reminders. You can still save and forward messages there.\n\nTo open it, hold the title of the chat list, or hold the Settings tab and pick it from the menu.</string>
+    <string name="OEOpenSavedMessages">Open Saved Messages</string>
+    <string name="OEPrivateChatsHideInSaved">Hide in Saved Messages</string>
+    <string name="OEPrivateChatsHideInSavedInfo">Leaves chats from all private folders out of the Chats tab in Saved Messages. What you saved from them stays among the messages there.</string>
+</resources>

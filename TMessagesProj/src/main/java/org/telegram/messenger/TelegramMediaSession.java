@@ -38,6 +38,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
+import app.exteraless.privatechats.PrivateChats;
+
 @SuppressLint("StaticFieldLeak")
 public class TelegramMediaSession {
 
@@ -154,7 +156,7 @@ public class TelegramMediaSession {
     }
 
     public ArrayList<Long> getMusicDialogsSortedByVisibleOrder() {
-        ArrayList<Long> sorted = new ArrayList<>(dialogs);
+        ArrayList<Long> sorted = new ArrayList<>(getMusicDialogs());
         ArrayList<TLRPC.Dialog> all = MessagesController.getInstance(currentAccount).getAllDialogs();
         final java.util.HashMap<Long, Integer> rank = new java.util.HashMap<>();
         for (int i = 0; i < all.size(); i++) {
@@ -215,8 +217,9 @@ public class TelegramMediaSession {
         return chatsLoaded;
     }
 
+    /** Without the chats in private folders. */
     public ArrayList<Long> getMusicDialogs() {
-        return dialogs;
+        return PrivateChats.getInstance(currentAccount).visible(dialogs, dialogId -> dialogId);
     }
 
     public TLRPC.User getMusicUser(long userId) {
@@ -337,8 +340,9 @@ public class TelegramMediaSession {
                 }
                 chatsLoaded = true;
                 loadingChats = false;
-                if (lastSelectedDialog == 0 && !dialogs.isEmpty()) {
-                    lastSelectedDialog = dialogs.get(0);
+                final ArrayList<Long> visibleDialogs = getMusicDialogs();
+                if ((lastSelectedDialog == 0 || PrivateChats.getInstance(currentAccount).isHidden(lastSelectedDialog)) && !visibleDialogs.isEmpty()) {
+                    lastSelectedDialog = visibleDialogs.get(0);
                 }
 
                 ArrayList<PendingBrowseRequest> requests = new ArrayList<>(pendingBrowseRequests);
@@ -437,8 +441,9 @@ public class TelegramMediaSession {
     private List<MediaBrowser.MediaItem> loadChildrenSync(String parentMediaId) {
         List<MediaBrowser.MediaItem> mediaItems = new ArrayList<>();
         if (MEDIA_ID_ROOT.equals(parentMediaId)) {
-            for (int a = 0; a < dialogs.size(); a++) {
-                long dialogId = dialogs.get(a);
+            final ArrayList<Long> visibleDialogs = getMusicDialogs();
+            for (int a = 0; a < visibleDialogs.size(); a++) {
+                long dialogId = visibleDialogs.get(a);
                 android.media.MediaDescription.Builder builder = new android.media.MediaDescription.Builder()
                         .setMediaId(MEDIA_ID_CHAT_PREFIX + dialogId);
                 TLRPC.FileLocation avatar = null;
@@ -617,7 +622,7 @@ public class TelegramMediaSession {
         public void onPlay() {
             MessageObject messageObject = MediaController.getInstance().getPlayingMessageObject();
             if (messageObject == null) {
-                if (lastSelectedDialog != 0) {
+                if (lastSelectedDialog != 0 && !PrivateChats.getInstance(currentAccount).isHidden(lastSelectedDialog)) {
                     onPlayFromMediaId(lastSelectedDialog + "_" + 0, null);
                 }
             } else {
@@ -748,8 +753,9 @@ public class TelegramMediaSession {
         public void onPlayFromSearch(String query, Bundle extras) {
             if (query == null || query.length() == 0) return;
             String q = query.toLowerCase();
-            for (int a = 0; a < dialogs.size(); a++) {
-                long did = dialogs.get(a);
+            final ArrayList<Long> visibleDialogs = getMusicDialogs();
+            for (int a = 0; a < visibleDialogs.size(); a++) {
+                long did = visibleDialogs.get(a);
                 if (DialogObject.isUserDialog(did)) {
                     TLRPC.User user = users.get(did);
                     if (user == null) continue;

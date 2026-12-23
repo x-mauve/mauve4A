@@ -776,7 +776,7 @@ public class WalletSendSelectSender extends UniversalFragment {
         if (TextUtils.isEmpty(query)) {
             users = new ArrayList<>();
             final HashSet<Long> added = new HashSet<>();
-            for (TLRPC.TL_topPeer peer : MediaDataController.getInstance(currentAccount).hints) {
+            for (TLRPC.TL_topPeer peer : MediaDataController.getInstance(currentAccount).getVisibleHints()) {
                 final TLRPC.User user = getMessagesController().getUser(peer.peer.user_id);
                 if (isSelectableUser(user) && added.add(user.id)) users.add(user);
             }

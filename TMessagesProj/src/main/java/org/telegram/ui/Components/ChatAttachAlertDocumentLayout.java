@@ -93,6 +93,9 @@ import java.util.Iterator;
 import java.util.Locale;
 import java.util.StringTokenizer;
 
+import app.exteraless.privatechats.HiddenPages;
+import app.exteraless.privatechats.PrivateChats;
+import app.exteraless.privatechats.SavedMessages;
 import tw.nekomimi.nekogram.helpers.remote.EmojiHelper;
 
 public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLayout {
@@ -1641,6 +1644,10 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
         private boolean firstLoading = true;
         private AnimationNotificationsLocker notificationsLocker = new AnimationNotificationsLocker();
         private boolean endReached;
+        // The next page starts after it, even if it's from a hidden chat
+        private MessageObject lastLoadedMessage;
+        private int hiddenCount;
+        private final HiddenPages hiddenPages = new HiddenPages();
 
         private Runnable clearCurrentResultsRunnable = new Runnable() {
             @Override
@@ -1908,8 +1915,8 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
                     if (maxDate > 0) {
                         req.max_date = (int) (maxDate / 1000);
                     }
-                    if (filterAndQueryIsSame && query.equals(lastMessagesSearchString) && !messages.isEmpty()) {
-                        MessageObject lastMessage = messages.get(messages.size() - 1);
+                    if (filterAndQueryIsSame && query.equals(lastMessagesSearchString) && lastLoadedMessage != null) {
+                        MessageObject lastMessage = lastLoadedMessage;
                         req.offset_id = lastMessage.getId();
                     } else {
                         req.offset_id = 0;
@@ -1933,8 +1940,8 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
                     if (maxDate > 0) {
                         req.max_date = (int) (maxDate / 1000);
                     }
-                    if (filterAndQueryIsSame && query.equals(lastMessagesSearchString) && !messages.isEmpty()) {
-                        MessageObject lastMessage = messages.get(messages.size() - 1);
+                    if (filterAndQueryIsSame && query.equals(lastMessagesSearchString) && lastLoadedMessage != null) {
+                        MessageObject lastMessage = lastLoadedMessage;
                         req.offset_id = lastMessage.getId();
                         req.offset_rate = nextSearchRate;
                         long id;
@@ -1997,8 +2004,17 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
                             messagesById.clear();
                             sections.clear();
                             sectionArrays.clear();
+                            lastLoadedMessage = null;
+                            hiddenCount = 0;
                         }
-                        int totalCount = res.count;
+                        final int loadedCount = messageObjects.size();
+                        if (loadedCount > 0) {
+                            lastLoadedMessage = messageObjects.get(loadedCount - 1);
+                            final PrivateChats privateChats = PrivateChats.getInstance(accountInstance.getCurrentAccount());
+                            messageObjects.removeIf(message -> privateChats.isHidden(message.getDialogId()));
+                            hiddenCount += loadedCount - messageObjects.size();
+                        }
+                        int totalCount = Math.max(0, res.count - hiddenCount);
                         currentDataQuery = query;
                         int n = messageObjects.size();
                         for (int i = 0; i < n; i++) {
@@ -2017,6 +2033,9 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
                             totalCount = messages.size();
                         }
                         endReached = messages.size() >= totalCount;
+                        if (hiddenPages.shouldSkip(loadedCount, n)) {
+                            AndroidUtilities.runOnUIThread(this::loadMore);
+                        }
 
                         if (messages.isEmpty()) {
                             if (TextUtils.isEmpty(currentDataQuery) && dialogId == 0 && minDate == 0) {
@@ -2035,7 +2054,7 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
                             if (finalResultArray != null) {
                                 localTipChats.addAll(finalResultArray);
                             }
-                            if (query.length() >= 3 && (LocaleController.getString(R.string.SavedMessages).toLowerCase().startsWith(query) || "saved messages".startsWith(query))) {
+                            if (!SavedMessages.isHidden() && query.length() >= 3 && (LocaleController.getString(R.string.SavedMessages).toLowerCase().startsWith(query) || "saved messages".startsWith(query))) {
                                 boolean found = false;
                                 for (int i = 0; i < localTipChats.size(); i++) {
                                     if (localTipChats.get(i) instanceof TLRPC.User)

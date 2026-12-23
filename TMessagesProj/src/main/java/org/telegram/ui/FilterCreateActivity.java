@@ -113,6 +113,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Collections;
 
+import app.exteraless.privatechats.PrivateChats;
 import app.exteraless.appearance.LocalPremiumFolderIcons;
 import tw.nekomimi.nekogram.folder.FolderIconHelper;
 import tw.nekomimi.nekogram.folder.IconSelectorAlert;
@@ -293,6 +294,11 @@ public class FilterCreateActivity extends BaseFragment implements NotificationCe
         if (doneItem != null) checkDoneButton(true);
     }
 
+    /** Chats in private folders stay in the folder, but its screens don't show them. */
+    private ArrayList<Long> visible(ArrayList<Long> dialogs) {
+        return PrivateChats.getInstance(currentAccount).visible(dialogs, dialogId -> dialogId);
+    }
+
     private void updateRows() {
         updateRows(true);
     }
@@ -345,14 +351,15 @@ public class FilterCreateActivity extends BaseFragment implements NotificationCe
             items.add(ItemInner.asChat(true, LocaleController.getString(R.string.FilterBots), "bots", MessagesController.DIALOG_FILTER_FLAG_BOTS));
         }
 
-        if (!newAlwaysShow.isEmpty()) {
-            int count = includeExpanded || newAlwaysShow.size() < 8 ? newAlwaysShow.size() : Math.min(5, newAlwaysShow.size());
+        final ArrayList<Long> alwaysShow = visible(newAlwaysShow);
+        if (!alwaysShow.isEmpty()) {
+            int count = includeExpanded || alwaysShow.size() < 8 ? alwaysShow.size() : Math.min(5, alwaysShow.size());
             for (int i = 0; i < count; ++i) {
-                items.add(ItemInner.asChat(true, newAlwaysShow.get(i)));
+                items.add(ItemInner.asChat(true, alwaysShow.get(i)));
             }
-            if (count != newAlwaysShow.size()) {
+            if (count != alwaysShow.size()) {
                 items.add(
-                        ItemInner.asButton(R.drawable.arrow_more, LocaleController.formatPluralString("FilterShowMoreChats", newAlwaysShow.size() - 5), false)
+                        ItemInner.asButton(R.drawable.arrow_more, LocaleController.formatPluralString("FilterShowMoreChats", alwaysShow.size() - 5), false)
                                 .whenClicked(v -> {
                                     includeExpanded = true;
                                     updateRows();
@@ -373,14 +380,15 @@ public class FilterCreateActivity extends BaseFragment implements NotificationCe
             if ((newFilterFlags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) != 0) {
                 items.add(ItemInner.asChat(false, LocaleController.getString(R.string.FilterArchived), "archived", MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED));
             }
-            if (!newNeverShow.isEmpty()) {
-                int count = excludeExpanded || newNeverShow.size() < 8 ? newNeverShow.size() : Math.min(5, newNeverShow.size());
+            final ArrayList<Long> neverShow = visible(newNeverShow);
+            if (!neverShow.isEmpty()) {
+                int count = excludeExpanded || neverShow.size() < 8 ? neverShow.size() : Math.min(5, neverShow.size());
                 for (int i = 0; i < count; ++i) {
-                    items.add(ItemInner.asChat(false, newNeverShow.get(i)));
+                    items.add(ItemInner.asChat(false, neverShow.get(i)));
                 }
-                if (count != newNeverShow.size()) {
+                if (count != neverShow.size()) {
                     items.add(
-                            ItemInner.asButton(R.drawable.arrow_more, LocaleController.formatPluralString("FilterShowMoreChats", newNeverShow.size() - 5), false)
+                            ItemInner.asButton(R.drawable.arrow_more, LocaleController.formatPluralString("FilterShowMoreChats", neverShow.size() - 5), false)
                                     .whenClicked(v -> {
                                         excludeExpanded = true;
                                         updateRows();
@@ -717,7 +725,7 @@ public class FilterCreateActivity extends BaseFragment implements NotificationCe
             ArrayList<TLRPC.InputPeer> peers = new ArrayList<>();
             for (int i = 0; i < filter.alwaysShow.size(); ++i) {
                 long did = filter.alwaysShow.get(i);
-                if (did < 0) {
+                if (did < 0 && !PrivateChats.getInstance(currentAccount).isHidden(did)) {
                     TLRPC.Chat chat = getMessagesController().getChat(-did);
                     if (canAddToFolder(chat)) {
                         peers.add(getMessagesController().getInputPeer(did));
@@ -910,9 +918,14 @@ public class FilterCreateActivity extends BaseFragment implements NotificationCe
 
     private void selectChatsFor(boolean include) {
         ArrayList<Long> arrayList = include ? newAlwaysShow : newNeverShow;
-        UsersSelectActivity fragment = new UsersSelectActivity(include, arrayList, newFilterFlags);
+        UsersSelectActivity fragment = new UsersSelectActivity(include, visible(arrayList), newFilterFlags);
         fragment.noChatTypes = filter.isChatlist();
         fragment.setDelegate((ids, flags) -> {
+            for (Long dialogId : arrayList) {
+                if (PrivateChats.getInstance(currentAccount).isHidden(dialogId)) {
+                    ids.add(dialogId);
+                }
+            }
             newFilterFlags = flags;
             if (include) {
                 onUpdate(true, newAlwaysShow, ids);
@@ -2779,7 +2792,7 @@ public class FilterCreateActivity extends BaseFragment implements NotificationCe
             ArrayList<TLRPC.InputPeer> peers = new ArrayList<>();
             for (int i = 0; i < filter.alwaysShow.size(); ++i) {
                 long did = filter.alwaysShow.get(i);
-                if (did < 0) {
+                if (did < 0 && !PrivateChats.getInstance(currentAccount).isHidden(did)) {
                     TLRPC.Chat chat = getBaseFragment().getMessagesController().getChat(-did);
                     if (canAddToFolder(chat)) {
                         peers.add(getBaseFragment().getMessagesController().getInputPeer(did));

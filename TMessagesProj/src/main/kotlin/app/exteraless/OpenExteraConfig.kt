@@ -52,6 +52,15 @@ object OpenExteraConfig {
     @JvmField
     val addCommaAfterMention = addConfig("OEAddCommaAfterMention", ConfigItem.configTypeBool, true)
 
+    // ---- Privacy ----
+
+    /** Hides Saved Messages everywhere except where messages are saved or forwarded to. */
+    @JvmField
+    val hideSavedMessages = addConfig("OEHideSavedMessages", ConfigItem.configTypeBool, false)
+
+    @JvmStatic
+    fun hideSavedMessages(): Boolean = hideSavedMessages.Bool()
+
     // ---- Эмодзи ----
 
     /**

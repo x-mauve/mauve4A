@@ -12,6 +12,8 @@ import org.telegram.tgnet.TLRPC;
 import java.util.ArrayList;
 import java.util.HashSet;
 
+import app.exteraless.privatechats.PrivateChats;
+
 /**
  * Реестр каналов, пригодных для ленты. Слушает обновления списка диалогов, пересобирает набор
  * с задержкой и сообщает слушателям разницу — какие каналы добавились, какие пропали.
@@ -84,7 +86,7 @@ public class FeedChannelRegistry implements NotificationCenter.NotificationCente
             if (dialog == null || !DialogObject.isChatDialog(dialog.id) || !includeArchived && dialog.folder_id == 1) {
                 continue;
             }
-            if (FeedController.isEligibleChannel(messagesController.getChat(-dialog.id))) {
+            if (FeedController.isEligibleChannel(messagesController.getChat(-dialog.id)) && !PrivateChats.getInstance(currentAccount).isHidden(dialog.id)) {
                 current.add(dialog.id);
             }
         }

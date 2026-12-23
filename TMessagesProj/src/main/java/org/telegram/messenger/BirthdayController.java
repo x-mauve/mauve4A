@@ -16,6 +16,8 @@ import java.util.Calendar;
 import java.util.HashSet;
 import java.util.Set;
 
+import app.exteraless.privatechats.PrivateChats;
+
 public class BirthdayController {
 
     private static volatile BirthdayController[] Instance = new BirthdayController[UserConfig.MAX_ACCOUNT_COUNT];
@@ -145,7 +147,14 @@ public class BirthdayController {
             return null;
         if (hiddenDays.contains(state.todayKey))
             return null;
-        return state;
+        final PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
+        if (!privateChats.isActive())
+            return state;
+        final BirthdayState visible = new BirthdayState(state.yesterdayKey, state.todayKey, state.tomorrowKey);
+        visible.yesterday.addAll(privateChats.visible(state.yesterday, user -> user.id));
+        visible.today.addAll(privateChats.visible(state.today, user -> user.id));
+        visible.tomorrow.addAll(privateChats.visible(state.tomorrow, user -> user.id));
+        return visible;
     }
 
     public void hide() {

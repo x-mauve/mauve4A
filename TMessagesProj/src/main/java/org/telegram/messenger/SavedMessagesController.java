@@ -22,6 +22,9 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Objects;
 
+import app.exteraless.privatechats.HiddenPages;
+import app.exteraless.privatechats.PrivateChats;
+
 public class SavedMessagesController {
 
     private final int currentAccount;
@@ -53,7 +56,9 @@ public class SavedMessagesController {
     private int dialogsCountHidden;
     private ArrayList<SavedDialog> loadedDialogs = new ArrayList<>();
 
+    /** Includes chats from private folders, use {@link #getVisibleDialogs()} to show them. */
     public ArrayList<SavedDialog> allDialogs = new ArrayList<>();
+    private final HiddenPages hiddenPages = new HiddenPages();
     private void updateAllDialogs(boolean notify) {
         allDialogs.clear();
         HashSet<Long> ids = new HashSet<>();
@@ -102,27 +107,38 @@ public class SavedMessagesController {
         return dialogsLoading;
     }
 
+    public ArrayList<SavedDialog> getVisibleDialogs() {
+        return visible(allDialogs);
+    }
+
+    private ArrayList<SavedDialog> visible(ArrayList<SavedDialog> dialogs) {
+        return PrivateChats.without(dialogs, d -> d.dialogId, PrivateChats.getInstance(currentAccount)::isHiddenInSaved);
+    }
+
     public int getAllCount() {
+        final int visibleCount = getVisibleDialogs().size();
         if (dialogsEndReached) {
-            return allDialogs.size();
+            return visibleCount;
         }
+        final int leftOut = allDialogs.size() - visibleCount;
         if (dialogsLoaded) {
-            return dialogsCount - dialogsCountHidden;
+            return dialogsCount - dialogsCountHidden - leftOut;
         }
-        return cachedDialogs.size();
+        return cachedDialogs.size() - leftOut;
     }
 
     public boolean hasDialogs() {
         if (getAllCount() <= 0) return false;
         final long selfId = UserConfig.getInstance(currentAccount).getClientUserId();
-        if (allDialogs.size() == 1 && allDialogs.get(0).dialogId == selfId) {
+        final ArrayList<SavedDialog> dialogs = getVisibleDialogs();
+        if (dialogs.size() == 1 && dialogs.get(0).dialogId == selfId) {
             return false;
         }
         return true;
     }
 
     public int getLoadedCount() {
-        return loadedDialogs.size();
+        return visible(loadedDialogs).size();
     }
 
     public int getPinnedCount() {
@@ -153,8 +169,9 @@ public class SavedMessagesController {
         ArrayList<SavedDialog> result = new ArrayList<>();
         if (TextUtils.isEmpty(q)) return result;
         String lq = AndroidUtilities.translitSafe(q.toLowerCase());
-        for (int i = 0; i < allDialogs.size(); ++i) {
-            SavedDialog d = allDialogs.get(i);
+        final ArrayList<SavedDialog> dialogs = getVisibleDialogs();
+        for (int i = 0; i < dialogs.size(); ++i) {
+            SavedDialog d = dialogs.get(i);
             final String name;
             String name2 = null;
             if (d.dialogId == UserObject.ANONYMOUS) {
@@ -246,6 +263,8 @@ public class SavedMessagesController {
 
         ConnectionsManager.getInstance(currentAccount).sendRequest(req, (res, err) -> AndroidUtilities.runOnUIThread(() -> {
             final boolean wasUnsupported = unsupported;
+            final int wasLoaded = loadedDialogs.size();
+            final int wasVisible = getLoadedCount();
             if (res instanceof TLRPC.TL_messages_savedDialogs) {
                 dialogsLoaded = true;
                 TLRPC.TL_messages_savedDialogs r = (TLRPC.TL_messages_savedDialogs) res;
@@ -342,6 +361,13 @@ public class SavedMessagesController {
             }
 
             dialogsLoading = false;
+
+            // Scrolling asks for the next page, and a page without its private chats may be too short to scroll
+            final int loaded = loadedDialogs.size() - wasLoaded;
+            final int shown = getLoadedCount() - wasVisible;
+            if (hiddenPages.shouldSkip(loaded, shown < loaded ? 0 : shown)) {
+                loadDialogs(false);
+            }
         }));
     }
 
@@ -652,6 +678,7 @@ public class SavedMessagesController {
 
     public boolean updatePinnedOrder(ArrayList<Long> newOrder) {
         ArrayList<Long> currentOrder = getCurrentPinnedOrder(allDialogs);
+        newOrder = PrivateChats.keepHidden(newOrder, currentOrder, PrivateChats.getInstance(currentAccount)::isHiddenInSaved);
         int limit = (
             UserConfig.getInstance(currentAccount).isPremium() ?
                 MessagesController.getInstance(currentAccount).config.savedDialogsPinnedLimitPremium.get() :

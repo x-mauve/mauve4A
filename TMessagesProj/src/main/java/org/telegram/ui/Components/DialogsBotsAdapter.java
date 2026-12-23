@@ -39,6 +39,9 @@ import java.util.HashSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import app.exteraless.privatechats.HiddenPages;
+import app.exteraless.privatechats.PrivateChats;
+
 public class DialogsBotsAdapter extends UniversalAdapter {
 
     private final Context context;
@@ -133,7 +136,7 @@ public class DialogsBotsAdapter extends UniversalAdapter {
                 }
             }
         } else {
-            ArrayList<TLRPC.TL_topPeer> top_peers = MediaDataController.getInstance(currentAccount).webapps;
+            ArrayList<TLRPC.TL_topPeer> top_peers = MediaDataController.getInstance(currentAccount).visible(MediaDataController.getInstance(currentAccount).webapps);
             ArrayList<TLRPC.User> top_peers_bots = new ArrayList<>();
             if (top_peers != null) {
                 for (int i = 0; i < top_peers.size(); ++i) {
@@ -222,6 +225,9 @@ public class DialogsBotsAdapter extends UniversalAdapter {
     private boolean hasMore;
     private int allCount;
     private int nextRate;
+    // The next page starts after it, even if it's from a hidden chat
+    private MessageObject lastLoadedMessage;
+    private final HiddenPages hiddenPages = new HiddenPages();
     private int searchBotsId;
     public String query;
     private void searchMessages(boolean next) {
@@ -236,8 +242,8 @@ public class DialogsBotsAdapter extends UniversalAdapter {
         req.q = this.query;
         req.limit = 25;
         req.filter = new TLRPC.TL_inputMessagesFilterEmpty();
-        if (next && !searchMessages.isEmpty()) {
-            MessageObject lastMessage = searchMessages.get(searchMessages.size() - 1);
+        if (next && lastLoadedMessage != null) {
+            MessageObject lastMessage = lastLoadedMessage;
             req.offset_rate = nextRate;
             req.offset_id = lastMessage.getId();
             if (lastMessage.messageOwner.peer_id == null) {
@@ -257,6 +263,7 @@ public class DialogsBotsAdapter extends UniversalAdapter {
                 loadingMessages = false;
                 if (!next) {
                     searchMessages.clear();
+                    lastLoadedMessage = null;
                 }
                 if (res instanceof TLRPC.messages_Messages) {
                     TLRPC.messages_Messages response = (TLRPC.messages_Messages) res;
@@ -264,15 +271,23 @@ public class DialogsBotsAdapter extends UniversalAdapter {
                     MessagesController.getInstance(currentAccount).putUsers(response.users, false);
                     MessagesController.getInstance(currentAccount).putChats(response.chats, false);
 
+                    final int shownMessages = searchMessages.size();
                     for (TLRPC.Message message : response.messages) {
                         MessageObject messageObject = new MessageObject(currentAccount, message, false, true);
                         messageObject.setQuery(query);
+                        lastLoadedMessage = messageObject;
+                        if (PrivateChats.getInstance(currentAccount).isHidden(messageObject.getDialogId())) {
+                            continue;
+                        }
                         searchMessages.add(messageObject);
                     }
 
                     hasMore = response instanceof TLRPC.TL_messages_messagesSlice;
                     allCount = Math.max(searchMessages.size(), response.count);
                     nextRate = response.next_rate;
+                    if (hasMore && hiddenPages.shouldSkip(response.messages.size(), searchMessages.size() - shownMessages)) {
+                        searchMessages(true);
+                    }
                 }
                 update(true);
             }));
@@ -303,7 +318,7 @@ public class DialogsBotsAdapter extends UniversalAdapter {
                     for (TLRPC.Peer peer : response.my_results) {
                         if (!(peer instanceof TLRPC.TL_peerUser)) continue;
                         TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(peer.user_id);
-                        if (user == null || !user.bot) continue;
+                        if (user == null || !user.bot || PrivateChats.getInstance(currentAccount).isHidden(user.id)) continue;
                         if (userIds.contains(user.id))
                             continue;
                         userIds.add(user.id);
@@ -341,7 +356,7 @@ public class DialogsBotsAdapter extends UniversalAdapter {
                     for (TLRPC.Peer peer : response.results) {
                         if (!(peer instanceof TLRPC.TL_peerUser)) continue;
                         TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(peer.user_id);
-                        if (user == null || !user.bot) continue;
+                        if (user == null || !user.bot || PrivateChats.getInstance(currentAccount).isHidden(user.id)) continue;
                         if (userIds.contains(user.id))
                             continue;
                         userIds.add(user.id);

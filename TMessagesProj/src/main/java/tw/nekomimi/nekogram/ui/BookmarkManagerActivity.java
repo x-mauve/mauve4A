@@ -70,10 +70,12 @@ import org.telegram.ui.SearchTabsAndFiltersLayout;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
 
+import app.exteraless.privatechats.PrivateChats;
 import tw.nekomimi.nekogram.ui.cells.BookmarksChatCell;
 import tw.nekomimi.nekogram.utils.AlertUtil;
 import xyz.nextalone.nagram.helper.BookmarksHelper;
@@ -408,7 +410,8 @@ public class BookmarkManagerActivity extends BaseFragment {
         final int accountId = getCurrentAccount();
         final int requestId = ++loadRequestId;
         Utilities.globalQueue.postRunnable(() -> {
-            Map<Long, Integer> counts = BookmarksHelper.getBookmarkedDialogsCounts(accountId);
+            Map<Long, Integer> counts = new HashMap<>(BookmarksHelper.getBookmarkedDialogsCounts(accountId));
+            counts.keySet().removeIf(PrivateChats.getInstance(accountId)::isHidden);
             MessagesController messagesController = MessagesController.getInstance(accountId);
             if (counts.isEmpty()) {
                 AndroidUtilities.runOnUIThread(() -> {

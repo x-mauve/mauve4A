@@ -45,6 +45,7 @@ import app.exteraless.appearance.MainTabsUiHelper;
 import app.exteraless.feed.FeedController;
 import app.exteraless.feed.ui.FeedActivity;
 import app.exteraless.feed.ui.FeedChannelsActivity;
+import app.exteraless.privatechats.SavedMessages;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
@@ -1683,6 +1684,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         }
         if (index == INDEX_SETTINGS) {
             ItemOptions o = ItemOptions.makeOptions(this, button);
+            if (SavedMessages.isHidden()) {
+                o.add(R.drawable.msg_saved, getString(R.string.SavedMessages), () -> SavedMessages.open(this));
+                o.addGap();
+            }
             if (NekoConfig.showGhostInDrawer.Bool()) {
                 final String msg = NekoConfig.isGhostModeActive()
                     ? getString(R.string.DisableGhostMode)
@@ -1734,11 +1739,13 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             args.putInt("folderId", 1);
             presentFragment(new DialogsActivity(args));
         });
-        o.add(R.drawable.msg_saved, getString(R.string.SavedMessages), () -> {
-            Bundle args = new Bundle();
-            args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
-            presentFragment(new ChatActivity(args));
-        });
+        if (!SavedMessages.isHidden()) {
+            o.add(R.drawable.msg_saved, getString(R.string.SavedMessages), () -> {
+                Bundle args = new Bundle();
+                args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
+                presentFragment(new ChatActivity(args));
+            });
+        }
         if (NaConfig.INSTANCE.getShowAddToBookmark().Bool()) {
             o.add(R.drawable.msg_fave, getString(R.string.BookmarksManager), () -> presentFragment(new BookmarkManagerActivity()));
         }

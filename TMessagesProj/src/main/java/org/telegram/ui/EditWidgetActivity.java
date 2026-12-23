@@ -503,8 +503,8 @@ public class EditWidgetActivity extends BaseFragment {
                         int num = position * 2 + a;
                         TLRPC.Dialog dialog;
                         if (selectedDialogs.isEmpty()) {
-                            if (num < getMediaDataController().hints.size()) {
-                                long userId = getMediaDataController().hints.get(num).peer.user_id;
+                            if (num < getMediaDataController().getVisibleHints().size()) {
+                                long userId = getMediaDataController().getVisibleHints().get(num).peer.user_id;
                                 dialog = getMessagesController().dialogs_dict.get(userId);
                                 if (dialog == null) {
                                     dialog = new TLRPC.TL_dialog();

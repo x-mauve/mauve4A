@@ -34,6 +34,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 
+import app.exteraless.privatechats.HiddenPages;
+import app.exteraless.privatechats.PrivateChats;
+
 public class DialogsChannelsAdapter extends UniversalAdapter {
 
     private final Context context;
@@ -96,7 +99,7 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
                     if (obj instanceof TLRPC.Chat) {
                         final TLRPC.Chat chat = (TLRPC.Chat) obj;
                         TLRPC.Chat localChat = MessagesController.getInstance(currentAccount).getChat(chat.id);
-                        if (ChatObject.isNotInChat(chat) && (localChat == null || ChatObject.isNotInChat(localChat)))
+                        if (ChatObject.isNotInChat(chat) && (localChat == null || ChatObject.isNotInChat(localChat)) && !PrivateChats.getInstance(currentAccount).isHidden(-chat.id))
                             chats.add(chat);
                     }
                 }
@@ -117,17 +120,17 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
             ArrayList<TLRPC.Chat> foundChannels = new ArrayList<>();
             for (TLRPC.Chat chat : searchMyChannels) {
                 TLRPC.Chat localChat = MessagesController.getInstance(currentAccount).getChat(chat.id);
-                if (ChatObject.isNotInChat(chat) && (localChat == null || ChatObject.isNotInChat(localChat)))
+                if (ChatObject.isNotInChat(chat) && (localChat == null || ChatObject.isNotInChat(localChat)) && !PrivateChats.getInstance(currentAccount).isHidden(-chat.id))
                     foundChannels.add(chat);
             }
             for (TLRPC.Chat chat : searchRecommendedChannels) {
                 TLRPC.Chat localChat = MessagesController.getInstance(currentAccount).getChat(chat.id);
-                if (ChatObject.isNotInChat(chat) && (localChat == null || ChatObject.isNotInChat(localChat)))
+                if (ChatObject.isNotInChat(chat) && (localChat == null || ChatObject.isNotInChat(localChat)) && !PrivateChats.getInstance(currentAccount).isHidden(-chat.id))
                     foundChannels.add(chat);
             }
             for (TLRPC.Chat chat : searchChannels) {
                 TLRPC.Chat localChat = MessagesController.getInstance(currentAccount).getChat(chat.id);
-                if (ChatObject.isNotInChat(chat) && (localChat == null || ChatObject.isNotInChat(localChat)))
+                if (ChatObject.isNotInChat(chat) && (localChat == null || ChatObject.isNotInChat(localChat)) && !PrivateChats.getInstance(currentAccount).isHidden(-chat.id))
                     foundChannels.add(chat);
             }
             if (!foundChannels.isEmpty()) {
@@ -191,6 +194,9 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
     private boolean hasMore;
     private int allCount;
     private int nextRate;
+    // The next page starts after it, even if it's from a hidden chat
+    private MessageObject lastLoadedMessage;
+    private final HiddenPages hiddenPages = new HiddenPages();
     private int searchChannelsId;
     public String query;
     private void searchMessages(boolean next) {
@@ -205,8 +211,8 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
         req.q = this.query;
         req.limit = 25;
         req.filter = new TLRPC.TL_inputMessagesFilterEmpty();
-        if (next && !messages.isEmpty()) {
-            MessageObject lastMessage = messages.get(messages.size() - 1);
+        if (next && lastLoadedMessage != null) {
+            MessageObject lastMessage = lastLoadedMessage;
             req.offset_rate = nextRate;
             req.offset_id = lastMessage.getId();
             if (lastMessage.messageOwner.peer_id == null) {
@@ -226,6 +232,7 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
                 loadingMessages = false;
                 if (!next) {
                     messages.clear();
+                    lastLoadedMessage = null;
                 }
                 if (res instanceof TLRPC.messages_Messages) {
                     TLRPC.messages_Messages response = (TLRPC.messages_Messages) res;
@@ -233,15 +240,23 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
                     MessagesController.getInstance(currentAccount).putUsers(response.users, false);
                     MessagesController.getInstance(currentAccount).putChats(response.chats, false);
 
+                    final int shownMessages = messages.size();
                     for (TLRPC.Message message : response.messages) {
                         MessageObject messageObject = new MessageObject(currentAccount, message, false, true);
                         messageObject.setQuery(query);
+                        lastLoadedMessage = messageObject;
+                        if (PrivateChats.getInstance(currentAccount).isHidden(messageObject.getDialogId())) {
+                            continue;
+                        }
                         messages.add(messageObject);
                     }
 
                     hasMore = response instanceof TLRPC.TL_messages_messagesSlice;
                     allCount = Math.max(messages.size(), response.count);
                     nextRate = response.next_rate;
+                    if (hasMore && hiddenPages.shouldSkip(response.messages.size(), messages.size() - shownMessages)) {
+                        searchMessages(true);
+                    }
                 }
                 update(true);
             }));

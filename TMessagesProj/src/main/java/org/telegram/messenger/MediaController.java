@@ -146,6 +146,7 @@ import java.util.TimerTask;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 
+import app.exteraless.privatechats.PrivateChats;
 import app.exteraless.general.GeneralConfig;
 import app.exteraless.player.TrackQueue;
 import app.exteraless.player.api.PlayerCall;
@@ -2939,6 +2940,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                     for (int i = 0; i < n; i++) {
                         MessageObject messageObject = new MessageObject(currentAccount, res.messages.get(i), false, true);
                         if (messageObject.isVoiceOnce()) continue;
+                        if (playlistGlobalSearchParams.dialogId == 0 && PrivateChats.getInstance(currentAccount).isHidden(messageObject.getDialogId())) {
+                            continue;
+                        }
                         if (playlistMap.containsKey(messageObject.getId())) {
                             continue;
                         }
