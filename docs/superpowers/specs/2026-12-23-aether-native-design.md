@@ -18,7 +18,7 @@ in their chats, synced in the background, and the local interception goes away.
 
 ## Goals
 
-- An Aether screen in Mauve Services: connect with one button, see the state, the sync
+- An Aether page in Mauve Services: connect with one button, see the state, the sync
   status, the account's numbers and the bot's settings.
 - Deleted messages in private chats, in their places, from the server, cached forever.
 - Removing deleted messages from mauve, restoring them, and exporting the list of what
@@ -55,7 +55,7 @@ in their chats, synced in the background, and the local interception goes away.
 Earlier ones (2026-11-14 and 2026-11-15) are in the Aether Native space in Notion. New on
 2026-12-23:
 
-1. Seven stages, each in its own session.
+1. Nine sessions: seven stages, with the second and the sixth split in two.
 2. What the person deleted is visible by default, like what the other side deleted. Any
    deleted message can be removed from mauve, on this phone only, and restored in the
    settings, by chat or all at once. This replaces "own deletions are hidden", decided
@@ -69,8 +69,19 @@ Earlier ones (2026-11-14 and 2026-11-15) are in the Aether Native space in Notio
    in memory only.
 6. What remains of AyuMoments moves into Privacy.
 7. Testing happens in production, which the owner switches on by stage 2.
-8. The owner makes the design. Plans 2 and 6 wait for it, the others don't.
+8. The owner made the design, the "Mauve · Aether" canvas. Every screen on it gets built,
+   and its look and style are followed exactly, though not to the pixel. Its chat boards
+   are placeholders: what they want to show counts, not how the chat around it looks.
 9. The `no_account` text names both reasons.
+10. Aether is a page like Orbit: a row in Mauve Services and a choice in Second tab. Orbit
+    stays the default there. The choice between four and five tabs is a separate task.
+11. Section cards follow the person's Divider Style and section radius. The canvas shows
+    Segments with 20 dp.
+12. Devices keeps its look. Only the filter, the label and the notes are added.
+13. The color of the mark has the three swatches of the canvas and a fourth that opens the
+    palette, so any color stays possible.
+14. A cut edit history says "Higher plans show more" and names no plan: the server doesn't
+    say which one does.
 
 ### Agent's calls
 
@@ -87,8 +98,8 @@ Accepted with the design:
    gone if Aether doesn't have it.
 5. **"Disable all" goes away with AyuMoments.** On Privacy it would read as switching off
    private chats too. Every remaining option has its own switch.
-6. **The appearance of deleted messages moves to the Aether screen**: translucency, icon,
-   mark, color, reply as a quote.
+6. **The appearance of deleted messages moves to Aether**, to its Deleted messages screen:
+   translucency, icon, mark, color, reply as a quote.
 7. **No remote switch-off through Orbit.** Aether and Orbit stay separate; when Native is
    off on the server, mauve shows no connection.
 8. **No WorkManager.** The feed catches up from its cursor whenever the process runs, and
@@ -103,6 +114,17 @@ Added with Removed messages, also accepted:
     folder is closed, nor in its numbers. Restore all and export do include them: leaving
     them out silently would lose data. The file has only chat IDs, and nothing in it says
     that a chat is private.
+
+Added with the canvas:
+
+12. **The mark is always there, and the icon stands before it.** Today the icon replaces the
+    word, so the icon alone goes away. The mark is in the accent color until the person picks
+    another; a color picked before the update stays.
+13. **"Deleted" in the header counts the messages on this phone.** The server has no such
+    number.
+14. **The last answer about the plan and the numbers is kept on the phone,** so the page
+    opens at once and has something to show without a connection.
+15. **"Terminate all other sessions" stays while the filter is on,** as on the canvas.
 
 ## Approaches
 
@@ -127,7 +149,10 @@ Order of work:
 
 - The address, the bot's name and the server's public keys are build values, set like the
   Orbit address. Without an address there is no Aether row and no request.
-- The Mauve Services section shows when Orbit or Aether is available.
+- The Mauve Services section shows when Orbit or Aether is available. Both rows say whether
+  the current account is connected.
+- The same page opens from the row, with a back button, and as the second tab, without one.
+  A long press on the tab offers the other choices, as Orbit's does.
 - One Telegram account is one Aether device with its own key, state, cursor and cache.
   Connecting one account doesn't touch the others.
 
@@ -164,7 +189,7 @@ First match. The last known state is stored; no connection never changes it.
 | Blocked | `blocked` | The Aether account is blocked | Open the bot |
 | Too many devices | `device_limit` | Five devices already, revoke one | Revoke, per device |
 | Revoked | `revoked`, or the key is gone from Keystore | Access was revoked | Connect again |
-| Connected | `active` | Sync status and everything else | see Aether screen |
+| Connected | `active` | Sync status and everything else | see Aether page |
 
 - `no_account`: "Aether account not found. Sign up in the bot and connect again. If your
   Aether archive has a passphrase, this version of mauve doesn't work with it yet."
@@ -174,16 +199,18 @@ First match. The last known state is stored; no connection never changes it.
 - Links come from the server and open only if they lead to the Aether bot on `t.me`. They
   open in the current account.
 
-### Aether screen when connected
+### Aether page when connected
 
+- Header: member since, plan with its end, balance, deleted messages on this phone, messages
+  in the archive as used of total.
 - Sync status; tapping it syncs, at most every ten seconds.
-- Plan with its end, balance, member since; archive counters; limits as used of total;
-  referrals; Store and Invite friends, which open the bot.
-- Aether settings.
-- Appearance of deleted messages.
-- Removed messages, with their number, see below.
-- Clear cache: asks first, removes the server's copies, keeps the list of removed messages.
-- Disconnect: asks first, revokes the key, keeps the cache. The app stops using the key at
+- Three limits and All limits, a screen with every limit grouped by how often it starts over.
+- Top up balance, friends invited, Store and Invite friends. They open the bot.
+- Aether settings, see below.
+- Deleted messages, a screen with a preview and the appearance, Removed messages with their
+  number, see below, and Clear cache, which asks first, removes the server's copies and keeps
+  the list of removed messages.
+- Disconnect this device: asks first, revokes the key, keeps the cache. The app stops using the key at
   once; without a connection the key is kept only to send the revocation later.
 - The server accepts a revocation only while the state is Connected or Too many devices.
   From other states Disconnect just forgets the key here. It can be revoked in the bot, or
@@ -207,7 +234,7 @@ First match. The last known state is stored; no connection never changes it.
   apart into separate messages.
 - Replying to a deleted message as a quote keeps working, from the cache.
 - Private chats and the Aether cache: a hidden chat is synced like the others, and the
-  Aether screen names no chats.
+  Aether page names no chats.
 
 ### A message deleted in the open chat
 
@@ -235,7 +262,7 @@ First match. The last known state is stored; no connection never changes it.
 
 ### Removed messages
 
-A screen opened from the Aether screen.
+A screen opened from Deleted messages.
 
 - A list of chats with the number of removed messages known to this phone, and Restore for
   each. Restore all above it. Restored messages return to their places at once.
@@ -284,7 +311,8 @@ cache of the server's messages.
   For a deleted message the server says whether there is history.
 - A popup over the chat: loading indicator, then versions from newest to oldest with the
   time of each edit, scrolling after 60% of the screen. Error: a line and Try again.
-- If the server cut the history to the plan's depth, the last line says so.
+- If the server cut the history to the plan's depth, the last line says how many versions the
+  plan shows and that higher plans show more.
 - If Aether has no earlier versions of the message, the popup says so.
 - Without the plan: the popup closes, a bulletin says from which plan it is available and
   opens the store.
@@ -303,8 +331,10 @@ Actions prefix, how long a Vault secret stays.
 
 ### Sessions
 
-- "Only mauve Sessions" is a checkbox over the list in Devices. A mauve session is one with
-  this app's API ID or one known to Aether. Those with a key say "Aether connected".
+- "Only mauve Sessions" is a checkbox over the list in Devices, off on every opening. A mauve
+  session is one with this app's API ID or one known to Aether. Those with a key, this device
+  too, say "Aether connected".
+- Two notes say that ending sessions also ends their access to Aether.
 - Ending a session revokes its key; ending all others revokes all but this one.
 - Logging out in mauve revokes this device, then deletes the key, the cache, the list of
   removed messages and the state.
@@ -349,46 +379,41 @@ person, which now relies on the Aether cache.
   plugin with hooks can get around that and reach the person's own data within the same
   narrow API. The owner accepts this.
 
-## What the design has to cover
+## Design
 
-Stages 2, 5 and 6 are built on the mockups. Light and dark come from the app's theme.
-
-1. The Aether row in Mauve Services.
-2. The Aether screen in each state of the table, plus the no connection notice.
-3. The list of devices at the limit: name, version, last seen, Revoke.
-4. The connected screen: sync status in its four variants, plan and balance, archive,
-   limits, referrals with two buttons, Aether settings with a locked one, appearance of
-   deleted messages, Removed messages, Clear cache, Disconnect.
-5. Removed messages: the list of chats, Restore all, Export, Import, and the empty screen.
-6. The edit history popup: loading, versions, cut by the plan, no versions, error.
-7. The "available from plan X" bulletin.
-8. Optional: the attachment line of a deleted message, "Also remove from mauve" in the
-   dialogs, the "Aether connected" label and the checkbox in Devices. Without a mockup they
-   follow the app.
+The look is the "Mauve · Aether" canvas, attached to every session. How it maps to the app,
+all texts in both languages and where the app differs on purpose are in
+`docs/superpowers/tmp/2026-12-23-aether-visual-design.md`. That file is temporary: the last
+stage deletes it.
 
 ## Plans
 
 Each is a separate plan for a separate session, tried on Waydroid before the next starts.
-A plan with a visual part names the design artifact as an input and stops if the session
-didn't get it.
+Every session gets the canvas and reads its plan, this spec and the visual design. A plan with
+screens stops if the canvas isn't attached.
 
 1. **Foundation.** Build values, key, signature, HTTP, API types. No UI. Tests run on the
    server's vectors.
-2. **Connecting.** The Aether row and screen, pairing, all states, the device limit,
-   Disconnect, logging out. Needs the mockups and Native in production.
+2. **Page and connecting.**
+   - **2a. Page.** The row, the tab, the page and all its states. No server needed.
+   - **2b. Connecting.** Pairing, the state machine, the device limit, Disconnect, logging
+     out. Needs Native in production.
 3. **Cutting out AyuGram.** Hooks, storage, media, screens, settings, the database
    migration, AyuMoments into Privacy.
 4. **Deleted messages in chats.** Cache, ranges, merging into the chat, held messages, the
    store of removed messages and the checkbox, reply as a quote, the emptied chat.
-5. **Background sync.** The feed, its schedule and gaps, the status, Clear cache, the
-   appearance settings. The plan can be written before the mockups; building needs them.
-6. **History, numbers, settings.** Edit history popup, overview, Aether settings, the
-   Removed messages screen with export and import. Needs the mockups.
+5. **Background sync.** The feed, its schedule and gaps, the status, the Deleted messages
+   screen with Clear cache.
+6. **Account and history.**
+   - **6a. Account.** The header with numbers, limits, balance, Aether settings, what a plan
+     doesn't include.
+   - **6b. History and removed.** The edit history popup, the Removed messages screen with
+     export and import.
 7. **Sessions and finish.** Session filter, revoking keys, the plugin gate, a release
    build with R8, the full list of manual checks, changelog.
 
-Stage 1 can start now. Stage 3 doesn't depend on stage 2 and can go first if the mockups
-or production take longer; the rest go in order.
+Stages 1, 2a and 3 need no production. 3 doesn't depend on 2 and can go before 2b if
+production takes longer; the rest go in order.
 
 ## Rules for every step
 
