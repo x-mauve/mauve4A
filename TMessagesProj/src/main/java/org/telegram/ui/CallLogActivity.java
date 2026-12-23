@@ -37,6 +37,8 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import app.exteraless.privatechats.HiddenPages;
+import app.exteraless.privatechats.PrivateChats;
 import tw.nekomimi.nekogram.helpers.MainTabsHelper;
 
 import org.telegram.messenger.AndroidUtilities;
@@ -139,6 +141,9 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 	private boolean loading;
 	private boolean firstLoaded;
 	private boolean endReached;
+	// The next page starts after it, even if it's from a hidden chat
+	private int lastLoadedId;
+	private final HiddenPages hiddenPages = new HiddenPages();
 
 	private ArrayList<Long> activeGroupCalls;
 
@@ -266,6 +271,9 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 				if (msg.messageOwner.action instanceof TLRPC.TL_messageActionPhoneCall) {
 					long fromId = msg.getFromChatId();
 					long userID = fromId == getUserConfig().getClientUserId() ? msg.messageOwner.peer_id.user_id : fromId;
+					if (PrivateChats.getInstance(currentAccount).isHidden(userID)) {
+						continue;
+					}
 					int callType = fromId == getUserConfig().getClientUserId() ? TYPE_OUT : TYPE_IN;
 					TLRPC.PhoneCallDiscardReason reason = msg.messageOwner.action.reason;
 					if (callType == TYPE_IN && (reason instanceof TLRPC.TL_phoneCallDiscardReasonMissed || reason instanceof TLRPC.TL_phoneCallDiscardReasonBusy)) {
@@ -297,7 +305,12 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 					final TLRPC.TL_messageActionConferenceCall action = (TLRPC.TL_messageActionConferenceCall) msg.messageOwner.action;
 					long fromId = msg.getFromChatId();
 					final Set<Long> userIds = action.other_participants.stream().map(DialogObject::getPeerDialogId).collect(Collectors.toSet());
-					userIds.add(fromId == getUserConfig().getClientUserId() ? msg.messageOwner.peer_id.user_id : fromId);
+					final long userID = fromId == getUserConfig().getClientUserId() ? msg.messageOwner.peer_id.user_id : fromId;
+					if (PrivateChats.getInstance(currentAccount).isHidden(userID)) {
+						continue;
+					}
+					userIds.removeIf(PrivateChats.getInstance(currentAccount)::isHidden);
+					userIds.add(userID);
 					int callType = fromId == getUserConfig().getClientUserId() ? TYPE_OUT : TYPE_IN;
 					if (callType == TYPE_IN && action.missed) {
 						callType = TYPE_MISSED_IN;
@@ -386,7 +399,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 				listView.adapter.update(true);
 			}
 		} else if (id == NotificationCenter.activeGroupCallsUpdated) {
-			activeGroupCalls = getMessagesController().getActiveGroupCalls();
+			activeGroupCalls = PrivateChats.getInstance(currentAccount).visible(getMessagesController().getActiveGroupCalls(), chatId -> -chatId);
 			if (listView != null) {
 				listView.adapter.update(true);
 			}
@@ -688,7 +701,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 	public boolean onFragmentCreate() {
 		super.onFragmentCreate();
 		getCalls(0, 50);
-		activeGroupCalls = getMessagesController().getActiveGroupCalls();
+		activeGroupCalls = PrivateChats.getInstance(currentAccount).visible(getMessagesController().getActiveGroupCalls(), chatId -> -chatId);
 
 		if (observersGroup != null) {
 			observersGroup.removeAllObservers();
@@ -820,8 +833,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 				if (visibleItemCount > 0) {
 					int totalItemCount = listView.adapter.getItemCount();
 					if (!endReached && !loading && !calls.isEmpty() && firstVisibleItem + visibleItemCount >= totalItemCount - 5) {
-						final CallLogRow row = calls.get(calls.size() - 1);
-						AndroidUtilities.runOnUIThread(() -> getCalls(row.calls.get(row.calls.size() - 1).id, 100));
+						AndroidUtilities.runOnUIThread(() -> getCalls(lastLoadedId, 100));
 					}
 				}
 
@@ -1237,20 +1249,27 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 				MessagesController.getInstance(currentAccount).putUsers(msgs.users, false);
 				MessagesController.getInstance(currentAccount).putChats(msgs.chats, false);
 				endReached = msgs.messages.isEmpty();
+				boolean hasVisible = false;
 				CallLogRow currentRow = !calls.isEmpty() ? calls.get(calls.size() - 1) : null;
 				for (int a = 0; a < msgs.messages.size(); a++) {
 					TLRPC.Message msg = msgs.messages.get(a);
+					lastLoadedId = msg.id;
 					if (msg.action == null || msg.action instanceof TLRPC.TL_messageActionHistoryClear) {
 						continue;
 					}
 					long fromId = MessageObject.getFromChatId(msg);
 					long userID = fromId == getUserConfig().getClientUserId() ? msg.peer_id.user_id : fromId;
+					if (PrivateChats.getInstance(currentAccount).isHidden(userID)) {
+						continue;
+					}
+					hasVisible = true;
 					final Set<Long> userIds = new HashSet<>();
 					int callType = MessageObject.getFromChatId(msg) == getUserConfig().getClientUserId() ? TYPE_OUT : TYPE_IN;
 					if (msg.action instanceof TLRPC.TL_messageActionConferenceCall) {
 						final TLRPC.TL_messageActionConferenceCall action = (TLRPC.TL_messageActionConferenceCall) msg.action;
 						userIds.add(userID);
 						userIds.addAll(action.other_participants.stream().map(DialogObject::getPeerDialogId).collect(Collectors.toSet()));
+						userIds.removeIf(PrivateChats.getInstance(currentAccount)::isHidden);
 						if (callType == TYPE_IN && action.missed) {
 							callType = TYPE_MISSED_IN;
 						}
@@ -1339,6 +1358,11 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 				}
 				if (currentRow != null && !currentRow.calls.isEmpty() && !calls.contains(currentRow)) {
 					calls.add(currentRow);
+				}
+				if (hiddenPages.shouldSkip(msgs.messages.size(), hasVisible ? 1 : 0)) {
+					loading = false;
+					getCalls(lastLoadedId, 100);
+					return;
 				}
 			} else {
 				endReached = true;
