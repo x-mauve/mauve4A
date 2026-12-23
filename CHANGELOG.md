@@ -12,22 +12,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Mauve Orbit:** badges, the client mark and the cloud backup now use Mauve's
   own server. If it switches a broken feature off, the feature hides until it's
   fixed, without an app update.
-- **Your data:** the Orbit page → My data shows everything the mauve server keeps
-  about an account and can delete it.
-- **Music queue:** while music plays, a track's menu offers "Play next" and "Add to
-  queue", also for tracks from other chats and for several selected ones. The
-  player shows the queue, where you can reorder, remove or clear tracks.
-- **Player settings:** a new screen in Preferences → General. It sets whether added
-  tracks play before the rest of the playlist or after it.
-- **Private chats:** type a secret phrase in the chat search to open a folder whose
-  chats show up nowhere else: not in lists, search, notifications or widgets. Set
-  it up in Preferences → Privacy.
-- **Hide Saved Messages:** a switch in Preferences → Privacy removes the chat and
-  its buttons and mutes its reminders. Saving and forwarding there still work. Hold
-  the chat list title or the Settings tab to open it.
-- **Supported versions:** mauve asks to update when your version is outdated.
-  When it's no longer supported, badges and the cloud backup turn off and a
-  banner stays in the chat list. Messaging keeps working.
 - **Orbit page:** Mauve Orbit has its own page, the second tab at the bottom.
   To bring Contacts back, hold the tab or open Preferences → Appearance → App
   Navigation → Second tab. The page is always in Preferences → Mauve Services
@@ -35,7 +19,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Orbit is opt-in:** nothing about your account goes to the mauve server until
   you tap Connect on the Orbit page. Each account connects separately and can
   disconnect at any time.
+- **Your data:** the Orbit page → My data shows everything the mauve server keeps
+  about an account and can delete it.
 - **Marks and badges:** other people's marks and badges can be hidden separately.
+- **Supported versions:** mauve asks to update when your version is outdated.
+  When it's no longer supported, badges and the cloud backup turn off and a
+  banner stays in the chat list. Messaging keeps working.
+- **Music queue:** while music plays, a track's menu offers "Play next" and "Add to
+  queue", also for tracks from other chats and for several selected ones. The
+  player shows the queue, where you can reorder, remove or clear tracks.
+- **Player settings:** a new screen in Preferences → General. It sets whether added
+  tracks play before the rest of the playlist or after it.
+- **Private chats:** type a secret phrase in the chat search to open a folder whose
+  chats mauve shows nowhere else: not in lists, search, notifications or widgets.
+  A switch can also leave them out of the Chats tab in Saved Messages. They stay
+  visible on your other devices. Set it up in Preferences → Privacy.
+- **Hide Saved Messages:** a switch in Preferences → Privacy removes the chat and
+  its buttons and mutes its reminders. Saving and forwarding there still work. Hold
+  the chat list title or the Settings tab to open it.
 
 ### Changed
 
@@ -52,9 +53,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- **Cloud backup:** API keys, local names, bookmarks and per-chat filters are no
-  longer uploaded, because the cloud copy isn't encrypted yet. Exporting to a
-  file still includes them.
+- **Cloud backup:** API keys, local names, bookmarks, per-chat filters and the
+  weather location are no longer uploaded, because the cloud copy isn't encrypted
+  yet. Exporting to a file still includes them.
 
 ### Fixed
 
