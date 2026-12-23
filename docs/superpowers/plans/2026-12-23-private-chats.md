@@ -290,20 +290,20 @@ Preferences file `mauve_private_chats`: key `folders_<user id>` holds the docume
 
 **Files:** Modify `NotificationsController.java` (`processNewMessages`, `processLoadedUnreadMessages`, `processDialogsUpdateRead`, `getTotalAllUnreadCount`), `MessagesController.java` (`TL_updatePhoneCall`), `PrivateChats.java`.
 
-- [ ] **Step 1:** `processNewMessages` drops messages and stories of hidden chats before anything else, including its conference call block. Count down `countDownLatch` when nothing is left. The other three skip hidden ids; the badge loops read `allDialogs` directly, so filter them there.
-- [ ] **Step 2:** Hiding a chat calls `removeNotificationsForDialog` and `updateBadge()`.
-- [ ] **Step 3:** `phoneCallRequested`: if `call.admin_id` is hidden and its folder is closed, `continue` before the busy check: nothing is sent, so the caller hears it ring.
-- [ ] **Step 4:** Build check. Commit as two: `Keep hidden chats out of notifications`, `Ignore calls from hidden chats`.
+- [x] **Step 1:** `processNewMessages` drops messages and stories of hidden chats before anything else, including its conference call block. Count down `countDownLatch` when nothing is left. The other three skip hidden ids; the badge loops read `allDialogs` directly, so filter them there.
+- [x] **Step 2:** Hiding a chat calls `removeNotificationsForDialog` and `updateBadge()`.
+- [x] **Step 3:** `phoneCallRequested`: if `call.admin_id` is hidden and its folder is closed, `continue` before the busy check: nothing is sent, so the caller hears it ring.
+- [x] **Step 4:** Build check. Commit as two: `Keep hidden chats out of notifications`, `Ignore calls from hidden chats`.
 - [ ] **Step 5:** Device: a message to a hidden chat with the app killed, in the background and open: no notification, no badge. A call with the folder closed: silence, the caller hears ringing. With it open: it rings.
 
 ### Task 8: Search, contacts and sharing
 
 **Files:** Modify `MessagesStorage.localSearch`, `SearchAdapterHelper` (the four `filter` checks in `queryServerSearch`), `DialogsSearchAdapter` (messages, recent), `FilteredSearchView`, `SearchDownloadsContainer`, `ContactsController`, `MediaDataController` (hints, `buildShortcuts`), `BirthdayController`.
 
-- [ ] **Step 1:** Filter at the sources: at the end of `localSearch`, inside `queryServerSearch`, where message results are added, and in `loadRecentSearch`.
-- [ ] **Step 2:** `ContactsController.getVisibleContacts()` for the 15 files that show `contacts`; build `usersSectionsDict` and `usersMutualSectionsDict` from it. `contacts` and `contactsDict` stay complete, since other code relies on them.
-- [ ] **Step 3:** `MediaDataController.getVisibleHints()` for every file that shows `hints`, and for `buildShortcuts`. Hiding or returning a chat rebuilds shortcuts and contact sections.
-- [ ] **Step 4:** Build check. Commit as three: `Leave hidden chats out of search`, `Leave hidden chats out of contacts`, `Leave hidden chats out of frequent contacts and shortcuts`.
+- [x] **Step 1:** Filter at the sources: at the end of `localSearch`, inside `queryServerSearch`, where message results are added, and in `loadRecentSearch`.
+- [x] **Step 2:** `ContactsController.getVisibleContacts()` for the 15 files that show `contacts`; build `usersSectionsDict` and `usersMutualSectionsDict` from it. `contacts` and `contactsDict` stay complete, since other code relies on them.
+- [x] **Step 3:** `MediaDataController.getVisibleHints()` for every file that shows `hints`, and for `buildShortcuts`. Hiding or returning a chat rebuilds shortcuts and contact sections.
+- [x] **Step 4:** Build check. Commit as three: `Leave hidden chats out of search`, `Leave hidden chats out of contacts`, `Leave hidden chats out of frequent contacts and shortcuts`.
 - [ ] **Step 5:** Device: search a hidden chat by name, username, phone and message text; check Contacts, New Group, Forward, the system share sheet and the launcher icon menu.
 
 ### Task 9: Everything else that lists chats
@@ -399,3 +399,32 @@ For stage 2:
 
 For the build machine: `:media:lib-effect-ndk` needs `ndk;28.2.13676358`, and
 `gradle/gradle-daemon-jvm.properties` asks for a JetBrains JDK from `api.foojay.io`.
+
+### Stage 2, 2026-12-23
+
+No device or emulator was attached, so the device steps (task 7 step 5, task 8 step 5)
+stay open. The code is built and unit tested.
+
+Different from the plan, task 7:
+
+- **Ignored calls** still send `phone.receivedCall`. With nothing sent, as step 3 says,
+  the caller's app never gets to "Ringing", and the spec wants the caller to hear it ring.
+- **Conference calls** are filtered in `VoIPGroupNotification.request`, which also covers
+  the push. They ring while the folder is open.
+- **Secret chat pushes** don't say which chat they are for. With a hidden secret chat they
+  all stay silent, and a visible secret chat notifies once its message arrives.
+- **Returned chats** reload unread messages, or the badge would miss them until a restart.
+- The sound a message makes in an open chat isn't played in a hidden one.
+
+Different from the plan, task 8:
+
+- **Pages of hidden results.** Search asks for the next page by itself when a page holds
+  hidden chats alone, up to 10 in a row (`HiddenPages`). Offsets count hidden messages.
+- **More searches.** Hashtags, public posts, the Apps and Channels tabs, music and file
+  pickers, and the downloads icon are filtered too.
+- **Phone book.** The contact picker in the attach menu shows the phone book with Telegram
+  users mixed in, so it's filtered separately from `getVisibleContacts()`.
+- **Close friends.** Saving the list keeps the hidden ones.
+- **Bots.** Inline bots, guest bots and recent mini apps go through
+  `MediaDataController.visible()`.
+- **Pinned shortcuts** that the user put on the home screen stay: an app can't remove them.
