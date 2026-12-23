@@ -503,6 +503,8 @@ public final class PrivateChats {
         updateWidgets();
         mediaData.buildShortcuts();
         NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.reloadHints);
+        // Birthdays in the hint above the chat list
+        NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.premiumPromoUpdated);
         NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.storiesUpdated);
         if (returned) {
             // Their unread messages were left out when the notifications were loaded
