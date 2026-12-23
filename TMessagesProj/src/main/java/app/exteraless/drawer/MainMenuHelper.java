@@ -44,6 +44,7 @@ import org.telegram.ui.LaunchActivity;
 import org.telegram.ui.ProfileActivity;
 import org.telegram.ui.SettingsActivity;
 import app.exteraless.plugins.ui.PluginsActivity;
+import app.exteraless.privatechats.SavedMessages;
 import app.exteraless.settings.OpenExteraSettingsActivity;
 
 import org.telegram.ui.Wallet.WalletActivity;
@@ -298,6 +299,9 @@ public final class MainMenuHelper {
                 return new MenuItemInfo(R.drawable.msg_channel, LocaleController.getString(R.string.NewChannel),
                         () -> presentChannelCreate(fragment), null);
             case SAVED:
+                if (SavedMessages.isHidden()) {
+                    return null;
+                }
                 return new MenuItemInfo(R.drawable.msg_saved, LocaleController.getString(R.string.SavedMessages), () -> {
                     final Bundle args = new Bundle();
                     args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());

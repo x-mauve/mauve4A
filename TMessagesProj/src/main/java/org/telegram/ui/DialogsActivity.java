@@ -17,6 +17,7 @@ import app.exteraless.drawer.MainMenuLayout;
 import app.exteraless.privatechats.PrivateChats;
 import app.exteraless.privatechats.PrivateScreen;
 import app.exteraless.privatechats.PrivateScreens;
+import app.exteraless.privatechats.SavedMessages;
 import app.exteraless.utils.AppUtils;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -14413,11 +14414,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     presentFragment(new DialogsActivity(args));
                 });
             }
-            io.add(R.drawable.outline_saved_24, getString(R.string.SavedMessages), () -> {
-                Bundle args = new Bundle();
-                args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
-                presentFragment(new ChatActivity(args));
-            });
+            if (!SavedMessages.isHidden()) {
+                io.add(R.drawable.outline_saved_24, getString(R.string.SavedMessages), () -> {
+                    Bundle args = new Bundle();
+                    args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
+                    presentFragment(new ChatActivity(args));
+                });
+            }
             if (getMessagesController().config.walletAvailable.get()) {
                 io.add(R.drawable.ic_gram, getString(R.string.WalletTitle), () -> presentFragment(new WalletActivity()));
             }
@@ -14935,7 +14938,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private void checkUi_itemSavedVisibility() {
-        final float factor0 = AppearanceConfig.savedMessagesHeaderButton() ? 1 : 0;
+        final float factor0 = AppearanceConfig.savedMessagesHeaderButton() && !SavedMessages.isHidden() ? 1 : 0;
         final float factor1 = 1f - animatorSearchVisible.getFloatValue();
         final float factor2 = 1f - getRightSlidingProgress();
         final float factor3 = 1f - animatorDoneButtonVisible.getFloatValue();
