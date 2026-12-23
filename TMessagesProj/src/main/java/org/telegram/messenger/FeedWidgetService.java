@@ -24,6 +24,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 
+import app.exteraless.privatechats.PrivateChats;
+
 public class FeedWidgetService extends RemoteViewsService {
     @Override
     public RemoteViewsFactory onGetViewFactory(Intent intent) {
@@ -137,6 +139,10 @@ class FeedRemoteViewsFactory implements RemoteViewsService.RemoteViewsFactory, N
 
     public void onDataSetChanged() {
         if (accountInstance == null || !accountInstance.getUserConfig().isClientActivated()) {
+            messages.clear();
+            return;
+        }
+        if (PrivateChats.getInstance(accountInstance.getCurrentAccount()).isHidden(dialogId)) {
             messages.clear();
             return;
         }

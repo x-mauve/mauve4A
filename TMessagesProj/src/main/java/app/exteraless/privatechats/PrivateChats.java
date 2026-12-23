@@ -1,5 +1,7 @@
 package app.exteraless.privatechats;
 
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.SystemClock;
@@ -13,15 +15,19 @@ import org.telegram.SQLite.SQLiteCursor;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.ChatObject;
+import org.telegram.messenger.ChatsWidgetProvider;
 import org.telegram.messenger.ContactsController;
+import org.telegram.messenger.ContactsWidgetProvider;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.DispatchQueue;
+import org.telegram.messenger.FeedWidgetProvider;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.NotificationsController;
+import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.TLRPC;
@@ -494,6 +500,7 @@ public final class PrivateChats {
             mediaData.uninstallShortcut(dialogId, MediaDataController.SHORTCUT_TYPE_USER_OR_CHAT);
         }
         ContactsController.getInstance(account).updateVisibleContacts();
+        updateWidgets();
         mediaData.buildShortcuts();
         NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.reloadHints);
         NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.storiesUpdated);
@@ -502,6 +509,23 @@ public final class PrivateChats {
             MessagesStorage.getInstance(account).loadUnreadMessages();
         }
         controller.updateBadge();
+    }
+
+    private static void updateWidgets() {
+        final Context context = ApplicationLoader.applicationContext;
+        final AppWidgetManager manager = AppWidgetManager.getInstance(context);
+        if (manager == null) {
+            return;
+        }
+        for (int id : manager.getAppWidgetIds(new ComponentName(context, ChatsWidgetProvider.class))) {
+            ChatsWidgetProvider.updateWidget(context, manager, id);
+        }
+        for (int id : manager.getAppWidgetIds(new ComponentName(context, ContactsWidgetProvider.class))) {
+            ContactsWidgetProvider.updateWidget(context, manager, id);
+        }
+        for (int id : manager.getAppWidgetIds(new ComponentName(context, FeedWidgetProvider.class))) {
+            manager.notifyAppWidgetViewDataChanged(id, R.id.list_view);
+        }
     }
 
     private void updateLists() {

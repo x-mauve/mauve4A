@@ -11348,9 +11348,26 @@ public class MessagesStorage extends BaseController {
         }
     }
 
-    public void putWidgetDialogs(int widgetId, ArrayList<TopicKey> dids) {
+    /** Chats in private folders are skipped, so with them the query can't stop at the first rows. */
+    private String widgetLimit(int count) {
+        return PrivateChats.getInstance(currentAccount).isActive() ? "" : " LIMIT " + count;
+    }
+
+    public void putWidgetDialogs(int widgetId, ArrayList<TopicKey> chosen) {
         storageQueue.postRunnable(() -> {
             try {
+                final ArrayList<TopicKey> dids = new ArrayList<>(chosen);
+                if (!dids.isEmpty() && PrivateChats.getInstance(currentAccount).isActive()) {
+                    // The widget's settings don't list them, so they aren't in the new choice
+                    SQLiteCursor cursor = database.queryFinalized("SELECT did FROM shortcut_widget WHERE id = " + widgetId + " ORDER BY ord ASC");
+                    while (cursor.next()) {
+                        final long did = cursor.longValue(0);
+                        if (PrivateChats.getInstance(currentAccount).isHidden(did)) {
+                            dids.add(TopicKey.of(did, 0));
+                        }
+                    }
+                    cursor.dispose();
+                }
                 database.beginTransaction();
                 database.executeFast("DELETE FROM shortcut_widget WHERE id = " + widgetId).stepThis().dispose();
                 SQLitePreparedStatement state = database.executeFast("REPLACE INTO shortcut_widget VALUES(?, ?, ?)");
@@ -11393,12 +11410,18 @@ public class MessagesStorage extends BaseController {
         storageQueue.postRunnable(() -> {
             SQLiteCursor cursor = null;
             try {
+                final PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
+                boolean hasHidden = false;
                 ArrayList<Long> usersToLoad = new ArrayList<>();
                 ArrayList<Long> chatsToLoad = new ArrayList<>();
                 cursor = database.queryFinalized(String.format(Locale.US, "SELECT did FROM shortcut_widget WHERE id = %d ORDER BY ord ASC", widgetId));
                 while (cursor.next()) {
                     long id = cursor.longValue(0);
                     if (id == -1) {
+                        continue;
+                    }
+                    if (privateChats.isHidden(id)) {
+                        hasHidden = true;
                         continue;
                     }
                     dids.add(id);
@@ -11412,12 +11435,13 @@ public class MessagesStorage extends BaseController {
                 }
                 cursor.dispose();
                 cursor = null;
-                if (!edit && dids.isEmpty()) {
+                // If all chosen chats are hidden, the widget stays empty
+                if (!edit && dids.isEmpty() && !hasHidden) {
                     if (type == EditWidgetActivity.TYPE_CHATS) {
-                        cursor = database.queryFinalized("SELECT did FROM dialogs WHERE folder_id = 0 ORDER BY pinned DESC, date DESC LIMIT 0,10");
-                        while (cursor.next()) {
+                        cursor = database.queryFinalized("SELECT did FROM dialogs WHERE folder_id = 0 ORDER BY pinned DESC, date DESC" + widgetLimit(10));
+                        while (dids.size() < 10 && cursor.next()) {
                             long dialogId = cursor.longValue(0);
-                            if (DialogObject.isFolderDialogId(dialogId)) {
+                            if (DialogObject.isFolderDialogId(dialogId) || privateChats.isHidden(dialogId)) {
                                 continue;
                             }
                             dids.add(dialogId);
@@ -11432,9 +11456,12 @@ public class MessagesStorage extends BaseController {
                         cursor.dispose();
                         cursor = null;
                     } else {
-                        cursor = getMessagesStorage().getDatabase().queryFinalized("SELECT did FROM chat_hints WHERE type = 0 ORDER BY rating DESC LIMIT 4");
-                        while (cursor.next()) {
+                        cursor = getMessagesStorage().getDatabase().queryFinalized("SELECT did FROM chat_hints WHERE type = 0 ORDER BY rating DESC" + widgetLimit(4));
+                        while (dids.size() < 4 && cursor.next()) {
                             long dialogId = cursor.longValue(0);
+                            if (privateChats.isHidden(dialogId)) {
+                                continue;
+                            }
                             dids.add(dialogId);
                             if (users != null && chats != null) {
                                 if (DialogObject.isUserDialog(dialogId)) {
@@ -11478,12 +11505,18 @@ public class MessagesStorage extends BaseController {
             SQLiteCursor cursor = null;
             try {
                 boolean add = false;
+                final PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
+                boolean hasHidden = false;
                 ArrayList<Long> usersToLoad = new ArrayList<>();
                 ArrayList<Long> chatsToLoad = new ArrayList<>();
                 cursor = database.queryFinalized(String.format(Locale.US, "SELECT did FROM shortcut_widget WHERE id = %d ORDER BY ord ASC", widgetId));
                 while (cursor.next()) {
                     long id = cursor.longValue(0);
                     if (id == -1) {
+                        continue;
+                    }
+                    if (privateChats.isHidden(id)) {
+                        hasHidden = true;
                         continue;
                     }
                     dids.add(id);
@@ -11495,10 +11528,14 @@ public class MessagesStorage extends BaseController {
                 }
                 cursor.dispose();
                 cursor = null;
-                if (dids.isEmpty() && type == EditWidgetActivity.TYPE_CONTACTS) {
-                    cursor = getMessagesStorage().getDatabase().queryFinalized("SELECT did FROM chat_hints WHERE type = 0 ORDER BY rating DESC LIMIT 4");
-                    while (cursor.next()) {
+                // If all chosen chats are hidden, the widget stays empty
+                if (dids.isEmpty() && !hasHidden && type == EditWidgetActivity.TYPE_CONTACTS) {
+                    cursor = getMessagesStorage().getDatabase().queryFinalized("SELECT did FROM chat_hints WHERE type = 0 ORDER BY rating DESC" + widgetLimit(4));
+                    while (dids.size() < 4 && cursor.next()) {
                         long dialogId = cursor.longValue(0);
+                        if (privateChats.isHidden(dialogId)) {
+                            continue;
+                        }
                         dids.add(dialogId);
                         if (DialogObject.isUserDialog(dialogId)) {
                             usersToLoad.add(dialogId);
@@ -11509,15 +11546,15 @@ public class MessagesStorage extends BaseController {
                     cursor.dispose();
                     cursor = null;
                 }
-                if (dids.isEmpty()) {
+                if (dids.isEmpty() && !hasHidden) {
                     add = true;
-                    cursor = database.queryFinalized("SELECT d.did, d.last_mid, d.unread_count, d.date, m.data, m.read_state, m.mid, m.send_state, m.date FROM dialogs as d LEFT JOIN messages_v2 as m ON d.last_mid = m.mid AND d.did = m.uid WHERE d.folder_id = 0 ORDER BY d.pinned DESC, d.date DESC LIMIT 0,10");
+                    cursor = database.queryFinalized("SELECT d.did, d.last_mid, d.unread_count, d.date, m.data, m.read_state, m.mid, m.send_state, m.date FROM dialogs as d LEFT JOIN messages_v2 as m ON d.last_mid = m.mid AND d.did = m.uid WHERE d.folder_id = 0 ORDER BY d.pinned DESC, d.date DESC" + widgetLimit(10));
                 } else {
                     cursor = database.queryFinalized(String.format(Locale.US, "SELECT d.did, d.last_mid, d.unread_count, d.date, m.data, m.read_state, m.mid, m.send_state, m.date FROM dialogs as d LEFT JOIN messages_v2 as m ON d.last_mid = m.mid AND d.did = m.uid WHERE d.did IN(%s)", TextUtils.join(",", dids)));
                 }
-                while (cursor.next()) {
+                while ((!add || dids.size() < 10) && cursor.next()) {
                     long dialogId = cursor.longValue(0);
-                    if (DialogObject.isFolderDialogId(dialogId)) {
+                    if (DialogObject.isFolderDialogId(dialogId) || privateChats.isHidden(dialogId)) {
                         continue;
                     }
                     if (add) {
