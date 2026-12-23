@@ -61,7 +61,7 @@ final class AetherConfig {
   - `BuildConfig.AETHER_NATIVE_URL` (default `https://aether.xchunk.org`), `AETHER_BOT` (default `aetherSaverBot`), `AETHER_NATIVE_SERVER_KEYS` (default empty: the owner creates the key for stage 2). Read like `MAUVE_ORBIT_URL`: `local.properties`, then the environment, then the default.
   - The key list is `kid:base64,kid:base64`, base64 of a SubjectPublicKeyInfo. Two entries are how the server's key is rotated.
 
-- [ ] **Step 1: Write the failing test.** `SPKI` is `key.public_spki` from the vectors in Task 2.
+- [x] **Step 1: Write the failing test.** `SPKI` is `key.public_spki` from the vectors in Task 2.
 
 ```java
 @Test
@@ -92,10 +92,10 @@ public void refusesAnAddressWithoutEncryption() {
 }
 ```
 
-- [ ] **Step 2: Run it.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** The manifest allows cleartext traffic for the whole app, so the `https` check belongs here. Until Task 2 adds the shared parser, parse the key with `KeyFactory.getInstance("EC")` and `X509EncodedKeySpec`.
-- [ ] **Step 4: Run it.** Expected: PASS.
-- [ ] **Step 5: Commit** `Add the build values of Aether Native`
+- [x] **Step 2: Run it.** Expected: compilation fails.
+- [x] **Step 3: Implement.** The manifest allows cleartext traffic for the whole app, so the `https` check belongs here. Until Task 2 adds the shared parser, parse the key with `KeyFactory.getInstance("EC")` and `X509EncodedKeySpec`.
+- [x] **Step 4: Run it.** Expected: PASS.
+- [x] **Step 5: Commit** `Add the build values of Aether Native`
 
 ---
 
