@@ -1,5 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="OEPrivateChats">Chats privados</string>
+    <string name="OEPrivateChatsOpenOrCreate">Abrir o crear una carpeta</string>
+    <string name="OEPrivateChatsInfo">Los chats de una carpeta privada quedan ocultos en todos los demás sitios. Para abrir la carpeta, escribe su frase en la búsqueda de chats.\n\nLos chats siguen visibles en tus otros dispositivos, y los plugins con permiso para leer chats pueden verlos. Una frase olvidada no se puede recuperar: los chats solo vuelven si cierras sesión en esta cuenta.</string>
+    <string name="OEPrivateChatsPhrase">Frase secreta</string>
+    <string name="OEPrivateChatsPhraseHint">Al menos 8 caracteres</string>
+    <string name="OEPrivateChatsRepeatPhrase">Repite la frase</string>
+    <string name="OEPrivateChatsCreateTitle">Nueva carpeta privada</string>
+    <string name="OEPrivateChatsCreateText">Ninguna carpeta tiene esta frase. Repítela para crear una.</string>
+    <string name="OEPrivateChatsMismatch">Las frases no coinciden</string>
+    <string name="OEPrivateChatsPhraseTaken">Elige otra frase</string>
+    <string name="OEPrivateChatsOpen">Abrir carpeta</string>
+    <string name="OEPrivateChatsChangePhrase">Cambiar frase</string>
+    <string name="OEPrivateChatsPhraseChanged">Frase cambiada</string>
+    <string name="OEPrivateChatsDelete">Eliminar carpeta</string>
+    <string name="OEPrivateChatsDeleteText">Sus chats volverán a las listas habituales. No se eliminará ningún mensaje.</string>
     <string name="OEPrivateChatsFolder">Carpeta privada</string>
     <string name="OEPrivateChatsAdd">Añadir chats</string>
     <string name="OEPrivateChatsRemove">Quitar de la carpeta</string>

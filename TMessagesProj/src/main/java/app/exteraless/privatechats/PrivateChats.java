@@ -210,6 +210,10 @@ public final class PrivateChats {
                 && !ChatObject.isCommunity(account, dialogId);
     }
 
+    public static boolean isLongEnough(String phrase) {
+        return PhraseKey.isLongEnough(phrase);
+    }
+
     /** The same list when nothing in it is hidden, a filtered copy otherwise. */
     public <T> ArrayList<T> visible(ArrayList<T> items, ToLongFunction<T> dialogId) {
         return isActive() ? without(items, dialogId, this::isHidden) : items;

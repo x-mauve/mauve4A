@@ -1,5 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="OEPrivateChats">الدردشات الخاصة</string>
+    <string name="OEPrivateChatsOpenOrCreate">فتح مجلد أو إنشاؤه</string>
+    <string name="OEPrivateChatsInfo">الدردشات الموجودة في مجلد خاص مخفية في كل مكان آخر. لفتح المجلد، اكتب عبارته في بحث الدردشات.\n\nتبقى الدردشات ظاهرة على أجهزتك الأخرى، وقد تراها الإضافات المسموح لها بقراءة الدردشات. لا يمكن استرداد عبارة منسية: لن تعود الدردشات إلا بتسجيل الخروج من هذا الحساب.</string>
+    <string name="OEPrivateChatsPhrase">العبارة السرية</string>
+    <string name="OEPrivateChatsPhraseHint">8 أحرف على الأقل</string>
+    <string name="OEPrivateChatsRepeatPhrase">كرر العبارة</string>
+    <string name="OEPrivateChatsCreateTitle">مجلد خاص جديد</string>
+    <string name="OEPrivateChatsCreateText">لا يوجد مجلد بهذه العبارة. كررها لإنشاء مجلد.</string>
+    <string name="OEPrivateChatsMismatch">العبارتان غير متطابقتين</string>
+    <string name="OEPrivateChatsPhraseTaken">اختر عبارة أخرى</string>
+    <string name="OEPrivateChatsOpen">فتح المجلد</string>
+    <string name="OEPrivateChatsChangePhrase">تغيير العبارة</string>
+    <string name="OEPrivateChatsPhraseChanged">تم تغيير العبارة</string>
+    <string name="OEPrivateChatsDelete">حذف المجلد</string>
+    <string name="OEPrivateChatsDeleteText">ستعود دردشاته إلى القوائم المعتادة. لن تُحذف أي رسائل.</string>
     <string name="OEPrivateChatsFolder">مجلد خاص</string>
     <string name="OEPrivateChatsAdd">إضافة دردشات</string>
     <string name="OEPrivateChatsRemove">إزالة من المجلد</string>

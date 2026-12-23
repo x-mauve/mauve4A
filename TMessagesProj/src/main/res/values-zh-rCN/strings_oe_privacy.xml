@@ -1,5 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="OEPrivateChats">私密聊天</string>
+    <string name="OEPrivateChatsOpenOrCreate">打开或创建文件夹</string>
+    <string name="OEPrivateChatsInfo">私密文件夹中的聊天在其他任何位置都不会显示。要打开文件夹，请在聊天搜索中输入其短语。\n\n这些聊天在您的其他设备上仍然可见，获准读取聊天的插件也可能看到它们。忘记的短语无法找回：只有退出此账号，聊天才会恢复显示。</string>
+    <string name="OEPrivateChatsPhrase">秘密短语</string>
+    <string name="OEPrivateChatsPhraseHint">至少 8 个字符</string>
+    <string name="OEPrivateChatsRepeatPhrase">再次输入短语</string>
+    <string name="OEPrivateChatsCreateTitle">新建私密文件夹</string>
+    <string name="OEPrivateChatsCreateText">没有使用此短语的文件夹。再次输入以创建一个。</string>
+    <string name="OEPrivateChatsMismatch">两次输入的短语不一致</string>
+    <string name="OEPrivateChatsPhraseTaken">请选择其他短语</string>
+    <string name="OEPrivateChatsOpen">打开文件夹</string>
+    <string name="OEPrivateChatsChangePhrase">更改短语</string>
+    <string name="OEPrivateChatsPhraseChanged">短语已更改</string>
+    <string name="OEPrivateChatsDelete">删除文件夹</string>
+    <string name="OEPrivateChatsDeleteText">其中的聊天将回到常规列表。不会删除任何消息。</string>
     <string name="OEPrivateChatsFolder">私密文件夹</string>
     <string name="OEPrivateChatsAdd">添加聊天</string>
     <string name="OEPrivateChatsRemove">从文件夹中移除</string>
