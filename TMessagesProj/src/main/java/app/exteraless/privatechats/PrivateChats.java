@@ -1,0 +1,532 @@
+package app.exteraless.privatechats;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.SystemClock;
+import android.text.TextUtils;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import org.telegram.SQLite.SQLiteCursor;
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.ApplicationLoader;
+import org.telegram.messenger.ChatObject;
+import org.telegram.messenger.DialogObject;
+import org.telegram.messenger.DispatchQueue;
+import org.telegram.messenger.FileLog;
+import org.telegram.messenger.MediaDataController;
+import org.telegram.messenger.MessagesController;
+import org.telegram.messenger.MessagesStorage;
+import org.telegram.messenger.NotificationCenter;
+import org.telegram.messenger.UserConfig;
+import org.telegram.messenger.UserObject;
+import org.telegram.tgnet.TLRPC;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.LongPredicate;
+import java.util.function.Supplier;
+import java.util.function.ToLongFunction;
+
+/**
+ * Chats that show up only in a private folder, opened with a secret phrase. Lists,
+ * counters and everything else that shows chats ask this class what to leave out.
+ */
+public final class PrivateChats {
+
+    /** Folder id of the open private folder. Local only, it must never reach the server. */
+    public static final int FOLDER_ID = -1;
+
+    // Left out of the cloud backup and of the settings export on purpose
+    private static final String PREFS_NAME = "mauve_private_chats";
+    private static final String KEY_FOLDERS = "folders_";
+    private static final String KEY_SECRET_CHATS = "secret_chats_";
+
+    private static final long SERVICE_NOTIFICATIONS = 777000;
+
+    private static final PrivateChats[] instances = new PrivateChats[UserConfig.MAX_ACCOUNT_COUNT];
+
+    static {
+        for (int i = 0; i < instances.length; i++) {
+            instances[i] = new PrivateChats(i);
+        }
+    }
+
+    // Only one folder is open at a time, whatever the account
+    private static PrivateChats openInstance;
+    // Phrase checks are slow on purpose and shouldn't wait for other background work
+    private static DispatchQueue phraseQueue;
+    private static Runnable pendingUnlock;
+
+    private final int account;
+    private final PrivateFolderSession session = new PrivateFolderSession(SystemClock::elapsedRealtime);
+    private volatile Data data;
+
+    /** Belongs to a Telegram user: an account slot can be given to another one. */
+    private static final class Data {
+        final long userId;
+        final PrivateFolderStore store;
+        /** Secret chat ids to their users. Only for hidden users, and only on this device. */
+        volatile Map<Integer, Long> secretChats;
+
+        Data(long userId, PrivateFolderStore store, Map<Integer, Long> secretChats) {
+            this.userId = userId;
+            this.store = store;
+            this.secretChats = secretChats;
+        }
+    }
+
+    private static final class PrefsStorage implements PrivateFolderStore.Storage {
+        private final String key;
+
+        PrefsStorage(long userId) {
+            key = KEY_FOLDERS + userId;
+        }
+
+        @Override
+        public String read() {
+            return prefs().getString(key, null);
+        }
+
+        @Override
+        public void write(String json) {
+            prefs().edit().putString(key, json).apply();
+        }
+    }
+
+    private static final Data EMPTY = new Data(0, new PrivateFolderStore(new PrivateFolderStore.Storage() {
+        @Override
+        public String read() {
+            return null;
+        }
+
+        @Override
+        public void write(String json) {
+        }
+    }, () -> {}), Collections.emptyMap());
+
+    private PrivateChats(int account) {
+        this.account = account;
+    }
+
+    public static PrivateChats getInstance(int account) {
+        return instances[account];
+    }
+
+    private static SharedPreferences prefs() {
+        return ApplicationLoader.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+    }
+
+    /** Loads on first use and synchronously: in a cold process that is the first push. */
+    private Data data() {
+        final UserConfig config = UserConfig.getInstance(account);
+        final Data current = data;
+        if (current != null && current.userId == config.clientUserId) {
+            return current;
+        }
+        final long userId = config.getClientUserId();
+        if (userId == 0) {
+            return EMPTY;
+        }
+        synchronized (this) {
+            if (data == null || data.userId != userId) {
+                data = new Data(userId, new PrivateFolderStore(new PrefsStorage(userId), this::onStoreChanged),
+                        readSecretChats(userId));
+            }
+            return data;
+        }
+    }
+
+    public boolean isActive() {
+        return !data().store.hiddenPeers().isEmpty();
+    }
+
+    public boolean hasFolders() {
+        return !data().store.isEmpty();
+    }
+
+    /** Safe on any thread. Secret chats are hidden together with their user. */
+    public boolean isHidden(long dialogId) {
+        final Data current = data();
+        return contains(current, current.store.hiddenPeers(), dialogId);
+    }
+
+    public boolean isInOpenFolder(long dialogId) {
+        final String folderId = session.openFolderId();
+        if (folderId == null) {
+            return false;
+        }
+        final Data current = data();
+        return contains(current, current.store.peers(folderId), dialogId);
+    }
+
+    public boolean isOpen() {
+        return session.openFolderId() != null;
+    }
+
+    private boolean contains(Data current, Set<Long> peers, long dialogId) {
+        if (peers.isEmpty()) {
+            return false;
+        }
+        if (DialogObject.isEncryptedDialog(dialogId)) {
+            final long userId = secretChatUser(current, DialogObject.getEncryptedChatId(dialogId));
+            return userId != 0 && peers.contains(userId);
+        }
+        if (peers.contains(dialogId)) {
+            return true;
+        }
+        if (DialogObject.isChatDialog(dialogId)) {
+            // The old group is still around after an upgrade, but the folder has only the new one
+            final TLRPC.Chat chat = MessagesController.getInstance(account).getChat(-dialogId);
+            return chat != null && chat.migrated_to != null && peers.contains(-chat.migrated_to.channel_id);
+        }
+        return false;
+    }
+
+    private long secretChatUser(Data current, int secretChatId) {
+        final Long userId = current.secretChats.get(secretChatId);
+        if (userId != null) {
+            return userId;
+        }
+        final TLRPC.EncryptedChat chat = MessagesController.getInstance(account).getEncryptedChat(secretChatId);
+        return chat == null ? 0 : chat.user_id;
+    }
+
+    /** The one place that decides what can be put into a private folder. */
+    public static boolean canHide(int account, long dialogId) {
+        return (DialogObject.isUserDialog(dialogId) || DialogObject.isChatDialog(dialogId))
+                && dialogId != UserConfig.getInstance(account).getClientUserId()
+                && dialogId != SERVICE_NOTIFICATIONS
+                && dialogId != UserObject.VERIFY
+                && !ChatObject.isCommunity(account, dialogId);
+    }
+
+    /** The same list when nothing in it is hidden, a filtered copy otherwise. */
+    public <T> ArrayList<T> visible(ArrayList<T> items, ToLongFunction<T> dialogId) {
+        return isActive() ? without(items, dialogId, this::isHidden) : items;
+    }
+
+    static <T> ArrayList<T> without(ArrayList<T> items, ToLongFunction<T> dialogId, LongPredicate hidden) {
+        ArrayList<T> result = null;
+        for (int i = 0, size = items.size(); i < size; i++) {
+            final T item = items.get(i);
+            if (hidden.test(dialogId.applyAsLong(item))) {
+                if (result == null) {
+                    result = new ArrayList<>(items.subList(0, i));
+                }
+            } else if (result != null) {
+                result.add(item);
+            }
+        }
+        return result == null ? items : result;
+    }
+
+    /**
+     * Opens the folder with this phrase. Checks in the background and answers on the
+     * UI thread. A newer call replaces one that hasn't started yet, which then gets
+     * no answer.
+     */
+    public void unlock(String phrase, Consumer<Boolean> done) {
+        final Data current = data();
+        if (pendingUnlock != null) {
+            phraseQueue().cancelRunnable(pendingUnlock);
+        }
+        pendingUnlock = onPhraseQueue(() -> current.store.unlock(phrase), folderId -> {
+            final boolean found = folderId != null && current == data;
+            if (found) {
+                open(folderId);
+            }
+            done.accept(found);
+        });
+    }
+
+    /** Creates a folder and opens it. */
+    public void create(String phrase, Runnable done) {
+        final Data current = data();
+        onPhraseQueue(() -> current.store.create(phrase), folderId -> {
+            if (current == data) {
+                open(folderId);
+            }
+            done.run();
+        });
+    }
+
+    /** Of the open folder. False when another folder has this phrase. */
+    public void changePhrase(String phrase, Consumer<Boolean> done) {
+        final Data current = data();
+        final String folderId = session.openFolderId();
+        onPhraseQueue(() -> current.store.changePhrase(folderId, phrase), done);
+    }
+
+    /** Deletes the open folder; its chats return to the usual lists. */
+    public void deleteFolder() {
+        final String folderId = session.openFolderId();
+        if (folderId == null) {
+            return;
+        }
+        final PrivateFolderStore store = data().store;
+        final Set<Long> peers = store.peers(folderId);
+        store.delete(folderId);
+        removeStubs(peers);
+        close();
+    }
+
+    /** Hides these chats in the open folder. */
+    public void addChats(Collection<Long> dialogIds) {
+        final String folderId = session.openFolderId();
+        if (folderId == null) {
+            return;
+        }
+        final ArrayList<Long> peers = new ArrayList<>();
+        for (Long dialogId : dialogIds) {
+            if (canHide(account, dialogId)) {
+                peers.add(dialogId);
+            }
+        }
+        data().store.addPeers(folderId, peers);
+    }
+
+    /** Takes chats out of the open folder. A secret chat takes its user along. */
+    public void removeChats(Collection<Long> dialogIds) {
+        final String folderId = session.openFolderId();
+        if (folderId == null) {
+            return;
+        }
+        final Data current = data();
+        final Set<Long> peers = new LinkedHashSet<>();
+        for (Long dialogId : dialogIds) {
+            peers.add(DialogObject.isEncryptedDialog(dialogId)
+                    ? secretChatUser(current, DialogObject.getEncryptedChatId(dialogId)) : dialogId);
+        }
+        current.store.removePeers(folderId, peers);
+        removeStubs(peers);
+    }
+
+    private void open(String folderId) {
+        if (openInstance != null) {
+            openInstance.close();
+        }
+        session.open(folderId);
+        openInstance = this;
+        updateLists();
+        loadMissingDialogs();
+    }
+
+    public void close() {
+        if (!isOpen()) {
+            return;
+        }
+        session.close();
+        openInstance = null;
+        updateLists();
+    }
+
+    /** Has to run before the account forgets its user id. */
+    public void onLogout() {
+        close();
+        Data current = data();
+        if (current == EMPTY) {
+            current = data;
+        }
+        if (current == null) {
+            return;
+        }
+        current.store.clear();
+        prefs().edit().remove(KEY_SECRET_CHATS + current.userId).apply();
+        data = null;
+    }
+
+    public void onGroupUpgraded(long from, long to) {
+        final PrivateFolderStore store = data().store;
+        if (store.hiddenPeers().contains(from)) {
+            store.replacePeer(from, to);
+        }
+    }
+
+    public void onSecretChat(int secretChatId, long userId) {
+        final Data current = data();
+        if (!current.store.hiddenPeers().contains(userId) || current.secretChats.containsKey(secretChatId)) {
+            return;
+        }
+        addSecretChats(current, Collections.singletonMap(secretChatId, userId));
+    }
+
+    // Any thread, sometimes in the middle of a loop over the chat list, so everything is posted
+    private void onStoreChanged() {
+        final Data current = data;
+        AndroidUtilities.runOnUIThread(() -> {
+            if (current == null || current != data()) {
+                return;
+            }
+            updateLists();
+            final MessagesStorage storage = MessagesStorage.getInstance(account);
+            storage.getStorageQueue().postRunnable(() -> {
+                addSecretChats(current, findSecretChats(storage, current));
+                storage.resetAllUnreadCounters(false);
+                AndroidUtilities.runOnUIThread(this::loadMissingDialogs);
+            });
+        });
+    }
+
+    private void updateLists() {
+        MessagesController.getInstance(account).sortDialogs(null);
+        NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.dialogsNeedReload);
+    }
+
+    /** Chats of the open folder can be older than the loaded part of the chat list. */
+    private void loadMissingDialogs() {
+        final String folderId = session.openFolderId();
+        if (folderId == null) {
+            return;
+        }
+        final MessagesController controller = MessagesController.getInstance(account);
+        final Data current = data();
+        final ArrayList<Long> missing = new ArrayList<>();
+        final ArrayList<Long> users = new ArrayList<>();
+        final ArrayList<Long> chats = new ArrayList<>();
+        final Set<Long> peers = current.store.peers(folderId);
+        for (Long peer : peers) {
+            if (controller.dialogs_dict.get(peer) == null) {
+                missing.add(peer);
+                if (peer > 0) {
+                    users.add(peer);
+                } else {
+                    chats.add(-peer);
+                }
+            }
+        }
+        for (Map.Entry<Integer, Long> secretChat : current.secretChats.entrySet()) {
+            final long dialogId = DialogObject.makeEncryptedDialogId(secretChat.getKey());
+            if (peers.contains(secretChat.getValue()) && controller.dialogs_dict.get(dialogId) == null) {
+                missing.add(dialogId);
+            }
+        }
+        if (missing.isEmpty()) {
+            return;
+        }
+        final MessagesStorage storage = MessagesStorage.getInstance(account);
+        storage.getStorageQueue().postRunnable(() -> {
+            final ArrayList<TLRPC.User> loadedUsers = new ArrayList<>();
+            final ArrayList<TLRPC.Chat> loadedChats = new ArrayList<>();
+            try {
+                if (!users.isEmpty()) {
+                    storage.getUsersInternal(users, loadedUsers);
+                }
+                if (!chats.isEmpty()) {
+                    storage.getChatsInternal(TextUtils.join(",", chats), loadedChats);
+                }
+            } catch (Exception e) {
+                FileLog.e(e);
+            }
+            AndroidUtilities.runOnUIThread(() -> {
+                controller.putUsers(loadedUsers, true);
+                controller.putChats(loadedChats, true);
+                for (Long dialogId : missing) {
+                    // The folder may have closed, or lost the chat, in the meantime
+                    if (isInOpenFolder(dialogId)) {
+                        controller.loadPrivateDialog(dialogId);
+                    }
+                }
+            });
+        });
+    }
+
+    /** Outside the folder a dialog without messages would look like a chat that never was there. */
+    private void removeStubs(Collection<Long> peers) {
+        final MessagesController controller = MessagesController.getInstance(account);
+        for (Long peer : peers) {
+            final TLRPC.Dialog dialog = controller.dialogs_dict.get(peer);
+            if (dialog != null && dialog.top_message == 0 && dialog.last_message_date == 0
+                    && MediaDataController.getInstance(account).getDraft(peer, 0) == null) {
+                controller.removeDraftDialogIfNeed(peer);
+            }
+        }
+    }
+
+    private static Map<Integer, Long> findSecretChats(MessagesStorage storage, Data current) {
+        final ArrayList<Long> users = new ArrayList<>();
+        for (Long peer : current.store.hiddenPeers()) {
+            if (peer > 0) {
+                users.add(peer);
+            }
+        }
+        final Map<Integer, Long> found = new HashMap<>();
+        if (users.isEmpty()) {
+            return found;
+        }
+        SQLiteCursor cursor = null;
+        try {
+            cursor = storage.getDatabase().queryFinalized("SELECT uid, user FROM enc_chats WHERE user IN(" + TextUtils.join(",", users) + ")");
+            while (cursor.next()) {
+                found.put(cursor.intValue(0), cursor.longValue(1));
+            }
+        } catch (Exception e) {
+            FileLog.e(e);
+        } finally {
+            if (cursor != null) {
+                cursor.dispose();
+            }
+        }
+        return found;
+    }
+
+    /** Also forgets the secret chats of users who are no longer hidden. */
+    private void addSecretChats(Data current, Map<Integer, Long> found) {
+        synchronized (this) {
+            if (current != data) {
+                return;
+            }
+            final Map<Integer, Long> updated = new HashMap<>(current.secretChats);
+            updated.putAll(found);
+            updated.values().retainAll(current.store.hiddenPeers());
+            if (updated.equals(current.secretChats)) {
+                return;
+            }
+            current.secretChats = Collections.unmodifiableMap(updated);
+            final JsonObject json = new JsonObject();
+            for (Map.Entry<Integer, Long> secretChat : updated.entrySet()) {
+                json.addProperty(String.valueOf(secretChat.getKey()), secretChat.getValue());
+            }
+            prefs().edit().putString(KEY_SECRET_CHATS + current.userId, json.toString()).apply();
+        }
+    }
+
+    private static Map<Integer, Long> readSecretChats(long userId) {
+        final Map<Integer, Long> result = new HashMap<>();
+        final String json = prefs().getString(KEY_SECRET_CHATS + userId, null);
+        if (json != null) {
+            try {
+                for (Map.Entry<String, JsonElement> entry : JsonParser.parseString(json).getAsJsonObject().entrySet()) {
+                    result.put(Integer.parseInt(entry.getKey()), entry.getValue().getAsLong());
+                }
+            } catch (RuntimeException e) {
+                FileLog.e(e);
+            }
+        }
+        return Collections.unmodifiableMap(result);
+    }
+
+    private static DispatchQueue phraseQueue() {
+        if (phraseQueue == null) {
+            phraseQueue = new DispatchQueue("privateChatsQueue");
+        }
+        return phraseQueue;
+    }
+
+    private static <T> Runnable onPhraseQueue(Supplier<T> work, Consumer<T> done) {
+        final Runnable runnable = () -> {
+            final T result = work.get();
+            AndroidUtilities.runOnUIThread(() -> done.accept(result));
+        };
+        phraseQueue().postRunnable(runnable);
+        return runnable;
+    }
+}

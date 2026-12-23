@@ -144,6 +144,7 @@ import java.util.stream.Collectors;
 
 import me.vkryl.core.BitwiseUtils;
 
+import app.exteraless.privatechats.PrivateChats;
 import tw.nekomimi.nekogram.NekoConfig;
 import tw.nekomimi.nekogram.filters.AyuFilter;
 import tw.nekomimi.nekogram.filters.ReactionFilter;
@@ -4982,6 +4983,9 @@ public class MessagesController extends BaseController implements NotificationCe
         if (chat == null) {
             return;
         }
+        if (chat.migrated_to != null && chat.migrated_to.channel_id != 0) {
+            PrivateChats.getInstance(currentAccount).onGroupUpgraded(-chat.id, -chat.migrated_to.channel_id);
+        }
         TLRPC.Chat oldChat = chats.get(chat.id);
         if (oldChat == chat) {
             return;
@@ -5237,6 +5241,7 @@ public class MessagesController extends BaseController implements NotificationCe
         } else {
             encryptedChats.put(encryptedChat.id, encryptedChat);
         }
+        PrivateChats.getInstance(currentAccount).onSecretChat(encryptedChat.id, encryptedChat.user_id);
     }
 
     public void putEncryptedChats(ArrayList<TLRPC.EncryptedChat> encryptedChats, boolean fromCache) {
@@ -11282,6 +11287,25 @@ public class MessagesController extends BaseController implements NotificationCe
             }
             TLRPC.TL_messages_getPeerDialogs req = new TLRPC.TL_messages_getPeerDialogs();
             TLRPC.TL_inputDialogPeer inputDialogPeer = new TLRPC.TL_inputDialogPeer();
+    /** Loads a chat of a private folder that isn't in the loaded part of the chat list. */
+    public void loadPrivateDialog(long dialogId) {
+        if (dialogs_dict.indexOfKey(dialogId) >= 0) {
+            return;
+        }
+        getMessagesStorage().getDialogFolderId(dialogId, folderId -> {
+            // Without a dialog the chat could never be taken out of the folder again
+            if (!putStubDialog(dialogId, Math.max(folderId, 0))) {
+                return;
+            }
+            getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
+            if (folderId != -1) {
+                getMessagesStorage().loadDialogFromCache(dialogId);
+            } else if (!DialogObject.isEncryptedDialog(dialogId)) {
+                loadUnknownDialog(getInputPeer(dialogId), 0);
+            }
+        });
+    }
+
             inputDialogPeer.peer = peer;
             req.peers.add(inputDialogPeer);
             getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
@@ -14859,6 +14883,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
                     if (UserConfig.getInstance(a).isClientActivated()) {
                         account = a;
+        PrivateChats.getInstance(currentAccount).onLogout();
                         break;
                     }
                 }

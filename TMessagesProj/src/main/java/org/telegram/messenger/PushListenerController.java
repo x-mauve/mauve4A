@@ -273,6 +273,7 @@ public class PushListenerController {
                         case "SESSION_REVOKE": {
                             AndroidUtilities.runOnUIThread(() -> {
                                 if (UserConfig.getInstance(accountFinal).getClientUserId() != 0) {
+                                    app.exteraless.privatechats.PrivateChats.getInstance(accountFinal).onLogout();
                                     UserConfig.getInstance(accountFinal).clearConfig();
                                     MessagesController.getInstance(accountFinal).performLogout(0);
                                 }
