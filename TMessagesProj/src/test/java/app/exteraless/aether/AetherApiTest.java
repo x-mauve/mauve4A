@@ -352,6 +352,11 @@ public class AetherApiTest {
     }
 
     @Test
+    public void aKeyThatCannotSignIsNotTheNetworksFault() {
+        assertEquals(AetherError.Kind.KEY, api.self(new AetherHttp.Signer("d1", null)).error.kind);
+    }
+
+    @Test
     public void unknownCodesAreTheServersFault() {
         assertKind(AetherError.Kind.SERVER, 500, "something_new");
     }

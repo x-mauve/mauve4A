@@ -157,6 +157,14 @@ public class AetherHttpTest {
     }
 
     @Test
+    public void saysWhenTheKeyCannotSign() {
+        AetherHttp.Answer answer = http.send("GET", "/devices/self", null, new AetherHttp.Signer("d1", null));
+        assertFalse(answer.isSuccessful());
+        assertEquals("key", answer.code);
+        assertTrue(server.requests.isEmpty());
+    }
+
+    @Test
     public void doesNotFollowRedirects() {
         server.answer(302, "{\"ok\":false,\"error\":{\"code\":\"moved\",\"message\":\"\"}}", "Location", "https://other.test/")
                 .answer(200, OK);

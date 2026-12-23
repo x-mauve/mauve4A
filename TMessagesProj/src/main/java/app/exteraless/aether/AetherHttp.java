@@ -4,6 +4,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import org.telegram.messenger.FileLog;
+
 import java.io.IOException;
 import java.io.InterruptedIOException;
 import java.nio.charset.StandardCharsets;
@@ -28,6 +30,8 @@ final class AetherHttp {
 
     /** Nothing arrived, or it can't be trusted. */
     static final String NETWORK = "network";
+    /** The key of this phone can't sign, so nothing was sent. Trying again rarely helps. */
+    static final String KEY = "key";
     /** The server signed something that isn't an answer. No code of the contract. */
     static final String BROKEN = "broken";
 
@@ -48,7 +52,7 @@ final class AetherHttp {
     }
 
     static final class Answer {
-        /** HTTP status, or 0 for {@link #NETWORK}. */
+        /** HTTP status, or 0 for {@link #NETWORK} and {@link #KEY}. */
         final int status;
         /** Null on success. */
         final String code;
@@ -113,7 +117,9 @@ final class AetherHttp {
                 repeated = true;
                 continue;
             } catch (GeneralSecurityException e) {
-                return Answer.network();
+                Throwable reason = e.getCause() != null ? e.getCause() : e;
+                FileLog.e("aether: can't sign: " + reason.getClass().getName());
+                return new Answer(0, KEY, null, null);
             }
             if (!clockCorrected && "clock_skew".equals(answer.code) && correctClock(answer.error)) {
                 clockCorrected = true;

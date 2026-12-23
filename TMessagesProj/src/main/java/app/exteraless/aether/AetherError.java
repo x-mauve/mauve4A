@@ -9,6 +9,8 @@ final class AetherError {
     enum Kind {
         /** Nothing arrived, or it can't be trusted. */
         NETWORK,
+        /** The key of this phone is there but can't sign. Connecting again makes a new one. */
+        KEY,
         BAD_REQUEST,
         UNKNOWN_DEVICE,
         BAD_SIGNATURE,
@@ -50,6 +52,8 @@ final class AetherError {
         switch (code) {
             case AetherHttp.NETWORK:
                 return Kind.NETWORK;
+            case AetherHttp.KEY:
+                return Kind.KEY;
             case "bad_request":
             case "method_not_allowed":
             case "too_large":
