@@ -194,7 +194,7 @@ final class AetherHttp {
 
   - `FakeAether`: an OkHttp interceptor like `orbit/FakeServer`, signing its answers with the key of the vectors: `answer(int status, String body)`, `answerUnsigned(int status, String body)`, `answerSignedBy(String kid, int status, String body)`, `fail(IOException)`, `List<Request> requests`, `AetherHttp http(LongSupplier clock)`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```java
 @Test
@@ -256,10 +256,10 @@ public void doesNotFollowRedirects()                 // signed 302 to another ho
 public void survivesAnAnswerThatIsNotJson()          // signed "<html>": "network"
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** The client passed in gets `followRedirects(false)` and `retryOnConnectionFailure(false)`: OkHttp would repeat a request with the same nonce, so the layer repeats it itself. Verify the raw body bytes before parsing, and refuse a body over 4 MiB. The clock correction is an offset kept in memory for the life of the object. `Date` is never used: the signature doesn't cover it.
-- [ ] **Step 4: Run them.** Expected: PASS.
-- [ ] **Step 5: Commit** `Add the HTTP layer of Aether Native`
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement.** The client passed in gets `followRedirects(false)` and `retryOnConnectionFailure(false)`: OkHttp would repeat a request with the same nonce, so the layer repeats it itself. Verify the raw body bytes before parsing, and refuse a body over 4 MiB. The clock correction is an offset kept in memory for the life of the object. `Date` is never used: the signature doesn't cover it.
+- [x] **Step 4: Run them.** Expected: PASS.
+- [x] **Step 5: Commit** `Add the HTTP layer of Aether Native`
 
 ---
 
