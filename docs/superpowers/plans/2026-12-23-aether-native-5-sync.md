@@ -2,17 +2,17 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Deleted messages arrive by themselves, whether their chat is open or not, and the Aether screen says how fresh they are.
+**Goal:** Deleted messages arrive by themselves, whether their chat is open or not, the Aether page says how fresh they are, and their look has its own screen.
 
-**Architecture:** `AetherSync` runs one pass of the feed against interfaces and is tested without Android. `AetherSyncSchedule` decides when the next pass is due. `AetherFeed` ties both to the app: triggers, one pass per account at a time, telling the open chat and the chat list. The Aether screen reads one immutable `AetherSyncStatus`.
+**Architecture:** `AetherSync` runs one pass of the feed against interfaces and is tested without Android. `AetherSyncSchedule` decides when the next pass is due. `AetherFeed` ties both to the app: triggers, one pass per account at a time, telling the open chat and the chat list. The Aether page reads one immutable `AetherSyncStatus`.
 
 **Tech Stack:** Java 17, Room 2.8.4, Telegram settings widgets, JUnit 4.
 
-**Spec:** `docs/superpowers/specs/2026-12-23-aether-native-design.md`, sections Background sync, Aether screen when connected, and call 6 of Agent's calls.
+**Spec:** `docs/superpowers/specs/2026-12-23-aether-native-design.md`, sections Background sync, Aether page when connected, and calls 6, 12 and 13 of Agent's calls.
 
-**Design artifact: required for Task 5.** The owner attaches it to the session. Tasks 1 to 4 don't need it. If it isn't there when Task 5 begins, stop, ask for it, and don't invent a look.
+**Look:** the "Mauve · Aether" canvas, boards `SyncStates`, `Offline`, `Main`, `Deleted`, `Dialogs` (Clear cache); and `docs/superpowers/tmp/2026-12-23-aether-visual-design.md`. **If the canvas isn't attached to the session, stop and ask for it.**
 
-**Before:** `2026-12-23-aether-native-4-chat.md`. **Next:** stage 6, its plan is written from the design artifact.
+**Before:** `2026-12-23-aether-native-4-chat.md`. **Next:** `2026-12-23-aether-native-6a-account.md`
 
 ## Global Constraints
 
@@ -24,6 +24,8 @@
 - **Messages and the new cursor are saved in one transaction or not at all.**
 - Nothing is sent for an account whose state isn't Connected.
 - Message texts, chat ids, message ids, cursors and device ids never go to `FileLog`.
+- Texts come word for word from the visual design.
+- Classes of `aether/` that `aether/ui/` needs become public with public members; the rest stays package-private.
 - Server limits: 100 events per page, 30 passes a minute with a burst of 10, first page reaches back 3 days and at most 500 messages.
 - Paths: `java/` is `TMessagesProj/src/main/java/`, `aether/` is `java/app/exteraless/aether/`, `tg/` is `java/org/telegram/`, `test/` is `TMessagesProj/src/test/java/app/exteraless/aether/`.
 - Unit tests: `NATIVE_TARGET=x86_64 ./gradlew :TMessagesProj:testDebugUnitTest --tests <class>`. Not with `NATIVE_TARGET=SKIP`: it disables the test tasks.
@@ -57,6 +59,7 @@ static final class SyncState { final String deviceId, cursor; final int epoch; f
 SyncState syncState(long userId);                              // never null
 void saveFeed(long userId, List<AetherMessage> messages, SyncState next);   // one transaction
 void clear(long userId);                                       // messages, ranges, cursor; keeps the epoch
+int count(long userId);                                        // messages from the server on this phone
 
 final class AetherSync {
     static final int MAX_PAGES = 20;
@@ -234,33 +237,72 @@ public final class AetherFeed {
 
 ---
 
-### Task 5: On the Aether screen (needs the design artifact)
+### Task 5: The mark of a deleted message
 
 **Files:**
-- Modify: the Aether screen of stage 2 in `aether/ui/`, `java/tw/nekomimi/nekogram/helpers/SettingsHelper.java`, `strings_oe_aether.xml` in both languages, `CHANGELOG.md`
+- Create: `aether/AetherMark.java`
+- Modify: `java/tw/nekomimi/nekogram/helpers/TimeStringHelper.java` (`createDeletedString`, the icon span), `TMessagesProj/src/main/kotlin/xyz/nextalone/nagram/NaConfig.kt`
+- Test: `test/AetherMarkTest.java`
 
-Look, order and wording follow the artifact. What each part does is fixed here:
+**Interfaces:**
+- Produces:
 
-- [ ] **Step 1: Sync status** in its four variants, with these meanings and default texts:
+```java
+/** The color of the mark. What was picked before this version stays. */
+public final class AetherMark {
+    public static final int UNSET = 0, ACCENT = 1, RED = 2, GRAY = 3, OWN = 4;
+    /** @param choice the stored choice; @param own the old deletedMarkColor, 0 for none */
+    static int resolve(int choice, int own);
+    public static int choice();
+    public static void choose(int choice, int own);
+    /** 0 for the color of the time. */
+    public static int color(boolean out, Theme.ResourcesProvider resourcesProvider);
+}
+```
 
-| Kind | English | Russian |
-|---|---|---|
-| `FIRST` | Loading recent deleted messages… | Загружаем недавние удалённые сообщения… |
-| `SYNCING` | Syncing… | Синхронизация… |
-| `FRESH` | Up to date, %s | Обновлено %s |
-| `OFFLINE` | No connection, last synced %s | Нет подключения, последняя синхронизация %s |
+  - A new Integer key `OEAetherMarkColor`, 0 by default. `deletedMarkColor` keeps the own color, so old backups and older versions of mauve still understand it.
 
-`%s` is a relative time from `LocaleController`. The text updates every minute while the screen is open. A tap calls `AetherFeed.request(account, TAP)`. With "MD3 Loaders" on, the indicator is the M3 Expressive one (`M3CircularProgress.STYLE_LOADING_INDICATOR`), otherwise the usual one.
-- [ ] **Step 2: Clear cache.** The confirmation says that deleted messages will be downloaded again and that the list of removed ones stays.
-- [ ] **Step 3: Appearance of deleted messages:** reply as a quote, translucency, icon instead of the word, the word (only while the icon is off), color. Keys and behavior as before (`replyToDeletedAsQuote`, `translucentDeletedMessages`, `useDeletedIcon`, `customDeletedMark`, `deletedMarkColor`); the text and color dialogs come from `git show bf086a959:TMessagesProj/src/main/java/app/exteraless/settings/OpenExteraAyuMomentsActivity.java`, `showDeletedMarkDialog` and `showDeletedMarkColorPicker`. A change is visible in an open chat without a restart.
-- [ ] **Step 4: Links and search.** Links to these rows of AyuMoments open them on the Aether screen; the settings search finds them. Without a configured Aether they lead nowhere and aren't found.
-- [ ] **Step 5: Device check:** all four statuses (airplane mode for `OFFLINE`, Clear cache for `FIRST`), light and dark theme, Russian, a large font.
-- [ ] **Step 6: Changelog,** Changed: the appearance of deleted messages is now set in Mauve Services → Aether.
-- [ ] **Step 7: Commits:** `Show the sync status of Aether`, `Move the look of deleted messages to the Aether screen`
+- [ ] **Step 1: Write the failing tests**
+
+```java
+@Test
+public void isAccentUntilSomebodyChooses()        // resolve(UNSET, 0) == ACCENT
+@Test
+public void keepsAColorPickedBefore()             // resolve(UNSET, 0xFF00FF00) == OWN
+@Test
+public void aSwatchWinsOverTheOldColor()          // resolve(RED, 0xFF00FF00) == RED
+@Test
+public void ownWithoutAColorIsAccent()            // resolve(OWN, 0) == ACCENT
+```
+
+- [ ] **Step 2: Run them.** Expected: compilation fails. **Implement,** run again. Expected: PASS.
+- [ ] **Step 3: Draw it.** The word is always there; the icon, `aether_deleted_24` at the size of the text, stands before it when `useDeletedIcon` is on. The color covers the icon, the word and the time of the message. An empty word is "deleted", as today.
+- [ ] **Step 4: Device check:** incoming and outgoing bubbles, a sticker and a photo without a bubble, an edited deleted message, light and dark, an outgoing gradient bubble. The mark is readable in all of them.
+- [ ] **Step 5: Changelog,** Changed: "The icon of a deleted message stands next to the word instead of replacing it." **Commit** `Show the icon and the word on deleted messages`
 
 ---
 
-### Task 6: The whole stage
+### Task 6: The sync card and Deleted messages
+
+**Files:**
+- Create in `aether/ui/`: `AetherSyncCell.java`, `AetherDeletedActivity.java`, `AetherDeletedPreview.java`, `AetherSwatchesCell.java`
+- Modify: `aether/ui/AetherActivity.java`, `java/tw/nekomimi/nekogram/helpers/SettingsHelper.java`, `strings_oe_aether.xml` in both languages, `CHANGELOG.md`
+
+- [ ] **Step 1: The sync card** on the page, first after the header, by the boards `SyncStates` and `Offline`: a spinner for `FIRST` and `SYNCING`, the sync icon for `FRESH`, the red triangle and a soft Try again for `OFFLINE`. A tap on the card or the button calls `AetherFeed.request(account, TAP)`. The relative time updates every minute while the page is visible. The card grows and shrinks smoothly.
+- [ ] **Step 2: The row "Deleted messages"** on the page, above Disconnect, opens `AetherDeletedActivity`.
+- [ ] **Step 3: The preview** by the board `Deleted`: three real `ChatMessageCell`s on the person's wallpaper, not tappable, as other previews in the settings do it. It redraws after every change below it.
+- [ ] **Step 4: The settings** in the order of the board: Translucent (`translucentDeletedMessages`), Icon (`useDeletedIcon`), Mark (`customDeletedMark`, its dialog comes from `git show bf086a959:TMessagesProj/src/main/java/app/exteraless/settings/OpenExteraAyuMomentsActivity.java`, `showDeletedMarkDialog`), Color of the mark, Reply as a quote (`replyToDeletedAsQuote`).
+- [ ] **Step 5: The swatches:** accent, red, gray and the fourth, a color wheel that opens the palette of `showDeletedMarkColorPicker` from the same file. An own color fills the fourth. Each is a button with a name for a screen reader.
+- [ ] **Step 6: "On this phone":** Clear cache with `AetherCache.count`, red, with the dialog of the canvas; it calls `AetherFeed.clearCache`. The row Removed messages comes with stage 6b. The note about files.
+- [ ] **Step 7: Without a connection to an account** the screen opens too: whoever disconnected still has deleted messages in the chats.
+- [ ] **Step 8: Links and search.** `aether_deleted` opens the screen. Links to these rows of AyuMoments lead to it, the search finds them. Without a configured Aether they lead nowhere and aren't found.
+- [ ] **Step 9: Device check:** all four statuses against `SyncStates` and `Offline` (airplane mode for `OFFLINE`, Clear cache for `FIRST`), the screen against `Deleted`; every setting changes the preview and an open chat at once; light, dark, Russian, a large font; a gradient and a photo wallpaper.
+- [ ] **Step 10: Changelog,** Changed: the look of deleted messages is now set in Mauve Services → Aether → Deleted messages.
+- [ ] **Step 11: Commits:** `Show the sync status on the Aether page`, `Add the Deleted messages screen`
+
+---
+
+### Task 7: The whole stage
 
 - [ ] **Step 1: Run** `--tests 'app.exteraless.aether.*'`. Expected: PASS.
 - [ ] **Step 2: Watch the traffic for half an hour** with the app in the background: at most one pass in 15 minutes when nothing is deleted.

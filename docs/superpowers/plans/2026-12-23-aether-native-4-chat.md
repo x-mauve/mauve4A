@@ -10,9 +10,9 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-23-aether-native-design.md`, sections Deleted messages in a chat, A message deleted in the open chat, Own deletions and removing.
 
-**Design artifact:** optional, for the checkbox in the dialogs and the attachment line. If the session got none, follow the app; don't stop.
+**Look:** the "Mauve · Aether" canvas, boards `ChatDeleted`, `DeleteDialog` and `Dialogs`; and `docs/superpowers/tmp/2026-12-23-aether-visual-design.md`. The chat on them is a placeholder: take the checkbox, the line under it and the dialogs. **If the canvas isn't attached to the session, stop and ask for it.**
 
-**Before:** stages 1, 2 and 3. **Next:** `2026-12-23-aether-native-5-sync.md`
+**Before:** stages 1, 2a, 2b and 3. **Next:** `2026-12-23-aether-native-5-sync.md`
 
 ## Global Constraints
 
@@ -23,6 +23,8 @@
 - **Content of a message reaches the disk only from the server's answer.** A message held in the open chat is never written to the cache.
 - **Aether is used only in private chats with people and bots.** Never in Saved Messages, secret chats, the Telegram service chat, the replies chat and the verification codes chat.
 - Texts of messages, chat ids and message ids never go to `FileLog`.
+- Texts come word for word from the visual design.
+- Classes of `aether/` that `aether/ui/` needs become public with public members; the rest stays package-private.
 - Both databases export their schemas to `TMessagesProj/schemas` from version 1.
 - Paths: `java/` is `TMessagesProj/src/main/java/`, `aether/` is `java/app/exteraless/aether/`, `tg/` is `java/org/telegram/`, `test/` is `TMessagesProj/src/test/java/app/exteraless/aether/`.
 - Unit tests: `NATIVE_TARGET=x86_64 ./gradlew :TMessagesProj:testDebugUnitTest --tests <class>`. Not with `NATIVE_TARGET=SKIP`: it disables the test tasks. `TLRPC` objects can be created in unit tests; `MessageObject` and anything that needs a context can't.
@@ -467,17 +469,19 @@ public final class RemoveFromMauveCheck {
     public static RemoveFromMauveCheck forChats(int account, long... dialogIds);
     public RemoveFromMauveCheck dates(int from, int to);          // the whole chat up to now by default
     public CheckBoxCell createCell(Context context, Theme.ResourcesProvider resourcesProvider);
+    /** The line under the checkbox, for deleting messages only. */
+    public TextView createNote(Context context, Theme.ResourcesProvider resourcesProvider);
     public boolean isChecked();
     /** Removes when checked, then runs next. */
     public MessagesStorage.BooleanCallback wrap(MessagesStorage.BooleanCallback next);
 }
 ```
 
-- [ ] **Step 1: Strings.** `OEAetherAlsoRemove`: "Also remove from mauve" / «Убрать и из Mauve». `OEAetherRemoveTitle`: "Remove from mauve" / «Убрать из Mauve». `OEAetherRemoveText`: "The message will disappear only from mauve on this device. Aether keeps it, and you can restore it in the Aether settings." / «Сообщение исчезнет только из Mauve на этом устройстве. В Aether оно останется, вернуть его можно в настройках Aether.», with a plural form for several.
-- [ ] **Step 2: Deleting messages** (`createDeleteMessagesAlert`). The cell stands where "Keep locally" was, unchecked on every opening. On Delete with it checked: `AetherRemoved.remove` for the selected ids before `deleteMessages`, so `keepsInPlace` already says no and the messages leave the screen.
+- [ ] **Step 1: Strings** of the section "Dialogs, DeleteDialog" of the visual design: `OEAetherAlsoRemove`, `OEAetherAlsoRemoveNote`, `OEAetherRemoveTitle`, `OEAetherRemoveText` with a plural form for several, `OEAetherRemove`.
+- [ ] **Step 2: Deleting messages** (`createDeleteMessagesAlert`). The cell stands where "Keep locally" was, under "Also delete for …", unchecked on every opening, with the note below it. On Delete with it checked: `AetherRemoved.remove` for the selected ids before `deleteMessages`, so `keepsInPlace` already says no and the messages leave the screen.
 - [ ] **Step 3: Already deleted messages.** If everything selected `isAyuDeleted()`, the dialog is `OEAetherRemoveTitle` and `OEAetherRemoveText` with Remove and Cancel, without checkboxes; it works in `isSupported` chats even when Aether isn't connected. Remove records the ids and takes them off the screen by posting `NotificationCenter.messagesDeleted` for this chat; Telegram isn't asked. In a mixed selection the deleted ones are always removed and the rest follow the checkbox.
-- [ ] **Step 4: Clearing and deleting chats.** `createClearOrDeleteDialogAlert` and `createClearDaysDialogAlert` for a user, `createClearOrDeleteDialogsAlert` for the selected chats. The cell stands above "Also delete for …"; the measured height counts both. Wrap `onProcessRunnable` once at the first opening: the second confirmation of the same dialog must keep the choice and shows no cell. The calendar passes `dates(dateSelectedStart, dateSelectedEnd + 86400)`, every other caller the whole chat. For several chats, only the live ones are recorded.
-- [ ] **Step 5: Device check.** Expected: delete without the tick: the message stays with the mark; a second Delete explains and removes it; with the tick it goes at once; clearing a chat with the tick leaves it empty after reopening; Cancel with the tick changes nothing; a group's dialog has no such line; the dialogs fit on a small screen with a large font in both languages.
+- [ ] **Step 4: Clearing and deleting chats.** `createClearOrDeleteDialogAlert` and `createClearDaysDialogAlert` for a user, `createClearOrDeleteDialogsAlert` for the selected chats. The cell stands under "Also delete for …", as on the board, without the note; the measured height counts both. Wrap `onProcessRunnable` once at the first opening: the second confirmation of the same dialog must keep the choice and shows no cell. The calendar passes `dates(dateSelectedStart, dateSelectedEnd + 86400)`, every other caller the whole chat. For several chats, only the live ones are recorded.
+- [ ] **Step 5: Device check.** Expected: delete without the tick: the message stays with the mark; a second Delete explains and removes it; with the tick it goes at once; clearing a chat with the tick leaves it empty after reopening; Cancel with the tick changes nothing; a group's dialog has no such line; the dialogs match the boards `DeleteDialog` and `Dialogs` and fit on a small screen with a large font in both languages.
 - [ ] **Step 6: Changelog,** Added: "**Aether:** messages deleted in private chats stay in their places, whoever deleted them. Tick "Also remove from mauve" while deleting, or delete such a message once more, to take it off this device." Fold it into the entry of stage 2 if that one already describes deleted messages.
 - [ ] **Step 7: Commit** `Let people remove deleted messages from mauve`
 

@@ -10,9 +10,9 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-23-aether-native-design.md`, sections Availability and Safety. Contract: `docs/modules/native.md` in the Aether repository (`~/dev/go/aether`, `master`).
 
-**Design artifact:** not needed.
+**Look:** nothing visible here. The canvas may be attached to the session; this stage doesn't use it.
 
-**Before:** nothing. **Next:** `2026-12-23-aether-native-3-ayugram.md`, or stage 2 once its plan exists.
+**Before:** nothing. **Next:** `2026-12-23-aether-native-2a-page.md`. `2026-12-23-aether-native-3-ayugram.md` can go before 2b if production isn't ready.
 
 ## Global Constraints
 

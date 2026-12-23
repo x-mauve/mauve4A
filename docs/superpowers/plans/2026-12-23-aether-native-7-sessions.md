@@ -10,9 +10,9 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-23-aether-native-design.md`, sections Sessions and Safety, and Rules for every step.
 
-**Design artifact:** optional, for the label and the checkbox in Devices. Without a mockup they follow the app; don't stop.
+**Look:** the "Mauve · Aether" canvas, board `Devices`; and `docs/superpowers/tmp/2026-12-23-aether-visual-design.md`. Devices keeps its look: only the checkbox, the label and the two notes are new. For the checks at the end every board counts. **If the canvas isn't attached to the session, stop and ask for it.**
 
-**Before:** stages 1 to 6. **Next:** the owner merges the branch into `mauve-1.0`.
+**Before:** every other stage, the last one is `2026-12-23-aether-native-6b-history.md`. **Next:** the owner merges the branch into `mauve-1.0`.
 
 ## Global Constraints
 
@@ -144,13 +144,14 @@ Until Task 3 nothing calls it.
 **Files:**
 - Modify: `tg/ui/SessionsActivity.java`, `tg/ui/Cells/SessionCell.java`, `strings_oe_aether.xml` in both languages, `CHANGELOG.md`
 
-- [ ] **Step 1: Strings.** `OEAetherOnlyMauve`: "Only mauve Sessions" / «Только сессии Mauve». `OEAetherSessionConnected`: "Aether connected" / «Aether подключён». `OEAetherNoMauveSessions`: "No other mauve sessions" / «Других сессий Mauve нет».
-- [ ] **Step 2: The checkbox.** A row over the list of other sessions (`otherSessionsSectionRow`), only for `currentType == 0`, a configured Aether and at least one other session. Off on every opening. When on, the list shows sessions that `isMauve`, connected bots are hidden, and so is "Terminate all other sessions", because it would end more than the list shows. Sessions waiting for a password always stay. With nothing left, `OEAetherNoMauveSessions`.
+- [ ] **Step 1: Strings** of the section "Devices" of the visual design: `OEAetherOnlyMauve`, `OEAetherSessionConnected`, `OEAetherTerminateNote`, `OEAetherSessionsNote`, `OEAetherNoMauveSessions`.
+- [ ] **Step 2: The checkbox.** A section of its own over the list, under the header "Active sessions", only for `currentType == 0`, a configured Aether and at least one other session. Off on every opening. When on, the list shows sessions that `isMauve`, connected bots are hidden. "Terminate all other sessions" stays above and still ends all of them. Sessions waiting for a password always stay. With nothing left, `OEAetherNoMauveSessions`.
 - [ ] **Step 3: One list for rows and taps.** `sessions` stays complete. Every place that turns a position into a session (`position - otherSessionsStartRow`: the click handler, the adapter, the termination code) reads the filtered list, and removals go to both. Check each use of `sessions.get(` and `sessions.size()`.
-- [ ] **Step 4: The label.** When the account is Connected, ask `AetherApi.devices` once after the sessions are loaded; the rows update when it answers. `SessionCell` gets `setAetherConnected(boolean)` and adds the label to its last line. An error means no labels. This device has it too.
-- [ ] **Step 5: Device check** with mauve and Telegram Desktop on one account. Expected: with the filter Desktop disappears and mauve stays; a tap opens the right session; ending one with the filter on removes the right row; turning the filter off brings the rest back; Web sessions look as before.
-- [ ] **Step 6: Changelog,** Added: "**Devices:** show only mauve sessions, and see which ones are connected to Aether."
-- [ ] **Step 7: Commit** `Add a filter for mauve sessions`
+- [ ] **Step 4: The label.** When the account is Connected, ask `AetherApi.devices` once after the sessions are loaded; the rows update when it answers. `SessionCell` gets `setAetherConnected(boolean)` and shows the label as a soft pill with the Aether icon on a line of its own, so the row grows by its height. An error means no labels. This device has it too.
+- [ ] **Step 5: The notes.** While the account is Connected, the note under "Terminate all other sessions" gets the first one after its own text, and the note under the list the second one.
+- [ ] **Step 6: Device check** against the board `Devices`, with mauve and Telegram Desktop on one account. Expected: with the filter Desktop disappears and mauve stays; a tap opens the right session; ending one with the filter on removes the right row; turning the filter off brings the rest back; Web sessions look as before.
+- [ ] **Step 7: Changelog,** Added: "**Devices:** show only mauve sessions, and see which ones are connected to Aether."
+- [ ] **Step 8: Commit** `Add a filter for mauve sessions`
 
 ---
 
@@ -204,6 +205,7 @@ Write the result of every line into the report. A failure becomes its own fix wi
 - [ ] **Sync:** a day offline; airplane mode; Clear cache; the phone's clock wrong by a day.
 - [ ] **History and settings:** an edited message, a deleted edited one, one without history, a plan that doesn't include it; each Aether setting changed here and seen in the bot.
 - [ ] **Not touched:** groups, channels, secret chats, Saved Messages and the Telegram service chat behave as in Telegram; Orbit connects and disconnects independently; private chats don't show up on the Aether screens while hidden; Ghost Mode and the other Privacy options work.
+- [ ] **Canvas:** every board of the "Mauve · Aether" canvas next to its screen, all 27; each difference is either in the table "Where the app differs from the canvas" or gets fixed.
 - [ ] **Looks:** light, dark and a custom theme, Russian and English, a large font, a tablet width, right-to-left.
 
 ---
@@ -214,4 +216,5 @@ Write the result of every line into the report. A failure becomes its own fix wi
 - [ ] **Step 2: Documents.** `README.md` mentions Aether if it describes the features AyuGram gave; `AGENTS.md` lists the package `app/exteraless/aether/` only if it lists its neighbors by name.
 - [ ] **Step 3: Leftovers.** `git grep -in "TODO\|FIXME" -- '*aether*'` is empty; every string in `strings_oe_aether.xml` is used and exists in both languages; `git log mauve-1.0..` has no commit that changes the APK without its version code.
 - [ ] **Step 4: Commit** `Describe Aether in the changelog`
-- [ ] **Step 5: Hand over** with superpowers:finishing-a-development-branch. Merging and pushing are the owner's decision.
+- [ ] **Step 5: Delete the temporary design spec.** Only when nothing on the canvas is left to fix: move to the main spec what is still worth knowing (the table of colors and the one of differences), change its section Design so that it doesn't name the file, then `git rm -r docs/superpowers/tmp`. **Commit** `Remove the temporary design of Aether`
+- [ ] **Step 6: Hand over** with superpowers:finishing-a-development-branch. Merging and pushing are the owner's decision.

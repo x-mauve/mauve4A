@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-23-aether-native-design.md`, sections What goes away with AyuGram and Privacy screen.
 
-**Design artifact:** not needed. Privacy keeps the look it has.
+**Look:** nothing from the canvas. Privacy keeps the look it has.
 
 **Before:** `2026-12-23-aether-native-1-foundation.md`; stage 2 may still be missing, nothing here depends on it. **Next:** `2026-12-23-aether-native-4-chat.md`
 
@@ -186,7 +186,7 @@ public void nothingToEraseCountsAsDone()          // a folder that doesn't exist
 - [ ] **Step 2: Remove the AyuMoments row** from Other (81, 134, 216, 539–541, 587) and the screen with "Disable all" and its helpers.
 - [ ] **Step 3: Links and search in `SettingsHelper`.** `ayumoments` (315) and `exteraless_ayumoments` (391) open Privacy; the search list (527) loses the screen; the `OEAyu:` title aliases (59–61) become `OEPrivacy:ayuGhost`. A link to a row that is gone opens Privacy without an error.
 - [ ] **Step 4: `NekoExperimentalSettingsActivity`:** the whole Ayu section (143–173 and its header), `exportAyuDB`, `refreshAyuDataSize`, `checkSaveDeletedRows`, `checkSaveBotMsgRows`, `checkUseDeletedIconRows`, the media dialog, the selector color, and their entries in the `removeAll` list.
-- [ ] **Step 5: `NaConfig`:** remove `enableSaveDeletedMessages`, `enableSaveEditsHistory`, `saveDeletedExceptionsMode`, `saveEditedExceptionsMode`, `saveInArchivedChats`, `messageSavingSaveMedia`, the five `saveMediaIn…`, `saveDeletedMessageForBot`, `saveDeletedMessageForBotUser`, the three `saveDeletedIn…`. **Keep** `translucentDeletedMessages`, `useDeletedIcon`, `customDeletedMark`, `deletedMarkColor`, `replyToDeletedAsQuote`: stage 5 gives them a screen, until then they keep their values.
+- [ ] **Step 5: `NaConfig`:** remove `enableSaveDeletedMessages`, `enableSaveEditsHistory`, `saveDeletedExceptionsMode`, `saveEditedExceptionsMode`, `saveInArchivedChats`, `messageSavingSaveMedia`, the five `saveMediaIn…`, `saveDeletedMessageForBot`, `saveDeletedMessageForBotUser`, the three `saveDeletedIn…`. **Keep** `translucentDeletedMessages`, `useDeletedIcon`, `customDeletedMark`, `deletedMarkColor`, `replyToDeletedAsQuote`: stage 5 gives them the Deleted messages screen of Aether, until then they keep their values.
 - [ ] **Step 6: Strings** without a use, in both languages, and `CHANGELOG.md`. Under Removed, one entry per point of the spec's list "What goes away with AyuGram" that a person would notice; under Changed: "AyuMoments is gone from Preferences → Other. Ghost Mode, local last seen, read dates and regex filters are now in Preferences → Privacy."
 - [ ] **Step 7: Device check.** Expected: each moved switch keeps the value it had before the update; Ghost Mode's exclusions work; a link to an AyuMoments row, copied before the update, opens Privacy, and asks for the screen lock when it is protected; the settings search for "ghost" leads to the row; restoring a settings backup made before this stage works.
 - [ ] **Step 8: Commit** `Move the remaining AyuMoments settings to Privacy`
