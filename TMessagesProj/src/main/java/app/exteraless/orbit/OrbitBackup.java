@@ -1,5 +1,7 @@
 package app.exteraless.orbit;
 
+import android.os.Build;
+
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -30,6 +32,7 @@ public final class OrbitBackup {
     private static final int SCHEMA_VERSION = 1;
     private static final String SCHEME_NONE = "none";
     private static final int MAX_CONFLICTS = 3;
+    private static final int MAX_DEVICE_NAME = 64;
     /** Way above any real backup; keeps a broken one from eating the memory. */
     private static final int MAX_UNPACKED_BYTES = 16 * 1024 * 1024;
 
@@ -53,25 +56,39 @@ public final class OrbitBackup {
         /** Opaque, but never 0 for an existing copy. */
         public final long revision;
         public final long updatedAt;
+        /** Size of the stored data, 0 when unknown. */
+        public final long dataBytes;
+        /** The mauve that made the copy, null when unknown. */
+        public final String versionName;
+        /** Model of the device that made the copy, null when unknown. */
+        public final String deviceName;
         /** Set after a successful {@link #load}. */
         public final JsonObject settings;
         /** Short reason for logs and bug reports. */
         public final String error;
 
-        private Result(Status status, long revision, long updatedAt, JsonObject settings, String error) {
+        private Result(Status status, long revision, long updatedAt, long dataBytes, String versionName,
+                       String deviceName, JsonObject settings, String error) {
             this.status = status;
             this.revision = revision;
             this.updatedAt = updatedAt;
+            this.dataBytes = dataBytes;
+            this.versionName = versionName;
+            this.deviceName = deviceName;
             this.settings = settings;
             this.error = error;
         }
 
         private static Result of(Status status) {
-            return new Result(status, 0, 0, null, null);
+            return new Result(status, 0, 0, 0, null, null, null, null);
+        }
+
+        private static Result failed(String error) {
+            return new Result(Status.FAILED, 0, 0, 0, null, null, null, error);
         }
 
         private static Result failed(OrbitHttp.Response response) {
-            return new Result(Status.FAILED, 0, 0, null, response.toString());
+            return failed(response.toString());
         }
     }
 
@@ -84,12 +101,14 @@ public final class OrbitBackup {
     private final Transport transport;
     private final int versionCode;
     private final String versionName;
+    private final String deviceName;
     private final long maxDataBytes;
 
-    OrbitBackup(Transport transport, int versionCode, String versionName, long maxDataBytes) {
+    OrbitBackup(Transport transport, int versionCode, String versionName, String deviceName, long maxDataBytes) {
         this.transport = transport;
         this.versionCode = versionCode;
         this.versionName = versionName;
+        this.deviceName = deviceName;
         this.maxDataBytes = maxDataBytes;
     }
 
@@ -109,7 +128,9 @@ public final class OrbitBackup {
             public OrbitHttp.Response send(Request.Builder request) {
                 return OrbitAccounts.send(account, userId, request, retry);
             }
-        }, org.telegram.messenger.BuildConfig.VERSION_CODE, org.telegram.messenger.BuildConfig.MAUVE_VERSION_STRING, maxDataBytes);
+        }, org.telegram.messenger.BuildConfig.VERSION_CODE, org.telegram.messenger.BuildConfig.MAUVE_VERSION_STRING,
+                // Not the name the user gave the device: it often holds a real name
+                Build.MODEL, maxDataBytes);
     }
 
     /** Whether a copy exists and how old it is. */
@@ -121,7 +142,10 @@ public final class OrbitBackup {
         if (!response.isSuccessful() || response.body == null) {
             return Result.failed(response);
         }
-        return described(Status.OK, response.body, null);
+        boolean readable = OrbitConfig.number(response.body, "envelope_version", ENVELOPE_VERSION) == ENVELOPE_VERSION
+                && (!response.body.has("encryption_scheme")
+                || SCHEME_NONE.equals(OrbitConfig.string(response.body, "encryption_scheme")));
+        return described(readable ? Status.OK : Status.NEWER_FORMAT, response.body, null, null);
     }
 
     public Result load() {
@@ -130,9 +154,9 @@ public final class OrbitBackup {
             return copy.failure;
         }
         if (copy.settings == null) {
-            return new Result(Status.FAILED, copy.revision, 0, null, "broken backup");
+            return Result.failed("broken backup");
         }
-        return described(Status.OK, copy.response, copy.settings);
+        return described(Status.OK, copy.response, copy.deviceName, copy.settings);
     }
 
     /**
@@ -152,18 +176,18 @@ public final class OrbitBackup {
                 return cloud.failure;
             }
             if (!create && !replace && (baseRevision == 0 || cloud.settings == null)) {
-                return new Result(Status.FOREIGN, cloud.revision, 0, null, null);
+                return described(Status.FOREIGN, cloud.response, cloud.deviceName, null);
             }
             JsonObject merged = merge(create ? null : cloud.settings, local, known);
             // Compared as parsed text: a float written as 0.3 reads back as a different double
             if (!create && JsonParser.parseString(merged.toString()).equals(cloud.settings)) {
-                return described(Status.OK, cloud.response, null);
+                return described(Status.OK, cloud.response, cloud.deviceName, null);
             }
             byte[] data;
             try {
-                data = pack(merged, Math.max(SCHEMA_VERSION, cloud.schemaVersion));
+                data = pack(merged, Math.max(SCHEMA_VERSION, cloud.schemaVersion), deviceName);
             } catch (IOException e) {
-                return new Result(Status.FAILED, 0, 0, null, e.toString());
+                return Result.failed(e.toString());
             }
             if (data.length > maxDataBytes) {
                 return Result.of(Status.TOO_LARGE);
@@ -176,7 +200,7 @@ public final class OrbitBackup {
             }
             response = transport.send(request);
             if (response.isSuccessful() && response.body != null) {
-                return described(Status.OK, response.body, null);
+                return described(Status.OK, response.body, usableName(deviceName), null);
             }
             if (response.is(413)) {
                 return Result.of(Status.TOO_LARGE);
@@ -199,6 +223,7 @@ public final class OrbitBackup {
         JsonObject response;
         long revision;
         int schemaVersion;
+        String deviceName;
         /** Null when the data can't be unpacked. */
         JsonObject settings;
     }
@@ -219,13 +244,14 @@ public final class OrbitBackup {
         JsonObject envelope = OrbitConfig.object(response.body, "envelope");
         if (OrbitConfig.number(envelope, "envelope_version", 0) != ENVELOPE_VERSION
                 || !SCHEME_NONE.equals(OrbitConfig.string(OrbitConfig.object(envelope, "encryption"), "scheme"))) {
-            copy.failure = described(Status.NEWER_FORMAT, response.body, null);
+            copy.failure = described(Status.NEWER_FORMAT, response.body, null, null);
             return copy;
         }
         try {
             ByteString data = ByteString.decodeBase64(OrbitConfig.string(envelope, "data"));
             JsonObject content = unpack(data.toByteArray());
             copy.schemaVersion = (int) OrbitConfig.number(content, "schema_version", 0);
+            copy.deviceName = usableName(OrbitConfig.string(OrbitConfig.object(content, "device"), "name"));
             if (content.get("settings") instanceof JsonObject) {
                 copy.settings = content.getAsJsonObject("settings");
             }
@@ -235,14 +261,25 @@ public final class OrbitBackup {
         return copy;
     }
 
-    private static Result described(Status status, JsonObject meta, JsonObject settings) {
+    /** Copies made before the name was stored have none, and nobody promises that a stored one is sane. */
+    private static String usableName(String name) {
+        String trimmed = name != null ? name.trim() : "";
+        if (trimmed.isEmpty()) {
+            return null;
+        }
+        return trimmed.length() > MAX_DEVICE_NAME ? trimmed.substring(0, MAX_DEVICE_NAME) : trimmed;
+    }
+
+    private static Result described(Status status, JsonObject meta, String deviceName, JsonObject settings) {
         long updatedAt = 0;
         try {
             updatedAt = Instant.parse(OrbitConfig.string(meta, "updated_at")).toEpochMilli();
         } catch (RuntimeException ignore) {
             // Only shown in settings
         }
-        return new Result(status, OrbitConfig.number(meta, "revision", 0), updatedAt, settings, null);
+        return new Result(status, OrbitConfig.number(meta, "revision", 0), updatedAt,
+                OrbitConfig.number(meta, "data_bytes", 0),
+                OrbitConfig.string(OrbitConfig.object(meta, "written_by"), "version_name"), deviceName, settings, null);
     }
 
     static JsonObject merge(JsonObject cloud, JsonObject local, Predicate<String> known) {
@@ -274,9 +311,15 @@ public final class OrbitBackup {
         return envelope;
     }
 
-    static byte[] pack(JsonObject settings, int schemaVersion) throws IOException {
+    static byte[] pack(JsonObject settings, int schemaVersion, String deviceName) throws IOException {
         JsonObject content = new JsonObject();
         content.addProperty("schema_version", schemaVersion);
+        String name = usableName(deviceName);
+        if (name != null) {
+            JsonObject device = new JsonObject();
+            device.addProperty("name", name);
+            content.add("device", device);
+        }
         content.add("settings", settings);
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (GZIPOutputStream gzip = new GZIPOutputStream(bytes)) {
