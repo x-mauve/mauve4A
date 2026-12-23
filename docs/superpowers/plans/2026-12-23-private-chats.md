@@ -360,8 +360,10 @@ Preferences file `mauve_private_chats`: key `folders_<user id>` holds the docume
 
 ### Stage 1, 2026-12-23
 
-Tasks 1–6 are written, built and unit tested, but not tried on a device: task 6
-step 7 is open. The owner hasn't accepted the stage yet.
+Stage 1 accepted, 2026-12-23. The owner said so when stage 2 started.
+
+Tasks 1–6 are written, built and unit tested. Nothing in the notes says which checks
+of task 6 step 7 were done on a device, so that step stays open.
 
 Different from the plan:
 
