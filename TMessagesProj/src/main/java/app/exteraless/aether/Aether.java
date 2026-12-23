@@ -1,0 +1,78 @@
+package app.exteraless.aether;
+
+import android.os.Build;
+
+import org.telegram.messenger.BuildConfig;
+
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+
+import okhttp3.OkHttpClient;
+
+/** Entry point to Aether Native, the server that archives the deleted messages of an account. */
+public final class Aether {
+
+    private static final int MAX_THREADS = 3;
+
+    private static final Object lock = new Object();
+    private static final AetherKeys keys = new AetherKeyStore();
+    private static boolean configRead;
+    private static AetherConfig config;
+    private static AetherApi api;
+    private static ThreadPoolExecutor executor;
+
+    private Aether() {
+    }
+
+    /** Builds without an address, a bot or a server key have no Aether at all. */
+    public static boolean isConfigured() {
+        return config() != null;
+    }
+
+    /** Null when not configured. */
+    static AetherConfig config() {
+        synchronized (lock) {
+            if (!configRead) {
+                config = AetherConfig.parse(BuildConfig.AETHER_NATIVE_URL, BuildConfig.AETHER_BOT,
+                        BuildConfig.AETHER_NATIVE_SERVER_KEYS);
+                configRead = true;
+            }
+            return config;
+        }
+    }
+
+    /** Null when not configured. One for the whole app, because it remembers the clock's correction. */
+    static AetherApi api() {
+        synchronized (lock) {
+            if (api == null && config() != null) {
+                OkHttpClient client = new OkHttpClient.Builder()
+                        .connectTimeout(10, TimeUnit.SECONDS)
+                        .readTimeout(20, TimeUnit.SECONDS)
+                        .writeTimeout(20, TimeUnit.SECONDS)
+                        .callTimeout(30, TimeUnit.SECONDS)
+                        .build();
+                String userAgent = "Mauve/" + BuildConfig.MAUVE_VERSION_STRING
+                        + " (" + BuildConfig.VERSION_CODE + "; Android " + Build.VERSION.SDK_INT + ")";
+                api = new AetherApi(new AetherHttp(config, userAgent, client, () -> System.currentTimeMillis() / 1000));
+            }
+            return api;
+        }
+    }
+
+    static AetherKeys keys() {
+        return keys;
+    }
+
+    /** Runs blocking Aether work. */
+    static void execute(Runnable task) {
+        synchronized (lock) {
+            if (executor == null) {
+                executor = new ThreadPoolExecutor(MAX_THREADS, MAX_THREADS, 30, TimeUnit.SECONDS,
+                        new LinkedBlockingQueue<>(), runnable -> new Thread(runnable, "aether"));
+                executor.allowCoreThreadTimeOut(true);
+            }
+            executor.execute(task);
+        }
+    }
+}
