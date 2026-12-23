@@ -1,15 +1,12 @@
 package app.exteraless.aether;
 
 import java.security.GeneralSecurityException;
-import java.security.KeyFactory;
 import java.security.PublicKey;
-import java.security.spec.X509EncodedKeySpec;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
 import okhttp3.HttpUrl;
-import okio.ByteString;
 
 /** Where Aether is and whose answers to trust. Set at build time. */
 final class AetherConfig {
@@ -59,19 +56,11 @@ final class AetherConfig {
                 continue;
             }
             try {
-                result.put(entry.substring(0, separator).trim(), parsePublicKey(entry.substring(separator + 1).trim()));
+                result.put(entry.substring(0, separator).trim(), AetherSigner.parsePublicKey(entry.substring(separator + 1).trim()));
             } catch (GeneralSecurityException ignored) {
                 // One broken entry must not take the working key with it
             }
         }
         return result;
-    }
-
-    private static PublicKey parsePublicKey(String base64) throws GeneralSecurityException {
-        ByteString bytes = ByteString.decodeBase64(base64);
-        if (bytes == null) {
-            throw new GeneralSecurityException("not Base64");
-        }
-        return KeyFactory.getInstance("EC").generatePublic(new X509EncodedKeySpec(bytes.toByteArray()));
     }
 }

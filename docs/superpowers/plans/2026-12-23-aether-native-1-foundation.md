@@ -118,8 +118,8 @@ static PublicKey parsePublicKey(String base64) throws GeneralSecurityException; 
 static String newNonce();                                                          // 16 random bytes, Base64 URL, no padding
 ```
 
-- [ ] **Step 1: Copy the vectors** byte for byte from `~/dev/go/aether/internal/native/sign/testdata/vectors.json` (`git -C ~/dev/go/aether show master:internal/native/sign/testdata/vectors.json`). They are frozen: a test that fails means the client is wrong.
-- [ ] **Step 2: Write the failing tests**, reading the file with `getResourceAsStream` and Gson:
+- [x] **Step 1: Copy the vectors** byte for byte from `~/dev/go/aether/internal/native/sign/testdata/vectors.json` (`git -C ~/dev/go/aether show master:internal/native/sign/testdata/vectors.json`). They are frozen: a test that fails means the client is wrong.
+- [x] **Step 2: Write the failing tests**, reading the file with `getResourceAsStream` and Gson:
 
 ```java
 @Test
@@ -153,10 +153,10 @@ public void refusesAKeyOnAnotherCurve()        // parsePublicKey throws for a ge
 public void noncesLookRightAndDiffer()         // 22 characters of [A-Za-z0-9_-], 1000 different ones
 ```
 
-- [ ] **Step 3: Run them.** Expected: compilation fails.
-- [ ] **Step 4: Implement** with `SHA256withECDSA` and `ByteString` (`sha256().hex()`, `base64()`, `decodeBase64`). Okio's `base64Url()` pads: strip the `=`. Text is UTF-8. P-256 means a field size of 256 bits and the order of `secp256r1`.
-- [ ] **Step 5: Run them.** Expected: PASS.
-- [ ] **Step 6: Commit** `Sign and verify Aether requests`
+- [x] **Step 3: Run them.** Expected: compilation fails.
+- [x] **Step 4: Implement** with `SHA256withECDSA` and `ByteString` (`sha256().hex()`, `base64()`, `decodeBase64`). Okio's `base64Url()` pads: strip the `=`. Text is UTF-8. P-256 means a field size of 256 bits and the order of `secp256r1`.
+- [x] **Step 5: Run them.** Expected: PASS.
+- [x] **Step 6: Commit** `Sign and verify Aether requests`
 
 ---
 
