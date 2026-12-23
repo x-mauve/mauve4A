@@ -264,11 +264,11 @@ Preferences file `mauve_private_chats`: key `folders_<user id>` holds the docume
 
 **Files:** Create the three screens; modify `OpenExteraSettingsActivity.java` (row after `appearanceRow`, icon `msg_secret`), `SettingsRegistry.java` (`buildIcons`), `SettingsHelper.java` (search list and a `privacy` link).
 
-- [ ] **Step 1:** `OpenExteraPrivacyActivity`, modeled on `OpenExteraPlayerActivity`: key `exteraless_privacy`, search guid 30000, prefix `OEPrivacy`, one row `OEPrivateChats`. No existing setting moves here.
-- [ ] **Step 2:** `OpenExteraPrivateChatsActivity`: one row `OEPrivateChatsOpenOrCreate` and the info text. It must not read `hasFolders()`: the screen looks the same in every state.
-- [ ] **Step 3:** The phrase dialog has a single line field with `IME_FLAG_NO_PERSONALIZED_LEARNING` and suggestions off. A known phrase opens `PrivateFolderActivity`. An unknown one asks to repeat it, then creates the folder and opens its screen.
-- [ ] **Step 4:** `PrivateFolderActivity`: `OEPrivateChatsOpen`, `OEPrivateChatsChangePhrase` (asks twice; on false shows `OEPrivateChatsPhraseTaken`), `OEPrivateChatsDelete` with a confirmation.
-- [ ] **Step 5:** Build check. Commit as two: `Add the Privacy settings screen`, `Add private chats settings`.
+- [x] **Step 1:** `OpenExteraPrivacyActivity`, modeled on `OpenExteraPlayerActivity`: key `exteraless_privacy`, search guid 30000, prefix `OEPrivacy`, one row `OEPrivateChats`. No existing setting moves here.
+- [x] **Step 2:** `OpenExteraPrivateChatsActivity`: one row `OEPrivateChatsOpenOrCreate` and the info text. It must not read `hasFolders()`: the screen looks the same in every state.
+- [x] **Step 3:** The phrase dialog has a single line field with `IME_FLAG_NO_PERSONALIZED_LEARNING` and suggestions off. A known phrase opens `PrivateFolderActivity`. An unknown one asks to repeat it, then creates the folder and opens its screen.
+- [x] **Step 4:** `PrivateFolderActivity`: `OEPrivateChatsOpen`, `OEPrivateChatsChangePhrase` (asks twice; on false shows `OEPrivateChatsPhraseTaken`), `OEPrivateChatsDelete` with a confirmation.
+- [x] **Step 5:** Build check. Commit as two: `Add the Privacy settings screen`, `Add private chats settings`.
 
 ### Task 6: Opening by phrase and closing
 
