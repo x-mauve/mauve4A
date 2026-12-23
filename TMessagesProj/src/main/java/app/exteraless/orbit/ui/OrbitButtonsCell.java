@@ -3,6 +3,8 @@ package app.exteraless.orbit.ui;
 import static org.telegram.messenger.AndroidUtilities.dp;
 
 import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextUtils;
@@ -19,6 +21,7 @@ import com.exteragram.messenger.ExteraConfig;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LocaleController;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.Components.CircularProgressDrawable;
 import org.telegram.ui.Components.ColoredImageSpan;
 
 import java.util.HashSet;
@@ -30,7 +33,7 @@ public final class OrbitButtonsCell extends ViewGroup implements Theme.Colorable
     static final int GAP = 10;
 
     private final Theme.ResourcesProvider resourcesProvider;
-    private final TextView primary;
+    private final PrimaryButton primary;
     private final TextView secondary;
     private boolean stacked;
 
@@ -38,7 +41,8 @@ public final class OrbitButtonsCell extends ViewGroup implements Theme.Colorable
         super(context);
         this.resourcesProvider = resourcesProvider;
         setPadding(dp(18), dp(14), dp(18), dp(14));
-        primary = createButton(context);
+        primary = new PrimaryButton(context);
+        setUpButton(primary);
         secondary = createButton(context);
         for (TextView button : new TextView[]{primary, secondary}) {
             button.setVisibility(GONE);
@@ -49,6 +53,11 @@ public final class OrbitButtonsCell extends ViewGroup implements Theme.Colorable
 
     static TextView createButton(Context context) {
         TextView button = new TextView(context);
+        setUpButton(button);
+        return button;
+    }
+
+    private static void setUpButton(TextView button) {
         button.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
         button.setTypeface(AndroidUtilities.bold());
         button.setGravity(Gravity.CENTER);
@@ -56,7 +65,6 @@ public final class OrbitButtonsCell extends ViewGroup implements Theme.Colorable
         button.setMaxLines(1);
         button.setEllipsize(TextUtils.TruncateAt.END);
         button.setPadding(dp(12), 0, dp(12), 0);
-        return button;
     }
 
     /** @param icon 0 for none; a null text hides the button */
@@ -90,6 +98,15 @@ public final class OrbitButtonsCell extends ViewGroup implements Theme.Colorable
     public void setEnabled(boolean primaryEnabled, boolean secondaryEnabled) {
         setEnabled(primary, primaryEnabled);
         setEnabled(secondary, secondaryEnabled);
+    }
+
+    /** Shows a spinner instead of the label of the main button, which can't be tapped meanwhile. Call after {@link #setEnabled}. */
+    public void setLoading(boolean loading) {
+        primary.setLoading(loading);
+        if (loading) {
+            primary.setEnabled(false);
+            primary.setAlpha(1f);
+        }
     }
 
     static void setEnabled(View button, boolean enabled) {
@@ -156,6 +173,45 @@ public final class OrbitButtonsCell extends ViewGroup implements Theme.Colorable
                 y += button.getMeasuredHeight() + dp(GAP);
             } else {
                 x += button.getMeasuredWidth() + dp(GAP);
+            }
+        }
+    }
+
+    private static final class PrimaryButton extends TextView {
+
+        private CircularProgressDrawable progress;
+
+        PrimaryButton(Context context) {
+            super(context);
+        }
+
+        void setLoading(boolean loading) {
+            if (loading == (progress != null)) {
+                return;
+            }
+            if (loading) {
+                progress = new CircularProgressDrawable(getCurrentTextColor());
+                progress.setCallback(this);
+            } else {
+                progress.setCallback(null);
+                progress.setVisible(false, false);
+                progress = null;
+            }
+            invalidate();
+        }
+
+        @Override
+        protected boolean verifyDrawable(Drawable who) {
+            return who == progress || super.verifyDrawable(who);
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            if (progress != null) {
+                progress.setBounds(0, 0, getWidth(), getHeight());
+                progress.draw(canvas);
+            } else {
+                super.onDraw(canvas);
             }
         }
     }

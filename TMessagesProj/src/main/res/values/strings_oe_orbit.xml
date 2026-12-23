@@ -63,6 +63,7 @@
     <string name="OEOrbitUseLocal">From this device</string>
     <string name="OEOrbitNotNow">Not now</string>
     <string name="OEOrbitAutoSaveHere">Turn on to save from this device</string>
+    <string name="OEOrbitAutoSaveWaits">Continues once Orbit is back</string>
     <string name="OEOrbitLastSaved">Last saved %1$s.</string>
     <string name="OEOrbitChangesWait">New changes wait on this device until Orbit is back.</string>
     <string name="OEOrbitNoConnection">No connection</string>
@@ -81,6 +82,7 @@
     <string name="OEOrbitMarkHidden">Others don\'t see it</string>
     <string name="OEOrbitBadge">Badge</string>
     <string name="OEOrbitBadgeInfo">Shown next to your name</string>
+    <string name="OEOrbitBadgeLast">Showing the last known one</string>
     <string name="OEOrbitComingSoon">Coming soon</string>
     <string name="OEOrbitSoonEncryption">Backup encryption</string>
     <string name="OEOrbitSoonUpdates">Updates through Orbit</string>
@@ -117,6 +119,7 @@
     <string name="OEOrbitMarksOff">Marks and badges are off for now</string>
     <string name="OEOrbitData">My data</string>
     <string name="OEOrbitDataInfo">What Orbit stores and how to delete it</string>
+    <string name="OEOrbitDataNeeds">Needs a connection to Orbit</string>
     <string name="OEOrbitDataTitle">My Data</string>
     <string name="OEOrbitDataText">Everything Orbit stores about %1$s.</string>
     <string name="OEOrbitDataBackup">Settings backup</string>

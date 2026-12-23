@@ -45,8 +45,10 @@ import app.exteraless.appearance.AppearanceConfig;
 public class OrbitHeroView extends FrameLayout implements Theme.Colorable {
 
     public enum Look {
-        /** Out of reach: both rings are dashed. */
+        /** Not connected yet: both rings are dashed. */
         DETACHED(296),
+        /** Out of reach: dashed rings, and everything is gray. */
+        MUTED(296),
         /** Waiting for a choice: the cloud is outlined and carries a red mark. */
         ATTENTION(296),
         /** The cloud is filled. */
@@ -78,6 +80,7 @@ public class OrbitHeroView extends FrameLayout implements Theme.Colorable {
     private final Paint cardPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint accentPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint softPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mutedPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint markPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final TextPaint markTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
     private Drawable icon;
@@ -204,7 +207,7 @@ public class OrbitHeroView extends FrameLayout implements Theme.Colorable {
     public void setLook(Look look) {
         this.look = look;
         setMinimumHeight(dp(look.minHeight));
-        innerRingPaint.setPathEffect(look == Look.DETACHED ? new DashPathEffect(new float[]{dp(6), dp(5)}, 0) : null);
+        innerRingPaint.setPathEffect(look == Look.DETACHED || look == Look.MUTED ? new DashPathEffect(new float[]{dp(6), dp(5)}, 0) : null);
         updateColors();
     }
 
@@ -214,17 +217,20 @@ public class OrbitHeroView extends FrameLayout implements Theme.Colorable {
         int card = Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider);
         int text = Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourcesProvider);
         int muted = Theme.getColor(Theme.key_windowBackgroundWhiteGrayText2, resourcesProvider);
-        int ring = ColorUtils.blendARGB(Theme.getColor(Theme.key_windowBackgroundGray, resourcesProvider), accent, 0.30f);
+        boolean gray = look == Look.MUTED;
+        int ring = gray ? ColorUtils.blendARGB(card, muted, 0.35f)
+                : ColorUtils.blendARGB(Theme.getColor(Theme.key_windowBackgroundGray, resourcesProvider), accent, 0.30f);
         cardPaint.setColor(card);
         accentPaint.setColor(accent);
-        softPaint.setColor(ColorUtils.blendARGB(card, accent, 0.12f));
+        softPaint.setColor(ColorUtils.blendARGB(card, gray ? muted : accent, 0.12f));
+        mutedPaint.setColor(ColorUtils.blendARGB(card, muted, 0.18f));
         outerRingPaint.setColor(ring);
         innerRingPaint.setColor(ring);
         cloudRingPaint.setColor(look == Look.ATTENTION ? accent : ring);
         markPaint.setColor(Theme.getColor(Theme.key_text_RedRegular, resourcesProvider));
         // Dark themes have a light red, where white would be hard to read
         markTextPaint.setColor(card);
-        PorterDuffColorFilter filter = new PorterDuffColorFilter(accent, PorterDuff.Mode.SRC_IN);
+        PorterDuffColorFilter filter = new PorterDuffColorFilter(gray ? muted : accent, PorterDuff.Mode.SRC_IN);
         icon.setColorFilter(look == Look.SAVED ? new PorterDuffColorFilter(
                 Theme.getColor(Theme.key_featuredStickers_buttonText, resourcesProvider), PorterDuff.Mode.SRC_IN) : filter);
         lockIcon.setColorFilter(filter);
@@ -261,6 +267,8 @@ public class OrbitHeroView extends FrameLayout implements Theme.Colorable {
         canvas.drawCircle(x, y, dp(29), cardPaint);
         if (look == Look.SAVED) {
             canvas.drawCircle(x, y, dp(24), accentPaint);
+        } else if (look == Look.MUTED) {
+            canvas.drawCircle(x, y, dp(24), mutedPaint);
         } else {
             canvas.drawCircle(x, y, dp(23), cloudRingPaint);
         }

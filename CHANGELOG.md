@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Orbit page:** Mauve Orbit has its own page, the second tab at the bottom.
   To bring Contacts back, hold the tab or open Preferences → Appearance → App
   Navigation → Second tab. The page is always in Preferences → Mauve Services
-  too.
+  too. Without a connection it shows the last known state and lets you try again.
 - **Orbit is opt-in:** nothing about your account goes to the mauve server until
   you tap Connect on the Orbit page. Each account connects separately and can
   disconnect at any time.

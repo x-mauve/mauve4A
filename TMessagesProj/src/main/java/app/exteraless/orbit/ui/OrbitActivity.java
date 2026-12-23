@@ -79,6 +79,8 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
 
     /** How long an answer about the cloud copy is good enough for opening the page again. */
     private static final long CHECK_INTERVAL = 30_000;
+    /** A failure can come at once, and the attempt should still be seen. */
+    private static final long MIN_RETRY_TIME = 400;
 
     private ActionBarMenuItem otherItem;
     private OrbitHeroView heroView;
@@ -120,7 +122,10 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
     /** The backup account when the running operation began. */
     private long backupStateUserId;
     private boolean connecting;
+    /** From the tap on Try again until the answer about the copy. */
     private boolean retrying;
+    private boolean retryingConfig;
+    private long retriedAt;
 
     private OrbitPageState state = OrbitPageState.FIRST_LAUNCH;
     /** The last answer about the cloud copy, null while waiting for the first one. */
@@ -263,7 +268,8 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
         if (rows.contains(Row.MY_DATA) || rows.contains(Row.MY_DATA_DISABLED)) {
             items.add(UItem.asShadow(null));
             items.add(OrbitRowCell.Factory.asLink(ITEM_DATA, R.drawable.msg_info, getString(R.string.OEOrbitData),
-                    getString(R.string.OEOrbitDataInfo), null).setEnabled(rows.contains(Row.MY_DATA)));
+                    getString(rows.contains(Row.MY_DATA) ? R.string.OEOrbitDataInfo : R.string.OEOrbitDataNeeds), null)
+                    .setEnabled(rows.contains(Row.MY_DATA)));
         }
     }
 
@@ -302,9 +308,11 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
             items.add(UItem.asButton(ITEM_NOT_NOW, getString(R.string.OEOrbitNotNow)).accent().setEnabled(isIdle()));
         }
         if (rows.contains(Row.AUTO_SAVE)) {
+            boolean on = CloudBackup.isAutoSync();
+            int info = state == OrbitPageState.SAVED_ELSEWHERE ? R.string.OEOrbitAutoSaveHere
+                    : state == OrbitPageState.NO_CONNECTION && on ? R.string.OEOrbitAutoSaveWaits : R.string.OEOrbitAutoSaveInfo;
             items.add(OrbitRowCell.Factory.asSwitch(ITEM_AUTO_SAVE, R.drawable.orbit_auto_save_24, getString(R.string.OEOrbitAutoSave),
-                    getString(state == OrbitPageState.SAVED_ELSEWHERE ? R.string.OEOrbitAutoSaveHere : R.string.OEOrbitAutoSaveInfo),
-                    CloudBackup.isAutoSync()));
+                    getString(info), on));
         }
     }
 
@@ -327,7 +335,10 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
                     getString(shown ? R.string.OEOrbitMarkStill : R.string.OEOrbitMarkHidden),
                     getString(shown ? R.string.NotificationsOn : R.string.NotificationsOff)));
         }
-        if (rows.contains(Row.BADGE)) {
+        if (rows.contains(Row.BADGE) && state == OrbitPageState.NO_CONNECTION) {
+            items.add(OrbitRowCell.Factory.asValue(ITEM_BADGE, R.drawable.msg_fave, getString(R.string.OEOrbitBadge),
+                    getString(R.string.OEOrbitBadgeLast), badge.getText()));
+        } else if (rows.contains(Row.BADGE)) {
             items.add(OrbitRowCell.Factory.asLink(ITEM_BADGE, R.drawable.msg_fave, getString(R.string.OEOrbitBadge),
                     getString(R.string.OEOrbitBadgeInfo), badge.getText()));
         }
@@ -466,6 +477,7 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
         int title;
         CharSequence text = "";
         OrbitHeroView.Look look = OrbitHeroView.Look.SAVED;
+        int icon = R.drawable.orbit_cloud_24;
         switch (state) {
             case OUTDATED:
                 status = R.string.OEOrbitUpdateNeeded;
@@ -483,7 +495,8 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
                 status = R.string.OEOrbitNoConnection;
                 title = R.string.OEOrbitUnreachable;
                 text = unreachableText();
-                look = OrbitHeroView.Look.DETACHED;
+                look = OrbitHeroView.Look.MUTED;
+                icon = R.drawable.orbit_cloud_off_24;
                 break;
             case BACKUP_OFF:
                 title = R.string.OEOrbitBackupOff;
@@ -522,6 +535,7 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
         }
         heroView.setAccount(user, getString(status));
         heroView.setLook(look);
+        heroView.setIcon(icon);
         boolean opens = state == OrbitPageState.SAVED || state == OrbitPageState.SAVED_ELSEWHERE
                 || state == OrbitPageState.EMPTY || state == OrbitPageState.CONFLICT;
         heroView.setOnOpen(opens ? () -> presentFragment(new OrbitBackupActivity()) : null);
@@ -536,7 +550,8 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
                 buttonsView.setPrimary(getString(R.string.OEOrbitGetUpdate), 0, () -> SupportedVersions.openRelease(getContext()));
                 break;
             case NO_CONNECTION:
-                buttonsView.setPrimary(getString(R.string.OEOrbitTryAgain), 0, this::retry);
+                buttonsView.setPrimary(getString(R.string.OEOrbitTryAgain), R.drawable.orbit_auto_save_24, this::retry);
+                buttonsView.setSecondary(getString(R.string.OEOrbitRestore), R.drawable.orbit_restore_24, backupActions::askAndRestore);
                 break;
             case EMPTY:
                 buttonsView.setPrimary(getString(R.string.OEOrbitSaveNow), R.drawable.orbit_save_24, backupActions::save);
@@ -547,8 +562,9 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
                 buttonsView.setSecondary(getString(R.string.OEOrbitRestore), R.drawable.orbit_restore_24, backupActions::askAndRestore);
                 break;
         }
-        boolean enabled = isIdle() && !(state == OrbitPageState.NO_CONNECTION && (retrying || checking));
-        buttonsView.setEnabled(enabled, enabled);
+        boolean unreachable = state == OrbitPageState.NO_CONNECTION;
+        buttonsView.setEnabled(isIdle() && !(unreachable && checking), isIdle() && !unreachable);
+        buttonsView.setLoading(unreachable && retrying);
     }
 
     private void updateChoice() {
@@ -613,6 +629,7 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
             checks++;
             checking = false;
             cloud = null;
+            finishRetry();
             return;
         }
         if (!force && (checking || cloud != null && SystemClock.elapsedRealtime() - checkedAt < CHECK_INTERVAL)) {
@@ -639,6 +656,7 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
         checking = false;
         checkedAt = SystemClock.elapsedRealtime();
         cloud = result;
+        finishRetry();
         updateState(true);
     }
 
@@ -650,13 +668,32 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
     }
 
     private void retry() {
+        if (retrying) {
+            return;
+        }
         retrying = true;
+        retryingConfig = true;
+        retriedAt = SystemClock.elapsedRealtime();
         updateState(true);
         Orbit.refreshNow(success -> {
-            retrying = false;
+            retryingConfig = false;
             checkCloud(true);
+            finishRetry();
             updateState(true);
         });
+    }
+
+    private void finishRetry() {
+        if (!retrying || retryingConfig || checking) {
+            return;
+        }
+        long left = retriedAt + MIN_RETRY_TIME - SystemClock.elapsedRealtime();
+        if (left > 0) {
+            AndroidUtilities.runOnUIThread(this::finishRetry, left);
+            return;
+        }
+        retrying = false;
+        updateState(true);
     }
 
     private void connect() {

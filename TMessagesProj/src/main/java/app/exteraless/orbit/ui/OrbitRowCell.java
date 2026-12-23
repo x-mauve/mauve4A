@@ -33,6 +33,7 @@ public final class OrbitRowCell extends FrameLayout {
     /** Width of the part at the end that belongs to the switch when the rest of the row opens something. */
     private static final int SWITCH_AREA = 72;
 
+    private final Theme.ResourcesProvider resourcesProvider;
     private final ImageView iconView;
     private final TextView titleView;
     private final TextView subtitleView;
@@ -43,10 +44,12 @@ public final class OrbitRowCell extends FrameLayout {
     private boolean hasSwitch;
     private boolean opens;
     private boolean divider;
+    private boolean muted;
     private int itemId;
 
     public OrbitRowCell(Context context, Theme.ResourcesProvider resourcesProvider) {
         super(context);
+        this.resourcesProvider = resourcesProvider;
         setWillNotDraw(false);
         // The thumb of the switch sticks out of its bounds
         setClipChildren(false);
@@ -104,8 +107,7 @@ public final class OrbitRowCell extends FrameLayout {
         // A switch that moves under the finger slides, one that comes with another row doesn't
         boolean animated = itemId == item.id;
         itemId = item.id;
-        row.setAlpha(item.object == Kind.LINK && !item.enabled ? 0.5f : 1f);
-        iconView.setAlpha(row.getAlpha());
+        setMuted(item.object == Kind.LINK && !item.enabled);
         opens = item.object == Kind.SWITCH_AND_LINK;
         hasSwitch = item.object == Kind.SWITCH || opens;
         this.divider = divider;
@@ -129,6 +131,14 @@ public final class OrbitRowCell extends FrameLayout {
     boolean isOnSwitch(float x) {
         // Zero comes from a screen reader, which taps the row as a whole
         return LocaleController.isRTL ? x > 0 && x < dp(SWITCH_AREA) : x > getWidth() - dp(SWITCH_AREA);
+    }
+
+    /** Gray instead of half transparent, so the text stays readable. */
+    private void setMuted(boolean muted) {
+        if (this.muted != muted) {
+            this.muted = muted;
+            ThemeBind.textColor(titleView, muted ? Theme.key_windowBackgroundWhiteGrayText2 : Theme.key_windowBackgroundWhiteBlackText, resourcesProvider);
+        }
     }
 
     private void setTextLeft(int left) {

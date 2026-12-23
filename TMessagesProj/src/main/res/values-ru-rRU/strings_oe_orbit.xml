@@ -61,6 +61,7 @@
     <string name="OEOrbitUseLocal">С этого устройства</string>
     <string name="OEOrbitNotNow">Не сейчас</string>
     <string name="OEOrbitAutoSaveHere">Включите, чтобы сохранять с этого устройства</string>
+    <string name="OEOrbitAutoSaveWaits">Продолжится, когда Orbit вернётся</string>
     <string name="OEOrbitLastSaved">Последнее сохранение: %1$s.</string>
     <string name="OEOrbitChangesWait">Новые изменения подождут на этом устройстве, пока Orbit не вернётся.</string>
     <string name="OEOrbitNoConnection">Нет связи</string>
@@ -79,6 +80,7 @@
     <string name="OEOrbitMarkHidden">Другие её не видят</string>
     <string name="OEOrbitBadge">Бейдж</string>
     <string name="OEOrbitBadgeInfo">Виден рядом с вашим именем</string>
+    <string name="OEOrbitBadgeLast">Показан последний известный</string>
     <string name="OEOrbitComingSoon">Скоро</string>
     <string name="OEOrbitSoonEncryption">Шифрование бэкапа</string>
     <string name="OEOrbitSoonUpdates">Обновления через Orbit</string>
@@ -115,6 +117,7 @@
     <string name="OEOrbitMarksOff">Метки и бейджи пока выключены</string>
     <string name="OEOrbitData">Мои данные</string>
     <string name="OEOrbitDataInfo">Что хранит Orbit и как это удалить</string>
+    <string name="OEOrbitDataNeeds">Нужна связь с Orbit</string>
     <string name="OEOrbitDataTitle">Мои данные</string>
     <string name="OEOrbitDataText">Всё, что Orbit хранит о %1$s.</string>
     <string name="OEOrbitDataBackup">Бэкап настроек</string>
