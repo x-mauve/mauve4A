@@ -274,12 +274,12 @@ Preferences file `mauve_private_chats`: key `folders_<user id>` holds the docume
 
 **Files:** Modify `DialogsActivity.java` (search field `onTextChanged`), `LaunchActivity.java`, `ScreenReceiver.java`, `PrivateChats.java`.
 
-- [ ] **Step 1:** In the main chat list only, text that `isLongEnough` goes through `unlock` before `searchViewPager.onTextChanged`, and only if `hasFolders()`. On a match clear the field, close the search and present the folder. Otherwise pass the text on, but only if it is still the text in the field: a slow check must not bring back old results.
-- [ ] **Step 2:** `LaunchActivity`: `onUserInteraction` calls `touch()`. A delayed check and `onResume` call `idleTimeLeft`; busy means that something from the folder is playing or a call with one of its chats is on. `ACTION_SCREEN_OFF` closes at once.
-- [ ] **Step 3:** Closing removes every fragment from the first `PrivateScreen` up in all three layouts, and any `ChatActivity` or `ProfileActivity` of a hidden chat; closes `PhotoViewer` and the story viewer; stops playback if `isHidden` for the playing message. `getDialogs` checks the session itself, because `sortDialogs` does nothing while the app is paused.
-- [ ] **Step 4:** A `FlagSecureReason` on the main window, active while a folder is open.
-- [ ] **Step 5:** `onSaveInstanceState` saves nothing for a hidden chat, or a restart would open it.
-- [ ] **Step 6:** Build check. Commit as two: `Open a private folder from the chat search`, `Close the private folder when idle or locked`.
+- [x] **Step 1:** In the main chat list only, text that `isLongEnough` goes through `unlock` before `searchViewPager.onTextChanged`, and only if `hasFolders()`. On a match clear the field, close the search and present the folder. Otherwise pass the text on, but only if it is still the text in the field: a slow check must not bring back old results.
+- [x] **Step 2:** `LaunchActivity`: `onUserInteraction` calls `touch()`. A delayed check and `onResume` call `idleTimeLeft`; busy means that something from the folder is playing or a call with one of its chats is on. `ACTION_SCREEN_OFF` closes at once.
+- [x] **Step 3:** Closing removes every fragment from the first `PrivateScreen` up in all three layouts, and any `ChatActivity` or `ProfileActivity` of a hidden chat; closes `PhotoViewer` and the story viewer; stops playback if `isHidden` for the playing message. `getDialogs` checks the session itself, because `sortDialogs` does nothing while the app is paused.
+- [x] **Step 4:** A `FlagSecureReason` on the main window, active while a folder is open.
+- [x] **Step 5:** `onSaveInstanceState` saves nothing for a hidden chat, or a restart would open it.
+- [x] **Step 6:** Build check. Commit as two: `Open a private folder from the chat search`, `Close the private folder when idle or locked`.
 - [ ] **Step 7: Stage check on a device.** Create two folders with one chat each. Verify: the chats leave All Chats, chat folders, the archive, their counters and the forward list; each phrase opens its own folder, capitalized too; a wrong phrase searches; Back, screen off and 5 idle minutes close it; a chat open at that moment closes too; a 6-minute video doesn't; after a restart the chats are still hidden; deleting a folder brings its chat back. **Stop here and let the owner try it.** Once they accept it, add "Stage 1 accepted" with the date to the notes.
 
 ---
