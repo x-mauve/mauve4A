@@ -9,6 +9,7 @@
 package org.telegram.messenger;
 
 import app.exteraless.notifications.NotificationsHelper;
+import app.exteraless.privatechats.PrivateChats;
 
 import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
@@ -1175,14 +1176,14 @@ public class NotificationsController extends BaseController implements Notificat
         });
     }
 
-    public void processNewMessages(ArrayList<MessageObject> messageObjects, boolean isLast, boolean isFcm, CountDownLatch countDownLatch) {
+    public void processNewMessages(ArrayList<MessageObject> newMessages, boolean isLast, boolean isFcm, CountDownLatch countDownLatch) {
         if (BuildVars.LOGS_ENABLED) {
-            FileLog.d("NotificationsController: processNewMessages msgs.size()=" + (messageObjects == null ? "null" : messageObjects.size()) + " isLast=" + isLast + " isFcm=" + isFcm + ")");
+            FileLog.d("NotificationsController: processNewMessages msgs.size()=" + (newMessages == null ? "null" : newMessages.size()) + " isLast=" + isLast + " isFcm=" + isFcm + ")");
         }
 
-        if (messageObjects != null) {
-            for (int i = 0; i < messageObjects.size(); ++i) {
-                final MessageObject messageObject = messageObjects.get(i);
+        if (newMessages != null) {
+            for (int i = 0; i < newMessages.size(); ++i) {
+                final MessageObject messageObject = newMessages.get(i);
                 if (messageObject != null && messageObject.messageOwner != null&& !messageObject.isOutOwner() && messageObject.messageOwner.action instanceof TLRPC.TL_messageActionConferenceCall) {
                     final TLRPC.TL_messageActionConferenceCall action = (TLRPC.TL_messageActionConferenceCall) messageObject.messageOwner.action;
                     if (!action.active && !action.missed && (getConnectionsManager().getCurrentTime() - messageObject.messageOwner.date) < getMessagesController().callRingTimeout / 1000L) {
@@ -1197,7 +1198,7 @@ public class NotificationsController extends BaseController implements Notificat
                             names.append(DialogObject.getShortName(currentAccount, id));
                         }
                         VoIPGroupNotification.request(ApplicationLoader.applicationContext, currentAccount, messageObject.getDialogId(), names.toString(), action.call_id, messageObject.getId(), action.video);
-                        messageObjects.remove(i);
+                        newMessages.remove(i);
                         i--;
                     } else {
                         VoIPGroupNotification.hide(ApplicationLoader.applicationContext, currentAccount, messageObject.getId());
@@ -1206,6 +1207,9 @@ public class NotificationsController extends BaseController implements Notificat
             }
         }
 
+        // Hidden chats stay silent even while their folder is open
+        final PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
+        final ArrayList<MessageObject> messageObjects = PrivateChats.without(newMessages, message -> message == null ? 0 : message.getDialogId(), privateChats::isSilent);
         if (messageObjects.isEmpty()) {
             if (countDownLatch != null) {
                 countDownLatch.countDown();
@@ -1567,6 +1571,7 @@ public class NotificationsController extends BaseController implements Notificat
         notificationsQueue.postRunnable(() -> {
             int old_unread_count = total_unread_count;
             SharedPreferences preferences = getAccountInstance().getNotificationsSettings();
+            PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
             for (int b = 0; b < dialogsToUpdate.size(); b++) {
                 long dialogId = dialogsToUpdate.keyAt(b);
                 Integer currentCount = pushDialogs.get(dialogId);
@@ -1601,6 +1606,10 @@ public class NotificationsController extends BaseController implements Notificat
                         canAddValue = true;
                         newCount = override;
                     }
+                }
+
+                if (privateChats.isHidden(dialogId)) {
+                    newCount = 0;
                 }
 
                 if (newCount == 0) {
@@ -1704,6 +1713,7 @@ public class NotificationsController extends BaseController implements Notificat
             personalCount = 0;
             SharedPreferences preferences = getAccountInstance().getNotificationsSettings();
             LongSparseArray<Boolean> settingsCache = new LongSparseArray<>();
+            PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
 
             if (messages != null) {
                 for (int a = 0; a < messages.size(); a++) {
@@ -1727,6 +1737,9 @@ public class NotificationsController extends BaseController implements Notificat
                         continue;
                     }
                     MessageObject messageObject = new MessageObject(currentAccount, message, false, false);
+                    if (privateChats.isSilent(messageObject.getDialogId())) {
+                        continue;
+                    }
                     if (isPersonalMessage(messageObject)) {
                         personalCount++;
                     }
@@ -1766,6 +1779,9 @@ public class NotificationsController extends BaseController implements Notificat
             }
             for (int a = 0; a < dialogs.size(); a++) {
                 long dialog_id = dialogs.keyAt(a);
+                if (privateChats.isHidden(dialog_id)) {
+                    continue;
+                }
                 int index = settingsCache.indexOfKey(dialog_id);
                 boolean value;
                 if (index >= 0) {
@@ -1798,7 +1814,7 @@ public class NotificationsController extends BaseController implements Notificat
                 for (int a = 0; a < push.size(); a++) {
                     MessageObject messageObject = push.get(a);
                     int mid = messageObject.getId();
-                    if (pushMessagesDict.indexOfKey(mid) >= 0) {
+                    if (pushMessagesDict.indexOfKey(mid) >= 0 || privateChats.isSilent(messageObject.getDialogId())) {
                         continue;
                     }
                     if (isPersonalMessage(messageObject)) {
@@ -1874,6 +1890,9 @@ public class NotificationsController extends BaseController implements Notificat
             if (storyPushes != null) {
                 for (StoryNotification notification : storyPushes) {
                     long dialogId = notification.dialogId;
+                    if (privateChats.isHidden(dialogId)) {
+                        continue;
+                    }
                     StoryNotification oldNotification = storyPushMessagesDict.get(dialogId);
                     if (oldNotification != null) {
                         oldNotification.dateByIds.putAll(notification.dateByIds);
@@ -1920,7 +1939,7 @@ public class NotificationsController extends BaseController implements Notificat
             if (controller.showBadgeMessages) {
                 if (controller.showBadgeMuted) {
                     try {
-                        final ArrayList<TLRPC.Dialog> dialogs = new ArrayList<>(MessagesController.getInstance(a).allDialogs);
+                        final ArrayList<TLRPC.Dialog> dialogs = new ArrayList<>(MessagesController.getInstance(a).getAllDialogs());
                         for (int i = 0, N = dialogs.size(); i < N; i++) {
                             TLRPC.Dialog dialog = dialogs.get(i);
                             if (dialog != null && DialogObject.isChatDialog(dialog.id)) {
@@ -1942,8 +1961,9 @@ public class NotificationsController extends BaseController implements Notificat
             } else {
                 if (controller.showBadgeMuted) {
                     try {
-                        for (int i = 0, N = MessagesController.getInstance(a).allDialogs.size(); i < N; i++) {
-                            TLRPC.Dialog dialog = MessagesController.getInstance(a).allDialogs.get(i);
+                        final ArrayList<TLRPC.Dialog> dialogs = MessagesController.getInstance(a).getAllDialogs();
+                        for (int i = 0, N = dialogs.size(); i < N; i++) {
+                            TLRPC.Dialog dialog = dialogs.get(i);
                             if (DialogObject.isChatDialog(dialog.id)) {
                                 TLRPC.Chat chat = getMessagesController().getChat(-dialog.id);
                                 if (ChatObject.isNotInChat(chat) || ChatObject.isCommunity(chat)) {

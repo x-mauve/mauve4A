@@ -20,6 +20,7 @@ import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.NotificationCenter;
+import org.telegram.messenger.NotificationsController;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.TLRPC;
@@ -28,6 +29,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
@@ -80,11 +82,22 @@ public final class PrivateChats {
         final PrivateFolderStore store;
         /** Secret chat ids to their users. Only for hidden users, and only on this device. */
         volatile Map<Integer, Long> secretChats;
+        /** What notifications were last updated for. UI thread only. */
+        Set<Long> appliedDialogs;
 
         Data(long userId, PrivateFolderStore store, Map<Integer, Long> secretChats) {
             this.userId = userId;
             this.store = store;
             this.secretChats = secretChats;
+            appliedDialogs = hiddenDialogs();
+        }
+
+        Set<Long> hiddenDialogs() {
+            final Set<Long> result = new HashSet<>(store.hiddenPeers());
+            for (Integer secretChatId : secretChats.keySet()) {
+                result.add(DialogObject.makeEncryptedDialogId(secretChatId));
+            }
+            return result;
         }
     }
 
@@ -163,6 +176,12 @@ public final class PrivateChats {
         return contains(current, current.store.hiddenPeers(), dialogId);
     }
 
+    /** Also covers pushes about secret messages that don't say which chat they are from. */
+    public boolean isSilent(long dialogId) {
+        return isHidden(dialogId)
+                || dialogId == NotificationsController.globalSecretChatId && !data().secretChats.isEmpty();
+    }
+
     public boolean isInOpenFolder(long dialogId) {
         final String folderId = session.openFolderId();
         if (folderId == null) {
@@ -222,7 +241,7 @@ public final class PrivateChats {
         return isActive() ? without(items, dialogId, this::isHidden) : items;
     }
 
-    static <T> ArrayList<T> without(ArrayList<T> items, ToLongFunction<T> dialogId, LongPredicate hidden) {
+    public static <T> ArrayList<T> without(ArrayList<T> items, ToLongFunction<T> dialogId, LongPredicate hidden) {
         ArrayList<T> result = null;
         for (int i = 0, size = items.size(); i < size; i++) {
             final T item = items.get(i);
@@ -235,6 +254,12 @@ public final class PrivateChats {
             }
         }
         return result == null ? items : result;
+    }
+
+    static Set<Long> minus(Set<Long> from, Set<Long> what) {
+        final Set<Long> result = new HashSet<>(from);
+        result.removeAll(what);
+        return result;
     }
 
     /**
@@ -434,9 +459,37 @@ public final class PrivateChats {
             storage.getStorageQueue().postRunnable(() -> {
                 addSecretChats(current, findSecretChats(storage, current));
                 storage.resetAllUnreadCounters(false);
-                AndroidUtilities.runOnUIThread(this::loadMissingDialogs);
+                AndroidUtilities.runOnUIThread(() -> {
+                    loadMissingDialogs();
+                    updateNotifications(current);
+                });
             });
         });
+    }
+
+    private void updateNotifications(Data current) {
+        if (current != data) {
+            return;
+        }
+        final Set<Long> dialogs = current.hiddenDialogs();
+        final Set<Long> hidden = minus(dialogs, current.appliedDialogs);
+        final boolean returned = !dialogs.containsAll(current.appliedDialogs);
+        current.appliedDialogs = dialogs;
+        if (hidden.isEmpty() && !returned) {
+            return;
+        }
+        final NotificationsController controller = NotificationsController.getInstance(account);
+        for (Long dialogId : hidden) {
+            controller.removeNotificationsForDialog(dialogId);
+            controller.processReadStories(dialogId, 0);
+            // System settings list these channels by the name of the chat
+            controller.deleteNotificationChannel(dialogId, 0);
+        }
+        if (returned) {
+            // Their unread messages were left out when the notifications were loaded
+            MessagesStorage.getInstance(account).loadUnreadMessages();
+        }
+        controller.updateBadge();
     }
 
     private void updateLists() {

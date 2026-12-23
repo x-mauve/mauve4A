@@ -8,6 +8,8 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 
 public class PrivateChatsTest {
 
@@ -23,5 +25,14 @@ public class PrivateChatsTest {
         assertEquals(Arrays.asList(1L, 3L, 5L), PrivateChats.without(items, id -> id, id -> id < 0));
         assertEquals("the source list stays as it was", 5, items.size());
         assertEquals(Collections.emptyList(), PrivateChats.without(items, id -> id, id -> true));
+    }
+
+    @Test
+    public void onlyChatsThatChangedSidesAreUpdated() {
+        final Set<Long> before = new HashSet<>(Arrays.asList(1L, 2L));
+        final Set<Long> after = new HashSet<>(Arrays.asList(2L, 3L));
+        assertEquals(Collections.singleton(3L), PrivateChats.minus(after, before));
+        assertEquals(Collections.singleton(1L), PrivateChats.minus(before, after));
+        assertEquals("the sets stay as they were", new HashSet<>(Arrays.asList(1L, 2L)), before);
     }
 }
