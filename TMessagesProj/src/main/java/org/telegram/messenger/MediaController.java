@@ -1956,12 +1956,10 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             }
             long channelId = (Long) args[1];
             ArrayList<Integer> markAsDeletedMessages = (ArrayList<Integer>) args[0];
-            if (!NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool()) {
-                trackQueue.removeIf(track -> track.currentAccount == account && channelId == track.messageOwner.peer_id.channel_id && markAsDeletedMessages.contains(track.getId()));
-            }
+            trackQueue.removeIf(track -> track.currentAccount == account && channelId == track.messageOwner.peer_id.channel_id && markAsDeletedMessages.contains(track.getId()));
             if (playingMessageObject != null) {
                 if (channelId == playingMessageObject.messageOwner.peer_id.channel_id) {
-                    if (markAsDeletedMessages.contains(playingMessageObject.getId()) && !NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool()) {
+                    if (markAsDeletedMessages.contains(playingMessageObject.getId())) {
                         cleanupPlayer(true, true);
                     }
                 }
