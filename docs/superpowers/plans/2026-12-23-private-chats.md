@@ -358,4 +358,42 @@ Preferences file `mauve_private_chats`: key `folders_<user id>` holds the docume
 
 ## Notes between sessions
 
-None yet.
+### Stage 1, 2026-12-23
+
+Tasks 1–6 are written, built and unit tested, but not tried on a device: task 6
+step 7 is open. The owner hasn't accepted the stage yet.
+
+Different from the plan:
+
+- **Chat lists.** `reorderPinnedDialogs` adds hidden pinned chats to the order it
+  sends, or the server would unpin them. The Archive row goes away when all archived
+  chats are private. Collapsed communities don't count hidden chats. The folder is
+  sorted by date and ignores pins.
+- **Counters.** There is no `recalcUnreadCounters()`: `resetAllUnreadCounters(false)`
+  on the storage queue does the same.
+- **Groups.** After an upgrade the old group stays hidden through `migrated_to`.
+- **Logout.** `onLogout` is also called in `ConnectionsManager.onLogout` and on a
+  `SESSION_REVOKE` push, which clear the config before `performLogout`.
+- **Missing chats** get an empty row at once and are then loaded from the cache or the
+  server. The row goes when the chat leaves the folder.
+- **More classes.** `PhraseDialog` asks for a phrase, `PrivateScreens` presents the
+  folder and closes everything that belongs to it. `UsersSelectActivity` is a
+  `PrivateScreen` too when it picks chats for the folder.
+- **Closing.** In each layout everything from the first private screen or hidden chat
+  up is removed, again every 200 ms while a swipe or an animation holds it. The photo
+  viewer and the message field count as touches, since `onUserInteraction` misses them.
+- **Texts.** `OEPrivateChatsRepeatPhrase` ("Repeat the phrase") is new.
+- **Task 5 commits** go the other way around, or the first wouldn't compile.
+- `ab5b2b43` and `af2c08bc` don't compile on their own; skip them in a bisect.
+
+For stage 2:
+
+- `BackButtonMenuRecent` lists recently opened chats and isn't in any task.
+- The hand-made music queue can hold tracks from hidden chats.
+- A chat deleted from inside the folder shows up there again as an empty row after the
+  folder is reopened, until it's removed from the folder.
+- On tablets, a screen opened over a hidden chat that isn't a profile (group settings,
+  for example) stays in the upper layout when the folder closes.
+
+For the build machine: `:media:lib-effect-ndk` needs `ndk;28.2.13676358`, and
+`gradle/gradle-daemon-jvm.properties` asks for a JetBrains JDK from `api.foojay.io`.
