@@ -9,6 +9,8 @@ import java.security.KeyPairGenerator;
 import java.security.KeyStore;
 import java.security.PrivateKey;
 import java.security.spec.ECGenParameterSpec;
+import java.util.Locale;
+import java.util.concurrent.Callable;
 
 import okio.ByteString;
 
@@ -27,7 +29,7 @@ final class AetherKeyStore implements AetherKeys {
                     .setAlgorithmParameterSpec(new ECGenParameterSpec("secp256r1"))
                     .setDigests(KeyProperties.DIGEST_SHA256)
                     .build());
-            return ByteString.of(generator.generateKeyPair().getPublic().getEncoded()).base64();
+            return ByteString.of(inEnglish(generator::generateKeyPair).getPublic().getEncoded()).base64();
         } catch (Exception e) {
             log("create", e);
             return null;
@@ -50,6 +52,20 @@ final class AetherKeyStore implements AetherKeys {
             keyStore().deleteEntry(alias(userId));
         } catch (Exception e) {
             log("delete", e);
+        }
+    }
+
+    /**
+     * Android Keystore puts a certificate next to the key, and older versions write its dates with the
+     * digits of the current language. Persian or Arabic ones make it fail.
+     */
+    static synchronized <T> T inEnglish(Callable<T> task) throws Exception {
+        Locale locale = Locale.getDefault();
+        Locale.setDefault(Locale.ENGLISH);
+        try {
+            return task.call();
+        } finally {
+            Locale.setDefault(locale);
         }
     }
 
