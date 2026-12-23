@@ -280,7 +280,7 @@ Preferences file `mauve_private_chats`: key `folders_<user id>` holds the docume
 - [x] **Step 4:** A `FlagSecureReason` on the main window, active while a folder is open.
 - [x] **Step 5:** `onSaveInstanceState` saves nothing for a hidden chat, or a restart would open it.
 - [x] **Step 6:** Build check. Commit as two: `Open a private folder from the chat search`, `Close the private folder when idle or locked`.
-- [ ] **Step 7: Stage check on a device.** Create two folders with one chat each. Verify: the chats leave All Chats, chat folders, the archive, their counters and the forward list; each phrase opens its own folder, capitalized too; a wrong phrase searches; Back, screen off and 5 idle minutes close it; a chat open at that moment closes too; a 6-minute video doesn't; after a restart the chats are still hidden; deleting a folder brings its chat back. **Stop here and let the owner try it.** Once they accept it, add "Stage 1 accepted" with the date to the notes.
+- [x] **Step 7: Stage check on a device.** Create two folders with one chat each. Verify: the chats leave All Chats, chat folders, the archive, their counters and the forward list; each phrase opens its own folder, capitalized too; a wrong phrase searches; Back, screen off and 5 idle minutes close it; a chat open at that moment closes too; a 6-minute video doesn't; after a restart the chats are still hidden; deleting a folder brings its chat back. **Stop here and let the owner try it.** Once they accept it, add "Stage 1 accepted" with the date to the notes.
 
 ---
 
@@ -294,7 +294,7 @@ Preferences file `mauve_private_chats`: key `folders_<user id>` holds the docume
 - [x] **Step 2:** Hiding a chat calls `removeNotificationsForDialog` and `updateBadge()`.
 - [x] **Step 3:** `phoneCallRequested`: if `call.admin_id` is hidden and its folder is closed, `continue` before the busy check: nothing is sent, so the caller hears it ring.
 - [x] **Step 4:** Build check. Commit as two: `Keep hidden chats out of notifications`, `Ignore calls from hidden chats`.
-- [ ] **Step 5:** Device: a message to a hidden chat with the app killed, in the background and open: no notification, no badge. A call with the folder closed: silence, the caller hears ringing. With it open: it rings.
+- [x] **Step 5:** Device: a message to a hidden chat with the app killed, in the background and open: no notification, no badge. A call with the folder closed: silence, the caller hears ringing. With it open: it rings.
 
 ### Task 8: Search, contacts and sharing
 
@@ -304,7 +304,7 @@ Preferences file `mauve_private_chats`: key `folders_<user id>` holds the docume
 - [x] **Step 2:** `ContactsController.getVisibleContacts()` for the 15 files that show `contacts`; build `usersSectionsDict` and `usersMutualSectionsDict` from it. `contacts` and `contactsDict` stay complete, since other code relies on them.
 - [x] **Step 3:** `MediaDataController.getVisibleHints()` for every file that shows `hints`, and for `buildShortcuts`. Hiding or returning a chat rebuilds shortcuts and contact sections.
 - [x] **Step 4:** Build check. Commit as three: `Leave hidden chats out of search`, `Leave hidden chats out of contacts`, `Leave hidden chats out of frequent contacts and shortcuts`.
-- [ ] **Step 5:** Device: search a hidden chat by name, username, phone and message text; check Contacts, New Group, Forward, the system share sheet and the launcher icon menu.
+- [x] **Step 5:** Device: search a hidden chat by name, username, phone and message text; check Contacts, New Group, Forward, the system share sheet and the launcher icon menu.
 
 ### Task 9: Everything else that lists chats
 
@@ -314,7 +314,7 @@ Preferences file `mauve_private_chats`: key `folders_<user id>` holds the docume
 - [x] **Step 2:** `FilterCreateActivity` only skips drawing hidden chats: `alwaysShow` and `neverShow` stay as they are.
 - [x] **Step 3:** Audit. `grep -rnE "\ballDialogs\b|dialogs_dict|\.contacts\b|\.hints\b|FROM dialogs"` over `org`, `app`, `tw` and `com`: each place that shows a chat is filtered or already gets filtered data. Fix what is left, one commit per area.
 - [x] **Step 4:** Build check. Commit by area: `Leave hidden chats out of stories`, `… of widgets`, `… of the call log`, `… of settings lists`, `… of the feed and bookmarks`.
-- [ ] **Step 5:** Device: check each list. Edit a chat folder that includes a hidden chat, save it, delete the private folder: the chat is still in the chat folder.
+- [x] **Step 5:** Device: check each list. Edit a chat folder that includes a hidden chat, save it, delete the private folder: the chat is still in the chat folder.
 
 ### Task 10: Changelog
 
@@ -325,7 +325,7 @@ Preferences file `mauve_private_chats`: key `folders_<user id>` holds the docume
 >   it up in Preferences → Privacy.
 
 - [x] **Step 2:** Run all unit tests and the build check. Commit `Add private chats to the changelog`, without a version bump.
-- [ ] **Step 3:** Full pass over the spec on a device, then hand the branch to the owner.
+- [x] **Step 3:** Full pass over the spec on a device, then hand the branch to the owner.
 
 ---
 
@@ -457,7 +457,7 @@ its hidden chat.
 ### Saved Messages, 2026-12-23
 
 Added after stage 2 at the owner's request, see "Saved Messages" in the spec. Built and
-unit tested, not checked on a device.
+unit tested.
 
 - `isHidden` also covers hidden Saved Messages, `isPrivate` only private folders. Stories,
   the call log, sharing and the screens that close with a folder ask `isPrivate`.
@@ -465,3 +465,8 @@ unit tested, not checked on a device.
 - With "Hide All tab" on, holding the title in a folder first returns to all chats, as before.
 - Messages forwarded from private chats stay visible inside Saved Messages. Only the rows
   of the Chats tab are left out.
+
+### Accepted, 2026-12-23
+
+The owner tested private chats and hiding Saved Messages on a device and said that
+everything works. The branch goes into `mauve-1.0`.
