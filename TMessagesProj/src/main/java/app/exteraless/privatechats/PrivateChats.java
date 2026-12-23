@@ -496,6 +496,7 @@ public final class PrivateChats {
         ContactsController.getInstance(account).updateVisibleContacts();
         mediaData.buildShortcuts();
         NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.reloadHints);
+        NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.storiesUpdated);
         if (returned) {
             // Their unread messages were left out when the notifications were loaded
             MessagesStorage.getInstance(account).loadUnreadMessages();
