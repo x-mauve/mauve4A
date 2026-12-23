@@ -21,7 +21,6 @@ import com.radolyn.ayugram.AyuConstants;
 import com.radolyn.ayugram.database.dao.DeletedDialogDao;
 import com.radolyn.ayugram.database.dao.LastSeenDao;
 import com.radolyn.ayugram.database.dao.SpyDao;
-import com.radolyn.ayugram.utils.AyuQueues;
 
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.FileLog;
@@ -144,29 +143,28 @@ public class AyuData {
     /**
      * Gives back the space of the dropped tables, once. Opening the database here also runs the
      * migration for those who have last seen and read dates off, when nothing else would open it.
+     * Call it off the main thread: the first use of this class sets Room up.
      */
     public static void compactOnce() {
-        AyuQueues.lastSeenQueue.postRunnable(() -> {
-            final Context context = ApplicationLoader.applicationContext;
-            final SharedPreferences preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE);
-            if (preferences.getBoolean(KEY_COMPACTED, false)) {
-                return;
-            }
-            try {
-                if (context.getDatabasePath(AyuConstants.AYU_DATABASE).exists()) {
-                    final SupportSQLiteDatabase opened = database.getOpenHelper().getWritableDatabase();
-                    opened.execSQL("VACUUM");
-                    // In WAL mode the file itself shrinks only at a checkpoint
-                    try (Cursor cursor = opened.query("PRAGMA wal_checkpoint(TRUNCATE)")) {
-                        if (!cursor.moveToFirst() || cursor.getInt(0) != 0) {
-                            return;
-                        }
+        final Context context = ApplicationLoader.applicationContext;
+        final SharedPreferences preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE);
+        if (preferences.getBoolean(KEY_COMPACTED, false)) {
+            return;
+        }
+        try {
+            if (context.getDatabasePath(AyuConstants.AYU_DATABASE).exists()) {
+                final SupportSQLiteDatabase opened = database.getOpenHelper().getWritableDatabase();
+                opened.execSQL("VACUUM");
+                // In WAL mode the file itself shrinks only at a checkpoint
+                try (Cursor cursor = opened.query("PRAGMA wal_checkpoint(TRUNCATE)")) {
+                    if (!cursor.moveToFirst() || cursor.getInt(0) != 0) {
+                        return;
                     }
                 }
-                preferences.edit().putBoolean(KEY_COMPACTED, true).apply();
-            } catch (Exception e) {
-                FileLog.e(e);
             }
-        });
+            preferences.edit().putBoolean(KEY_COMPACTED, true).apply();
+        } catch (Exception e) {
+            FileLog.e(e);
+        }
     }
 }

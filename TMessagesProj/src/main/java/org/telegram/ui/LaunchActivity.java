@@ -7572,7 +7572,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         app.exteraless.badges.ClientMarkSync.checkAll();
         app.exteraless.backup.CloudBackup.onResume();
         app.exteraless.chats.OldAttachments.eraseOnce();
-        com.radolyn.ayugram.database.AyuData.compactOnce();
+        com.radolyn.ayugram.utils.AyuQueues.lastSeenQueue.postRunnable(com.radolyn.ayugram.database.AyuData::compactOnce);
         PipCoordinator.getInstance().onActivityResume(this);
         if (onResumeStaticCallback != null) {
             onResumeStaticCallback.run();
