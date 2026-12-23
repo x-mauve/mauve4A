@@ -37,8 +37,8 @@ nowhere else. The model is Hidden Chats in the Telegram for macOS beta.
 - Pinning, archiving and searching aren't available here: pins and the archive
   belong to the usual lists, and search never shows hidden chats.
 - Saved Messages, Telegram service notifications (login codes) and the archive
-  row can't be hidden. Hiding Saved Messages may come later as its own setting, so
-  the check for what can be hidden lives in one place.
+  row can't be put into a folder. The check for what can be hidden lives in one
+  place. Saved Messages have their own switch, see below.
 - Hiding a user also hides secret chats with them. A group upgraded to a
   supergroup stays hidden.
 
@@ -104,6 +104,20 @@ choices would be costly to change after people have folders:
 To decide with sync: a new device can't know what to hide until the phrase is typed
 there once, unless the server learns the ids of the chats.
 
+## Saved Messages
+
+- A plain switch in Preferences → Privacy hides Saved Messages, without a phrase and
+  for all accounts on the device. It removes the chat from lists, search,
+  notifications and the other places that leave hidden chats out, and removes its
+  buttons. Reminders stay silent and aren't counted.
+- Saving, forwarding and sharing to Saved Messages work as before, and so do the
+  user's own stories, which have the same id.
+- To open the chat: hold the title of the chat list, hold the Settings tab and pick
+  it from the menu, or use the row below the switch.
+- The Chats tab in Saved Messages leaves out chats from private folders. The setting
+  for that is on by default and lives in an open folder's settings: outside, anyone
+  could turn it off to find the hidden chats.
+
 ## Known limits
 
 - The chats are visible on other devices, to anyone who can read the app's files,
@@ -115,7 +129,7 @@ there once, unless the server learns the ids of the chats.
 
 ## Non-goals
 
-- Encrypting messages, the sync itself, hiding Saved Messages, a fake phrase that
+- Encrypting messages, the sync itself, a fake phrase that
   wipes data, moving other settings into Privacy.
 
 ## Approaches

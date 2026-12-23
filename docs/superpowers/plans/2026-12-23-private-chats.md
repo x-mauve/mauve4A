@@ -444,8 +444,7 @@ Different from the plan, task 9:
 
 Still shows hidden chats, and isn't in the spec:
 
-- the Chats tab of Saved Messages, blocked users, privacy exceptions, and recipients in
-  Telegram Business settings;
+- blocked users, privacy exceptions, and recipients in Telegram Business settings;
 - the media tabs of Storage Usage. They show the files, but not which chat they are from;
 - the player and its queue, when a track comes from a hidden chat;
 - the bar about sharing live location;
@@ -454,3 +453,15 @@ Still shows hidden chats, and isn't in the spec:
 Found in the self-review and fixed: a page of hidden files alone stopped the file picker,
 another account could take over the launcher menu, and a file in Storage Usage could open
 its hidden chat.
+
+### Saved Messages, 2026-12-23
+
+Added after stage 2 at the owner's request, see "Saved Messages" in the spec. Built and
+unit tested, not checked on a device.
+
+- `isHidden` also covers hidden Saved Messages, `isPrivate` only private folders. Stories,
+  the call log, sharing and the screens that close with a folder ask `isPrivate`.
+- The Settings tab already had a menu on a long press, so Saved Messages are an item in it.
+- With "Hide All tab" on, holding the title in a folder first returns to all chats, as before.
+- Messages forwarded from private chats stay visible inside Saved Messages. Only the rows
+  of the Chats tab are left out.
