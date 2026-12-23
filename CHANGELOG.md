@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Private chats:** type a secret phrase in the chat search to open a folder whose
   chats show up nowhere else: not in lists, search, notifications or widgets. Set
   it up in Preferences → Privacy.
+- **Hide Saved Messages:** a switch in Preferences → Privacy removes the chat and
+  its buttons and mutes its reminders. Saving and forwarding there still work. Hold
+  the chat list title or the Settings tab to open it.
 - **Supported versions:** mauve asks to update when your version is outdated.
   When it's no longer supported, badges and the cloud backup turn off and a
   banner stays in the chat list. Messaging keeps working.
