@@ -105,8 +105,8 @@
 
 Each of these returned early while saving was on. The condition goes, the original Telegram path stays:
 
-- [ ] **Step 1:** `PhotoViewer` 4727 (closes a deleted photo); `ChatObject.isNotInChat` 1971–1977 (forbidden, kicked and deactivated chats count again); `MediaController` 1960–1968 (the queue and the player drop a deleted track); `ChatActivity` 17859 and 17895 (view-once media is spent on opening; the `force` parameters lose their purpose, remove them if nothing else passes one); `ChatActivity` 25919 (the "banned" alert shows).
-- [ ] **Step 2: Check nothing is left:**
+- [x] **Step 1:** `PhotoViewer` 4727 (closes a deleted photo); `ChatObject.isNotInChat` 1971–1977 (forbidden, kicked and deactivated chats count again); `MediaController` 1960–1968 (the queue and the player drop a deleted track); `ChatActivity` 17859 and 17895 (view-once media is spent on opening; the `force` parameters lose their purpose, remove them if nothing else passes one); `ChatActivity` 25919 (the "banned" alert shows).
+- [x] **Step 2: Check nothing is left:**
 
 ```bash
 grep -rnE "getEnableSaveDeletedMessages|getEnableSaveEditsHistory" TMessagesProj/src/main --include=*.java | grep -v "settings/\|com/radolyn"
@@ -115,7 +115,7 @@ grep -rnE "getEnableSaveDeletedMessages|getEnableSaveEditsHistory" TMessagesProj
 Expected: no output.
 
 - [ ] **Step 3: Device check.** Expected: a view-once voice message from another account plays once and is gone; a deleted photo open in the viewer closes; a playing voice message stops when deleted.
-- [ ] **Step 4: Commit** `Treat deleted and view-once messages as Telegram does`
+- [x] **Step 4: Commit** `Treat deleted and view-once messages as Telegram does`
 
 ---
 
