@@ -70,17 +70,17 @@
 **Interfaces:**
 - Produces for stage 4: `ChatActivity` without a history hook, `processDeletedMessages` that removes every message as in Telegram, `DeletedReplyQuote.findOriginal` that answers 0.
 
-- [ ] **Step 1: `MessagesController`.**
+- [x] **Step 1: `MessagesController`.**
   - `deleteMessages`: the hook at 7588–7661 and `ayuDeletedMessagesCount` where it is used below (7717–7720)
   - `deleteDialog` 8442–8450: both `AyuDeletedDialogs` branches, so `onlyHistory == 3` goes on as in Telegram; `restore` at 12378; `addRestoredDialog` (8004) loses its last caller and goes too. Stage 4 brings this feature back from git on the new cache
   - `processUpdateArray` 18652–18695: the whole block. The `AyuSpyController` call at 20201 stays
-- [ ] **Step 2: `MessagesStorage`:** 5663–5669, 15838–15850, 15858–15862, 17723–17727 (`AyuFilter.onMessageEdited` right below stays), and `shouldSaveMedia` at 16723: the parameter becomes `deleteFiles` again.
-- [ ] **Step 3: `SecretChatHelper`:** 259 (the discarded chat is always deleted), 1153–1161 (flush right away), `saveAllMessagesFromEncryptedChat` (2075–2106).
-- [ ] **Step 4: `AlertsCreator`:** 7728–7743, 8113–8136 (the "Keep locally" checkbox), every `keepLocally` branch in `deleteAction` and the notifications after it (8138–8260). `DeleteMessagesBottomSheet` 1276–1284, `SendMessagesHelper` 1721, `MessageHelper` 642, `ChatActivity` 38535: the `permitDeleteMessage` calls. The string `DeleteKeepLocally` goes; stage 4 adds its own.
-- [ ] **Step 5: `ChatActivity`:** `hookDeletedHistory` (23451–23460), the history hook (23983–24107), both observers of the two AyuGram notifications (1500–1501, 3470–3471) and their handlers (27864–27900), the check at 29808–29812 with only its "deleted" path left, `isAyuDeletedMessageId` at 24449 (the bulletin shows again). The branch at 25140 for `ayuDeleted` messages stays until stage 4, which replaces it. The reply fix at 26632–26645 loses its condition and runs when `loadedMessages` has an `isAyuDeleted()` message.
-- [ ] **Step 6: `DeletedReplyQuote`:** `rewrite` relies on `source.isAyuDeleted()` alone; `findOriginal` returns 0 after its first checks. In `ChatActivity` 5902 and 51668 only `getReplyToDeletedAsQuote()` decides.
+- [x] **Step 2: `MessagesStorage`:** 5663–5669, 15838–15850, 15858–15862, 17723–17727 (`AyuFilter.onMessageEdited` right below stays), and `shouldSaveMedia` at 16723: the parameter becomes `deleteFiles` again.
+- [x] **Step 3: `SecretChatHelper`:** 259 (the discarded chat is always deleted), 1153–1161 (flush right away), `saveAllMessagesFromEncryptedChat` (2075–2106).
+- [x] **Step 4: `AlertsCreator`:** 7728–7743, 8113–8136 (the "Keep locally" checkbox), every `keepLocally` branch in `deleteAction` and the notifications after it (8138–8260). `DeleteMessagesBottomSheet` 1276–1284, `SendMessagesHelper` 1721, `MessageHelper` 642, `ChatActivity` 38535: the `permitDeleteMessage` calls. The string `DeleteKeepLocally` goes; stage 4 adds its own.
+- [x] **Step 5: `ChatActivity`:** `hookDeletedHistory` (23451–23460), the history hook (23983–24107), both observers of the two AyuGram notifications (1500–1501, 3470–3471) and their handlers (27864–27900), the check at 29808–29812 with only its "deleted" path left, `isAyuDeletedMessageId` at 24449 (the bulletin shows again). The branch at 25140 for `ayuDeleted` messages stays until stage 4, which replaces it. The reply fix at 26632–26645 loses its condition and runs when `loadedMessages` has an `isAyuDeleted()` message.
+- [x] **Step 6: `DeletedReplyQuote`:** `rewrite` relies on `source.isAyuDeleted()` alone; `findOriginal` returns 0 after its first checks. In `ChatActivity` 5902 and 51668 only `getReplyToDeletedAsQuote()` decides.
 - [ ] **Step 7: Build, device check** with a second account. Expected: a message deleted by the other side disappears at once; deleting one's own works with and without "for both"; clearing a chat works; a secret chat ended by the other side leaves the list; editing changes the text in place.
-- [ ] **Step 8: Commit** `Stop intercepting deleted and edited messages`
+- [x] **Step 8: Commit** `Stop intercepting deleted and edited messages`
 
 ---
 
