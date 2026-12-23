@@ -30,6 +30,8 @@ public final class OrbitRowCell extends FrameLayout {
 
     private static final int TEXT_LEFT = 71;
     private static final int TEXT_LEFT_NO_ICON = 21;
+    /** Width of the part at the end that belongs to the switch when the rest of the row opens something. */
+    private static final int SWITCH_AREA = 72;
 
     private final ImageView iconView;
     private final TextView titleView;
@@ -39,6 +41,7 @@ public final class OrbitRowCell extends FrameLayout {
     private final LinearLayout row;
     private int textLeft;
     private boolean hasSwitch;
+    private boolean opens;
     private boolean divider;
     private int itemId;
 
@@ -101,7 +104,8 @@ public final class OrbitRowCell extends FrameLayout {
         // A switch that moves under the finger slides, one that comes with another row doesn't
         boolean animated = itemId == item.id;
         itemId = item.id;
-        hasSwitch = item.object == Kind.SWITCH;
+        opens = item.object == Kind.SWITCH_AND_LINK;
+        hasSwitch = item.object == Kind.SWITCH || opens;
         this.divider = divider;
         iconView.setImageResource(item.iconResId);
         setTextLeft(item.iconResId != 0 ? TEXT_LEFT : TEXT_LEFT_NO_ICON);
@@ -113,7 +117,15 @@ public final class OrbitRowCell extends FrameLayout {
         valueView.setVisibility(TextUtils.isEmpty(item.textValue) ? GONE : VISIBLE);
         switchView.setVisibility(hasSwitch ? VISIBLE : GONE);
         switchView.setChecked(item.checked, animated);
+        // Room for the line that separates the switch
+        titleView.setPadding(LocaleController.isRTL && opens ? dp(14) : 0, 0, LocaleController.isRTL || !opens ? 0 : dp(14), 0);
+        subtitleView.setPadding(titleView.getPaddingLeft(), 0, titleView.getPaddingRight(), 0);
         invalidate();
+    }
+
+    /** Whether a tap at this point is meant for the switch and not for the row. */
+    boolean isOnSwitch(float x) {
+        return LocaleController.isRTL ? x < dp(SWITCH_AREA) : x > getWidth() - dp(SWITCH_AREA);
     }
 
     private void setTextLeft(int left) {
@@ -139,6 +151,11 @@ public final class OrbitRowCell extends FrameLayout {
 
     @Override
     protected void onDraw(Canvas canvas) {
+        if (opens) {
+            int x = LocaleController.isRTL ? dp(SWITCH_AREA) : getMeasuredWidth() - dp(SWITCH_AREA) - 1;
+            int middle = getMeasuredHeight() / 2;
+            canvas.drawLine(x, middle - dp(11), x, middle + dp(11), Theme.dividerPaint);
+        }
         if (divider) {
             int y = getMeasuredHeight() - 1;
             boolean rtl = LocaleController.isRTL;
@@ -158,7 +175,8 @@ public final class OrbitRowCell extends FrameLayout {
         }
         info.setContentDescription(text);
         if (hasSwitch) {
-            info.setClassName("android.widget.Switch");
+            // A screen reader taps the middle of the row, which opens the screen with the same switch
+            info.setClassName(opens ? "android.widget.Button" : "android.widget.Switch");
             info.setCheckable(true);
             info.setChecked(switchView.isChecked());
         }
@@ -166,6 +184,7 @@ public final class OrbitRowCell extends FrameLayout {
 
     private enum Kind {
         SWITCH,
+        SWITCH_AND_LINK,
         VALUE,
         LINK
     }
@@ -179,6 +198,13 @@ public final class OrbitRowCell extends FrameLayout {
         /** A row that toggles something when it is tapped. */
         public static UItem asSwitch(int id, int icon, CharSequence title, CharSequence subtitle, boolean checked) {
             UItem item = create(id, icon, title, subtitle, Kind.SWITCH);
+            item.checked = checked;
+            return item;
+        }
+
+        /** A row that opens something, with a switch that is tapped separately, see {@link #isOnSwitch}. */
+        public static UItem asSwitchAndLink(int id, int icon, CharSequence title, CharSequence subtitle, boolean checked) {
+            UItem item = create(id, icon, title, subtitle, Kind.SWITCH_AND_LINK);
             item.checked = checked;
             return item;
         }

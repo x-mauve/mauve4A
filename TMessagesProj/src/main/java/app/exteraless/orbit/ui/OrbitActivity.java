@@ -84,7 +84,6 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
     private TextView signInNoteView;
     private TextCell backupPitchView;
     private TextCell markPitchView;
-    private TextCell badgesPitchView;
 
     private final BackupActions backupActions = new BackupActions(this, new BackupActions.Listener() {
         @Override
@@ -232,7 +231,8 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
         items.add(UItem.asHeader(getString(R.string.OEOrbitWhatYouGet)));
         items.add(UItem.asCustom(backupPitchView, LayoutHelper.WRAP_CONTENT));
         items.add(UItem.asCustom(markPitchView, LayoutHelper.WRAP_CONTENT));
-        items.add(UItem.asCustom(badgesPitchView, LayoutHelper.WRAP_CONTENT));
+        items.add(OrbitRowCell.Factory.asLink(ITEM_BADGE, R.drawable.msg_fave, getString(R.string.OEOrbitBadges),
+                getString(R.string.OEOrbitBadgesPitch), null));
     }
 
     /** What belongs to the backup card. */
@@ -266,11 +266,11 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
         items.add(UItem.asHeader(getString(R.string.OEOrbitHowOthers)));
         if (mark) {
             boolean several = CloudBackup.accounts().size() > 1;
-            items.add(OrbitRowCell.Factory.asSwitch(ITEM_MARK, R.drawable.msg_exteraless_seal, getString(R.string.OEOrbitMark),
+            items.add(OrbitRowCell.Factory.asSwitchAndLink(ITEM_MARK, R.drawable.msg_exteraless_seal, getString(R.string.OEOrbitMark),
                     getString(several ? R.string.OEOrbitMarkInfoAll : R.string.OEOrbitMarkInfo), OpenExteraConfig.showClientMark.Bool()));
         }
         if (badge != null) {
-            items.add(OrbitRowCell.Factory.asValue(ITEM_BADGE, R.drawable.msg_fave, getString(R.string.OEOrbitBadge),
+            items.add(OrbitRowCell.Factory.asLink(ITEM_BADGE, R.drawable.msg_fave, getString(R.string.OEOrbitBadge),
                     getString(R.string.OEOrbitBadgeInfo), badge.getText()));
         }
     }
@@ -288,6 +288,8 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
                 CloudBackup.setAutoSync(true);
                 backupActions.save();
             }
+        } else if (item.id == ITEM_BADGE || item.id == ITEM_MARK && !((OrbitRowCell) view).isOnSwitch(x)) {
+            presentFragment(new OrbitMarkActivity());
         } else if (item.id == ITEM_MARK) {
             OpenExteraConfig.showClientMark.toggleConfigBool();
             ClientMarkSync.onSwitchChanged();
@@ -322,18 +324,16 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
         ThemeBind.textColor(signInNoteView, Theme.key_windowBackgroundWhiteGrayText2, getResourceProvider());
         signInNoteView.setText(getString(R.string.OEOrbitSignInNote));
 
-        backupPitchView = createPitch(context, R.drawable.orbit_cloud_24, R.string.OEOrbitBackup, true);
+        backupPitchView = createPitch(context, R.drawable.orbit_cloud_24, R.string.OEOrbitBackup);
         backupPitchView.setSubtitle(getString(R.string.OEOrbitBackupPitch));
-        markPitchView = createPitch(context, R.drawable.msg_exteraless_seal, R.string.OEOrbitMark, true);
-        badgesPitchView = createPitch(context, R.drawable.msg_fave, R.string.OEOrbitBadges, false);
-        badgesPitchView.setSubtitle(getString(R.string.OEOrbitBadgesPitch));
+        markPitchView = createPitch(context, R.drawable.msg_exteraless_seal, R.string.OEOrbitMark);
     }
 
     /** A row that only tells something, so it is a plain view the list doesn't make clickable. */
-    private TextCell createPitch(Context context, int icon, int title, boolean divider) {
+    private TextCell createPitch(Context context, int icon, int title) {
         TextCell cell = new TextCell(context, getResourceProvider());
         cell.heightDp = 64;
-        cell.setTextAndIcon(getString(title), icon, divider);
+        cell.setTextAndIcon(getString(title), icon, true);
         return cell;
     }
 

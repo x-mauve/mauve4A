@@ -95,4 +95,17 @@
     <string name="OEOrbitNotEncrypted">The backup is not encrypted yet, so private data is left out of it. Encryption comes in 1.1.</string>
     <string name="OEOrbitDeleteBackup">Delete backup</string>
     <string name="OEOrbitDeleteBackupText">The backup will be deleted from Orbit. Settings on this device stay as they are, and automatic saving turns off.</string>
+    <string name="OEOrbitMarkTitle">Mark and Badge</string>
+    <string name="OEOrbitPreviewChat">This is how you look in chats</string>
+    <string name="OEOrbitPreviewNote">Preview of what other mauve users see.</string>
+    <string name="OEOrbitYou">You</string>
+    <string name="OEOrbitShowOwnMark">Show that I use mauve</string>
+    <string name="OEOrbitShowOwnMarkInfo">In your profile and next to your name</string>
+    <string name="OEOrbitBadgeGiven">Given by the mauve team</string>
+    <string name="OEOrbitOthers">Others</string>
+    <string name="OEOrbitShowMarks">Show marks</string>
+    <string name="OEOrbitShowMarksInfo">Who else uses mauve</string>
+    <string name="OEOrbitShowBadges">Show badges</string>
+    <string name="OEOrbitShowBadgesInfo">Next to names in chats and profiles</string>
+    <string name="OEOrbitMarksOff">Marks and badges are off for now</string>
 </resources>

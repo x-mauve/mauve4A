@@ -93,4 +93,17 @@
     <string name="OEOrbitNotEncrypted">Бэкап пока не зашифрован, поэтому личных данных в нём нет. Шифрование появится в 1.1.</string>
     <string name="OEOrbitDeleteBackup">Удалить бэкап</string>
     <string name="OEOrbitDeleteBackupText">Бэкап удалится из Orbit. Настройки на этом устройстве не изменятся, а автосохранение выключится.</string>
+    <string name="OEOrbitMarkTitle">Метка и бейдж</string>
+    <string name="OEOrbitPreviewChat">Так вы выглядите в чатах</string>
+    <string name="OEOrbitPreviewNote">Так вас видят другие пользователи mauve.</string>
+    <string name="OEOrbitYou">Вы</string>
+    <string name="OEOrbitShowOwnMark">Показывать, что я пользуюсь mauve</string>
+    <string name="OEOrbitShowOwnMarkInfo">В вашем профиле и рядом с именем</string>
+    <string name="OEOrbitBadgeGiven">Выдан командой mauve</string>
+    <string name="OEOrbitOthers">Другие</string>
+    <string name="OEOrbitShowMarks">Показывать метки</string>
+    <string name="OEOrbitShowMarksInfo">Кто ещё пользуется mauve</string>
+    <string name="OEOrbitShowBadges">Показывать бейджи</string>
+    <string name="OEOrbitShowBadgesInfo">Рядом с именами в чатах и профилях</string>
+    <string name="OEOrbitMarksOff">Метки и бейджи пока выключены</string>
 </resources>
