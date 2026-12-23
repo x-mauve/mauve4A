@@ -96,7 +96,6 @@
     <string name="AskBeforeOpeningStoryNormal">مشاهدة</string>
     <string name="GhostScheduledSend">الإرسال كرسالة مجدولة</string>
     <string name="GhostScheduledSendNotice">ما دامت حالة اتصالك مخفية، تُرسل الرسائل كرسائل مجدولة بعد 12 ثانية حتى لا تظهر متصلًا.</string>
-    <string name="OECloudUpload">الرفع إلى السحابة</string>
     <string name="OECloudUploaded">تم رفع الإعدادات إلى السحابة</string>
     <string name="OECloudRestore">الاستعادة من السحابة</string>
     <string name="OECloudRestoring">جارٍ الاستعادة…</string>

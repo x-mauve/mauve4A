@@ -141,15 +141,12 @@
     <string name="AskBeforeOpeningStoryNormal">View</string>
     <string name="GhostScheduledSend">Send as scheduled</string>
     <string name="GhostScheduledSendNotice">While your online status is hidden, messages are sent as scheduled ones 12 seconds later, so you don\'t appear online.</string>
-    <string name="OECloudUpload">Upload to cloud</string>
     <string name="OECloudUploaded">Settings uploaded to the cloud</string>
     <string name="OECloudRestore">Restore from cloud</string>
     <string name="OECloudRestoring">Restoring…</string>
     <string name="OECloudRestoreAction">Restore</string>
     <string name="OECloudRestoreConfirm">Your current settings will be replaced with the cloud copy, then the app restarts.</string>
     <string name="OECloudAccount">Account</string>
-    <string name="OECloudReplaceAction">Replace</string>
-    <string name="OECloudReplaceConfirm">The cloud copy was made on another device. Replace it with the settings of this device?</string>
     <string name="OECloudAutoSyncForeign">Orbit has settings from another device. Open Orbit to choose which ones to keep.</string>
     <string name="OECloudNewerFormat">This backup was made by a newer mauve. Update the app to use it.</string>
     <string name="OECloudTooLarge">The settings are too large for the cloud.</string>

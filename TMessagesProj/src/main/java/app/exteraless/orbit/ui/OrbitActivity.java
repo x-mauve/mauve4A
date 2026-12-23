@@ -117,10 +117,9 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
         }
 
         @Override
-        public boolean onForeign(OrbitBackup.Result result) {
+        public void onForeign(OrbitBackup.Result result) {
             // The card asks which settings to keep
             onResult(result);
-            return true;
         }
     });
     private BackupActions.State backupState = BackupActions.State.IDLE;

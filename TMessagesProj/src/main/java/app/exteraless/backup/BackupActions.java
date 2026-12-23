@@ -36,13 +36,8 @@ public final class BackupActions {
         /** The cloud copy was saved or deleted, and this is what is there now. */
         void onResult(OrbitBackup.Result result);
 
-        /**
-         * There is a copy from another device in the way of saving.
-         *
-         * @return true when the screen asks what to do by itself
-         */
-        default boolean onForeign(OrbitBackup.Result result) {
-            return false;
+        /** There is a copy from another device in the way of saving. A screen that saves asks what to do. */
+        default void onForeign(OrbitBackup.Result result) {
         }
     }
 
@@ -121,25 +116,11 @@ public final class BackupActions {
                 listener.onResult(result);
                 showDone(R.string.OECloudUploaded);
             } else if (result != null && result.status == Status.FOREIGN) {
-                if (!listener.onForeign(result)) {
-                    confirmReplace();
-                }
+                listener.onForeign(result);
             } else {
                 showError(R.string.CloudConfigSyncFailed, result);
             }
         });
-    }
-
-    private void confirmReplace() {
-        if (fragment.getParentActivity() == null) {
-            return;
-        }
-        fragment.showDialog(new AlertDialog.Builder(fragment.getParentActivity(), fragment.getResourceProvider())
-                .setTitle(getString(R.string.OECloudUpload))
-                .setMessage(getString(R.string.OECloudReplaceConfirm))
-                .setPositiveButton(getString(R.string.OECloudReplaceAction), (dialog, which) -> save(true))
-                .setNegativeButton(getString(R.string.Cancel), null)
-                .create());
     }
 
     public void askAndRestore() {
