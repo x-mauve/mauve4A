@@ -68,6 +68,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import app.exteraless.privatechats.PrivateChats;
 import app.exteraless.components.TranslateBeforeSendWrapper;
 
 import org.telegram.SQLite.SQLiteCursor;
@@ -3284,8 +3285,12 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
 
                     LongSparseArray<DialogSearchResult> dialogsResult = new LongSparseArray<>();
                     SQLiteCursor cursor = MessagesStorage.getInstance(currentAccount).getDatabase().queryFinalized("SELECT did, date FROM dialogs ORDER BY date DESC LIMIT 400");
+                    final PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
                     while (cursor.next()) {
                         long id = cursor.longValue(0);
+                        if (privateChats.isHidden(id)) {
+                            continue;
+                        }
                         DialogSearchResult dialogSearchResult = new DialogSearchResult();
                         dialogSearchResult.date = cursor.intValue(1);
                         dialogsResult.put(id, dialogSearchResult);
@@ -3388,7 +3393,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                     cursor = MessagesStorage.getInstance(currentAccount).getDatabase().queryFinalized("SELECT u.data, u.status, u.name, u.uid FROM contacts as c CROSS JOIN users as u ON u.uid = c.uid");
                     while (cursor.next()) {
                         long uid = cursor.longValue(3);
-                        if (dialogsResult.indexOfKey(uid) >= 0) {
+                        if (dialogsResult.indexOfKey(uid) >= 0 || privateChats.isHidden(uid)) {
                             continue;
                         }
                         String name = cursor.stringValue(2);

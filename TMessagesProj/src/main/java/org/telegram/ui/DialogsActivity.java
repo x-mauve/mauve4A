@@ -10985,8 +10985,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             return;
         }
         boolean showDownloads = false;
-        for (int i = 0; i < getDownloadController().downloadingFiles.size(); i++) {
-            if (getFileLoader().isLoadingFile(getDownloadController().downloadingFiles.get(i).getFileName())) {
+        ArrayList<MessageObject> downloadingFiles = PrivateChats.getInstance(currentAccount).visible(getDownloadController().downloadingFiles, MessageObject::getDialogId);
+        for (int i = 0; i < downloadingFiles.size(); i++) {
+            if (getFileLoader().isLoadingFile(downloadingFiles.get(i).getFileName())) {
                 showDownloads = true;
                 break;
             }

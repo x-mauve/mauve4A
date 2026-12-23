@@ -60,6 +60,9 @@ import androidx.recyclerview.widget.RecyclerView;
 import me.vkryl.android.animator.BoolAnimator;
 import me.vkryl.android.animator.FactorAnimator;
 
+import app.exteraless.privatechats.HiddenPages;
+import app.exteraless.privatechats.PrivateChats;
+
 @SuppressLint("ViewConstructor")
 public class ChatAttachAlertAudioLayout extends ChatAttachAlert.AttachAlertLayout implements NotificationCenter.NotificationCenterDelegate, FactorAnimator.Target {
     private static final int ANIMATOR_ID_FADE_VISIBLE = 0;
@@ -87,6 +90,9 @@ public class ChatAttachAlertAudioLayout extends ChatAttachAlert.AttachAlertLayou
     private MessagesController.SavedMusicList savedMusicList;
     private ArrayList<MediaController.AudioEntry> profileEntries = new ArrayList<>();
     private ArrayList<MediaController.AudioEntry> foundInChats = new ArrayList<>();
+    // The next page starts after it, even if it's from a hidden chat
+    private MessageObject lastFoundInChats;
+    private final HiddenPages hiddenPages = new HiddenPages();
     private ArrayList<MediaController.AudioEntry> foundGlobal = new ArrayList<>();
 
     private AudioSelectDelegate delegate;
@@ -130,6 +136,7 @@ public class ChatAttachAlertAudioLayout extends ChatAttachAlert.AttachAlertLayou
                     loadingSearchChats = query != null && query.length() >= 0;
                     if (!TextUtils.equals(lastSearchChatsQuery, query)) {
                         foundInChats.clear();
+                        lastFoundInChats = null;
                         searchChatsNextRate = 0;
                         searchChatsHasMore = false;
                     }
@@ -830,6 +837,7 @@ public class ChatAttachAlertAudioLayout extends ChatAttachAlert.AttachAlertLayou
         }
         if (!TextUtils.equals(lastSearchChatsQuery, query)) {
             foundInChats.clear();
+            lastFoundInChats = null;
             searchChatsNextRate = 0;
             searchChatsHasMore = false;
         }
@@ -855,8 +863,8 @@ public class ChatAttachAlertAudioLayout extends ChatAttachAlert.AttachAlertLayou
         lastSearchChatsQuery = query;
         req.q = query == null ? "" : query;
         req.limit = foundInChats.isEmpty() ? 3 : 15;
-        if (foundInChats.size() > 0) {
-            final MessageObject lastMessage = foundInChats.get(foundInChats.size() - 1).messageObject;
+        if (lastFoundInChats != null) {
+            final MessageObject lastMessage = lastFoundInChats;
             req.offset_id = lastMessage.getId();
             req.offset_rate = searchChatsNextRate;
             req.offset_peer = messagesController.getInputPeer(MessageObject.getPeerId(lastMessage.messageOwner.peer_id));
@@ -873,9 +881,12 @@ public class ChatAttachAlertAudioLayout extends ChatAttachAlert.AttachAlertLayou
                 messagesController.putUsers(res.users, false);
                 messagesController.putChats(res.chats, false);
 
+                final int shownMessages = foundInChats.size();
                 for (TLRPC.Message message : res.messages) {
                     final MediaController.AudioEntry audioEntry = new MediaController.AudioEntry();
                     audioEntry.messageObject = new MessageObject(account, message, false, true);
+                    lastFoundInChats = audioEntry.messageObject;
+                    if (PrivateChats.getInstance(account).isHidden(lastFoundInChats.getDialogId())) continue;
 
                     final TLRPC.Document document = audioEntry.messageObject.getDocument();
                     if (document == null) continue;
@@ -897,7 +908,12 @@ public class ChatAttachAlertAudioLayout extends ChatAttachAlert.AttachAlertLayou
                 }
 
                 searchChatsNextRate = res.next_rate;
-                searchChatsHasMore = res.next_rate != 0 || (res.count > 0 && foundInChats.size() < res.count);
+                searchChatsHasMore = !res.messages.isEmpty() && (res.next_rate != 0 || (res.count > 0 && foundInChats.size() < res.count));
+                if (searchChatsHasMore && hiddenPages.shouldSkip(res.messages.size(), foundInChats.size() - shownMessages)) {
+                    loadingSearchChats = true;
+                    searchChats();
+                    return;
+                }
 
                 updateWithSavingScroll();
             }

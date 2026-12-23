@@ -79,6 +79,8 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.concurrent.ConcurrentHashMap;
 
+import app.exteraless.privatechats.HiddenPages;
+import app.exteraless.privatechats.PrivateChats;
 import xyz.nextalone.nagram.NaConfig;
 
 public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
@@ -133,6 +135,9 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
     private ArrayList<CharSequence> searchResultNames = new ArrayList<>();
     private final ArrayList<MessageObject> searchForumResultMessages = new ArrayList<>();
     private final ArrayList<MessageObject> searchResultMessages = new ArrayList<>();
+    // The next page starts after it, even if it's from a hidden chat
+    private MessageObject lastLoadedMessage;
+    private final HiddenPages hiddenPages = new HiddenPages();
     private final ArrayList<String> searchResultHashtags = new ArrayList<>();
     public final ArrayList<TLRPC.TL_sponsoredPeer> sponsoredPeers = new ArrayList<>();
     private final HashSet<byte[]> seenSponsoredPeers = new HashSet<>();
@@ -570,13 +575,14 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
         if (!query.equals(lastMessagesSearchString)) {
             forceLoadingMessages = false;
         }
-        if (query.equals(lastMessagesSearchString) && lastMessagesSearchFilterFlags == currentMessagesFilter.flags && !searchResultMessages.isEmpty() && lastMessagesSearchId == lastSearchId) {
-            MessageObject lastMessage = searchResultMessages.get(searchResultMessages.size() - 1);
+        if (query.equals(lastMessagesSearchString) && lastMessagesSearchFilterFlags == currentMessagesFilter.flags && lastLoadedMessage != null && lastMessagesSearchId == lastSearchId) {
+            MessageObject lastMessage = lastLoadedMessage;
             req.offset_id = lastMessage.getId();
             req.offset_rate = nextSearchRate;
             long id = MessageObject.getPeerId(lastMessage.messageOwner.peer_id);
             req.offset_peer = MessagesController.getInstance(currentAccount).getInputPeer(id);
         } else {
+            lastLoadedMessage = null;
             req.offset_rate = 0;
             req.offset_id = 0;
             req.offset_peer = new TLRPC.TL_inputPeerEmpty();
@@ -632,11 +638,14 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                             searchResultMessages.clear();
                         }
                         nextSearchRate = res.next_rate;
+                        final int shownMessages = searchResultMessages.size();
+                        final PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
                         for (int a = 0; a < res.messages.size(); a++) {
                             TLRPC.Message message = res.messages.get(a);
+                            lastLoadedMessage = messageObjects.get(a);
                             long did = MessageObject.getDialogId(message);
                             int maxId = MessagesController.getInstance(currentAccount).deletedHistory.get(did);
-                            if (maxId != 0 && message.id <= maxId) {
+                            if (maxId != 0 && message.id <= maxId || privateChats.isHidden(did)) {
                                 continue;
                             }
                             MessageObject msg = messageObjects.get(a);
@@ -684,6 +693,9 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                             messagesEmptyLayout.setQuery(lastMessagesSearchString);
                         }
                         notifyDataSetChanged();
+                        if (!messagesSearchEndReached && hiddenPages.shouldSkip(res.messages.size(), searchResultMessages.size() - shownMessages)) {
+                            AndroidUtilities.runOnUIThread(this::loadMoreSearchMessages);
+                        }
                     }
                 }
                 reqId = 0;
@@ -751,8 +763,12 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
 
                 final ArrayList<RecentSearchObject> arrayList = new ArrayList<>();
                 final LongSparseArray<RecentSearchObject> hashMap = new LongSparseArray<>();
+                final PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
                 while (cursor.next()) {
                     long did = cursor.longValue(0);
+                    if (privateChats.isHidden(did)) {
+                        continue;
+                    }
 
                     boolean add = false;
                     if (DialogObject.isEncryptedDialog(did)) {
@@ -1337,6 +1353,9 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                             MessagesController.getInstance(currentAccount).putChats(msgs.chats, false);
                             for (int i = 0; i < msgs.messages.size(); ++i) {
                                 TLRPC.Message msg = msgs.messages.get(i);
+                                if (PrivateChats.getInstance(currentAccount).isHidden(MessageObject.getDialogId(msg))) {
+                                    continue;
+                                }
                                 publicPosts.add(new MessageObject(currentAccount, msg, false, true));
                             }
                             if (delegate != null) {
@@ -2356,11 +2375,12 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
     public void filterRecent(String query) {
         filteredRecentQuery = query;
         filtered2RecentSearchObjects.clear();
+        final PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
         if (TextUtils.isEmpty(query)) {
             filteredRecentSearchObjects.clear();
             final int count = recentSearchObjects.size();
             for (int i = 0; i < count; ++i) {
-                if (delegate != null && delegate.getSearchForumDialogId() == recentSearchObjects.get(i).did || !filter(recentSearchObjects.get(i).object)) {
+                if (delegate != null && delegate.getSearchForumDialogId() == recentSearchObjects.get(i).did || privateChats.isHidden(recentSearchObjects.get(i).did) || !filter(recentSearchObjects.get(i).object)) {
                     continue;
                 }
                 filteredRecentSearchObjects.add(recentSearchObjects.get(i));
@@ -2374,7 +2394,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
             if (obj == null || obj.object == null) {
                 continue;
             }
-            if (delegate != null && delegate.getSearchForumDialogId() == obj.did || !filter(recentSearchObjects.get(i).object)) {
+            if (delegate != null && delegate.getSearchForumDialogId() == obj.did || privateChats.isHidden(recentSearchObjects.get(i).did) || !filter(recentSearchObjects.get(i).object)) {
                 continue;
             }
             String title = null, username = null;

@@ -47,6 +47,8 @@ import java.util.ArrayList;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import app.exteraless.privatechats.PrivateChats;
+
 public class PostsSearchContainer extends FrameLayout {
 
     private final BaseFragment fragment;
@@ -266,6 +268,9 @@ public class PostsSearchContainer extends FrameLayout {
                 final ArrayList<MessageObject> messages = news ? newsMessages : this.messages;
                 final boolean firstMessages = messages.isEmpty();
                 for (TLRPC.Message message : r.messages) {
+                    if (PrivateChats.getInstance(currentAccount).isHidden(MessageObject.getDialogId(message))) {
+                        continue;
+                    }
                     final MessageObject msg = new MessageObject(currentAccount, message, false, false);
                     if (!news) {
                         msg.setQuery(req.query);

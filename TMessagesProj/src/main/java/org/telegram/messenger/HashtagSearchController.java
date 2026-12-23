@@ -15,6 +15,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Objects;
 
+import app.exteraless.privatechats.PrivateChats;
+
 public class HashtagSearchController {
     private static volatile HashtagSearchController[] Instance = new HashtagSearchController[UserConfig.MAX_ACCOUNT_COUNT];
     private static final Object[] lockObjects = new Object[UserConfig.MAX_ACCOUNT_COUNT];
@@ -193,6 +195,8 @@ public class HashtagSearchController {
             }
         }
 
+        // A search in one chat was started by someone who knows that chat
+        final boolean inChat = chat != null;
         int limit = 21;
         TLObject request;
         if (searchType == ChatActivity.SEARCH_MY_MESSAGES) {
@@ -261,7 +265,9 @@ public class HashtagSearchController {
                         if (id == null) {
                             id = search.lastGeneratedId--;
                             search.generatedIds.put(compositeId, id);
-                            search.messages.add(msg);
+                            if (!isHidden(msg, inChat)) {
+                                search.messages.add(msg);
+                            }
                         }
                         msg.messageOwner.realId = msg.messageOwner.id;
                         msg.messageOwner.id = id;
@@ -272,6 +278,7 @@ public class HashtagSearchController {
                         search.lastOffsetId = lastMsg.realId;
                         search.lastOffsetPeer = lastMsg.peer_id;
                     }
+                    messageObjects.removeIf(msg -> isHidden(msg, inChat));
 
                     MessagesStorage.getInstance(currentAccount).putUsersAndChats(messages.users, messages.chats, true, true);
                     MessagesController.getInstance(currentAccount).putUsers(messages.users, false);
@@ -285,6 +292,10 @@ public class HashtagSearchController {
                 });
             }
         });
+    }
+
+    private boolean isHidden(MessageObject message, boolean inChat) {
+        return !inChat && PrivateChats.getInstance(currentAccount).isHidden(message.getDialogId());
     }
 
     public void jumpToMessage(int guid, int index, int searchType) {

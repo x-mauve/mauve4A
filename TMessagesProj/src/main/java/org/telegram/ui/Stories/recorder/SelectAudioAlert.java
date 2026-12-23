@@ -70,6 +70,9 @@ import me.vkryl.android.animator.BoolAnimator;
 import me.vkryl.android.animator.FactorAnimator;
 import me.vkryl.core.BitwiseUtils;
 
+import app.exteraless.privatechats.HiddenPages;
+import app.exteraless.privatechats.PrivateChats;
+
 public class SelectAudioAlert extends BottomSheetWithRecyclerListView implements NotificationCenter.NotificationCenterDelegate, DownloadController.FileDownloadProgressListener, FactorAnimator.Target {
 
     private static final int ANIMATOR_ID_FADE_VISIBLE = 0;
@@ -470,6 +473,7 @@ public class SelectAudioAlert extends BottomSheetWithRecyclerListView implements
         loadingSharedAudioRequestId = -1;
         nextSearchRate = 0;
         sharedAudio.clear();
+        lastSharedAudio = null;
         loadingSharedAudio = false;
         willLoadSharedAudio = false;
     }
@@ -477,6 +481,9 @@ public class SelectAudioAlert extends BottomSheetWithRecyclerListView implements
         AndroidUtilities.cancelRunOnUIThread(loadSharedAudioRunnable);
         AndroidUtilities.runOnUIThread(loadSharedAudioRunnable, 400);
     }
+    // The next page starts after it, even if it's from a hidden chat
+    private MessageObject lastSharedAudio;
+    private final HiddenPages hiddenPages = new HiddenPages();
     private Runnable loadSharedAudioRunnable = this::loadSharedAudio;
     private void loadSharedAudio() {
         if (local) return;
@@ -494,8 +501,8 @@ public class SelectAudioAlert extends BottomSheetWithRecyclerListView implements
         req.filter = new TLRPC.TL_inputMessagesFilterMusic();
         req.q = lastLoadingSharedAudioQuery = query == null ? "" : query;
         req.limit = 20;
-        if (sharedAudio != null && sharedAudio.size() > 0) {
-            final MessageObject lastMessage = sharedAudio.get(sharedAudio.size() - 1);
+        if (lastSharedAudio != null) {
+            final MessageObject lastMessage = lastSharedAudio;
             req.offset_id = lastMessage.getId();
             req.offset_rate = nextSearchRate;
             long id = MessageObject.getPeerId(lastMessage.messageOwner.peer_id);
@@ -513,13 +520,22 @@ public class SelectAudioAlert extends BottomSheetWithRecyclerListView implements
                 MessagesController.getInstance(currentAccount).putUsers(r.users, false);
                 MessagesController.getInstance(currentAccount).putChats(r.chats, false);
 
+                final int shownMessages = sharedAudio.size();
                 for (final TLRPC.Message message : r.messages) {
                     final MessageObject messageObject = new MessageObject(currentAccount, message, false, true);
+                    lastSharedAudio = messageObject;
+                    if (PrivateChats.getInstance(currentAccount).isHidden(messageObject.getDialogId())) {
+                        continue;
+                    }
                     sharedAudio.add(messageObject);
                 }
 
-                sharedAudioHasMore = r instanceof TLRPC.TL_messages_messagesSlice && sharedAudio.size() < r.count;
+                sharedAudioHasMore = r instanceof TLRPC.TL_messages_messagesSlice && !r.messages.isEmpty() && sharedAudio.size() < r.count;
                 nextSearchRate = r.next_rate;
+                if (sharedAudioHasMore && hiddenPages.shouldSkip(r.messages.size(), sharedAudio.size() - shownMessages)) {
+                    loadSharedAudio();
+                    return;
+                }
             } else {
                 sharedAudioHasMore = false;
                 nextSearchRate = 0;

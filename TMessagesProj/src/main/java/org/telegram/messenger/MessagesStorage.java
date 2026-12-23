@@ -19726,8 +19726,12 @@ public class MessagesStorage extends BaseController {
             } else {
                 cursor = getDatabase().queryFinalized("SELECT did, date FROM dialogs ORDER BY date DESC LIMIT 600");
             }
+            PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
             while (cursor.next()) {
                 long id = cursor.longValue(0);
+                if (privateChats.isHidden(id)) {
+                    continue;
+                }
                 DialogsSearchAdapter.DialogSearchResult dialogSearchResult = new DialogsSearchAdapter.DialogSearchResult();
                 dialogSearchResult.date = cursor.intValue(1);
                 dialogsResult.put(id, dialogSearchResult);
@@ -20042,7 +20046,7 @@ public class MessagesStorage extends BaseController {
                 cursor = getDatabase().queryFinalized("SELECT u.data, u.status, u.name, u.uid FROM contacts as c CROSS JOIN users as u ON u.uid = c.uid");
                 while (cursor.next()) {
                     long uid = cursor.longValue(3);
-                    if (dialogsResult.indexOfKey(uid) >= 0) {
+                    if (dialogsResult.indexOfKey(uid) >= 0 || privateChats.isHidden(uid)) {
                         continue;
                     }
                     String name = cursor.stringValue(2);
