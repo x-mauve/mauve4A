@@ -11,6 +11,8 @@ import android.graphics.Paint;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.Drawable;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -31,6 +33,7 @@ import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.AvatarDrawable;
 import org.telegram.ui.Components.BackupImageView;
+import org.telegram.ui.Components.ColoredImageSpan;
 import org.telegram.ui.Components.LayoutHelper;
 
 import java.util.HashSet;
@@ -41,8 +44,9 @@ import app.exteraless.appearance.AppearanceConfig;
 public class OrbitHeroView extends FrameLayout implements Theme.Colorable {
 
     public enum Look {
-        /** Not connected: both rings are dashed. */
+        /** Out of reach: both rings are dashed. */
         DETACHED(296),
+        /** The cloud is filled. */
         SAVED(236);
 
         final int minHeight;
@@ -69,9 +73,12 @@ public class OrbitHeroView extends FrameLayout implements Theme.Colorable {
     private final Paint innerRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint cloudRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint cardPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint accentPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint softPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Drawable cloudIcon;
     private final Drawable lockIcon;
+    private Look look = Look.DETACHED;
+    private boolean opens;
 
     public OrbitHeroView(Context context, Theme.ResourcesProvider resourcesProvider) {
         super(context);
@@ -132,7 +139,6 @@ public class OrbitHeroView extends FrameLayout implements Theme.Colorable {
         addView(texts, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 20, DECORATION_BOTTOM, 20, 20));
 
         setLook(Look.DETACHED);
-        updateColors();
     }
 
     private static TextView createLine(Context context, int size) {
@@ -153,15 +159,35 @@ public class OrbitHeroView extends FrameLayout implements Theme.Colorable {
     }
 
     public void setTexts(CharSequence title, CharSequence subtitle) {
-        titleView.setText(title);
+        if (opens) {
+            SpannableStringBuilder text = new SpannableStringBuilder(title).append("\u00A0i");
+            ColoredImageSpan arrow = new ColoredImageSpan(LocaleController.isRTL ? R.drawable.attach_arrow_left : R.drawable.attach_arrow_right, ColoredImageSpan.ALIGN_CENTER);
+            arrow.setColorKey(Theme.key_windowBackgroundWhiteGrayText2);
+            text.setSpan(arrow, text.length() - 1, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            titleView.setText(text);
+        } else {
+            titleView.setText(title);
+        }
+        titleView.setContentDescription(title);
         subtitleView.setText(subtitle);
         subtitleView.setVisibility(TextUtils.isEmpty(subtitle) ? GONE : VISIBLE);
     }
 
+    /** The card opens a screen, and the arrow after the title says so. Null for a card that only tells something. */
+    public void setOnOpen(Runnable onOpen) {
+        if (opens != (onOpen != null)) {
+            opens = onOpen != null;
+            updateColors();
+        }
+        setOnClickListener(opens ? v -> onOpen.run() : null);
+        setClickable(opens);
+    }
+
     public void setLook(Look look) {
+        this.look = look;
         setMinimumHeight(dp(look.minHeight));
         innerRingPaint.setPathEffect(look == Look.DETACHED ? new DashPathEffect(new float[]{dp(6), dp(5)}, 0) : null);
-        invalidate();
+        updateColors();
     }
 
     @Override
@@ -172,24 +198,29 @@ public class OrbitHeroView extends FrameLayout implements Theme.Colorable {
         int muted = Theme.getColor(Theme.key_windowBackgroundWhiteGrayText2, resourcesProvider);
         int ring = ColorUtils.blendARGB(Theme.getColor(Theme.key_windowBackgroundGray, resourcesProvider), accent, 0.30f);
         cardPaint.setColor(card);
+        accentPaint.setColor(accent);
         softPaint.setColor(ColorUtils.blendARGB(card, accent, 0.12f));
         outerRingPaint.setColor(ring);
         innerRingPaint.setColor(ring);
         cloudRingPaint.setColor(ring);
         PorterDuffColorFilter filter = new PorterDuffColorFilter(accent, PorterDuff.Mode.SRC_IN);
-        cloudIcon.setColorFilter(filter);
+        cloudIcon.setColorFilter(look == Look.SAVED ? new PorterDuffColorFilter(
+                Theme.getColor(Theme.key_featuredStickers_buttonText, resourcesProvider), PorterDuff.Mode.SRC_IN) : filter);
         lockIcon.setColorFilter(filter);
         nameView.setTextColor(text);
         statusView.setTextColor(muted);
         titleView.setTextColor(text);
         subtitleView.setTextColor(muted);
+        setForeground(opens ? Theme.createSelectorDrawable(Theme.getColor(Theme.key_listSelector, resourcesProvider), Theme.RIPPLE_MASK_ALL) : null);
         invalidate();
     }
 
     @Override
     public void addColorKeys(HashSet<Integer> colors) {
         colors.add(Theme.key_featuredStickers_addButton);
+        colors.add(Theme.key_featuredStickers_buttonText);
         colors.add(Theme.key_windowBackgroundWhite);
+        colors.add(Theme.key_listSelector);
         colors.add(Theme.key_windowBackgroundGray);
         colors.add(Theme.key_windowBackgroundWhiteBlackText);
         colors.add(Theme.key_windowBackgroundWhiteGrayText2);
@@ -206,7 +237,11 @@ public class OrbitHeroView extends FrameLayout implements Theme.Colorable {
         float x = fromCorner(88);
         float y = dp(88);
         canvas.drawCircle(x, y, dp(29), cardPaint);
-        canvas.drawCircle(x, y, dp(23), cloudRingPaint);
+        if (look == Look.SAVED) {
+            canvas.drawCircle(x, y, dp(24), accentPaint);
+        } else {
+            canvas.drawCircle(x, y, dp(23), cloudRingPaint);
+        }
         drawIcon(canvas, cloudIcon, x, y, 24);
 
         x = fromCorner(164);

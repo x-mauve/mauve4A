@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="OEOrbitPlaceholder">Здесь будут облачный бэкап, метка и бейджи.</string>
     <string name="OEOrbitRefresh">Обновить</string>
     <string name="OEOrbitRefreshed">Данные Orbit обновлены</string>
     <string name="OEOrbitUnreachable">Orbit не отвечает</string>
@@ -41,4 +40,31 @@
     <string name="OEOrbitAutoSaveOff">Автосохранение выключено</string>
     <string name="OEOrbitMovedTo">Бэкап обновлён с %1$s. Чтобы снова сохранять с этого устройства, включите автосохранение в Orbit.</string>
     <string name="OEOrbitMovedElsewhere">Бэкап обновлён с другого устройства. Чтобы снова сохранять с этого устройства, включите автосохранение в Orbit.</string>
+    <string name="OEOrbitSaved">Настройки сохранены</string>
+    <string name="OEOrbitSavedFrom">%1$s, %2$s</string>
+    <string name="OEOrbitKeptIn">Хранится в аккаунте %1$s</string>
+    <string name="OEOrbitEmpty">Бэкапа пока нет</string>
+    <string name="OEOrbitEmptyText">Сохраните настройки, чтобы восстановить их на любом устройстве с этим аккаунтом.</string>
+    <string name="OEOrbitChecking">Проверяем бэкап…</string>
+    <string name="OEOrbitBackupOff">Облачный бэкап пока выключен</string>
+    <string name="OEOrbitBackupOffText">Настройки остаются на этом устройстве, а бэкап в Orbit.</string>
+    <string name="OEOrbitNewer">Для этого бэкапа нужен mauve новее</string>
+    <string name="OEOrbitNewerText">Он сделан более новой версией. Пока вы не обновитесь, он останется нетронутым.</string>
+    <string name="OEOrbitConflict">Какие настройки оставить?</string>
+    <string name="OEOrbitConflictText">Бэкап в Orbit сделан на другом устройстве. Пока вы не выберете, ничего не изменится.</string>
+    <string name="OEOrbitUseCloud">Из Orbit</string>
+    <string name="OEOrbitUseLocal">С этого устройства</string>
+    <string name="OEOrbitNotNow">Не сейчас</string>
+    <string name="OEOrbitAutoSaveHere">Включите, чтобы сохранять с этого устройства</string>
+    <string name="OEOrbitLastSaved">Последнее сохранение: %1$s.</string>
+    <string name="OEOrbitChangesWait">Новые изменения подождут на этом устройстве, пока Orbit не вернётся.</string>
+    <string name="OEOrbitNoConnection">Нет связи</string>
+    <string name="OEOrbitTryAgain">Повторить</string>
+    <string name="OEOrbitOutdated">Обновите mauve</string>
+    <string name="OEOrbitOutdatedText">Mauve %1$s слишком старый для Orbit. Нужна версия %2$s или новее.</string>
+    <string name="OEOrbitUpdateNeeded">Нужно обновление</string>
+    <string name="OEOrbitGetUpdate">Обновить mauve</string>
+    <string name="OEOrbitSaveNow">Сохранить</string>
+    <string name="OEOrbitRestore">Восстановить</string>
+    <string name="OEOrbitSaving">Сохранение…</string>
 </resources>

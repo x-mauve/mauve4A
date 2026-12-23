@@ -1,0 +1,203 @@
+package app.exteraless.orbit.ui;
+
+import static org.telegram.messenger.AndroidUtilities.dp;
+
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.PorterDuff;
+import android.text.TextUtils;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import org.telegram.messenger.LocaleController;
+import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.ActionBar.ThemeBind;
+import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.Components.RecyclerListView;
+import org.telegram.ui.Components.Switch;
+import org.telegram.ui.Components.UItem;
+import org.telegram.ui.Components.UniversalAdapter;
+import org.telegram.ui.Components.UniversalRecyclerView;
+
+/** An icon, a title and a subtitle that wraps, with a switch or a short value at the end. */
+public final class OrbitRowCell extends FrameLayout {
+
+    private static final int TEXT_LEFT = 71;
+
+    private final ImageView iconView;
+    private final TextView titleView;
+    private final TextView subtitleView;
+    private final TextView valueView;
+    private final Switch switchView;
+    private boolean hasSwitch;
+    private boolean divider;
+    private int itemId;
+
+    public OrbitRowCell(Context context, Theme.ResourcesProvider resourcesProvider) {
+        super(context);
+        setWillNotDraw(false);
+        setMinimumHeight(dp(64));
+        // The thumb of the switch sticks out of its bounds
+        setClipChildren(false);
+        boolean rtl = LocaleController.isRTL;
+        int side = rtl ? Gravity.RIGHT : Gravity.LEFT;
+
+        iconView = new ImageView(context);
+        iconView.setScaleType(ImageView.ScaleType.CENTER);
+        ThemeBind.colorFilter(iconView, Theme.key_windowBackgroundWhiteGrayIcon, resourcesProvider, PorterDuff.Mode.SRC_IN);
+        addView(iconView, LayoutHelper.createFrame(24, 24, side | Gravity.CENTER_VERTICAL, 21, 0, 21, 0));
+
+        LinearLayout texts = new LinearLayout(context);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        titleView = new TextView(context);
+        titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
+        titleView.setGravity(side);
+        ThemeBind.textColor(titleView, Theme.key_windowBackgroundWhiteBlackText, resourcesProvider);
+        texts.addView(titleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        subtitleView = new TextView(context);
+        subtitleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
+        subtitleView.setGravity(side);
+        ThemeBind.textColor(subtitleView, Theme.key_windowBackgroundWhiteGrayText2, resourcesProvider);
+        texts.addView(subtitleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 1, 0, 0));
+
+        valueView = new TextView(context);
+        valueView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
+        valueView.setSingleLine(true);
+        valueView.setEllipsize(TextUtils.TruncateAt.END);
+        ThemeBind.textColor(valueView, Theme.key_windowBackgroundWhiteValueText, resourcesProvider);
+
+        switchView = new Switch(context, resourcesProvider);
+        switchView.setColors(Theme.key_switchTrack, Theme.key_switchTrackChecked, Theme.key_windowBackgroundWhite, Theme.key_windowBackgroundWhite);
+        switchView.setFocusable(false);
+
+        LinearLayout row = new LinearLayout(context);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setClipChildren(false);
+        LinearLayout.LayoutParams textsParams = LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1f);
+        LinearLayout.LayoutParams valueParams = LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, rtl ? 0 : 12, 0, rtl ? 12 : 0, 0);
+        LinearLayout.LayoutParams switchParams = LayoutHelper.createLinear(37, 40, rtl ? 0 : 14, 0, rtl ? 14 : 0, 0);
+        if (rtl) {
+            row.addView(switchView, switchParams);
+            row.addView(valueView, valueParams);
+            row.addView(texts, textsParams);
+        } else {
+            row.addView(texts, textsParams);
+            row.addView(valueView, valueParams);
+            row.addView(switchView, switchParams);
+        }
+        addView(row, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL,
+                rtl ? 21 : TEXT_LEFT, 11, rtl ? TEXT_LEFT : 21, 11));
+    }
+
+    private void bind(UItem item, boolean divider) {
+        // A switch that moves under the finger slides, one that comes with another row doesn't
+        boolean animated = itemId == item.id;
+        itemId = item.id;
+        hasSwitch = item.object == Kind.SWITCH;
+        this.divider = divider;
+        iconView.setImageResource(item.iconResId);
+        titleView.setText(item.text);
+        subtitleView.setText(item.subtext);
+        valueView.setText(item.textValue);
+        valueView.setVisibility(TextUtils.isEmpty(item.textValue) ? GONE : VISIBLE);
+        switchView.setVisibility(hasSwitch ? VISIBLE : GONE);
+        switchView.setChecked(item.checked, animated);
+        invalidate();
+    }
+
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        int width = MeasureSpec.getSize(widthMeasureSpec);
+        valueView.setMaxWidth(width / 2);
+        super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+    }
+
+    @Override
+    protected void onDraw(Canvas canvas) {
+        if (divider) {
+            int y = getMeasuredHeight() - 1;
+            boolean rtl = LocaleController.isRTL;
+            canvas.drawLine(rtl ? 0 : dp(TEXT_LEFT), y, getMeasuredWidth() - (rtl ? dp(TEXT_LEFT) : 0), y, Theme.dividerPaint);
+        }
+    }
+
+    @Override
+    public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
+        super.onInitializeAccessibilityNodeInfo(info);
+        StringBuilder text = new StringBuilder(titleView.getText()).append('\n').append(subtitleView.getText());
+        if (valueView.getVisibility() == VISIBLE) {
+            text.append('\n').append(valueView.getText());
+        }
+        info.setContentDescription(text);
+        if (hasSwitch) {
+            info.setClassName("android.widget.Switch");
+            info.setCheckable(true);
+            info.setChecked(switchView.isChecked());
+        }
+    }
+
+    private enum Kind {
+        SWITCH,
+        VALUE
+    }
+
+    public static final class Factory extends UItem.UItemFactory<OrbitRowCell> {
+
+        static {
+            setup(new Factory());
+        }
+
+        /** A row that toggles something when it is tapped. */
+        public static UItem asSwitch(int id, int icon, CharSequence title, CharSequence subtitle, boolean checked) {
+            UItem item = create(id, icon, title, subtitle, Kind.SWITCH);
+            item.checked = checked;
+            return item;
+        }
+
+        /** A row that only shows a value. */
+        public static UItem asValue(int id, int icon, CharSequence title, CharSequence subtitle, CharSequence value) {
+            UItem item = create(id, icon, title, subtitle, Kind.VALUE);
+            item.textValue = value;
+            item.enabled = false;
+            return item;
+        }
+
+        private static UItem create(int id, int icon, CharSequence title, CharSequence subtitle, Kind kind) {
+            UItem item = UItem.ofFactory(Factory.class);
+            item.id = id;
+            item.iconResId = icon;
+            item.text = title;
+            item.subtext = subtitle;
+            item.object = kind;
+            return item;
+        }
+
+        @Override
+        public OrbitRowCell createView(Context context, RecyclerListView listView, int currentAccount, int classGuid, Theme.ResourcesProvider resourcesProvider) {
+            return new OrbitRowCell(context, resourcesProvider);
+        }
+
+        @Override
+        public void bindView(View view, UItem item, boolean divider, UniversalAdapter adapter, UniversalRecyclerView listView) {
+            ((OrbitRowCell) view).bind(item, divider);
+        }
+
+        // The row stays the same one when its texts change
+        @Override
+        public boolean equals(UItem a, UItem b) {
+            return a.id == b.id;
+        }
+
+        @Override
+        public boolean contentsEquals(UItem a, UItem b) {
+            return a.checked == b.checked && a.object == b.object && a.iconResId == b.iconResId && TextUtils.equals(a.text, b.text)
+                    && TextUtils.equals(a.subtext, b.subtext) && TextUtils.equals(a.textValue, b.textValue);
+        }
+    }
+}

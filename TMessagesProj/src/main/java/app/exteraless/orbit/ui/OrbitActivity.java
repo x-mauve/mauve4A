@@ -4,7 +4,9 @@ import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.getString;
 
 import android.content.Context;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -19,9 +21,11 @@ import androidx.core.view.ViewCompat;
 import com.exteragram.messenger.ExteraConfig;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
+import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.ActionBar;
@@ -51,10 +55,12 @@ import app.exteraless.backup.BackupActions;
 import app.exteraless.backup.CloudBackup;
 import app.exteraless.orbit.Orbit;
 import app.exteraless.orbit.OrbitBackup;
+import app.exteraless.orbit.OrbitConfig;
 import app.exteraless.orbit.OrbitConnections;
 import app.exteraless.orbit.OrbitConnector;
 import app.exteraless.settings.OpenExteraCloudActivity;
 import app.exteraless.settings.OpenExteraSettingsActivity;
+import app.exteraless.updater.SupportedVersions;
 
 /** The Mauve Orbit page: a bottom tab with {@code hasMainTabs} in the arguments, a pushed screen without it. */
 public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabFragmentDelegate, NotificationCenter.NotificationCenterDelegate {
@@ -65,11 +71,16 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
     private static final int MENU_PREFERENCES = 3;
     private static final int MENU_DISCONNECT = 4;
 
-    private static final int ITEM_BACKUP = 1;
+    private static final int ITEM_NOT_NOW = 1;
+    private static final int ITEM_AUTO_SAVE = 2;
+
+    /** How long an answer about the cloud copy is good enough for opening the page again. */
+    private static final long CHECK_INTERVAL = 30_000;
 
     private ActionBarMenuItem otherItem;
     private UniversalRecyclerView listView;
     private OrbitHeroView heroView;
+    private OrbitButtonsCell buttonsView;
     private FrameLayout connectView;
     private TextView connectButton;
     private TextView signInNoteView;
@@ -80,13 +91,41 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
     private final BackupActions backupActions = new BackupActions(this, new BackupActions.Listener() {
         @Override
         public void onStateChanged(BackupActions.State state) {
+            backupState = state;
+            if (state != BackupActions.State.IDLE) {
+                backupStateUserId = backupUserId();
+            }
+            updateState(true);
         }
 
         @Override
         public void onResult(OrbitBackup.Result result) {
+            if (backupUserId() == backupStateUserId) {
+                setCloud(result);
+            }
+        }
+
+        @Override
+        public boolean onForeign(OrbitBackup.Result result) {
+            // The card asks which settings to keep
+            onResult(result);
+            return true;
         }
     });
+    private BackupActions.State backupState = BackupActions.State.IDLE;
+    /** The backup account when the running operation began. */
+    private long backupStateUserId;
     private boolean connecting;
+    private boolean retrying;
+
+    private OrbitPageState state = OrbitPageState.FIRST_LAUNCH;
+    /** The last answer about the cloud copy, null while waiting for the first one. */
+    private OrbitBackup.Result cloud;
+    /** The account that answer is about. */
+    private long cloudUserId;
+    private long checkedAt;
+    private boolean checking;
+    private int checks;
 
     private boolean hasMainTabs;
     private int tabsHeight;
@@ -119,6 +158,17 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
 
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
+        if (id == NotificationCenter.orbitConfigDidLoad) {
+            // Otherwise an old failure could hide that the backup is switched off
+            cloud = null;
+        }
+        if (id != NotificationCenter.mainUserInfoChanged) {
+            if (isPaused) {
+                checkedAt = -CHECK_INTERVAL;
+            } else {
+                checkCloud(true);
+            }
+        }
         updateState(true);
     }
 
@@ -188,11 +238,8 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
 
     private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(UItem.asCustom(heroView, LayoutHelper.WRAP_CONTENT));
-        if (isConnected()) {
-            if (CloudBackup.isAvailable()) {
-                items.add(UItem.asShadow(null));
-                items.add(UItem.asButton(ITEM_BACKUP, R.drawable.orbit_cloud_24, getString(R.string.OEOrbitBackup)));
-            }
+        if (state != OrbitPageState.FIRST_LAUNCH) {
+            fillCard(items);
             return;
         }
         items.add(UItem.asCustom(connectView, LayoutHelper.WRAP_CONTENT));
@@ -204,14 +251,49 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
         items.add(UItem.asCustom(badgesPitchView, LayoutHelper.WRAP_CONTENT));
     }
 
-    private void onItemClick(UItem item) {
-        if (item.id == ITEM_BACKUP) {
-            presentFragment(new OpenExteraCloudActivity());
+    /** What belongs to the backup card. */
+    private void fillCard(ArrayList<UItem> items) {
+        if (state != OrbitPageState.CHECKING && state != OrbitPageState.BACKUP_OFF) {
+            items.add(UItem.asCustom(buttonsView, LayoutHelper.WRAP_CONTENT));
         }
+        switch (state) {
+            case CONFLICT:
+                items.add(UItem.asButton(ITEM_NOT_NOW, getString(R.string.OEOrbitNotNow)).accent());
+                break;
+            case SAVED:
+            case SAVED_ELSEWHERE:
+            case EMPTY:
+            case CHECKING:
+            case NO_CONNECTION:
+                items.add(OrbitRowCell.Factory.asSwitch(ITEM_AUTO_SAVE, R.drawable.orbit_auto_save_24, getString(R.string.OEOrbitAutoSave),
+                        getString(state == OrbitPageState.SAVED_ELSEWHERE ? R.string.OEOrbitAutoSaveHere : R.string.OEOrbitAutoSaveInfo),
+                        CloudBackup.isAutoSync()));
+                break;
+        }
+    }
+
+    private void onItemClick(UItem item) {
+        if (item.id == ITEM_NOT_NOW && isIdle()) {
+            CloudBackup.setAutoSync(false);
+            updateState(true);
+        } else if (item.id == ITEM_AUTO_SAVE && isIdle()) {
+            if (CloudBackup.isAutoSync()) {
+                CloudBackup.setAutoSync(false);
+                updateState(true);
+            } else {
+                CloudBackup.setAutoSync(true);
+                backupActions.save();
+            }
+        }
+    }
+
+    private boolean isIdle() {
+        return backupState == BackupActions.State.IDLE;
     }
 
     private void createStateViews(Context context) {
         heroView = new OrbitHeroView(context, getResourceProvider());
+        buttonsView = new OrbitButtonsCell(context, getResourceProvider());
 
         connectButton = createButton(context, getResourceProvider());
         connectButton.setOnClickListener(v -> connect());
@@ -268,14 +350,15 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
             // The account is logging out, and this page goes away with it
             return;
         }
-        boolean connected = isConnected();
-        heroView.setAccount(user, getString(connected ? R.string.OEOrbitConnected : R.string.OEOrbitNotConnected));
-        heroView.setLook(connected ? OrbitHeroView.Look.SAVED : OrbitHeroView.Look.DETACHED);
-        if (connected) {
-            heroView.setTexts(getString(R.string.OEOrbitFull), getString(R.string.OEOrbitPlaceholder));
-        } else {
-            heroView.setTexts(getString(R.string.OEOrbitConnectTitle), getString(R.string.OEOrbitConnectText));
+        if (backupUserId() != cloudUserId) {
+            // The other account's copy must not show up even for a moment, the check is on its way
+            cloud = null;
         }
+        boolean connected = isConnected();
+        state = OrbitPageState.select(Orbit.isBelowMinimumVersion(), connected, Orbit.config() != null,
+                hasBackup(), cloud != null ? cloud.status : null, cloud != null && cloud.own, CloudBackup.isClaiming());
+        updateHero(user);
+        updateButtons();
         connectButton.setText(connecting ? getString(R.string.OEOrbitConnecting)
                 : LocaleController.formatString(R.string.OEOrbitConnectAs, UserObject.getUserName(user)));
         connectButton.setEnabled(!connecting);
@@ -283,6 +366,204 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
         markPitchView.setSubtitle(getString(OpenExteraConfig.showClientMark.Bool() ? R.string.OEOrbitMarkPitch : R.string.OEOrbitMarkOff));
         otherItem.setSubItemShown(MENU_DISCONNECT, connected && !Orbit.isBelowMinimumVersion());
         listView.adapter.update(animated);
+    }
+
+    private void updateHero(TLRPC.User user) {
+        int status = R.string.OEOrbitConnected;
+        int title;
+        CharSequence text = "";
+        boolean detached = false;
+        switch (state) {
+            case OUTDATED:
+                status = R.string.OEOrbitUpdateNeeded;
+                title = R.string.OEOrbitOutdated;
+                text = outdatedText();
+                detached = true;
+                break;
+            case FIRST_LAUNCH:
+                status = R.string.OEOrbitNotConnected;
+                title = R.string.OEOrbitConnectTitle;
+                text = getString(R.string.OEOrbitConnectText);
+                detached = true;
+                break;
+            case NO_CONNECTION:
+                status = R.string.OEOrbitNoConnection;
+                title = R.string.OEOrbitUnreachable;
+                text = unreachableText();
+                detached = true;
+                break;
+            case BACKUP_OFF:
+                title = R.string.OEOrbitBackupOff;
+                text = getString(R.string.OEOrbitBackupOffText);
+                break;
+            case CHECKING:
+                title = R.string.OEOrbitChecking;
+                break;
+            case NEWER_FORMAT:
+                title = R.string.OEOrbitNewer;
+                text = getString(R.string.OEOrbitNewerText);
+                break;
+            case CONFLICT:
+                title = R.string.OEOrbitConflict;
+                text = conflictText();
+                break;
+            case EMPTY:
+                title = R.string.OEOrbitEmpty;
+                text = getString(R.string.OEOrbitEmptyText);
+                break;
+            default:
+                title = R.string.OEOrbitSaved;
+                text = describeCopy(cloud.updatedAt, cloudDevice());
+                break;
+        }
+        if (backupState == BackupActions.State.SAVING) {
+            title = R.string.OEOrbitSaving;
+        } else if (backupState == BackupActions.State.RESTORING) {
+            title = R.string.OECloudRestoring;
+        }
+        boolean opens = state != OrbitPageState.FIRST_LAUNCH && hasBackup();
+        if (opens && CloudBackup.account() != currentAccount) {
+            String keptIn = LocaleController.formatString(R.string.OEOrbitKeptIn,
+                    UserObject.getUserName(UserConfig.getInstance(CloudBackup.account()).getCurrentUser()));
+            text = TextUtils.isEmpty(text) ? keptIn : text + "\n" + keptIn;
+        }
+        heroView.setAccount(user, getString(status));
+        heroView.setLook(detached ? OrbitHeroView.Look.DETACHED : OrbitHeroView.Look.SAVED);
+        heroView.setOnOpen(opens ? () -> presentFragment(new OpenExteraCloudActivity()) : null);
+        heroView.setTexts(getString(title), text);
+    }
+
+    private void updateButtons() {
+        buttonsView.setSecondary(null, 0, null);
+        switch (state) {
+            case OUTDATED:
+            case NEWER_FORMAT:
+                buttonsView.setPrimary(getString(R.string.OEOrbitGetUpdate), 0, () -> SupportedVersions.openRelease(getContext()));
+                break;
+            case NO_CONNECTION:
+                buttonsView.setPrimary(getString(R.string.OEOrbitTryAgain), 0, this::retry);
+                break;
+            case CONFLICT:
+                buttonsView.setPrimary(getString(R.string.OEOrbitUseCloud), 0, backupActions::askAndRestore);
+                buttonsView.setSecondary(getString(R.string.OEOrbitUseLocal), 0, backupActions::replace);
+                break;
+            case EMPTY:
+                buttonsView.setPrimary(getString(R.string.OEOrbitSaveNow), R.drawable.orbit_save_24, backupActions::save);
+                break;
+            case SAVED:
+            case SAVED_ELSEWHERE:
+                buttonsView.setPrimary(getString(R.string.OEOrbitSaveNow), R.drawable.orbit_save_24, backupActions::save);
+                buttonsView.setSecondary(getString(R.string.OEOrbitRestore), R.drawable.orbit_restore_24, backupActions::askAndRestore);
+                break;
+        }
+        boolean enabled = isIdle() && !(state == OrbitPageState.NO_CONNECTION && (retrying || checking));
+        buttonsView.setEnabled(enabled, enabled);
+    }
+
+    /** Model of the device that made the copy in Orbit, null when unknown. */
+    private String cloudDevice() {
+        // An own copy isn't downloaded, so its answer has no name
+        return cloud.deviceName == null && cloud.own ? CloudBackup.lastDevice() : cloud.deviceName;
+    }
+
+    private static String describeCopy(long date, String device) {
+        if (date <= 0) {
+            return device != null ? device : "";
+        }
+        String time = BackupActions.formatDate(date);
+        time = time.substring(0, 1).toUpperCase() + time.substring(1);
+        return device != null ? LocaleController.formatString(R.string.OEOrbitSavedFrom, time, device) : time;
+    }
+
+    private String conflictText() {
+        return getString(R.string.OEOrbitConflictText)
+                + describeChoice(R.string.OEOrbitUseCloud, describeCopy(cloud.updatedAt, cloudDevice()))
+                + describeChoice(R.string.OEOrbitUseLocal, describeCopy(CloudBackup.lastChanged(), Build.MODEL));
+    }
+
+    private static String describeChoice(int title, String copy) {
+        return copy.isEmpty() ? "" : "\n" + getString(title) + ": " + copy;
+    }
+
+    private static String unreachableText() {
+        long saved = CloudBackup.lastSynced();
+        String text = saved > 0 ? LocaleController.formatString(R.string.OEOrbitLastSaved, BackupActions.formatDate(saved)) : "";
+        if (CloudBackup.isAutoSync()) {
+            text += (text.isEmpty() ? "" : " ") + getString(R.string.OEOrbitChangesWait);
+        }
+        return text;
+    }
+
+    private static String outdatedText() {
+        OrbitConfig config = Orbit.config();
+        if (config == null || config.minimum == null || TextUtils.isEmpty(config.minimum.name)) {
+            return getString(R.string.OEUpdateRequiredTitle);
+        }
+        return LocaleController.formatString(R.string.OEOrbitOutdatedText, BuildConfig.MAUVE_VERSION_STRING, config.minimum.name);
+    }
+
+    // ---- The copy in Orbit ----
+
+    /** Whether there is a backup to look at: it is switched on, and an account is there to hold it. */
+    private static boolean hasBackup() {
+        return CloudBackup.isAvailable() && CloudBackup.account() >= 0;
+    }
+
+    private static long backupUserId() {
+        int account = CloudBackup.account();
+        return account >= 0 ? UserConfig.getInstance(account).getClientUserId() : 0;
+    }
+
+    /** @param force ask even if the last answer is fresh */
+    private void checkCloud(boolean force) {
+        long userId = backupUserId();
+        if (userId != cloudUserId) {
+            cloudUserId = userId;
+            cloud = null;
+            force = true;
+        }
+        if (!isConnected() || !hasBackup()) {
+            // Whatever is on its way isn't about this page anymore
+            checks++;
+            checking = false;
+            cloud = null;
+            return;
+        }
+        if (!force && (checking || cloud != null && SystemClock.elapsedRealtime() - checkedAt < CHECK_INTERVAL)) {
+            return;
+        }
+        int check = ++checks;
+        checking = true;
+        CloudBackup.check(result -> {
+            if (check != checks) {
+                return;
+            }
+            if (backupUserId() != userId) {
+                checkCloud(true);
+                updateState(true);
+                return;
+            }
+            setCloud(result != null ? result : OrbitBackup.Result.UNKNOWN);
+        });
+    }
+
+    private void setCloud(OrbitBackup.Result result) {
+        // Answers that are still on their way know less than this one
+        checks++;
+        checking = false;
+        checkedAt = SystemClock.elapsedRealtime();
+        cloud = result;
+        updateState(true);
+    }
+
+    private void retry() {
+        retrying = true;
+        updateState(true);
+        Orbit.refreshNow(success -> {
+            retrying = false;
+            checkCloud(true);
+            updateState(true);
+        });
     }
 
     private void connect() {
@@ -324,18 +605,14 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
         if (!CloudBackup.isAutoSync()) {
             return;
         }
-        CloudBackup.check(cloud -> {
-            if (cloud == null) {
+        CloudBackup.check(result -> {
+            // The person may have been faster, and the switch may have moved while the answer was on its way
+            if (result == null || !isIdle()) {
                 return;
             }
-            // The switch may have moved while the answer was on its way
-            switch (OrbitConnector.backupStep(true, CloudBackup.isAutoSync(), cloud.status, cloud.own)) {
-                case SAVE:
-                    backupActions.save();
-                    break;
-                case ASK:
-                    backupActions.askWhatToKeep(cloud);
-                    break;
+            // Saving meets the copy from another device again, and the card asks which settings to keep
+            if (OrbitConnector.backupStep(true, CloudBackup.isAutoSync(), result.status, result.own) != OrbitConnector.BackupStep.NOTHING) {
+                backupActions.save();
             }
         });
     }
@@ -383,6 +660,8 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
 
     private void refresh() {
         Orbit.refreshNow(success -> {
+            checkCloud(true);
+            updateState(true);
             if (fragmentView == null || isFinishing() || getParentActivity() == null) {
                 return;
             }
@@ -405,6 +684,7 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
                 return mSystemInsets.bottom + tabsHeight + miniPlayerPadding;
             }
         });
+        checkCloud(false);
         updateState(false);
         if (!hasMainTabs) {
             OrbitTabHint.onOpened();
@@ -414,6 +694,7 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
     // As a tab the page is resumed ahead of time, before anybody sees it
     @Override
     public void onParentTabAppear() {
+        checkCloud(false);
         OrbitTabHint.onOpened();
     }
 

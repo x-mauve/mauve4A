@@ -34,6 +34,15 @@ public final class BackupActions {
 
         /** The cloud copy was saved or deleted, and this is what is there now. */
         void onResult(OrbitBackup.Result result);
+
+        /**
+         * There is a copy from another device in the way of saving.
+         *
+         * @return true when the screen asks what to do by itself
+         */
+        default boolean onForeign(OrbitBackup.Result result) {
+            return false;
+        }
     }
 
     private final BaseFragment fragment;
@@ -115,6 +124,11 @@ public final class BackupActions {
         save(false);
     }
 
+    /** Saves even if the copy comes from another device. Only after the person chose to. */
+    public void replace() {
+        save(true);
+    }
+
     private void save(boolean replace) {
         listener.onStateChanged(State.SAVING);
         CloudBackup.upload(replace, result -> {
@@ -123,7 +137,9 @@ public final class BackupActions {
                 listener.onResult(result);
                 showDone(R.string.OECloudUploaded);
             } else if (result != null && result.status == Status.FOREIGN) {
-                confirmReplace();
+                if (!listener.onForeign(result)) {
+                    confirmReplace();
+                }
             } else {
                 showError(R.string.CloudConfigSyncFailed, result);
             }
