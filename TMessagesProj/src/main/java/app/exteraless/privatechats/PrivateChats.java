@@ -319,11 +319,11 @@ public final class PrivateChats {
         openInstance = this;
         updateLists();
         loadMissingDialogs();
+        closeWithoutScreens();
     }
 
     public void close() {
         if (!isOpen()) {
-        closeWithoutScreens();
             return;
         }
         session.close();
@@ -331,10 +331,6 @@ public final class PrivateChats {
         updateLists();
     }
 
-    /** Has to run before the account forgets its user id. */
-    public void onLogout() {
-        close();
-        Data current = data();
     public void screenCreated() {
         screens++;
     }
@@ -353,6 +349,10 @@ public final class PrivateChats {
         });
     }
 
+    /** Has to run before the account forgets its user id. */
+    public void onLogout() {
+        close();
+        Data current = data();
         if (current == EMPTY) {
             current = data;
         }
