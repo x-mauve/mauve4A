@@ -239,14 +239,14 @@ public final class PrivateChats {
 
 Preferences file `mauve_private_chats`: key `folders_<user id>` holds the document, `secret_chats_<user id>` maps secret chat ids to their user. It isn't listed in `EtgBackup`, `SettingsBackupHelper` or `CloudSettings`, and must not be.
 
-- [ ] **Step 1:** Implement `PrivateChats` without the UI parts. `canHide` refuses the user's own id, 777000, `UserObject.VERIFY`, folder rows and communities. A secret chat is hidden when its user is: record it when the user is hidden (`SELECT uid FROM enc_chats WHERE user = ?`) and in `putEncryptedChat`. Create the store on first access and synchronously, because a push may be the first caller.
-- [ ] **Step 2:** `sortDialogs`: skip hidden chats in the chat folder loop and at the top of the main loop, after the check for migrated groups. Those of the open folder go to `dialogsByFolder` under `FOLDER_ID`.
-- [ ] **Step 3:** `getAllDialogs()` returns `visible(allDialogs, …)`. This covers about 15 pickers and plugins at once. `AyuDeletedDialogs` is the only caller that writes to the result: give it `MessagesController.addRestoredDialog(TLRPC.Dialog)`.
-- [ ] **Step 4:** For `FOLDER_ID`, `getDialogs` returns an empty list while the folder is closed, both `…EndReached` methods return true, and loading and pin methods return at once: this id must never reach the server.
-- [ ] **Step 5:** On unlock, load the folder's missing chats with `MessagesStorage.loadDialogFromCache`, then `loadUnknownDialog`; a chat that still has no dialog gets `putStubDialog`, or it could never be taken out again.
-- [ ] **Step 6:** Skip hidden ids in the cursor loop of `calcUnreadCounters` and at the start of the loop in `updateFiltersReadCounter`. Add `MessagesStorage.recalcUnreadCounters()`: reset `pendingUnreadCount` of every folder to -1, call `calcUnreadCounters(false)`, publish as `resetAllUnreadCounters` does.
-- [ ] **Step 7:** Every store change re-sorts, recalculates the counters and posts `dialogsNeedReload`. `putChat` with `migrated_to` calls `replacePeer`. `performLogout` calls `onLogout()` before `clearConfig()`, while the user id is still known.
-- [ ] **Step 8:** Build check and unit tests. Commit as three: `Track hidden chats per account`, `Leave hidden chats out of chat lists`, `Leave hidden chats out of unread counters`.
+- [x] **Step 1:** Implement `PrivateChats` without the UI parts. `canHide` refuses the user's own id, 777000, `UserObject.VERIFY`, folder rows and communities. A secret chat is hidden when its user is: record it when the user is hidden (`SELECT uid FROM enc_chats WHERE user = ?`) and in `putEncryptedChat`. Create the store on first access and synchronously, because a push may be the first caller.
+- [x] **Step 2:** `sortDialogs`: skip hidden chats in the chat folder loop and at the top of the main loop, after the check for migrated groups. Those of the open folder go to `dialogsByFolder` under `FOLDER_ID`.
+- [x] **Step 3:** `getAllDialogs()` returns `visible(allDialogs, …)`. This covers about 15 pickers and plugins at once. `AyuDeletedDialogs` is the only caller that writes to the result: give it `MessagesController.addRestoredDialog(TLRPC.Dialog)`.
+- [x] **Step 4:** For `FOLDER_ID`, `getDialogs` returns an empty list while the folder is closed, both `…EndReached` methods return true, and loading and pin methods return at once: this id must never reach the server.
+- [x] **Step 5:** On unlock, load the folder's missing chats with `MessagesStorage.loadDialogFromCache`, then `loadUnknownDialog`; a chat that still has no dialog gets `putStubDialog`, or it could never be taken out again.
+- [x] **Step 6:** Skip hidden ids in the cursor loop of `calcUnreadCounters` and at the start of the loop in `updateFiltersReadCounter`. Add `MessagesStorage.recalcUnreadCounters()`: reset `pendingUnreadCount` of every folder to -1, call `calcUnreadCounters(false)`, publish as `resetAllUnreadCounters` does.
+- [x] **Step 7:** Every store change re-sorts, recalculates the counters and posts `dialogsNeedReload`. `putChat` with `migrated_to` calls `replacePeer`. `performLogout` calls `onLogout()` before `clearConfig()`, while the user id is still known.
+- [x] **Step 8:** Build check and unit tests. Commit as three: `Track hidden chats per account`, `Leave hidden chats out of chat lists`, `Leave hidden chats out of unread counters`.
 
 ### Task 4: Folder screen
 
