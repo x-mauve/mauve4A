@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   instead of a model code like 2311DRK48G. The name is saved in the backup, and
   older copies keep the code until the next save.
 
+### Fixed
+
+- **Badges:** a badge next to a name in a chat now also shows for people without
+  Telegram Premium.
+
 ## [1.0.0-preview.1] - 2026-12-23
 
 ### Added
