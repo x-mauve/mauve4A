@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Privacy:** Preferences → Privacy can ask for the screen lock of your device
+  (a fingerprint, a face, or the PIN) every time you open it. Off by default.
+
 ### Changed
 
 - **Mauve Orbit:** a backup now shows the device name from the system settings

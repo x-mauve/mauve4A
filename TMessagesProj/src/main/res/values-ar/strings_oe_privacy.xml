@@ -26,4 +26,8 @@
     <string name="OEOpenSavedMessages">فتح الرسائل المحفوظة</string>
     <string name="OEPrivateChatsHideInSaved">إخفاء في الرسائل المحفوظة</string>
     <string name="OEPrivateChatsHideInSavedInfo">لا تظهر دردشات جميع المجلدات الخاصة في تبويب الدردشات ضمن الرسائل المحفوظة. ما حفظته منها يبقى هناك بين الرسائل.</string>
+    <string name="OEProtectPrivacy">حماية إعدادات الخصوصية برمز PIN أو القياسات الحيوية في Android</string>
+    <string name="OEProtectPrivacyInfo">يطلب قفل شاشة جهازك في كل مرة تفتح فيها هذه الصفحة: بصمة الإصبع أو الوجه أو رمز PIN.</string>
+    <string name="OEProtectPrivacyPrompt">أكّد هويتك</string>
+    <string name="OEProtectPrivacyNoLock">عيّن قفل الشاشة في إعدادات Android أولاً</string>
 </resources>

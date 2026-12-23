@@ -26,4 +26,8 @@
     <string name="OEOpenSavedMessages">Open Saved Messages</string>
     <string name="OEPrivateChatsHideInSaved">Hide in Saved Messages</string>
     <string name="OEPrivateChatsHideInSavedInfo">Leaves chats from all private folders out of the Chats tab in Saved Messages. What you saved from them stays among the messages there.</string>
+    <string name="OEProtectPrivacy">Protect Privacy settings with Android PIN or biometry</string>
+    <string name="OEProtectPrivacyInfo">Asks for the screen lock of your device every time you open this page: a fingerprint, a face, or the PIN.</string>
+    <string name="OEProtectPrivacyPrompt">Confirm it\'s you</string>
+    <string name="OEProtectPrivacyNoLock">Set a screen lock in the Android settings first</string>
 </resources>

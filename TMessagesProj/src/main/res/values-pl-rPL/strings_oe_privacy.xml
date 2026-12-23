@@ -26,4 +26,8 @@
     <string name="OEOpenSavedMessages">Otwórz Zapisane wiadomości</string>
     <string name="OEPrivateChatsHideInSaved">Ukryj w Zapisanych wiadomościach</string>
     <string name="OEPrivateChatsHideInSavedInfo">Czaty ze wszystkich prywatnych folderów nie pojawiają się na karcie Czaty w Zapisanych wiadomościach. To, co z nich zapisano, pozostaje tam wśród wiadomości.</string>
+    <string name="OEProtectPrivacy">Chroń ustawienia prywatności kodem PIN lub biometrią Androida</string>
+    <string name="OEProtectPrivacyInfo">Przy każdym otwarciu tej strony prosi o blokadę ekranu urządzenia: odcisk palca, twarz lub kod PIN.</string>
+    <string name="OEProtectPrivacyPrompt">Potwierdź, że to Ty</string>
+    <string name="OEProtectPrivacyNoLock">Najpierw ustaw blokadę ekranu w ustawieniach Androida</string>
 </resources>

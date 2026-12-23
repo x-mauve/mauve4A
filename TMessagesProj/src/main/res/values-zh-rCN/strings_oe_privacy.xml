@@ -26,4 +26,8 @@
     <string name="OEOpenSavedMessages">打开收藏夹</string>
     <string name="OEPrivateChatsHideInSaved">在收藏夹中隐藏</string>
     <string name="OEPrivateChatsHideInSavedInfo">所有私密文件夹中的聊天不会出现在收藏夹的“聊天”标签页中。您从中保存的内容仍保留在那里的消息中。</string>
+    <string name="OEProtectPrivacy">使用 Android PIN 码或生物识别保护隐私设置</string>
+    <string name="OEProtectPrivacyInfo">每次打开此页面时都需要验证设备的屏幕锁定方式：指纹、面容或 PIN 码。</string>
+    <string name="OEProtectPrivacyPrompt">确认是您本人</string>
+    <string name="OEProtectPrivacyNoLock">请先在 Android 设置中设置屏幕锁定</string>
 </resources>

@@ -9159,6 +9159,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     @Override
     public boolean needPresentFragment(INavigationLayout layout, INavigationLayout.NavigationParams params) {
         if (app.exteraless.privacy.BotAccountRouter.interceptChat(this, layout, params)) return false;
+        if (app.exteraless.privacy.PrivacyLock.intercept(this, layout, params)) return false;
         BaseFragment fragment = params.fragment;
         boolean removeLast = params.removeLast;
         boolean forceWithoutAnimation = params.noAnimation;

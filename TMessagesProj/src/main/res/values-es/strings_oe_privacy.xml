@@ -26,4 +26,8 @@
     <string name="OEOpenSavedMessages">Abrir Mensajes guardados</string>
     <string name="OEPrivateChatsHideInSaved">Ocultar en Mensajes guardados</string>
     <string name="OEPrivateChatsHideInSavedInfo">Los chats de todas las carpetas privadas no aparecen en la pestaña Chats de Mensajes guardados. Lo que guardaste de ellos sigue allí entre los mensajes.</string>
+    <string name="OEProtectPrivacy">Proteger los ajustes de privacidad con el PIN o la biometría de Android</string>
+    <string name="OEProtectPrivacyInfo">Pide el bloqueo de pantalla del dispositivo cada vez que abres esta página: huella, rostro o PIN.</string>
+    <string name="OEProtectPrivacyPrompt">Confirma que eres tú</string>
+    <string name="OEProtectPrivacyNoLock">Primero configura un bloqueo de pantalla en los ajustes de Android</string>
 </resources>

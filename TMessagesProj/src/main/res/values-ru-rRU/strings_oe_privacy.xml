@@ -26,4 +26,8 @@
     <string name="OEOpenSavedMessages">Открыть «Избранное»</string>
     <string name="OEPrivateChatsHideInSaved">Скрывать в «Избранном»</string>
     <string name="OEPrivateChatsHideInSavedInfo">Чаты из всех приватных папок не появятся на вкладке «Чаты» в «Избранном». Сохранённое из них останется там среди сообщений.</string>
+    <string name="OEProtectPrivacy">Защитить настройки приватности PIN-кодом или биометрией Android</string>
+    <string name="OEProtectPrivacyInfo">При каждом открытии этого раздела нужно подтвердить блокировку экрана устройства: отпечатком, лицом или PIN-кодом.</string>
+    <string name="OEProtectPrivacyPrompt">Подтвердите, что это вы</string>
+    <string name="OEProtectPrivacyNoLock">Сначала включите блокировку экрана в настройках Android</string>
 </resources>

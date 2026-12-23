@@ -66,6 +66,13 @@ object OpenExteraConfig {
     @JvmStatic
     fun hideSavedMessages(): Boolean = hideSavedMessages.Bool()
 
+    /** Asks for the screen lock of the device every time the Privacy settings open. */
+    @JvmField
+    val protectPrivacy = addConfig("OEProtectPrivacy", ConfigItem.configTypeBool, false)
+
+    @JvmStatic
+    fun protectPrivacy(): Boolean = protectPrivacy.Bool()
+
     // ---- Эмодзи ----
 
     /**
