@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="OEPrivateChatsFolder">Carpeta privada</string>
+    <string name="OEPrivateChatsAdd">Añadir chats</string>
+    <string name="OEPrivateChatsRemove">Quitar de la carpeta</string>
+    <string name="OEPrivateChatsEmpty">Aún no hay chats aquí</string>
+    <string name="OEPrivateChatsEmptyText">Toca + para añadir chats. Desaparecerán de todos los demás sitios.</string>
+</resources>

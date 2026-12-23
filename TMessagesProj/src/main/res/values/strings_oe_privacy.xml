@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="OEPrivateChatsFolder">Private folder</string>
+    <string name="OEPrivateChatsAdd">Add chats</string>
+    <string name="OEPrivateChatsRemove">Remove from folder</string>
+    <string name="OEPrivateChatsEmpty">No chats here yet</string>
+    <string name="OEPrivateChatsEmptyText">Tap + to add chats. They will disappear everywhere else.</string>
+</resources>

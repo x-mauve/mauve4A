@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="OEPrivateChatsFolder">私密文件夹</string>
+    <string name="OEPrivateChatsAdd">添加聊天</string>
+    <string name="OEPrivateChatsRemove">从文件夹中移除</string>
+    <string name="OEPrivateChatsEmpty">这里还没有聊天</string>
+    <string name="OEPrivateChatsEmptyText">点按 + 添加聊天。它们将从其他所有位置消失。</string>
+</resources>

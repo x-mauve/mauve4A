@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="OEPrivateChatsFolder">Приватная папка</string>
+    <string name="OEPrivateChatsAdd">Добавить чаты</string>
+    <string name="OEPrivateChatsRemove">Убрать из папки</string>
+    <string name="OEPrivateChatsEmpty">Здесь пока нет чатов</string>
+    <string name="OEPrivateChatsEmptyText">Нажмите +, чтобы добавить чаты. В других местах они исчезнут.</string>
+</resources>

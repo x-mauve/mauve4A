@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="OEPrivateChatsFolder">مجلد خاص</string>
+    <string name="OEPrivateChatsAdd">إضافة دردشات</string>
+    <string name="OEPrivateChatsRemove">إزالة من المجلد</string>
+    <string name="OEPrivateChatsEmpty">لا توجد دردشات هنا بعد</string>
+    <string name="OEPrivateChatsEmptyText">اضغط على + لإضافة دردشات. ستختفي من كل مكان آخر.</string>
+</resources>

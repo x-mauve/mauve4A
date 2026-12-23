@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="OEPrivateChatsFolder">Prywatny folder</string>
+    <string name="OEPrivateChatsAdd">Dodaj czaty</string>
+    <string name="OEPrivateChatsRemove">Usuń z folderu</string>
+    <string name="OEPrivateChatsEmpty">Nie ma tu jeszcze czatów</string>
+    <string name="OEPrivateChatsEmptyText">Naciśnij +, aby dodać czaty. Znikną ze wszystkich innych miejsc.</string>
+</resources>

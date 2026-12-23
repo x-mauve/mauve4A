@@ -14,6 +14,8 @@ import app.exteraless.drawer.DrawerContainer;
 import app.exteraless.drawer.MainMenuHelper;
 import app.exteraless.drawer.MainMenuItem;
 import app.exteraless.drawer.MainMenuLayout;
+import app.exteraless.privatechats.PrivateChats;
+import app.exteraless.privatechats.PrivateScreen;
 import app.exteraless.utils.AppUtils;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -310,7 +312,7 @@ import tw.nekomimi.nekogram.ui.BookmarkManagerActivity;
 import tw.nekomimi.nekogram.utils.AlertUtil;
 import xyz.nextalone.nagram.NaConfig;
 
-public class DialogsActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate, FloatingDebugProvider, FactorAnimator.Target, MainTabsActivity.TabFragmentDelegate {
+public class DialogsActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate, FloatingDebugProvider, FactorAnimator.Target, MainTabsActivity.TabFragmentDelegate, PrivateScreen {
     private final int ADDITIONAL_LIST_HEIGHT_DP = Build.VERSION.SDK_INT >= 31 ? 48 : 0;
 
     private static final boolean TMP_DISABLE_TOPICS_TWO_COLUMNS = false;
@@ -552,6 +554,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private boolean downloadsItemVisible;
     public ActionBarMenuItem searchItem;
     private ActionBarMenuItem optionsItem;
+    private ActionBarMenuItem addPrivateChatsItem;
     /** Бургер вместо стрелки «назад», когда включена своя шторка. */
     private MenuDrawable menuDrawable;
     private ActionBarMenuItem speedItem;
@@ -750,6 +753,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private boolean canDeletePsaSelected;
 
     private int folderId;
+    private boolean privateScreenCreated;
 
     private DialogsActivity parentForwardDialogFragment;
     private long communityId;
@@ -2536,7 +2540,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                         currentDialogsType = parentPage.dialogsAdapter.getDialogsType();
                     } catch (Exception ignore) {
                     }
-                    if (folderId != 0 && NaConfig.INSTANCE.getDoNotUnarchiveBySwipe().Bool() && !DialogObject.isFolderDialogId(dialogId)) {
+                    if (isPrivateScreen() || folderId != 0 && NaConfig.INSTANCE.getDoNotUnarchiveBySwipe().Bool() && !DialogObject.isFolderDialogId(dialogId)) {
                         dialogCell.setSliding(false);
                         return 0;
                     }
@@ -2872,6 +2876,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             checkCanWrite = arguments.getBoolean("checkCanWrite", true);
             afterSignup = arguments.getBoolean("afterSignup", false);
             folderId = arguments.getInt("folderId", 0);
+            if (isPrivateScreen() && !PrivateChats.getInstance(currentAccount).isOpen()) {
+                return false;
+            }
             communityId = arguments.getLong("community_id", 0);
             if (communityId != 0) {
                 community = getMessagesController().getChat(communityId);
@@ -3008,6 +3015,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         additionFloatingButtonOffset = hasMainTabs && MainTabsLayout.isBottomNavigationVisible() ? dp(app.exteraless.appearance.MainTabsUiHelper.getTabsFabOffsetDp()) : 0;
 
         LastSeenHelper.preload();
+
+        if (isPrivateScreen()) {
+            privateScreenCreated = true;
+            PrivateChats.getInstance(currentAccount).screenCreated();
+        }
 
         return true;
     }
@@ -3153,6 +3165,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         AndroidUtilities.cancelRunOnUIThread(resortAfterTopicsLoaded);
         endListViews();
         super.onFragmentDestroy();
+        if (privateScreenCreated) {
+            privateScreenCreated = false;
+            PrivateChats.getInstance(currentAccount).screenDestroyed();
+        }
         removeSelectAllObserver();
         if (observersGroup != null) {
             observersGroup.removeAllObservers();
@@ -3263,7 +3279,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         actionBar.getAdditionalSubTitleOverlayContainer().setTranslationX(dp(4));
         actionBar.getAdditionalSubTitleOverlayContainer().setTranslationY(-dp(3));
 
-        if (inPreviewMode || AndroidUtilities.isTablet() && folderId != 0 && !isArchive()) {
+        if (inPreviewMode || AndroidUtilities.isTablet() && folderId != 0 && !isArchive() && !isPrivateScreen()) {
             actionBar.setOccupyStatusBar(false);
         }
         return actionBar;
@@ -3547,7 +3563,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         });
         fragmentSearchFieldWatcher.setDoNotCloseAfterFieldEmpty();
 
-        if (initialDialogsType == DIALOGS_TYPE_DEFAULT) {
+        if (isPrivateScreen()) {
+            addPrivateChatsItem = menu.addItem(5, R.drawable.msg_add);
+            addPrivateChatsItem.setContentDescription(getString(R.string.OEPrivateChatsAdd));
+            addPrivateChatsItem.setOnClickListener(v -> openPrivateChatsPicker());
+        } else if (initialDialogsType == DIALOGS_TYPE_DEFAULT) {
             optionsItem = menu.addItem(4, R.drawable.ic_ab_other);
             optionsItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
             optionsItem.setOnClickListener(v -> {
@@ -3634,7 +3654,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 actionBar.setBackButtonDrawable(backDrawable = new BackDrawable(false));
             }
             if (folderId != 0) {
-                actionBar.setTitle(actionBarTitleNax = getString(R.string.ArchivedChats));
+                actionBar.setTitle(actionBarTitleNax = getString(isPrivateScreen() ? R.string.OEPrivateChatsFolder : R.string.ArchivedChats));
             } else if (communityId != 0) {
                 actionBar.setTitle(DialogObject.getName(community));
                 actionBar.setAdditionalTextLeft(dp(28));
@@ -4171,6 +4191,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                         hideActionMode(true);
                     });
                     showDialog(sheet);
+                } else if (id == remove_from_folder && isPrivateScreen()) {
+                    PrivateChats.getInstance(currentAccount).removeChats(new ArrayList<>(selectedDialogs));
+                    hideActionMode(true);
                 } else if (id == remove_from_folder) {
                     final ArrayList<MessagesController.DialogFilter> dialogFilters = getMessagesController().getDialogFilters();
                     final int selectedType = viewPages[0].selectedType;
@@ -4994,7 +5017,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
         });
 
-        if (!isArchive() && initialDialogsType == DIALOGS_TYPE_DEFAULT) {
+        if (!isArchive() && !isPrivateScreen() && initialDialogsType == DIALOGS_TYPE_DEFAULT) {
             if (MessagesController.getInstance(currentAccount).getMainSettings().getBoolean("storyhint", true)) {
                 storyHint = new HintView2(context, HintView2.DIRECTION_RIGHT)
                         .setRounding(8)
@@ -8980,7 +9003,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         final ArrayList<Long> dialogIdArray = new ArrayList<>();
         dialogIdArray.add(dialogId);
 
-        boolean hasFolders = communityId == 0 &&
+        boolean hasFolders = communityId == 0 && !isPrivateScreen() &&
             getMessagesController().config.filtersEnabled.get() &&
             getMessagesController().dialogFiltersLoaded &&
             getMessagesController().dialogFilters != null &&
@@ -9131,15 +9154,26 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             previewMenu[0].addView(markAsUnreadItem);
         }
 
+        if (isPrivateScreen()) {
+            ActionBarMenuSubItem removeItem = new ActionBarMenuSubItem(getParentActivity(), false, false);
+            removeItem.setTextAndIcon(LocaleController.getString(R.string.OEPrivateChatsRemove), R.drawable.msg_removefolder);
+            removeItem.setMinimumWidth(160);
+            removeItem.setOnClickListener(e -> {
+                finishPreviewFragment();
+                PrivateChats.getInstance(currentAccount).removeChats(dialogIdArray);
+            });
+            previewMenu[0].addView(removeItem);
+        }
+
         final boolean[] hasPinAction = new boolean[1];
-        hasPinAction[0] = true;
+        hasPinAction[0] = !isPrivateScreen();
         TLRPC.Dialog dialog = getMessagesController().dialogs_dict.get(dialogId);
         boolean containsFilter;
         final MessagesController.DialogFilter filter = (
                 (containsFilter = (viewPages[0].dialogsType == 7 || viewPages[0].dialogsType == 8) && (!actionBar.isActionModeShowed() || actionBar.isActionModeShowed(null))) ?
                         getMessagesController().selectedDialogFilter[viewPages[0].dialogsType == 8 ? 1 : 0] : null
         );
-        if (!isDialogPinned(dialog)) {
+        if (hasPinAction[0] && !isDialogPinned(dialog)) {
             int pinnedCount = 0;
             int pinnedSecretCount = 0;
             int newPinnedCount = 0;
@@ -9808,7 +9842,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private boolean isDialogPinned(TLRPC.Dialog dialog) {
-        if (dialog == null) {
+        // A pin belongs to the usual list and can't be changed from a private folder
+        if (dialog == null || isPrivateScreen()) {
             return false;
         }
         MessagesController.DialogFilter filter;
@@ -9984,7 +10019,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                                 performSelectedDialogsAction(didsCopy, action, false, false, param ? dialogsIdsPossibleToRevoke : null);
                                 getMessagesController().setDialogsInTransaction(false);
                                 getMessagesController().checkIfFolderEmpty(folderId);
-                                if (folderId != 0 && getDialogsArray(currentAccount, viewPages[0].dialogsType, folderId, false).size() == 0) {
+                                if (folderId != 0 && !isPrivateScreen() && getDialogsArray(currentAccount, viewPages[0].dialogsType, folderId, false).size() == 0) {
                                     viewPages[0].listView.setEmptyView(null);
                                     viewPages[0].progressView.setVisibility(View.INVISIBLE);
                                     finishFragment();
@@ -10568,7 +10603,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
         }
         if (archiveItem != null && archive2Item != null) {
-            if (canUnarchiveCount != 0 && communitiesCount == 0 && communityId == 0) {
+            if (isPrivateScreen()) {
+                archiveItem.setVisibility(View.GONE);
+                archive2Item.setVisibility(View.GONE);
+            } else if (canUnarchiveCount != 0 && communitiesCount == 0 && communityId == 0) {
                 final String contentDescription = LocaleController.getString(R.string.Unarchive);
                 archiveItem.setTextAndIcon(contentDescription, R.drawable.msg_unarchive);
                 archive2Item.setIcon(R.drawable.msg_unarchive);
@@ -10598,7 +10636,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
         }
         if (pinItem != null && pin2Item != null) {
-            if ((canPinCount + canUnpinCount != count) || (communityId != 0)) {
+            if ((canPinCount + canUnpinCount != count) || (communityId != 0) || isPrivateScreen()) {
                 pinItem.setVisibility(View.GONE);
                 pin2Item.setVisibility(View.GONE);
             } else {
@@ -10626,6 +10664,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     cantRemoveFromFolder = count >= dialogsCount;
                 } catch (Exception ignore) {
                 }
+            }
+            if (isPrivateScreen()) {
+                cantRemoveFromFolder = false;
+                removeFromFolderItem.setText(LocaleController.getString(R.string.OEPrivateChatsRemove));
             }
             if (cantRemoveFromFolder) {
                 removeFromFolderItem.setVisibility(View.GONE);
@@ -10931,7 +10973,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         if (NaConfig.INSTANCE.getAlwaysShowDownloadIcon().Bool()) {
             showDownloads = true;
         }
-        if ((getDownloadController().hasUnviewedDownloads() || showDownloads || (downloadsItem.getVisibility() == View.VISIBLE && downloadsItem.getAlpha() == 1 && !force))) {
+        // The button opens the search, and a private folder has none
+        if (!isPrivateScreen() && (getDownloadController().hasUnviewedDownloads() || showDownloads || (downloadsItem.getVisibility() == View.VISIBLE && downloadsItem.getAlpha() == 1 && !force))) {
             downloadsItemVisible = true;
         } else {
             downloadsItemVisible = false;
@@ -12424,6 +12467,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         return communityId != 0;
     }
 
+    @Override
+    public boolean isPrivateScreen() {
+        return folderId == PrivateChats.FOLDER_ID;
+    }
+
+    private void openPrivateChatsPicker() {
+        final UsersSelectActivity picker = new UsersSelectActivity(UsersSelectActivity.TYPE_PRIVATE_FOLDER);
+        picker.setDelegate((ids, flags) -> PrivateChats.getInstance(currentAccount).addChats(ids));
+        presentFragment(picker);
+    }
+
     public int getType() {
         return initialDialogsType;
     }
@@ -13232,7 +13286,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     @Override
     public INavigationLayout.BackButtonState getBackButtonState() {
-        return isArchive() || onlySelect || rightSlidingDialogContainer.isOpenned ? INavigationLayout.BackButtonState.BACK : INavigationLayout.BackButtonState.MENU;
+        return isArchive() || isPrivateScreen() || onlySelect || rightSlidingDialogContainer.isOpenned ? INavigationLayout.BackButtonState.BACK : INavigationLayout.BackButtonState.MENU;
     }
 
     public void setShowSearch(String query, int i) {
@@ -13314,7 +13368,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
         boolean onlySelfStories = !isArchive() && getStoriesController().hasOnlySelfStories();
         boolean newVisibility;
-        if (communityId != 0) {
+        if (isPrivateScreen()) {
+            newVisibility = onlySelfStories = false;
+        } else if (communityId != 0) {
             newVisibility = false;
         } else if (isArchive()) {
             newVisibility = !getStoriesController().getHiddenList().isEmpty();
@@ -14759,7 +14815,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private float getDialogStoriesMenuItemsOffset() {
-        return (isArchive() || shouldUseDrawerActionBarLayout()) ? dp(68) : dpf2(16.66f);
+        return (isArchive() || isPrivateScreen() || shouldUseDrawerActionBarLayout()) ? dp(68) : dpf2(16.66f);
     }
 
     /**
@@ -14896,7 +14952,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private boolean isSupportSearch() {
-        return initialDialogsType != DIALOGS_TYPE_ADD_USERS_TO;
+        return initialDialogsType != DIALOGS_TYPE_ADD_USERS_TO && !isPrivateScreen();
     }
 
     public long getCommunityId() {
@@ -15236,7 +15292,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private boolean shouldShowIdleSearchField() {
-        return !NaConfig.INSTANCE.getHideDialogsSearchField().Bool();
+        return !NaConfig.INSTANCE.getHideDialogsSearchField().Bool() && !isPrivateScreen();
     }
 
     private int getIdleSearchFieldHeight() {

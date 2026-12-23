@@ -69,6 +69,7 @@ public final class PrivateChats {
     private final int account;
     private final PrivateFolderSession session = new PrivateFolderSession(SystemClock::elapsedRealtime);
     private volatile Data data;
+    private int screens;
 
     /** Belongs to a Telegram user: an account slot can be given to another one. */
     private static final class Data {
@@ -322,6 +323,7 @@ public final class PrivateChats {
 
     public void close() {
         if (!isOpen()) {
+        closeWithoutScreens();
             return;
         }
         session.close();
@@ -333,6 +335,24 @@ public final class PrivateChats {
     public void onLogout() {
         close();
         Data current = data();
+    public void screenCreated() {
+        screens++;
+    }
+
+    public void screenDestroyed() {
+        screens--;
+        closeWithoutScreens();
+    }
+
+    /** Posted, since one screen may be replacing another, and closing changes the screens too. */
+    private void closeWithoutScreens() {
+        AndroidUtilities.runOnUIThread(() -> {
+            if (screens == 0) {
+                close();
+            }
+        });
+    }
+
         if (current == EMPTY) {
             current = data;
         }
