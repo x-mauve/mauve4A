@@ -199,8 +199,7 @@ public final class AyuDeletedDialogs {
             dialog.peer.user_id = dialogId;
             dialog.folder_id = deletedDialog.folderId;
             dialog.notify_settings = new TLRPC.TL_peerNotifySettings();
-            controller.dialogs_dict.put(dialogId, dialog);
-            controller.getAllDialogs().add(dialog);
+            controller.addRestoredDialog(dialog);
         }
         dialog.top_message = message.id;
         dialog.last_message_date = message.date;

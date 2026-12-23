@@ -7996,8 +7996,14 @@ public class MessagesController extends BaseController implements NotificationCe
         });
     }
 
+    /** Without the chats of private folders. */
     public ArrayList<TLRPC.Dialog> getAllDialogs() {
-        return allDialogs;
+        return PrivateChats.getInstance(currentAccount).visible(allDialogs, dialog -> dialog.id);
+    }
+
+    public void addRestoredDialog(TLRPC.Dialog dialog) {
+        dialogs_dict.put(dialog.id, dialog);
+        allDialogs.add(dialog);
     }
 
     public void putDialogsEndReachedAfterRegistration() {
@@ -8006,7 +8012,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean isDialogsEndReached(int folderId) {
-        return dialogsEndReached.get(folderId);
+        return folderId == PrivateChats.FOLDER_ID || dialogsEndReached.get(folderId);
     }
 
     public boolean isLoadingDialogs(int folderId) {
@@ -8014,7 +8020,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean isServerDialogsEndReached(int folderId) {
-        return serverDialogsEndReached.get(folderId);
+        return folderId == PrivateChats.FOLDER_ID || serverDialogsEndReached.get(folderId);
     }
 
     public boolean hasHiddenArchive() {
@@ -8186,8 +8192,12 @@ public class MessagesController extends BaseController implements NotificationCe
 
 
     public ArrayList<TLRPC.Dialog> getDialogs(int folderId) {
+        if (folderId == PrivateChats.FOLDER_ID && !PrivateChats.getInstance(currentAccount).isOpen()) {
+            // The list isn't rebuilt while the app is paused
+            return new ArrayList<>();
+        }
         if (folderId == 0) {
-            final boolean hideArchive = NaConfig.INSTANCE.getHideArchive().Bool();
+            final boolean hideArchive = NaConfig.INSTANCE.getHideArchive().Bool() || isWholeArchivePrivate();
             final boolean hasArchiveDialog = dialogs_dict.get(DialogObject.makeFolderDialogId(1)) != null;
             if (hideArchive && hasArchiveDialog) {
                 removeFolder(1);
@@ -8200,6 +8210,13 @@ public class MessagesController extends BaseController implements NotificationCe
             return new ArrayList<>();
         }
         return dialogs;
+    }
+
+    /** An empty archive row would give away that its chats are in a private folder. */
+    private boolean isWholeArchivePrivate() {
+        return !hasArchivedChats && PrivateChats.getInstance(currentAccount).isActive()
+                && dialogsEndReached.get(1) && !getStoriesController().hasHiddenStories()
+                && getUserConfig().getDialogLoadOffsets(1)[UserConfig.i_dialogsLoadOffsetId] == Integer.MAX_VALUE;
     }
 
     public int getAllFoldersDialogsCount() {
@@ -8316,6 +8333,10 @@ public class MessagesController extends BaseController implements NotificationCe
         ArrayList<TLRPC.Dialog> dialogs = dialogsByFolder.get(dialog.folder_id);
         if (dialogs != null) {
             dialogs.remove(dialog);
+        }
+        ArrayList<TLRPC.Dialog> privateDialogs = dialogsByFolder.get(PrivateChats.FOLDER_ID);
+        if (privateDialogs != null) {
+            privateDialogs.remove(dialog);
         }
         removeDialogFromCommunityMap(dialog);
     }
@@ -10825,7 +10846,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void checkIfFolderEmpty(int folderId) {
-        if (folderId == 0) {
+        if (folderId == 0 || folderId == PrivateChats.FOLDER_ID) {
             return;
         }
         getMessagesStorage().checkIfFolderEmpty(folderId);
@@ -10928,7 +10949,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void loadDialogs(final int folderId, int offset, int count, boolean fromCache, Runnable onEmptyCallback) {
-        if (loadingDialogs.get(folderId) || resetingDialogs) {
+        if (folderId == PrivateChats.FOLDER_ID || loadingDialogs.get(folderId) || resetingDialogs) {
             return;
         }
         loadingDialogs.put(folderId, true);
@@ -11266,6 +11287,25 @@ public class MessagesController extends BaseController implements NotificationCe
         return true;
     }
 
+    /** Loads a chat of a private folder that isn't in the loaded part of the chat list. */
+    public void loadPrivateDialog(long dialogId) {
+        if (dialogs_dict.indexOfKey(dialogId) >= 0) {
+            return;
+        }
+        getMessagesStorage().getDialogFolderId(dialogId, folderId -> {
+            // Without a dialog the chat could never be taken out of the folder again
+            if (!putStubDialog(dialogId, Math.max(folderId, 0))) {
+                return;
+            }
+            getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
+            if (folderId != -1) {
+                getMessagesStorage().loadDialogFromCache(dialogId);
+            } else if (!DialogObject.isEncryptedDialog(dialogId)) {
+                loadUnknownDialog(getInputPeer(dialogId), 0);
+            }
+        });
+    }
+
     public void loadPeerDialog(long dialogId, Runnable onLoaded) {
         if (dialogs_dict.indexOfKey(dialogId) >= 0 || loadingPeerDialogs.indexOfKey(dialogId) >= 0) {
             return;
@@ -11287,25 +11327,6 @@ public class MessagesController extends BaseController implements NotificationCe
             }
             TLRPC.TL_messages_getPeerDialogs req = new TLRPC.TL_messages_getPeerDialogs();
             TLRPC.TL_inputDialogPeer inputDialogPeer = new TLRPC.TL_inputDialogPeer();
-    /** Loads a chat of a private folder that isn't in the loaded part of the chat list. */
-    public void loadPrivateDialog(long dialogId) {
-        if (dialogs_dict.indexOfKey(dialogId) >= 0) {
-            return;
-        }
-        getMessagesStorage().getDialogFolderId(dialogId, folderId -> {
-            // Without a dialog the chat could never be taken out of the folder again
-            if (!putStubDialog(dialogId, Math.max(folderId, 0))) {
-                return;
-            }
-            getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
-            if (folderId != -1) {
-                getMessagesStorage().loadDialogFromCache(dialogId);
-            } else if (!DialogObject.isEncryptedDialog(dialogId)) {
-                loadUnknownDialog(getInputPeer(dialogId), 0);
-            }
-        });
-    }
-
             inputDialogPeer.peer = peer;
             req.peers.add(inputDialogPeer);
             getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
@@ -14862,6 +14883,7 @@ public class MessagesController extends BaseController implements NotificationCe
             getConnectionsManager().cleanup(type == 2);
         }
         app.exteraless.orbit.OrbitAccounts.onLogout(currentAccount);
+        PrivateChats.getInstance(currentAccount).onLogout();
         getUserConfig().clearConfig();
         FeedReports.loggedOut(currentAccount);
         SharedPrefsHelper.cleanupAccount(currentAccount);
@@ -14883,7 +14905,6 @@ public class MessagesController extends BaseController implements NotificationCe
                 for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
                     if (UserConfig.getInstance(a).isClientActivated()) {
                         account = a;
-        PrivateChats.getInstance(currentAccount).onLogout();
                         break;
                     }
                 }
@@ -15948,14 +15969,43 @@ public class MessagesController extends BaseController implements NotificationCe
         }));
     }
 
+    // The server unpins what is missing from the order, so hidden pinned chats have to be in it
+    private ArrayList<TLRPC.Dialog> getDialogsWithHiddenPinned(int folderId) {
+        final ArrayList<TLRPC.Dialog> dialogs = getDialogs(folderId);
+        final PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
+        if (!privateChats.isActive()) {
+            return dialogs;
+        }
+        final ArrayList<TLRPC.Dialog> result = new ArrayList<>(dialogs);
+        for (int a = 0, N = allDialogs.size(); a < N; a++) {
+            final TLRPC.Dialog hidden = allDialogs.get(a);
+            if (!hidden.pinned || hidden.folder_id != folderId || !privateChats.isHidden(hidden.id)) {
+                continue;
+            }
+            int index = 0;
+            while (index < result.size()) {
+                final TLRPC.Dialog dialog = result.get(index);
+                if (!(dialog instanceof TLRPC.TL_dialogFolder) && dialog.id != promoDialogId && !(dialog.pinned && dialog.pinnedNum > hidden.pinnedNum)) {
+                    break;
+                }
+                index++;
+            }
+            result.add(index, hidden);
+        }
+        return result;
+    }
+
     public void reorderPinnedDialogs(int folderId, ArrayList<TLRPC.InputDialogPeer> order, long taskId) {
+        if (folderId == PrivateChats.FOLDER_ID) {
+            return;
+        }
         TLRPC.TL_messages_reorderPinnedDialogs req = new TLRPC.TL_messages_reorderPinnedDialogs();
         req.folder_id = folderId;
         req.force = true;
 
         long newTaskId;
         if (taskId == 0) {
-            ArrayList<TLRPC.Dialog> dialogs = getDialogs(folderId);
+            ArrayList<TLRPC.Dialog> dialogs = getDialogsWithHiddenPinned(folderId);
             if (dialogs.isEmpty()) {
                 return;
             }
@@ -16097,7 +16147,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void loadPinnedDialogs(final int folderId, long newDialogId, ArrayList<Long> order) {
-        if (loadingPinnedDialogs.indexOfKey(folderId) >= 0 || getUserConfig().isPinnedDialogsLoaded(folderId)) {
+        if (folderId == PrivateChats.FOLDER_ID || loadingPinnedDialogs.indexOfKey(folderId) >= 0 || getUserConfig().isPinnedDialogsLoaded(folderId)) {
             return;
         }
         loadingPinnedDialogs.put(folderId, 1);
@@ -21216,6 +21266,7 @@ public class MessagesController extends BaseController implements NotificationCe
         dialogsCommunityFoundCommunities.clear();
         dialogsCommunityUnreadMark.clear();
 
+        final PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
         TLRPC.TL_messages_dialogs dialogsToPut = null;
 
         for (int a = 0, N = allDialogs.size(); a < N; a++) {
@@ -21230,6 +21281,13 @@ public class MessagesController extends BaseController implements NotificationCe
                     continue;
                 }
                 dialogsCommunityFoundCommunities.put(communityId, d);
+                if (privateChats.isActive()) {
+                    // Counted again below, unless all of its chats are hidden
+                    d.unread_count = 0;
+                    d.unread_mark = false;
+                }
+            } else if (privateChats.isHidden(d.id)) {
+                continue;
             } else if (d.id < 0) {
                 final TLRPC.Chat chat = getChat(-d.id);
 
@@ -21343,6 +21401,8 @@ public class MessagesController extends BaseController implements NotificationCe
             }
         }
         unreadUnmutedDialogs = 0;
+        final PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
+        final ArrayList<TLRPC.Dialog> privateDialogs = new ArrayList<>();
         boolean selfAdded = false;
         long selfId = getUserConfig().getClientUserId();
         if (selectedDialogFilter[0] != null || selectedDialogFilter[1] != null) {
@@ -21363,7 +21423,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 }
                 for (int a = 0, N = allDialogs.size(); a < N; a++) {
                     final TLRPC.Dialog d = allDialogs.get(a);
-                    if (archiveFilterMode && d.folder_id != 1) {
+                    if (archiveFilterMode && d.folder_id != 1 || privateChats.isHidden(d.id)) {
                         continue;
                     }
                     final boolean isCommunity = d instanceof TLRPC.TL_dialogCommunity;
@@ -21407,6 +21467,13 @@ public class MessagesController extends BaseController implements NotificationCe
         }
         for (int a = 0, N = allDialogs.size(); a < N; a++) {
             TLRPC.Dialog d = allDialogs.get(a);
+            if (privateChats.isHidden(d.id)) {
+                final TLRPC.Chat chat = d.id < 0 ? getChat(-d.id) : null;
+                if (privateChats.isInOpenFolder(d.id) && (chat == null || chat.migrated_to == null)) {
+                    privateDialogs.add(d);
+                }
+                continue;
+            }
             if (d instanceof TLRPC.TL_dialog) {
                 ArrayList<MessageObject> messageObjects = dialogMessage.get(d.id);
                 if (messageObjects != null) {
@@ -21505,6 +21572,16 @@ public class MessagesController extends BaseController implements NotificationCe
                 addDialogToItsFolder(-1, d);
             }
 
+        }
+        if (!privateDialogs.isEmpty()) {
+            // Pins belong to the usual lists
+            sortingDialogFilter = null;
+            try {
+                Collections.sort(privateDialogs, dialogDateComparator);
+            } catch (Exception e) {
+                FileLog.e(e);
+            }
+            dialogsByFolder.put(PrivateChats.FOLDER_ID, privateDialogs);
         }
         if (promoDialog != null && isLeftPromoChannel) {
             allDialogs.add(0, promoDialog);
