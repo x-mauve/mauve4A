@@ -20,8 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **AyuMoments:** gone from Preferences → Other. Ghost Mode, local last seen, read
   dates and regex filters are now in Preferences → Privacy, together with asking
   before opening a story and forwarding from protected chats. Your choices stay.
-- **Forward from protected chats:** media you haven't opened yet is no longer
-  downloaded first. Open it in the chat, then forward.
+- **Forward from protected chats:** media that isn't on the phone yet is no longer
+  downloaded by itself. mauve asks you to download it first.
 
 ### Removed
 

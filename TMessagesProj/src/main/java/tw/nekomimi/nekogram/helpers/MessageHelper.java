@@ -1302,13 +1302,8 @@ public class MessageHelper extends BaseController {
         if (!canSendMessagesAsCopy(messages)) {
             return false;
         }
-        for (int i = 0; i < messages.size(); i++) {
-            MessageObject messageObject = messages.get(i);
-            boolean needsFile = messageObject != null && messageObject.messageOwner != null && !isWebPageMessage(messageObject) && !messageObject.isSticker() && !messageObject.isAnimatedSticker() && !messageObject.isAnimatedEmoji() &&
-                    (messageObject.isPhoto() || messageObject.isVideo() || messageObject.isRoundVideo() || messageObject.getDocument() != null);
-            if (needsFile && TextUtils.isEmpty(getPathToMessage(messageObject, currentAccount))) {
-                return false;
-            }
+        if (hasMissingMedia(messages)) {
+            return false;
         }
         boolean sentAny = false;
         long currentGroupId = 0;
@@ -1352,6 +1347,19 @@ public class MessageHelper extends BaseController {
             sentAny = true;
         }
         return sentAny;
+    }
+
+    /** A copy is made from the file, so media that isn't downloaded can't be copied. */
+    public boolean hasMissingMedia(ArrayList<MessageObject> messages) {
+        for (int i = 0; i < messages.size(); i++) {
+            MessageObject messageObject = messages.get(i);
+            boolean needsFile = messageObject != null && messageObject.messageOwner != null && !isWebPageMessage(messageObject) && !messageObject.isSticker() && !messageObject.isAnimatedSticker() && !messageObject.isAnimatedEmoji() &&
+                    (messageObject.isPhoto() || messageObject.isVideo() || messageObject.isRoundVideo() || messageObject.getDocument() != null);
+            if (needsFile && TextUtils.isEmpty(getPathToMessage(messageObject, currentAccount))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public boolean canSendMessageAsCopy(MessageObject messageObject, MessageObject.GroupedMessages messageGroup) {

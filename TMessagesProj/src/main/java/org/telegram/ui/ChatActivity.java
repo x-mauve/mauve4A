@@ -14111,6 +14111,15 @@ public class ChatActivity extends BaseFragment implements
                 mode, shortcut, shortcutId, payStars, monoForumPeerId, suggestionParams);
     }
 
+    /** False when protected media has to be downloaded first. Telegram would refuse a plain forward of it. */
+    private boolean checkForwardAsCopy(BaseFragment fragment, ArrayList<MessageObject> messages) {
+        if (!hasNoforwardsMessage(messages) || !canForwardAsCopy(messages) || !getMessageHelper().hasMissingMedia(messages)) {
+            return true;
+        }
+        BulletinFactory.of(fragment).createErrorBulletin(getString(R.string.PleaseDownload)).show();
+        return false;
+    }
+
     private boolean hasNoforwardsMessage(ArrayList<MessageObject> messages) {
         if (messages == null) {
             return false;
@@ -16482,7 +16491,7 @@ public class ChatActivity extends BaseFragment implements
         if (arrayList == null || arrayList.isEmpty()) {
             return;
         }
-        if (!checkSlowModeAlert()) {
+        if (!checkSlowModeAlert() || !checkForwardAsCopy(this, arrayList)) {
             return;
         }
         if ((scheduleDate != 0) == (chatMode == MODE_SCHEDULED)) {
@@ -38441,6 +38450,9 @@ public class ChatActivity extends BaseFragment implements
             }
         }
         final boolean crossAccount = fragment.getCurrentAccount() != currentAccount;
+        if (!crossAccount && !fragment.isQuote && !checkForwardAsCopy(fragment, fmessages)) {
+            return false;
+        }
         for (int j = 0; j < dids.size(); j++) {
             TLRPC.Chat chat = MessagesController.getInstance(fragment.getCurrentAccount()).getChat(-dids.get(j).dialogId);
             if (chat != null) {
@@ -49199,6 +49211,9 @@ public class ChatActivity extends BaseFragment implements
             queueTracks(tracks, id == nkbtn_playNext);
         } else if (id == nkbtn_savemessage) {
             ArrayList<MessageObject> messages = getSelectedMessages();
+            if (!checkForwardAsCopy(this, messages)) {
+                return;
+            }
             forwardMessages(messages, false, false, true, 0, UserConfig.getInstance(currentAccount).getClientUserId(), 0);
             undoView.showWithAction(getUserConfig().getClientUserId(), UndoView.ACTION_FWD_MESSAGES, messages.size());
         } else if (id == nkbtn_hide) {
@@ -49384,6 +49399,9 @@ public class ChatActivity extends BaseFragment implements
                 } else {
                     messages.add(selectedObject);
                 }
+                if (!checkForwardAsCopy(this, messages)) {
+                    break;
+                }
                 forwardMessages(messages, false, false, true, 0, getUserConfig().getClientUserId(), 0);
                 undoView.showWithAction(getUserConfig().getClientUserId(), UndoView.ACTION_FWD_MESSAGES, messages.size());
                 break;
@@ -49565,6 +49583,9 @@ public class ChatActivity extends BaseFragment implements
                     messages.addAll(selectedObjectGroup.messages);
                 } else {
                     messages.add(selectedObject);
+                }
+                if (!checkForwardAsCopy(this, messages)) {
+                    break;
                 }
                 AlertsCreator.createScheduleDatePickerDialog(getParentActivity(), getUserConfig().getClientUserId(), (notify, scheduleDate, scheduleRepeatPeriod) -> {
                     forwardMessages(messages, false, false, notify, scheduleDate, getUserConfig().getClientUserId(), 0);
