@@ -48,7 +48,7 @@ final class OrbitSession {
 
     // Held during a login, so an account never logs in twice at once
     private final Map<Long, Object> loginLocks = new ConcurrentHashMap<>();
-    // Accounts whose fresh token was refused; no more requests for them until somebody connects again
+    // Accounts whose fresh token was refused; no more requests for them until a person asks
     private final Set<Long> refused = ConcurrentHashMap.newKeySet();
     // How many times an account was forgotten. Guarded by itself, never held during a request
     private final Map<Long, Integer> forgotten = new ConcurrentHashMap<>();
@@ -123,9 +123,14 @@ final class OrbitSession {
         }
     }
 
+    /** Lifts a refusal, because a person asked for something and not the app by itself. */
+    void tryAgain(long userId) {
+        refused.remove(userId);
+    }
+
     /** Hides the mark and revokes the token. The account stays connected unless both worked. */
     boolean disconnect(long userId, Login login) {
-        refused.remove(userId);
+        tryAgain(userId);
         OrbitHttp.Response hidden = send(userId, http.request("/v1/clients/me").delete(), OrbitHttp.Retry.NONE, login);
         if (!hidden.isSuccessful()) {
             return false;

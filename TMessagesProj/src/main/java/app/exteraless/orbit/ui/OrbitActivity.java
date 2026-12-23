@@ -54,6 +54,7 @@ import app.exteraless.backup.CloudBackup;
 import app.exteraless.badges.ClientMarkSync;
 import app.exteraless.badges.OwnBadge;
 import app.exteraless.orbit.Orbit;
+import app.exteraless.orbit.OrbitAccounts;
 import app.exteraless.orbit.OrbitBackup;
 import app.exteraless.orbit.OrbitConfig;
 import app.exteraless.orbit.OrbitConnections;
@@ -691,6 +692,7 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
         retrying = true;
         retryingConfig = true;
         retriedAt = SystemClock.elapsedRealtime();
+        liftRefusals();
         updateState(true);
         Orbit.refreshNow(success -> {
             retryingConfig = false;
@@ -698,6 +700,12 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
             finishRetry();
             updateState(true);
         });
+    }
+
+    /** Otherwise a login that failed once would fail without asking until the app restarts. */
+    private void liftRefusals() {
+        OrbitAccounts.tryAgain(getUserConfig().getClientUserId());
+        OrbitAccounts.tryAgain(backupUserId());
     }
 
     private void finishRetry() {
@@ -808,6 +816,7 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
     }
 
     private void refresh() {
+        liftRefusals();
         Orbit.refreshNow(success -> {
             checkCloud(true);
             badgeCheckedAt = -CHECK_INTERVAL;

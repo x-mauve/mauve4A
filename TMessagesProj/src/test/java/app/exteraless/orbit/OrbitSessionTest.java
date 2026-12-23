@@ -118,6 +118,14 @@ public class OrbitSessionTest {
     }
 
     @Test
+    public void tryingAgainClearsARefusal() {
+        refuse();
+        session.tryAgain(1);
+        server.answer(200, "{}");
+        assertTrue(session.send(1, http.request("/v1/backup").get(), Retry.NONE, login).isSuccessful());
+    }
+
+    @Test
     public void aRefusalDoesNotBlockDisconnecting() {
         refuse();
         server.answer(204, "").answer(204, "");

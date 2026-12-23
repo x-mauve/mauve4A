@@ -68,6 +68,13 @@ public final class OrbitAccounts {
         return isSupported() && session().connect(userId, oldToken -> login(account, userId, oldToken));
     }
 
+    /** Call when a person asks to try again: a refused login doesn't stand in the way anymore. */
+    public static void tryAgain(long userId) {
+        if (Orbit.isConfigured()) {
+            session().tryAgain(userId);
+        }
+    }
+
     /** Hides the client mark, then ends the login. The account stays connected if either fails. Blocks. */
     public static boolean disconnect(int account, long userId) {
         boolean success = isSupported() && session().disconnect(userId, oldToken -> login(account, userId, oldToken));
@@ -140,6 +147,7 @@ public final class OrbitAccounts {
 
     /** Deletes everything Orbit holds about the account: its badge, client mark, backup and tokens. Blocks. */
     public static boolean eraseData(int account, long userId) {
+        tryAgain(userId);
         OrbitHttp.Response response = send(account, userId, Orbit.http().request("/v1/me").delete(), OrbitHttp.Retry.NONE);
         if (!response.isSuccessful()) {
             FileLog.e("orbit: erasing data failed: " + response);
