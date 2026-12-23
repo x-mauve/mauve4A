@@ -21206,8 +21206,12 @@ public class MessagesController extends BaseController implements NotificationCe
         } catch (Exception e) {
             FileLog.e(e);
         }
+        final PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
         for (int a = 0, N = allDialogs.size(); a < N; a++) {
             TLRPC.Dialog d = allDialogs.get(a);
+            if (privateChats.isHidden(d.id)) {
+                continue;
+            }
             final boolean isCommunity = d instanceof TLRPC.TL_dialogCommunity;
             if (d instanceof TLRPC.TL_dialog || isCommunity) {
                 long dialogId = d.id;
