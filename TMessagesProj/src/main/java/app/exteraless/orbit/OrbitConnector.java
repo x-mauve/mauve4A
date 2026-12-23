@@ -13,7 +13,7 @@ public final class OrbitConnector {
 
     public enum Outcome {
         CONNECTED,
-        /** There is no config yet, and Orbit didn't answer. */
+        /** Orbit didn't answer, or asked to come back later. */
         UNREACHABLE,
         /** This version of mauve is no longer supported. */
         OUTDATED,
@@ -53,21 +53,27 @@ public final class OrbitConnector {
         }
         long userId = UserConfig.getInstance(account).getClientUserId();
         Orbit.execute(() -> {
-            boolean result = false;
+            Outcome result = Outcome.LOGIN_FAILED;
             try {
                 result = OrbitAccounts.connect(account, userId);
             } catch (Exception e) {
                 FileLog.e(e);
             }
-            boolean connected = result;
+            Outcome outcome = result;
             AndroidUtilities.runOnUIThread(() -> {
-                if (connected) {
+                if (outcome == Outcome.CONNECTED) {
                     Orbit.notifyStateChanged();
                     ClientMarkSync.checkAll();
                 }
-                callback.run(connected ? Outcome.CONNECTED : Outcome.LOGIN_FAILED);
+                callback.run(outcome);
             });
         });
+    }
+
+    /** @param answer what Orbit said to the login, null when it was never asked */
+    static Outcome whyLoginFailed(OrbitHttp.Response answer) {
+        boolean unavailable = answer != null && (answer.status == 0 || answer.status == 429 || answer.status >= 500);
+        return unavailable ? Outcome.UNREACHABLE : Outcome.LOGIN_FAILED;
     }
 
     /** Hides the mark and ends the connection; the backup stays. False when Orbit didn't confirm, and nothing changed then. */

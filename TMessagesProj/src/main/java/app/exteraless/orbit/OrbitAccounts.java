@@ -64,8 +64,13 @@ public final class OrbitAccounts {
     }
 
     /** Logs in and remembers that the account uses Orbit. Blocks. */
-    static boolean connect(int account, long userId) {
-        return isSupported() && session().connect(userId, oldToken -> login(account, userId, oldToken));
+    static OrbitConnector.Outcome connect(int account, long userId) {
+        if (!isSupported()) {
+            return OrbitConnector.Outcome.OUTDATED;
+        }
+        OrbitHttp.Response[] answer = new OrbitHttp.Response[1];
+        boolean connected = session().connect(userId, oldToken -> login(account, userId, oldToken, answer));
+        return connected ? OrbitConnector.Outcome.CONNECTED : OrbitConnector.whyLoginFailed(answer[0]);
     }
 
     /** Call when a person asks to try again: a refused login doesn't stand in the way anymore. */
@@ -95,6 +100,11 @@ public final class OrbitAccounts {
     }
 
     private static OrbitSession.Token login(int account, long userId, String oldToken) {
+        return login(account, userId, oldToken, new OrbitHttp.Response[1]);
+    }
+
+    /** @param answer gets what Orbit said; stays empty when Telegram didn't sign the init data */
+    private static OrbitSession.Token login(int account, long userId, String oldToken, OrbitHttp.Response[] answer) {
         String initData = requestInitData(account, userId);
         if (initData == null) {
             return null;
@@ -107,6 +117,7 @@ public final class OrbitAccounts {
             request.header("Authorization", "Bearer " + oldToken);
         }
         OrbitHttp.Response response = Orbit.http().send(request.build(), OrbitHttp.Retry.NONE);
+        answer[0] = response;
         if (!response.isSuccessful() || response.body == null) {
             FileLog.e("orbit: login failed: " + response);
             return null;
