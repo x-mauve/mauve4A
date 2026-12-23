@@ -25222,7 +25222,12 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     public int getNameStatusX() {
-        return (int) (nameX + nameOffsetX + (viaNameWidth > 0 ? viaNameWidth - dp(4 + 28) : nameLayoutWidth) + dp(2) + dp(4 + 12 + 4) / 2 + (currentNameExtraBadge != null ? dp(22) : 0));
+        return (int) (nameX + nameOffsetX + (viaNameWidth > 0 ? viaNameWidth - dp(4 + 28) : nameLayoutWidth) + dp(2) + dp(4 + 12 + 4) / 2);
+    }
+
+    /** The middle of the mauve badge. */
+    public float getNameBadgeX() {
+        return nameX + nameOffsetX + (drawNameAvatar ? getNameAvatarOffset() : 0) + (viaNameWidth > 0 ? viaNameWidth - dp(4 + 28) : nameLayoutWidth) + getNameBadgeOffset() + dp(9);
     }
 
     public int getNameStatusY() {

@@ -22382,7 +22382,7 @@ public class ChatActivity extends BaseFragment implements
         int[] contentLocation = new int[2];
         cell.getLocationInWindow(cellLocation);
         contentView.getLocationInWindow(contentLocation);
-        float x = cellLocation[0] - contentLocation[0] + cell.getNameStatusX();
+        float x = cellLocation[0] - contentLocation[0] + cell.getNameBadgeX();
         float y = cellLocation[1] - contentLocation[1] + cell.getNameStatusY() - dp(10);
 
         HintView2 hint = new HintView2(getContext(), HintView2.DIRECTION_BOTTOM);
@@ -22390,7 +22390,9 @@ public class ChatActivity extends BaseFragment implements
         hint.setMaxWidthPx(contentView.getWidth() - dp(32));
         hint.setText(badge.getText());
         hint.setJointPx(0, x);
-        hint.setTranslationY(y - dp(100));
+        // The content view lays its children out below the action bar
+        final int top = actionBar.getVisibility() == View.VISIBLE ? actionBar.getMeasuredHeight() : 0;
+        hint.setTranslationY(y - dp(100) - top);
         hint.setDuration(4500);
         contentView.addView(hint, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 100, Gravity.TOP | Gravity.FILL_HORIZONTAL));
         hint.setOnHiddenListener(() -> AndroidUtilities.removeFromParent(hint));
