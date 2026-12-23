@@ -501,7 +501,10 @@ public final class PrivateChats {
         }
         ContactsController.getInstance(account).updateVisibleContacts();
         updateWidgets();
-        mediaData.buildShortcuts();
+        if (account == UserConfig.selectedAccount) {
+            // The launcher menu belongs to the current account
+            mediaData.buildShortcuts();
+        }
         NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.reloadHints);
         // Birthdays in the hint above the chat list
         NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.premiumPromoUpdated);
