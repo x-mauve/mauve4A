@@ -64,13 +64,15 @@ public final class OrbitBackup {
         public final String deviceName;
         /** This device wrote or restored exactly this copy. */
         public final boolean own;
+        /** False when the copy couldn't be downloaded: it may still be an upload of this device whose answer was lost. */
+        public final boolean ownerKnown;
         /** Set after a successful {@link #load}. */
         public final JsonObject settings;
         /** Short reason for logs and bug reports. */
         public final String error;
 
         private Result(Status status, long revision, long updatedAt, long dataBytes, String versionName,
-                       String deviceName, boolean own, JsonObject settings, String error) {
+                       String deviceName, boolean own, boolean ownerKnown, JsonObject settings, String error) {
             this.status = status;
             this.revision = revision;
             this.updatedAt = updatedAt;
@@ -78,16 +80,17 @@ public final class OrbitBackup {
             this.versionName = versionName;
             this.deviceName = deviceName;
             this.own = own;
+            this.ownerKnown = ownerKnown;
             this.settings = settings;
             this.error = error;
         }
 
         private static Result of(Status status) {
-            return new Result(status, 0, 0, 0, null, null, false, null, null);
+            return new Result(status, 0, 0, 0, null, null, false, true, null, null);
         }
 
         private static Result failed(String error) {
-            return new Result(Status.FAILED, 0, 0, 0, null, null, false, null, error);
+            return new Result(Status.FAILED, 0, 0, 0, null, null, false, true, null, error);
         }
 
         private static Result failed(OrbitHttp.Response response) {
@@ -171,12 +174,16 @@ public final class OrbitBackup {
             return meta;
         }
         if (isRemembered(meta.revision, memory)) {
-            return new Result(Status.OK, meta.revision, meta.updatedAt, meta.dataBytes, meta.versionName, null, true, null, null);
+            return new Result(Status.OK, meta.revision, meta.updatedAt, meta.dataBytes, meta.versionName, null, true, true, null, null);
         }
         Copy copy = fetch();
         if (copy.failure != null) {
+            if (copy.failure.status != Status.FAILED) {
+                return copy.failure;
+            }
             // Not knowing who made it doesn't make the copy go away
-            return copy.failure.status == Status.FAILED ? meta : copy.failure;
+            return new Result(Status.OK, meta.revision, meta.updatedAt, meta.dataBytes, meta.versionName, null, false,
+                    memory.sentHash() == null, null, null);
         }
         boolean own = isOwn(copy, memory);
         Result result = described(Status.OK, copy.response, copy.deviceName, own, null);
@@ -339,7 +346,7 @@ public final class OrbitBackup {
         }
         return new Result(status, OrbitConfig.number(meta, "revision", 0), updatedAt,
                 OrbitConfig.number(meta, "data_bytes", 0),
-                OrbitConfig.string(OrbitConfig.object(meta, "written_by"), "version_name"), deviceName, own, settings, null);
+                OrbitConfig.string(OrbitConfig.object(meta, "written_by"), "version_name"), deviceName, own, true, settings, null);
     }
 
     private static String hash(byte[] data) {

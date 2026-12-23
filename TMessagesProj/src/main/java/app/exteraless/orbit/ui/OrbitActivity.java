@@ -324,7 +324,7 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
         }
         if (rows.contains(Row.AUTO_SAVE)) {
             boolean on = CloudBackup.isAutoSync();
-            int info = state == OrbitPageState.SAVED_ELSEWHERE ? R.string.OEOrbitAutoSaveHere
+            int info = state == OrbitPageState.SAVED_ELSEWHERE && !on ? R.string.OEOrbitAutoSaveHere
                     : state == OrbitPageState.NO_CONNECTION && on ? R.string.OEOrbitAutoSaveWaits : R.string.OEOrbitAutoSaveInfo;
             items.add(OrbitRowCell.Factory.asSwitch(ITEM_AUTO_SAVE, R.drawable.orbit_auto_save_24, getString(R.string.OEOrbitAutoSave),
                     getString(info), on));

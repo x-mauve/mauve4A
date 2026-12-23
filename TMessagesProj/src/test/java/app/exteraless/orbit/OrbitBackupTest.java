@@ -324,7 +324,19 @@ public class OrbitBackupTest {
         OrbitBackup.Result result = backup(1000).check(new Remembered(7));
         assertEquals(OrbitBackup.Status.OK, result.status);
         assertFalse(result.own);
+        assertTrue(result.ownerKnown);
         assertNull(result.deviceName);
+    }
+
+    @Test
+    public void aCopyThatMayBeALostUploadHasNoKnownOwner() {
+        Remembered memory = new Remembered(7);
+        memory.onSending("hash");
+        server.answer(200, meta(8)).answer(500, "{}");
+        OrbitBackup.Result result = backup(1000).check(memory);
+        assertEquals(OrbitBackup.Status.OK, result.status);
+        assertFalse(result.own);
+        assertFalse(result.ownerKnown);
     }
 
     @Test

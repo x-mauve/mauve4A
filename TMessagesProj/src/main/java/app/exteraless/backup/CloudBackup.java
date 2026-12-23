@@ -335,7 +335,7 @@ public final class CloudBackup {
      */
     private static void stopIfMoved(long userId, OrbitBackup.Result copy) {
         synchronized (autoSyncLock) {
-            if (prefs().getLong(KEY_ACCOUNT, 0) != userId
+            if (!copy.ownerKnown || prefs().getLong(KEY_ACCOUNT, 0) != userId
                     || !BackupLead.stopsHere(isAutoSync(), isClaiming(), copy.status, copy.own)) {
                 return;
             }
