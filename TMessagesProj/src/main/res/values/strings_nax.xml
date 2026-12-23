@@ -6,8 +6,6 @@
     <string name="DeletedMessage">deleted</string>
     <string name="EnableSaveEditsHistory">Save Edits History</string>
     <string name="EditsHistoryMenuText">Edits History</string>
-    <string name="ClearMessageDatabase">Clear Message Database</string>
-    <string name="ClearMessageDatabaseNotification">Message database cleared.</string>
     <string name="CustomDeletedMark">Custom Deleted Mark</string>
     <string name="DeletedMarkColor">Deleted Mark Color</string>
     <string name="DeletedMarkColorDefault">Default</string>
@@ -97,7 +95,6 @@
     <string name="botCommandConfirmTitle">Send Command</string>
     <string name="botCommandConfirmText">Do you want to send this command?\n\n%s</string>
     <string name="MessageSavingSaveMedia">Save Media</string>
-    <string name="MessageSavingSaveMediaHint">Click for More.</string>
     <string name="MessageSavingSaveMediaInPrivateChats">… in Private Chats</string>
     <string name="MessageSavingSaveMediaInPublicChannels">… in Public Channels</string>
     <string name="MessageSavingSaveMediaInPrivateChannels">… in Private Channels</string>
@@ -359,7 +356,6 @@
     <string name="DeepLTranslateKey">DeepL API Key</string>
     <string name="DeepLTranslateKeyNotice">Configure DeepL API Key, leave blank to use built-in credentials.</string>
     <string name="DefaultScheduleDelay">Default delay</string>
-    <string name="ExportAyuDB">Export Database</string>
     <string name="DisableSwipeToNext">Disable Swipe to Next</string>
     <string name="ForceFontWeightFallback">Force Font Weight Fallback</string>
 </resources>

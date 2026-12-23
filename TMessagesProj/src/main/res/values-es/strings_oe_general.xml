@@ -115,11 +115,6 @@
     <string name="OEUpdateDownloadProgress">%1$s de %2$s</string>
     <string name="OEAyuSaveInArchived">Guardar en chats archivados</string>
     <string name="OEAyuSaveInArchivedInfo">También se guardan los mensajes eliminados y editados de los chats archivados.</string>
-    <string name="OEAyuDatabaseExport">Exportar base de datos</string>
-    <string name="OEAyuDatabaseImport">Importar base de datos</string>
-    <string name="OEAyuDatabaseImportInfo">Los mensajes eliminados y editados de este archivo se añadirán a los ya guardados. Se admiten exportaciones de mauve y AyuGram. Es posible que los archivos multimedia de otra app no estén disponibles.</string>
-    <string name="OEAyuDatabaseImportDone">Mensajes añadidos: %1$d</string>
-    <string name="OEAyuDatabaseImportFailed">No se pudo importar este archivo</string>
     <string name="OEAyuRegexReversed">Inverso</string>
     <string name="OEAyuRegexReversedInfo">Ocultar los mensajes que no coinciden con la expresión</string>
     <string name="OEUpdaterChecking">Buscando actualizaciones…</string>

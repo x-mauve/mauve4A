@@ -127,11 +127,6 @@
     <string name="OEUpdateDownloadProgress">%1$s من %2$s</string>
     <string name="OEAyuSaveInArchived">الحفظ في المحادثات المؤرشفة</string>
     <string name="OEAyuSaveInArchivedInfo">تُحفظ أيضًا الرسائل المحذوفة والمعدّلة من المحادثات المؤرشفة.</string>
-    <string name="OEAyuDatabaseExport">تصدير قاعدة البيانات</string>
-    <string name="OEAyuDatabaseImport">استيراد قاعدة البيانات</string>
-    <string name="OEAyuDatabaseImportInfo">ستُضاف الرسائل المحذوفة والمعدّلة من هذا الملف إلى الرسائل المحفوظة. ملفات التصدير من mauve وAyuGram مدعومة. قد لا تتوفر الوسائط من تطبيق آخر.</string>
-    <string name="OEAyuDatabaseImportDone">الرسائل المضافة: %1$d</string>
-    <string name="OEAyuDatabaseImportFailed">تعذّر استيراد هذا الملف</string>
     <string name="OEAyuRegexReversed">عكسي</string>
     <string name="OEAyuRegexReversedInfo">إخفاء الرسائل التي لا تطابق التعبير</string>
     <string name="OEUpdaterChecking">جارٍ البحث عن تحديثات…</string>

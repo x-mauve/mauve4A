@@ -184,11 +184,6 @@
     <string name="OEUpdateDownloadProgress">%1$s of %2$s</string>
     <string name="OEAyuSaveInArchived">Save in archived chats</string>
     <string name="OEAyuSaveInArchivedInfo">Deleted and edited messages from chats in the archive are saved too.</string>
-    <string name="OEAyuDatabaseExport">Export database</string>
-    <string name="OEAyuDatabaseImport">Import database</string>
-    <string name="OEAyuDatabaseImportInfo">Deleted and edited messages from this file will be added to the ones already saved. Exports from mauve and AyuGram are supported. Media from another app may be unavailable.</string>
-    <string name="OEAyuDatabaseImportDone">Messages added: %1$d</string>
-    <string name="OEAyuDatabaseImportFailed">Couldn\'t import this file</string>
     <string name="OEAyuRegexReversed">Reversed</string>
     <string name="OEAyuRegexReversedInfo">Hide messages that don\'t match the expression</string>
     <string name="OEUpdaterChecking">Checking for updates…</string>

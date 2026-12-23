@@ -13,7 +13,6 @@ import android.widget.LinearLayout;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
-import com.radolyn.ayugram.messages.AyuSavePreferences;
 import com.radolyn.ayugram.utils.AyuGhostPreferences;
 
 import org.json.JSONException;
@@ -233,7 +232,6 @@ public final class SettingsBackupHelper {
         String[] preservePrefixes = {
                 AyuGhostPreferences.ghostReadExclusionPrefix,
                 AyuGhostPreferences.ghostTypingExclusionPrefix,
-                AyuSavePreferences.saveExclusionPrefix,
                 LocalNameHelper.chatNameOverridePrefix,
                 LocalNameHelper.userNameOverridePrefix,
                 DialogConfig.customForumTabPrefix,

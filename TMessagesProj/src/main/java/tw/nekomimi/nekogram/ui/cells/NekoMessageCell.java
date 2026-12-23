@@ -18,8 +18,6 @@ import android.view.ViewParent;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.radolyn.ayugram.database.entities.EditedMessage;
-
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.utils.code.highlight.CodeHighlighting;
 import org.telegram.messenger.DialogObject;
@@ -39,7 +37,6 @@ import java.util.Optional;
 public class NekoMessageCell extends ChatMessageCell {
 
     private final int touchSlop;
-    private EditedMessage editedMessage;
     private Runnable longPressRunnable;
     private float downX, downY;
     private boolean urlLongPressHandled;
@@ -143,7 +140,7 @@ public class NekoMessageCell extends ChatMessageCell {
 
             @Override
             public void didLongPress(ChatMessageCell cell, float x, float y) {
-                boolean hasText = (editedMessage != null && !TextUtils.isEmpty(editedMessage.text)) || (getMessageObject() != null && getMessageObject().messageOwner != null && !TextUtils.isEmpty(getMessageObject().messageOwner.message));
+                boolean hasText = getMessageObject() != null && getMessageObject().messageOwner != null && !TextUtils.isEmpty(getMessageObject().messageOwner.message);
                 if (hasText && isInMessageBubble(x, y) && !isInImageArea(x, y)) {
                     copyText();
                 }
@@ -177,10 +174,6 @@ public class NekoMessageCell extends ChatMessageCell {
         return showAyuDeletedMark;
     }
 
-    public void setEditedMessage(EditedMessage editedMessage) {
-        this.editedMessage = editedMessage;
-    }
-
     public void setShowAyuDeletedMark(boolean show) {
         showAyuDeletedMark = show;
     }
@@ -211,9 +204,7 @@ public class NekoMessageCell extends ChatMessageCell {
 
     private void copyText() {
         String text = null;
-        if (editedMessage != null && !TextUtils.isEmpty(editedMessage.text)) {
-            text = editedMessage.text;
-        } else if (getMessageObject() != null && getMessageObject().messageOwner != null && !TextUtils.isEmpty(getMessageObject().messageOwner.message)) {
+        if (getMessageObject() != null && getMessageObject().messageOwner != null && !TextUtils.isEmpty(getMessageObject().messageOwner.message)) {
             text = getMessageObject().messageOwner.message;
         }
         if (TextUtils.isEmpty(text)) return;
@@ -325,25 +316,21 @@ public class NekoMessageCell extends ChatMessageCell {
     protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
         super.onLayout(changed, left, top, right, bottom);
 
-        if (editedMessage != null && !TextUtils.isEmpty(editedMessage.hqThumbPath)) {
-            getPhotoImage().setImage(editedMessage.hqThumbPath, null, null, null, 0);
-        } else {
-            MessageObject msg = getMessageObject();
-            if (msg != null && msg.isVideo()) {
-                String videoPath = msg.messageOwner.attachPath;
-                if (TextUtils.isEmpty(videoPath) && msg.messageOwner.media != null && msg.messageOwner.media.document != null) {
-                    videoPath = msg.messageOwner.media.document.localPath;
-                }
-                if (!TextUtils.isEmpty(videoPath)) {
-                    getPhotoImage().setAllowStartAnimation(true);
-                    getPhotoImage().setImage(
-                            ImageLocation.getForPath(videoPath),
-                            ImageLoader.AUTOPLAY_FILTER,
-                            null, null, null, null,
-                            null, 0, null, msg, 0
-                    );
-                    getPhotoImage().startAnimation();
-                }
+        MessageObject msg = getMessageObject();
+        if (msg != null && msg.isVideo()) {
+            String videoPath = msg.messageOwner.attachPath;
+            if (TextUtils.isEmpty(videoPath) && msg.messageOwner.media != null && msg.messageOwner.media.document != null) {
+                videoPath = msg.messageOwner.media.document.localPath;
+            }
+            if (!TextUtils.isEmpty(videoPath)) {
+                getPhotoImage().setAllowStartAnimation(true);
+                getPhotoImage().setImage(
+                        ImageLocation.getForPath(videoPath),
+                        ImageLoader.AUTOPLAY_FILTER,
+                        null, null, null, null,
+                        null, 0, null, msg, 0
+                );
+                getPhotoImage().startAnimation();
             }
         }
     }

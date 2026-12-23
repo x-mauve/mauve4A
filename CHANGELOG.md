@@ -27,6 +27,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   disappear and change as in Telegram, also while you are watching or listening
   to them. The option to keep your own deleted
   messages and the exceptions for single chats are gone too.
+- **Everything saved before:** the update erases the messages mauve kept and the
+  "Saved Attachments" folder in Downloads. It can't be undone, and there is no
+  export. Files you saved yourself stay.
+- **AyuGram database:** exporting, importing and clearing it.
 - **Saved messages:** the "View Deleted" and "Clear Deleted" items of the chat
   menu, the list of deleted messages and the edit history screen.
 - **Self-destructing media:** mauve no longer saves it, and opening a view-once

@@ -5,8 +5,6 @@
     <string name="DeletedMessage">eliminado</string>
     <string name="EnableSaveEditsHistory">Guardar Historial de Edición</string>
     <string name="EditsHistoryMenuText">Historial de ediciones</string>
-    <string name="ClearMessageDatabase">Limpiar la base de datos de mensajes</string>
-    <string name="ClearMessageDatabaseNotification">Base de datos de mensajes limpiada.</string>
     <string name="CustomDeletedMark">Marca personalizada eliminada</string>
     <string name="HidePremiumSection">Ocultar Premium en Ajustes</string>
     <string name="HideHelpSection">Ocultar Ayuda en Ajustes</string>
@@ -73,7 +71,6 @@
     <string name="botCommandConfirmTitle">Enviar comando</string>
     <string name="botCommandConfirmText">¿Quieres enviar este comando?\n\n%s</string>
     <string name="MessageSavingSaveMedia">Guardar Multimedia</string>
-    <string name="MessageSavingSaveMediaHint">Haga clic para más información.</string>
     <string name="MessageSavingSaveMediaInPrivateChats">… en chats privados</string>
     <string name="MessageSavingSaveMediaInPublicChannels">… en canales públicos</string>
     <string name="MessageSavingSaveMediaInPrivateChannels">… en canales privados</string>

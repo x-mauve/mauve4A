@@ -5,8 +5,6 @@
     <string name="DeletedMessage">dihapus</string>
     <string name="EnableSaveEditsHistory">Simpan Riwayat Suntingan</string>
     <string name="EditsHistoryMenuText">Riwayat Suntingan</string>
-    <string name="ClearMessageDatabase">Bersihkan Basis Data Pesan</string>
-    <string name="ClearMessageDatabaseNotification">Basis data pesan telah dibersihkan.</string>
     <string name="CustomDeletedMark">Tanda Dihapus Khusus</string>
     <string name="HidePremiumSection">Sembunyikan Premium di Pengaturan</string>
     <string name="HideHelpSection">Sembunyikan Bantuan di Pengaturan</string>
@@ -73,7 +71,6 @@
     <string name="botCommandConfirmTitle">Kirim Perintah</string>
     <string name="botCommandConfirmText">Apakah Anda ingin mengirim perintah ini?\n\n%s</string>
     <string name="MessageSavingSaveMedia">Simpan Media</string>
-    <string name="MessageSavingSaveMediaHint">Klik untuk Lebih Lanjut.</string>
     <string name="MessageSavingSaveMediaInPrivateChats">… di Obrolan Pribadi</string>
     <string name="MessageSavingSaveMediaInPublicChannels">… di Saluran Publik</string>
     <string name="MessageSavingSaveMediaInPrivateChannels">… di Saluran Pribadi</string>
@@ -329,6 +326,5 @@
     <string name="DeepLTranslateKey">Kunci API DeepL</string>
     <string name="DeepLTranslateKeyNotice">Konfigurasikan Kunci API DeepL, biarkan kosong untuk menggunakan kredensial bawaan.</string>
     <string name="DefaultScheduleDelay">Penundaan bawaan</string>
-    <string name="ExportAyuDB">Ekspor Basis Data</string>
     <string name="DisableSwipeToNext">Nonaktifkan Geser ke Berikutnya</string>
 </resources>

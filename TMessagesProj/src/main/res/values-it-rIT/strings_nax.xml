@@ -5,8 +5,6 @@
     <string name="DeletedMessage">eliminato</string>
     <string name="EnableSaveEditsHistory">Salva cronologia modifiche</string>
     <string name="EditsHistoryMenuText">Cronologia delle modifiche</string>
-    <string name="ClearMessageDatabase">Cancella database messaggi</string>
-    <string name="ClearMessageDatabaseNotification">Database messaggi svuotato.</string>
     <string name="CustomDeletedMark">Icona Eliminato Personalizzata</string>
     <string name="HidePremiumSection">Nascondi \"Premium\" nelle Impostazioni</string>
     <string name="HideHelpSection">Nascondi \"Aiuto\" nelle Impostazioni</string>
@@ -73,7 +71,6 @@
     <string name="botCommandConfirmTitle">Invia comando</string>
     <string name="botCommandConfirmText">Vuoi inviare questo comando?\n\n%s</string>
     <string name="MessageSavingSaveMedia">Salva media</string>
-    <string name="MessageSavingSaveMediaHint">Clicca per saperne di più.</string>
     <string name="MessageSavingSaveMediaInPrivateChats">… nelle chat private</string>
     <string name="MessageSavingSaveMediaInPublicChannels">… nei canali pubblici</string>
     <string name="MessageSavingSaveMediaInPrivateChannels">… nei canali privati</string>
@@ -333,6 +330,5 @@ Non possiamo aiutarti in questo caso; se hai problemi di accesso, contatta il Su
     <string name="DeepLTranslateKey">Chiave API DeepL</string>
     <string name="DeepLTranslateKeyNotice">Configura la chiave API DeepL; lascia vuoto il campo per utilizzare le credenziali predefinite.</string>
     <string name="DefaultScheduleDelay">Ritardo predefinito</string>
-    <string name="ExportAyuDB">Esporta database</string>
     <string name="DisableSwipeToNext">Disabilita \"Scorri verso il Prossimo\"</string>
 </resources>

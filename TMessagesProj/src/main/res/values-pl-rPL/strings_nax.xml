@@ -5,8 +5,6 @@
     <string name="DeletedMessage">usunięto</string>
     <string name="EnableSaveEditsHistory">Zapisz historię edycji</string>
     <string name="EditsHistoryMenuText">Historia edycji</string>
-    <string name="ClearMessageDatabase">Wyczyść bazę danych wiadomości</string>
-    <string name="ClearMessageDatabaseNotification">Baza wiadomości została wyczyszczona.</string>
     <string name="CustomDeletedMark">Niestandardowy usunięty znak</string>
     <string name="HidePremiumSection">Ukryj premium w ustawieniach</string>
     <string name="HideHelpSection">Ukryj pomoc w ustawieniach</string>
@@ -73,7 +71,6 @@
     <string name="botCommandConfirmTitle">Wyślij polecenie</string>
     <string name="botCommandConfirmText">Czy chcesz wysłać to polecenie?\n\n%s</string>
     <string name="MessageSavingSaveMedia">Zapisz multimedia</string>
-    <string name="MessageSavingSaveMediaHint">Kliknij, aby uzyskać więcej.</string>
     <string name="MessageSavingSaveMediaInPrivateChats">… w prywatnych czatach</string>
     <string name="MessageSavingSaveMediaInPublicChannels">… w kanałach publicznych</string>
     <string name="MessageSavingSaveMediaInPrivateChannels">… w kanałach prywatnych</string>
@@ -333,6 +330,5 @@
     <string name="DeepLTranslateKey">Klucz API DeepL</string>
     <string name="DeepLTranslateKeyNotice">Skonfiguruj klucz API DeepL, pozostaw puste, aby użyć wbudowanych danych uwierzytelniających.</string>
     <string name="DefaultScheduleDelay">Domyślne opóźnienie</string>
-    <string name="ExportAyuDB">Eksportuj bazę danych</string>
     <string name="DisableSwipeToNext">Wyłącz gest przechodzenia</string>
 </resources>

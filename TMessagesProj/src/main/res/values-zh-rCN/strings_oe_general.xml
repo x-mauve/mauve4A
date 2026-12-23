@@ -115,11 +115,6 @@
     <string name="OEUpdateDownloadProgress">%1$s / %2$s</string>
     <string name="OEAyuSaveInArchived">在已归档的聊天中保存</string>
     <string name="OEAyuSaveInArchivedInfo">也会保存已归档聊天中被删除和编辑的消息。</string>
-    <string name="OEAyuDatabaseExport">导出数据库</string>
-    <string name="OEAyuDatabaseImport">导入数据库</string>
-    <string name="OEAyuDatabaseImportInfo">此文件中被删除和编辑的消息将添加到已保存的消息中。支持 mauve 和 AyuGram 的导出文件。来自其他应用的媒体可能无法打开。</string>
-    <string name="OEAyuDatabaseImportDone">已添加消息：%1$d</string>
-    <string name="OEAyuDatabaseImportFailed">无法导入此文件</string>
     <string name="OEAyuRegexReversed">反向</string>
     <string name="OEAyuRegexReversedInfo">隐藏与表达式不匹配的消息</string>
     <string name="OEUpdaterChecking">正在检查更新…</string>

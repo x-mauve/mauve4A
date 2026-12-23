@@ -5,8 +5,6 @@
     <string name="DeletedMessage">silindi</string>
     <string name="EnableSaveEditsHistory">Düzenleme Geçmişini Kaydet</string>
     <string name="EditsHistoryMenuText">Düzenleme Geçmişi</string>
-    <string name="ClearMessageDatabase">Mesaj Veritabanını Temizle</string>
-    <string name="ClearMessageDatabaseNotification">Mesaj veritabanı temizlendi.</string>
     <string name="CustomDeletedMark">Özel Silindi İşareti</string>
     <string name="HidePremiumSection">Ayarlarda Premium\'u Gizle</string>
     <string name="HideHelpSection">Ayarlarda Yardımı Gizle</string>
@@ -73,7 +71,6 @@
     <string name="botCommandConfirmTitle">Komutu Gönder</string>
     <string name="botCommandConfirmText">Bu komutu göndermek istiyor musunuz?\n\n%s</string>
     <string name="MessageSavingSaveMedia">Medyayı Kaydet</string>
-    <string name="MessageSavingSaveMediaHint">Daha fazlası için tıklayın.</string>
     <string name="MessageSavingSaveMediaInPrivateChats">… Özel Sohbetlerde</string>
     <string name="MessageSavingSaveMediaInPublicChannels">… Herkese Açık Kanallarda</string>
     <string name="MessageSavingSaveMediaInPrivateChannels">… Gizli Kanallarda</string>

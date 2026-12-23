@@ -5,8 +5,6 @@
     <string name="DeletedMessage">已删除</string>
     <string name="EnableSaveEditsHistory">保存编辑历史</string>
     <string name="EditsHistoryMenuText">编辑历史</string>
-    <string name="ClearMessageDatabase">清除消息数据库</string>
-    <string name="ClearMessageDatabaseNotification">消息数据库已清除</string>
     <string name="CustomDeletedMark">自定义已删除消息标记</string>
     <string name="HidePremiumSection">在设置中隐藏 Telegram Premium</string>
     <string name="HideHelpSection">在设置中隐藏帮助</string>
@@ -73,7 +71,6 @@
     <string name="botCommandConfirmTitle">确认发送</string>
     <string name="botCommandConfirmText">您确定要发送此指令吗？\n\n%s</string>
     <string name="MessageSavingSaveMedia">保存媒体</string>
-    <string name="MessageSavingSaveMediaHint">点击查看更多选项。</string>
     <string name="MessageSavingSaveMediaInPrivateChats">私聊</string>
     <string name="MessageSavingSaveMediaInPublicChannels">公开频道</string>
     <string name="MessageSavingSaveMediaInPrivateChannels">私有频道</string>
@@ -333,6 +330,5 @@
     <string name="DeepLTranslateKey">DeepL API 密钥</string>
     <string name="DeepLTranslateKeyNotice">输入 DeepL API 密钥，留空以使用内置凭据。</string>
     <string name="DefaultScheduleDelay">默认延迟</string>
-    <string name="ExportAyuDB">导出数据库</string>
     <string name="DisableSwipeToNext">禁用滑动切到下一个</string>
 </resources>

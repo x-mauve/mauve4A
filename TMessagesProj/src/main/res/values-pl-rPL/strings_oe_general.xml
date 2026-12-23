@@ -115,11 +115,6 @@
     <string name="OEUpdateDownloadProgress">%1$s z %2$s</string>
     <string name="OEAyuSaveInArchived">Zapisuj w zarchiwizowanych czatach</string>
     <string name="OEAyuSaveInArchivedInfo">Usunięte i edytowane wiadomości z zarchiwizowanych czatów też są zapisywane.</string>
-    <string name="OEAyuDatabaseExport">Eksportuj bazę danych</string>
-    <string name="OEAyuDatabaseImport">Importuj bazę danych</string>
-    <string name="OEAyuDatabaseImportInfo">Usunięte i edytowane wiadomości z tego pliku zostaną dodane do już zapisanych. Obsługiwane są eksporty z mauve i AyuGram. Multimedia z innej aplikacji mogą być niedostępne.</string>
-    <string name="OEAyuDatabaseImportDone">Dodano wiadomości: %1$d</string>
-    <string name="OEAyuDatabaseImportFailed">Nie udało się zaimportować pliku</string>
     <string name="OEAyuRegexReversed">Odwrócony</string>
     <string name="OEAyuRegexReversedInfo">Ukrywaj wiadomości niepasujące do wyrażenia</string>
     <string name="OEUpdaterChecking">Sprawdzanie aktualizacji…</string>

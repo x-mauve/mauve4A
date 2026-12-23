@@ -2,9 +2,7 @@ package app.exteraless.settings;
 
 import static org.telegram.messenger.LocaleController.getString;
 
-import android.app.Activity;
 import android.content.Context;
-import android.content.Intent;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -15,14 +13,11 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.radolyn.ayugram.database.AyuData;
-import com.radolyn.ayugram.messages.AyuMessagesController;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
-import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BottomSheet;
 import org.telegram.ui.ActionBar.Theme;
@@ -32,7 +27,6 @@ import org.telegram.ui.Cells.TextCheckCell;
 import org.telegram.ui.Cells.TextCheckCell2;
 import org.telegram.ui.Cells.TextInfoPrivacyCell;
 import org.telegram.ui.Cells.TextSettingsCell;
-import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.ColorPicker;
 import org.telegram.ui.Components.EditTextBoldCursor;
 import org.telegram.ui.Components.LayoutHelper;
@@ -41,7 +35,6 @@ import org.telegram.ui.Components.RecyclerListView;
 import java.util.ArrayList;
 import java.util.Locale;
 
-import app.exteraless.backup.AyuDatabaseImport;
 import app.exteraless.drawer.MainMenuItem;
 import app.exteraless.drawer.MainMenuLayout;
 import app.exteraless.pillstack.PillStackConfig;
@@ -59,7 +52,6 @@ public class OpenExteraAyuMomentsActivity extends BaseNekoSettingsActivity {
     private static final int TYPE_EXPANDABLE_SWITCH = 104;
     private static final int TYPE_ROUND_CHECK = 105;
     private static final int SAVE_MEDIA_TOTAL = 5;
-    private static final int DATABASE_IMPORT_REQUEST_CODE = 41;
 
     /** Булевы функции секции; режим призрака гасится отдельно — он не один ConfigItem. */
     private static final ConfigItem[] AYU_FEATURE_CONFIGS = {
@@ -114,20 +106,11 @@ public class OpenExteraAyuMomentsActivity extends BaseNekoSettingsActivity {
     private int deletedMarkRow;
     private int deletedMarkColorRow;
     private int forwardProtectedRow;
-    private int exportDbRow;
-    private int importDbRow;
     private int disableAllRow;
-    private int clearDbRow;
     private int dividerRow;
 
     public OpenExteraAyuMomentsActivity() {
         super();
-    }
-
-    @Override
-    public boolean onFragmentCreate() {
-        AyuData.loadSizes(this::refreshAyuDataSize);
-        return super.onFragmentCreate();
     }
 
     @Override
@@ -195,13 +178,10 @@ public class OpenExteraAyuMomentsActivity extends BaseNekoSettingsActivity {
         otherHeaderRow = addRow("ayuOtherHeader");
         regexRow = addRow(NaConfig.INSTANCE.getRegexFiltersEnabled().getKey());
         forwardProtectedRow = addRow(NaConfig.INSTANCE.getForwardProtectedAsCopy().getKey());
-        exportDbRow = addRow("databaseExport");
-        importDbRow = AyuDatabaseImport.isAvailable() ? addRow("databaseImport") : -1;
         otherDividerRow = addRow();
 
         dangerHeaderRow = addRow("ayuDangerHeader");
         disableAllRow = addRow("ayuDisableAll");
-        clearDbRow = addRow("ayuClearDatabase");
         dividerRow = addRow();
     }
 
@@ -300,14 +280,8 @@ public class OpenExteraAyuMomentsActivity extends BaseNekoSettingsActivity {
             showDeletedMarkColorPicker();
         } else if (position == forwardProtectedRow) {
             toggleAyuConfig(view, NaConfig.INSTANCE.getForwardProtectedAsCopy(), false);
-        } else if (position == exportDbRow) {
-            AyuData.exportAyuDatabase(this);
-        } else if (position == importDbRow) {
-            openDatabasePicker();
         } else if (position == disableAllRow) {
             showDisableAllDialog();
-        } else if (position == clearDbRow) {
-            showClearAyuDatabaseDialog();
         }
     }
 
@@ -328,28 +302,6 @@ public class OpenExteraAyuMomentsActivity extends BaseNekoSettingsActivity {
                 hidden.add(ghostId);
             }
             MainMenuLayout.save(layout, hidden);
-        }
-    }
-
-    private void openDatabasePicker() {
-        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-        intent.setType("*/*");
-        intent.addCategory(Intent.CATEGORY_OPENABLE);
-        try {
-            startActivityForResult(intent, DATABASE_IMPORT_REQUEST_CODE);
-        } catch (Exception e) {
-            BulletinFactory.of(this).createSimpleBulletin(R.raw.error, getString(R.string.ErrorOccurred)).show();
-        }
-    }
-
-    @Override
-    public void onActivityResultFragment(int requestCode, int resultCode, Intent data) {
-        if (requestCode != DATABASE_IMPORT_REQUEST_CODE) {
-            super.onActivityResultFragment(requestCode, resultCode, data);
-            return;
-        }
-        if (resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
-            AyuDatabaseImport.importFromUri(this, data.getData());
         }
     }
 
@@ -451,12 +403,6 @@ public class OpenExteraAyuMomentsActivity extends BaseNekoSettingsActivity {
 
     private static String ratio(int selected, int total) {
         return String.format(Locale.getDefault(), "%d/%d", selected, total);
-    }
-
-    private void refreshAyuDataSize() {
-        if (clearDbRow >= 0 && listAdapter != null) {
-            listAdapter.notifyItemChanged(clearDbRow);
-        }
     }
 
     private void showSaveExceptionsModeDialog(ConfigItem config, int row) {
@@ -571,34 +517,6 @@ public class OpenExteraAyuMomentsActivity extends BaseNekoSettingsActivity {
         return color == 0
                 ? getString(R.string.DeletedMarkColorDefault)
                 : String.format(Locale.US, "#%08X", color);
-    }
-
-    private void showClearAyuDatabaseDialog() {
-        Context context = getParentActivity();
-        if (context == null) {
-            return;
-        }
-        new AlertDialog.Builder(context, getResourceProvider())
-                .setTitle(getString(R.string.ClearMessageDatabase))
-                .setMessage(getString(R.string.AreYouSure))
-                .setPositiveButton(getString(R.string.Clear), (dialog, which) -> {
-                    AlertDialog progressDialog = new AlertDialog(context, AlertDialog.ALERT_TYPE_SPINNER);
-                    progressDialog.setCanCancel(false);
-                    progressDialog.show();
-                    Utilities.globalQueue.postRunnable(() -> {
-                        AyuMessagesController.getInstance().clean();
-                        AndroidUtilities.runOnUIThread(() -> {
-                            progressDialog.dismiss();
-                            BulletinFactory.of(this)
-                                    .createSimpleBulletin(R.raw.done, getString(R.string.ClearMessageDatabaseNotification))
-                                    .show();
-                        });
-                        AyuData.loadSizes(this::refreshAyuDataSize);
-                    });
-                })
-                .setNegativeButton(getString(R.string.Cancel), (d, w) -> d.dismiss())
-                .makeRed(AlertDialog.BUTTON_POSITIVE)
-                .show();
     }
 
     private class ListAdapter extends BaseListAdapter {
@@ -755,7 +673,7 @@ public class OpenExteraAyuMomentsActivity extends BaseNekoSettingsActivity {
                         cell.setTextAndValueAndCheck(
                                 getString(R.string.ForwardProtectedAsCopy),
                                 getString(R.string.ForwardProtectedAsCopyInfo),
-                                NaConfig.INSTANCE.getForwardProtectedAsCopy().Bool(), true, true);
+                                NaConfig.INSTANCE.getForwardProtectedAsCopy().Bool(), true, false);
                     }
                     break;
                 }
@@ -764,15 +682,9 @@ public class OpenExteraAyuMomentsActivity extends BaseNekoSettingsActivity {
                     if (position == ghostRow) {
                         cell.setColors(Theme.key_windowBackgroundWhiteGrayIcon, Theme.key_windowBackgroundWhiteBlackText);
                         cell.setTextAndIcon(getString(R.string.GhostMode), R.drawable.ayu_ghost, true);
-                    } else if (position == exportDbRow) {
-                        cell.setColors(Theme.key_windowBackgroundWhiteGrayIcon, Theme.key_windowBackgroundWhiteBlackText);
-                        cell.setTextAndIcon(getString(R.string.OEAyuDatabaseExport), R.drawable.msg_share, true);
-                    } else if (position == importDbRow) {
-                        cell.setColors(Theme.key_windowBackgroundWhiteGrayIcon, Theme.key_windowBackgroundWhiteBlackText);
-                        cell.setTextAndIcon(getString(R.string.OEAyuDatabaseImport), R.drawable.msg_download, false);
                     } else if (position == disableAllRow) {
                         cell.setColors(Theme.key_text_RedRegular, Theme.key_text_RedBold);
-                        cell.setTextAndIcon(getString(R.string.OEGeneralAyuMomentsDisableAll), R.drawable.msg_block, true);
+                        cell.setTextAndIcon(getString(R.string.OEGeneralAyuMomentsDisableAll), R.drawable.msg_block, false);
                     }
                     break;
                 }
@@ -792,10 +704,6 @@ public class OpenExteraAyuMomentsActivity extends BaseNekoSettingsActivity {
                         cell.setTextColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
                         cell.setTextAndValue(getString(NaConfig.INSTANCE.getDeletedMarkColor().getKey()),
                                 getDeletedMarkColorValue(), false);
-                    } else if (position == clearDbRow) {
-                        cell.setTextColor(getThemedColor(Theme.key_text_RedRegular));
-                        cell.setTextAndValue(getString(R.string.ClearMessageDatabase),
-                                AyuData.totalSize > 0 ? AndroidUtilities.formatFileSize(AyuData.totalSize) : "...", false);
                     }
                     break;
                 }
@@ -821,11 +729,10 @@ public class OpenExteraAyuMomentsActivity extends BaseNekoSettingsActivity {
                 return TYPE_SHADOW;
             } else if (position == dividerRow) {
                 return TYPE_INFO_PRIVACY;
-            } else if (position == ghostRow || position == disableAllRow
-                    || position == exportDbRow || position == importDbRow) {
+            } else if (position == ghostRow || position == disableAllRow) {
                 return TYPE_TEXT;
             } else if (position == deletedExceptionsModeRow || position == editedExceptionsModeRow
-                    || position == deletedMarkRow || position == deletedMarkColorRow || position == clearDbRow) {
+                    || position == deletedMarkRow || position == deletedMarkColorRow) {
                 return TYPE_SETTINGS;
             } else if (position == saveMediaRow) {
                 return TYPE_EXPANDABLE_SWITCH;

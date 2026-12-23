@@ -5,8 +5,6 @@
     <string name="DeletedMessage">видалено</string>
     <string name="EnableSaveEditsHistory">Зберегти історію змін</string>
     <string name="EditsHistoryMenuText">Історія редагувань</string>
-    <string name="ClearMessageDatabase">Очистити базу даних</string>
-    <string name="ClearMessageDatabaseNotification">База повідомлень очищена</string>
     <string name="CustomDeletedMark">Підпис для видалених повідомлень</string>
     <string name="HidePremiumSection">Приховати \"Преміум\" в налаштуваннях</string>
     <string name="HideHelpSection">Приховати \"Допомога\" в налаштуваннях</string>
@@ -73,7 +71,6 @@
     <string name="botCommandConfirmTitle">Надіслати команду</string>
     <string name="botCommandConfirmText">Ви хочете відправити цю команду? \n\n%s</string>
     <string name="MessageSavingSaveMedia">Зберігати медіа</string>
-    <string name="MessageSavingSaveMediaHint">Натисніть, щоб побачити більше.</string>
     <string name="MessageSavingSaveMediaInPrivateChats">… у приватних чатах</string>
     <string name="MessageSavingSaveMediaInPublicChannels">… у публічних каналах</string>
     <string name="MessageSavingSaveMediaInPrivateChannels">… у приватних каналах</string>
@@ -329,6 +326,5 @@
     <string name="DeepLTranslateKey">DeepL API ключ</string>
     <string name="DeepLTranslateKeyNotice">Налаштуйте ключ DeepL API, залиште поле порожнім, щоб використовувати вбудовані облікові дані.</string>
     <string name="DefaultScheduleDelay">Затримка за замовчуванням</string>
-    <string name="ExportAyuDB">Експорт бази даних</string>
     <string name="DisableSwipeToNext">Вимкнути свайп вперед</string>
 </resources>

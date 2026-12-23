@@ -5,8 +5,6 @@
     <string name="DeletedMessage">đã xóa</string>
     <string name="EnableSaveEditsHistory">Lưu lịch sử chỉnh sửa</string>
     <string name="EditsHistoryMenuText">Lịch sử chỉnh sửa</string>
-    <string name="ClearMessageDatabase">Xóa cơ sở dữ liệu tin nhắn</string>
-    <string name="ClearMessageDatabaseNotification">Đã xóa cơ sở dữ liệu tin nhắn.</string>
     <string name="CustomDeletedMark">Dấu tin nhắn đã xóa tùy chỉnh</string>
     <string name="HidePremiumSection">Ẩn mục Premium trong Cài đặt</string>
     <string name="HideHelpSection">Ẩn mục Trợ giúp trong Cài đặt</string>
@@ -65,7 +63,6 @@
     <string name="botCommandConfirmTitle">Gửi lệnh</string>
     <string name="botCommandConfirmText">Bạn có muốn gửi lệnh này không?\n\n%s</string>
     <string name="MessageSavingSaveMedia">Lưu phương tiện</string>
-    <string name="MessageSavingSaveMediaHint">Nhấn để xem thêm.</string>
     <string name="MessageSavingSaveMediaInPrivateChats">… trong Trò chuyện riêng tư</string>
     <string name="MessageSavingSaveMediaInPublicChannels">… trong Kênh công khai</string>
     <string name="MessageSavingSaveMediaInPrivateChannels">… trong Kênh riêng tư</string>

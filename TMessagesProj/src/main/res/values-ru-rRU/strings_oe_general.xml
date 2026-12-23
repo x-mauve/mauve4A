@@ -161,11 +161,6 @@
     <string name="OEUpdateDownloadProgress">%1$s из %2$s</string>
     <string name="OEAyuSaveInArchived">Сохранять в архивных чатах</string>
     <string name="OEAyuSaveInArchivedInfo">Удалённые и изменённые сообщения из чатов в архиве тоже сохраняются.</string>
-    <string name="OEAyuDatabaseExport">Экспорт базы</string>
-    <string name="OEAyuDatabaseImport">Импорт базы</string>
-    <string name="OEAyuDatabaseImportInfo">Удалённые и изменённые сообщения из файла добавятся к уже сохранённым. Подходят выгрузки mauve и AyuGram. Медиа из другого приложения могут не открыться.</string>
-    <string name="OEAyuDatabaseImportDone">Добавлено сообщений: %1$d</string>
-    <string name="OEAyuDatabaseImportFailed">Не удалось импортировать файл</string>
     <string name="OEAyuRegexReversed">Обратный</string>
     <string name="OEAyuRegexReversedInfo">Скрывать сообщения, которые не совпадают с выражением</string>
     <string name="OEUpdaterChecking">Проверяем обновления…</string>
