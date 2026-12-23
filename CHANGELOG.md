@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Telegram Premium, and its highlight fits the badge.
 - **Badges:** the description of a badge tapped in a chat points at the badge
   instead of covering the message below, and goes away when you scroll.
+- **Compact mode:** the admin label and the time no longer overlap the badge next
+  to a name.
 
 ## [1.0.0-preview.1] - 2026-12-23
 

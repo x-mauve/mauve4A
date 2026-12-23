@@ -20644,6 +20644,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     if (currentNameStatus != null && viaNameWidth <= 0) {
                         nameEnd += dp(4 + 12 + 4);
                     }
+                    if (currentNameBadge != null && viaNameWidth <= 0) {
+                        nameEnd += dp(4 + 16 + 4);
+                    }
                     // the name was ellipsized to leave the label's width plus 8dp
                     ax = nameEnd + dp(8);
                     ax2 = ax + lineWidth + (adminLayoutIsAdmin ? dp(6) : 0);
@@ -25439,6 +25442,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
         if (currentNameStatus != null && viaNameWidth <= 0) {
             x += dp(4 + 12 + 4);
+        }
+        if (currentNameBadge != null && viaNameWidth <= 0) {
+            x += dp(4 + 16 + 4);
         }
         if (adminLayout != null) {
             x += dp(8) + adminLayout.getLineWidth(0) + (adminLayoutIsAdmin ? dp(6) : 0);
