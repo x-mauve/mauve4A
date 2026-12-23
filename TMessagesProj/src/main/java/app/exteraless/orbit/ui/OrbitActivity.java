@@ -140,6 +140,15 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
     private long checkedAt;
     private boolean checking;
     private int checks;
+    /** News often come several at a time, as after connecting, and one question answers them all. */
+    private final Runnable checkAgain = () -> {
+        if (isPaused) {
+            checkedAt = -CHECK_INTERVAL;
+        } else {
+            checkCloud(true);
+            updateState(true);
+        }
+    };
     private long badgeCheckedAt = -CHECK_INTERVAL;
 
     private boolean hasMainTabs;
@@ -189,13 +198,16 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
             }
         }
         if (id != NotificationCenter.mainUserInfoChanged) {
-            if (isPaused) {
-                checkedAt = -CHECK_INTERVAL;
-            } else {
-                checkCloud(true);
-            }
+            AndroidUtilities.cancelRunOnUIThread(checkAgain);
+            AndroidUtilities.runOnUIThread(checkAgain);
         }
         updateState(true);
+    }
+
+    @Override
+    public void onFragmentDestroy() {
+        AndroidUtilities.cancelRunOnUIThread(checkAgain);
+        super.onFragmentDestroy();
     }
 
     @Override
@@ -636,6 +648,9 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
 
     /** @param force ask even if the last answer is fresh */
     private void checkCloud(boolean force) {
+        if (force) {
+            AndroidUtilities.cancelRunOnUIThread(checkAgain);
+        }
         long userId = backupUserId();
         if (userId != cloudUserId) {
             cloudUserId = userId;
