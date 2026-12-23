@@ -192,6 +192,10 @@ public final class CloudBackup {
     private static void upload(boolean replace, boolean background, Utilities.Callback<OrbitBackup.Result> callback) {
         AndroidUtilities.cancelRunOnUIThread(autoSyncRunnable);
         run(background, (backup, userId) -> {
+            if (background && !isAutoSync()) {
+                // Turned off while the upload was waiting, maybe because the copy was deleted
+                return null;
+            }
             // Changes made from here on count as new
             prefs().edit().putBoolean(KEY_PENDING, false).apply();
             OrbitBackup.Result result = backup.save(CloudSettings.collect(), CloudSettings.knownKeys(), memory(userId), replace);
@@ -232,13 +236,14 @@ public final class CloudBackup {
         }, callback);
     }
 
+    /** Also turns auto-sync off, or the next change of a setting would bring the copy back. */
     public static void delete(Utilities.Callback<OrbitBackup.Result> callback) {
         AndroidUtilities.cancelRunOnUIThread(autoSyncRunnable);
         run(false, (backup, userId) -> {
             OrbitBackup.Result result = backup.delete();
             if (result.status == Status.EMPTY) {
                 forget(userId);
-                stopClaiming();
+                setAutoSync(false);
             }
             return result;
         }, callback);

@@ -80,4 +80,19 @@
     <string name="OEOrbitSoonCrashes">Crash reports</string>
     <string name="OEOrbitSoonPlugins">Verified plugins</string>
     <string name="OEOrbitSoonStickers">Sticker sync</string>
+    <string name="OEOrbitBackupTitle">Cloud Backup</string>
+    <string name="OEOrbitThisBackup">This backup</string>
+    <string name="OEOrbitDevice">Device</string>
+    <string name="OEOrbitVersion">Mauve version</string>
+    <string name="OEOrbitSize">Size</string>
+    <string name="OEOrbitSizeOf">%1$s of %2$s</string>
+    <string name="OEOrbitStaysHere">Stays on this device</string>
+    <string name="OEOrbitStaysKeys">API keys</string>
+    <string name="OEOrbitStaysNames">Local names</string>
+    <string name="OEOrbitStaysBookmarks">Bookmarks</string>
+    <string name="OEOrbitStaysExceptions">Per-chat exceptions</string>
+    <string name="OEOrbitStaysWeather">Weather location</string>
+    <string name="OEOrbitNotEncrypted">The backup is not encrypted yet, so private data is left out of it. Encryption comes in 1.1.</string>
+    <string name="OEOrbitDeleteBackup">Delete backup</string>
+    <string name="OEOrbitDeleteBackupText">The backup will be deleted from Orbit. Settings on this device stay as they are, and automatic saving turns off.</string>
 </resources>

@@ -133,9 +133,7 @@ public final class OrbitBackup {
     /** @param background true when nobody waits for the result on the screen */
     public static OrbitBackup forAccount(int account, long userId, boolean background) {
         OrbitHttp.Retry retry = background ? OrbitHttp.Retry.BACKGROUND : OrbitHttp.Retry.NONE;
-        OrbitConfig config = Orbit.config();
-        long maxDataBytes = config != null
-                ? OrbitConfig.number(config.module(Orbit.MODULE_BACKUP), "max_data_bytes", Long.MAX_VALUE) : Long.MAX_VALUE;
+        long maxDataBytes = Orbit.maxBackupBytes();
         return new OrbitBackup(new Transport() {
             @Override
             public Request.Builder request(String path) {
@@ -148,7 +146,7 @@ public final class OrbitBackup {
             }
         }, org.telegram.messenger.BuildConfig.VERSION_CODE, org.telegram.messenger.BuildConfig.MAUVE_VERSION_STRING,
                 // Not the name the user gave the device: it often holds a real name
-                Build.MODEL, maxDataBytes);
+                Build.MODEL, maxDataBytes > 0 ? maxDataBytes : Long.MAX_VALUE);
     }
 
     /** Whether a copy exists and how old it is. */

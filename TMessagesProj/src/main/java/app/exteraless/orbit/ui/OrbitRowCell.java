@@ -25,16 +25,19 @@ import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalRecyclerView;
 
-/** An icon, a title and a subtitle that wraps, with a switch or a short value at the end. */
+/** A title with a switch or a short value at the end. The icon and the subtitle, which wraps, are optional. */
 public final class OrbitRowCell extends FrameLayout {
 
     private static final int TEXT_LEFT = 71;
+    private static final int TEXT_LEFT_NO_ICON = 21;
 
     private final ImageView iconView;
     private final TextView titleView;
     private final TextView subtitleView;
     private final TextView valueView;
     private final Switch switchView;
+    private final LinearLayout row;
+    private int textLeft;
     private boolean hasSwitch;
     private boolean divider;
     private int itemId;
@@ -42,7 +45,6 @@ public final class OrbitRowCell extends FrameLayout {
     public OrbitRowCell(Context context, Theme.ResourcesProvider resourcesProvider) {
         super(context);
         setWillNotDraw(false);
-        setMinimumHeight(dp(64));
         // The thumb of the switch sticks out of its bounds
         setClipChildren(false);
         boolean rtl = LocaleController.isRTL;
@@ -76,7 +78,7 @@ public final class OrbitRowCell extends FrameLayout {
         switchView.setColors(Theme.key_switchTrack, Theme.key_switchTrackChecked, Theme.key_windowBackgroundWhite, Theme.key_windowBackgroundWhite);
         switchView.setFocusable(false);
 
-        LinearLayout row = new LinearLayout(context);
+        row = new LinearLayout(context);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setClipChildren(false);
         LinearLayout.LayoutParams textsParams = LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1f);
@@ -102,13 +104,30 @@ public final class OrbitRowCell extends FrameLayout {
         hasSwitch = item.object == Kind.SWITCH;
         this.divider = divider;
         iconView.setImageResource(item.iconResId);
+        setTextLeft(item.iconResId != 0 ? TEXT_LEFT : TEXT_LEFT_NO_ICON);
         titleView.setText(item.text);
         subtitleView.setText(item.subtext);
+        subtitleView.setVisibility(TextUtils.isEmpty(item.subtext) ? GONE : VISIBLE);
+        setMinimumHeight(dp(TextUtils.isEmpty(item.subtext) ? 50 : 64));
         valueView.setText(item.textValue);
         valueView.setVisibility(TextUtils.isEmpty(item.textValue) ? GONE : VISIBLE);
         switchView.setVisibility(hasSwitch ? VISIBLE : GONE);
         switchView.setChecked(item.checked, animated);
         invalidate();
+    }
+
+    private void setTextLeft(int left) {
+        if (textLeft == left) {
+            return;
+        }
+        textLeft = left;
+        LayoutParams params = (LayoutParams) row.getLayoutParams();
+        if (LocaleController.isRTL) {
+            params.rightMargin = dp(left);
+        } else {
+            params.leftMargin = dp(left);
+        }
+        row.setLayoutParams(params);
     }
 
     @Override
@@ -123,14 +142,17 @@ public final class OrbitRowCell extends FrameLayout {
         if (divider) {
             int y = getMeasuredHeight() - 1;
             boolean rtl = LocaleController.isRTL;
-            canvas.drawLine(rtl ? 0 : dp(TEXT_LEFT), y, getMeasuredWidth() - (rtl ? dp(TEXT_LEFT) : 0), y, Theme.dividerPaint);
+            canvas.drawLine(rtl ? 0 : dp(textLeft), y, getMeasuredWidth() - (rtl ? dp(textLeft) : 0), y, Theme.dividerPaint);
         }
     }
 
     @Override
     public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
         super.onInitializeAccessibilityNodeInfo(info);
-        StringBuilder text = new StringBuilder(titleView.getText()).append('\n').append(subtitleView.getText());
+        StringBuilder text = new StringBuilder(titleView.getText());
+        if (subtitleView.getVisibility() == VISIBLE) {
+            text.append('\n').append(subtitleView.getText());
+        }
         if (valueView.getVisibility() == VISIBLE) {
             text.append('\n').append(valueView.getText());
         }
@@ -144,7 +166,8 @@ public final class OrbitRowCell extends FrameLayout {
 
     private enum Kind {
         SWITCH,
-        VALUE
+        VALUE,
+        LINK
     }
 
     public static final class Factory extends UItem.UItemFactory<OrbitRowCell> {
@@ -157,6 +180,13 @@ public final class OrbitRowCell extends FrameLayout {
         public static UItem asSwitch(int id, int icon, CharSequence title, CharSequence subtitle, boolean checked) {
             UItem item = create(id, icon, title, subtitle, Kind.SWITCH);
             item.checked = checked;
+            return item;
+        }
+
+        /** A row that opens something when it is tapped. */
+        public static UItem asLink(int id, int icon, CharSequence title, CharSequence subtitle, CharSequence value) {
+            UItem item = create(id, icon, title, subtitle, Kind.LINK);
+            item.textValue = value;
             return item;
         }
 
@@ -196,7 +226,7 @@ public final class OrbitRowCell extends FrameLayout {
 
         @Override
         public boolean contentsEquals(UItem a, UItem b) {
-            return a.checked == b.checked && a.object == b.object && a.iconResId == b.iconResId && TextUtils.equals(a.text, b.text)
+            return a.checked == b.checked && a.enabled == b.enabled && a.object == b.object && a.iconResId == b.iconResId && TextUtils.equals(a.text, b.text)
                     && TextUtils.equals(a.subtext, b.subtext) && TextUtils.equals(a.textValue, b.textValue);
         }
     }

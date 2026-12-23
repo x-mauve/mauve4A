@@ -78,4 +78,19 @@
     <string name="OEOrbitSoonCrashes">Отчёты о сбоях</string>
     <string name="OEOrbitSoonPlugins">Проверенные плагины</string>
     <string name="OEOrbitSoonStickers">Синхронизация стикеров</string>
+    <string name="OEOrbitBackupTitle">Облачный бэкап</string>
+    <string name="OEOrbitThisBackup">Этот бэкап</string>
+    <string name="OEOrbitDevice">Устройство</string>
+    <string name="OEOrbitVersion">Версия mauve</string>
+    <string name="OEOrbitSize">Размер</string>
+    <string name="OEOrbitSizeOf">%1$s из %2$s</string>
+    <string name="OEOrbitStaysHere">Остаётся на этом устройстве</string>
+    <string name="OEOrbitStaysKeys">API-ключи</string>
+    <string name="OEOrbitStaysNames">Локальные имена</string>
+    <string name="OEOrbitStaysBookmarks">Закладки</string>
+    <string name="OEOrbitStaysExceptions">Исключения отдельных чатов</string>
+    <string name="OEOrbitStaysWeather">Место для погоды</string>
+    <string name="OEOrbitNotEncrypted">Бэкап пока не зашифрован, поэтому личных данных в нём нет. Шифрование появится в 1.1.</string>
+    <string name="OEOrbitDeleteBackup">Удалить бэкап</string>
+    <string name="OEOrbitDeleteBackupText">Бэкап удалится из Orbit. Настройки на этом устройстве не изменятся, а автосохранение выключится.</string>
 </resources>

@@ -55,7 +55,6 @@ import app.exteraless.orbit.Orbit;
 import app.exteraless.orbit.OrbitBackup;
 import app.exteraless.orbit.OrbitConfig;
 import app.exteraless.orbit.OrbitConnector;
-import app.exteraless.settings.OpenExteraCloudActivity;
 import app.exteraless.settings.OpenExteraSettingsActivity;
 import app.exteraless.updater.SupportedVersions;
 
@@ -430,7 +429,7 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
                 break;
             default:
                 title = R.string.OEOrbitSaved;
-                text = describeCopy(cloud.updatedAt, cloudDevice());
+                text = describeCopy(cloud.updatedAt, deviceOf(cloud));
                 break;
         }
         if (backupState == BackupActions.State.SAVING) {
@@ -438,15 +437,16 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
         } else if (backupState == BackupActions.State.RESTORING) {
             title = R.string.OECloudRestoring;
         }
-        boolean opens = state != OrbitPageState.FIRST_LAUNCH && hasBackup();
-        if (opens && CloudBackup.account() != currentAccount) {
+        if (state != OrbitPageState.FIRST_LAUNCH && hasBackup() && CloudBackup.account() != currentAccount) {
             String keptIn = LocaleController.formatString(R.string.OEOrbitKeptIn,
                     UserObject.getUserName(UserConfig.getInstance(CloudBackup.account()).getCurrentUser()));
             text = TextUtils.isEmpty(text) ? keptIn : text + "\n" + keptIn;
         }
         heroView.setAccount(user, getString(status));
         heroView.setLook(detached ? OrbitHeroView.Look.DETACHED : OrbitHeroView.Look.SAVED);
-        heroView.setOnOpen(opens ? () -> presentFragment(new OpenExteraCloudActivity()) : null);
+        boolean opens = state == OrbitPageState.SAVED || state == OrbitPageState.SAVED_ELSEWHERE
+                || state == OrbitPageState.EMPTY || state == OrbitPageState.CONFLICT;
+        heroView.setOnOpen(opens ? () -> presentFragment(new OrbitBackupActivity()) : null);
         heroView.setTexts(getString(title), text);
     }
 
@@ -478,12 +478,12 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
     }
 
     /** Model of the device that made the copy in Orbit, null when unknown. */
-    private String cloudDevice() {
+    static String deviceOf(OrbitBackup.Result cloud) {
         // An own copy isn't downloaded, so its answer has no name
         return cloud.deviceName == null && cloud.own ? CloudBackup.lastDevice() : cloud.deviceName;
     }
 
-    private static String describeCopy(long date, String device) {
+    static String describeCopy(long date, String device) {
         if (date <= 0) {
             return device != null ? device : "";
         }
@@ -494,7 +494,7 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
 
     private String conflictText() {
         return getString(R.string.OEOrbitConflictText)
-                + describeChoice(R.string.OEOrbitUseCloud, describeCopy(cloud.updatedAt, cloudDevice()))
+                + describeChoice(R.string.OEOrbitUseCloud, describeCopy(cloud.updatedAt, deviceOf(cloud)))
                 + describeChoice(R.string.OEOrbitUseLocal, describeCopy(CloudBackup.lastChanged(), Build.MODEL));
     }
 
@@ -502,7 +502,7 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
         return copy.isEmpty() ? "" : "\n" + getString(title) + ": " + copy;
     }
 
-    private static String unreachableText() {
+    static String unreachableText() {
         long saved = CloudBackup.lastSynced();
         String text = saved > 0 ? LocaleController.formatString(R.string.OEOrbitLastSaved, BackupActions.formatDate(saved)) : "";
         if (CloudBackup.isAutoSync()) {
@@ -511,7 +511,7 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
         return text;
     }
 
-    private static String outdatedText() {
+    static String outdatedText() {
         OrbitConfig config = Orbit.config();
         if (config == null || config.minimum == null || TextUtils.isEmpty(config.minimum.name)) {
             return getString(R.string.OEUpdateRequiredTitle);

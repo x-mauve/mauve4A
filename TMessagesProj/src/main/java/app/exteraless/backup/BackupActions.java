@@ -193,9 +193,9 @@ public final class BackupActions {
             return;
         }
         fragment.showDialog(new AlertDialog.Builder(fragment.getParentActivity(), fragment.getResourceProvider())
-                .setTitle(getString(R.string.OECloudClear))
-                .setMessage(getString(R.string.OECloudClearConfirm))
-                .setPositiveButton(getString(R.string.OECloudClearAction), (dialog, which) -> delete())
+                .setTitle(getString(R.string.OEOrbitDeleteBackup))
+                .setMessage(getString(R.string.OEOrbitDeleteBackupText))
+                .setPositiveButton(getString(R.string.Delete), (dialog, which) -> delete())
                 .setNegativeButton(getString(R.string.Cancel), null)
                 .makeRed(AlertDialog.BUTTON_POSITIVE)
                 .create());

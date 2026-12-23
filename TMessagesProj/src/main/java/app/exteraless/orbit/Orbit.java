@@ -103,6 +103,12 @@ public final class Orbit {
         return current != null && current.hasModule(id) && !isBelowMinimumVersion();
     }
 
+    /** Limit for the size of a backup, 0 when unknown. */
+    public static long maxBackupBytes() {
+        OrbitConfig current = config();
+        return current != null ? OrbitConfig.number(current.module(MODULE_BACKUP), "max_data_bytes", 0) : 0;
+    }
+
     /** Call when the app comes to the foreground. */
     public static void onResume() {
         if (isConfigured()) {
