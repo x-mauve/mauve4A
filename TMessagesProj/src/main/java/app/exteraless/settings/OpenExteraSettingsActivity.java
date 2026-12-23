@@ -31,7 +31,6 @@ import org.telegram.ui.Components.BulletinFactory;
  */
 public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
 
-    private static final int MENU_CLOUD = 1;
     private static final int MENU_SEARCH = 2;
 
     private static final int TYPE_ABOUT = 100;
@@ -128,16 +127,11 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
         if (actionBar != null) {
             final org.telegram.ui.ActionBar.ActionBarMenu menu = actionBar.createMenu();
             menu.addItem(MENU_SEARCH, R.drawable.outline_header_search, getResourceProvider());
-            if (app.exteraless.backup.CloudBackup.isAvailable()) {
-                menu.addItem(MENU_CLOUD, R.drawable.cloud_sync, getResourceProvider());
-            }
             actionBar.setActionBarMenuOnItemClick(new org.telegram.ui.ActionBar.ActionBar.ActionBarMenuOnItemClick() {
                 @Override
                 public void onItemClick(int id) {
                     if (id == -1) {
                         finishFragment();
-                    } else if (id == MENU_CLOUD) {
-                        presentFragment(new OpenExteraCloudActivity());
                     } else if (id == MENU_SEARCH) {
                         showSettingsSearchDialog();
                     }

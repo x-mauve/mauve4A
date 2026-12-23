@@ -57,7 +57,7 @@ public final class BackupActions {
         return date > 0 ? LocaleController.formatDateTime(date / 1000, true) : getString(R.string.CloudConfigSyncDateNever);
     }
 
-    public void showError(int title, OrbitBackup.Result result) {
+    private void showError(int title, OrbitBackup.Result result) {
         if (!BulletinFactory.canShowBulletin(fragment)) {
             return;
         }
@@ -76,23 +76,6 @@ public final class BackupActions {
         if (BulletinFactory.canShowBulletin(fragment)) {
             BulletinFactory.of(fragment).createSimpleBulletin(R.raw.done, getString(text)).show();
         }
-    }
-
-    /** A copy from another device must not be overwritten by the first change here. Canceling leaves auto-save as it is. */
-    public void askWhatToKeep(OrbitBackup.Result foreign) {
-        if (fragment.getParentActivity() == null) {
-            return;
-        }
-        fragment.showDialog(new AlertDialog.Builder(fragment.getParentActivity(), fragment.getResourceProvider())
-                .setTitle(getString(R.string.OECloudFoundTitle))
-                .setMessage(LocaleController.formatString(R.string.OECloudFoundText, formatDate(foreign.updatedAt)))
-                .setPositiveButton(getString(R.string.OECloudRestoreAction), (dialog, which) -> restore(true))
-                .setNegativeButton(getString(R.string.OECloudReplaceAction), (dialog, which) -> {
-                    CloudBackup.setAutoSync(true);
-                    save(true);
-                })
-                .setNeutralButton(getString(R.string.Cancel), null)
-                .create());
     }
 
     public void chooseAccount() {
@@ -165,21 +148,18 @@ public final class BackupActions {
         fragment.showDialog(new AlertDialog.Builder(fragment.getParentActivity(), fragment.getResourceProvider())
                 .setTitle(getString(R.string.OECloudRestore))
                 .setMessage(getString(R.string.OECloudRestoreConfirm))
-                .setPositiveButton(getString(R.string.OECloudRestoreAction), (dialog, which) -> restore(false))
+                .setPositiveButton(getString(R.string.OECloudRestoreAction), (dialog, which) -> restore())
                 .setNegativeButton(getString(R.string.Cancel), null)
                 .create());
     }
 
-    private void restore(boolean turnOnAutoSync) {
+    private void restore() {
         listener.onStateChanged(State.RESTORING);
         CloudBackup.restore(result -> {
             listener.onStateChanged(State.IDLE);
             if (result == null || result.status != Status.OK) {
                 showError(R.string.CloudConfigRestoreFailed, result);
                 return;
-            }
-            if (turnOnAutoSync) {
-                CloudBackup.setAutoSync(true);
             }
             Context context = fragment.getParentActivity();
             if (context != null) {
