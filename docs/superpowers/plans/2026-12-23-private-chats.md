@@ -254,11 +254,11 @@ Preferences file `mauve_private_chats`: key `folders_<user id>` holds the docume
 
 **Interfaces — consumes:** Task 3. **Produces:** `interface PrivateScreen { boolean isPrivateScreen(); }`, implemented by `DialogsActivity` (true for `FOLDER_ID`) and `PrivateFolderActivity`; `UsersSelectActivity.TYPE_PRIVATE_FOLDER = 3`; `PrivateChats.screenCreated()` and `screenDestroyed()`: the folder closes when the last private screen is gone.
 
-- [ ] **Step 1:** `DialogsActivity` with `folderId == FOLDER_ID`: title `OEPrivateChatsFolder`, no search, no swipe actions, a plus button in the action bar. Go through each `folderId != 0` branch: the archive title, "unarchive" and "leave when empty" must not apply, and an empty folder stays open.
-- [ ] **Step 2:** Selection menu and long press preview: hide pin, archive and "add to folder"; show `OEPrivateChatsRemove` in place of `removeFromFolderItem`.
-- [ ] **Step 3:** The plus button opens `UsersSelectActivity(TYPE_PRIVATE_FOLDER)`: no chat type rows, no size limit, only chats that pass `canHide`, title `OEPrivateChatsAdd`.
-- [ ] **Step 4:** Empty state: `OEPrivateChatsEmpty` and `OEPrivateChatsEmptyText`.
-- [ ] **Step 5:** Build check. Commit `Add the private folder screen`.
+- [x] **Step 1:** `DialogsActivity` with `folderId == FOLDER_ID`: title `OEPrivateChatsFolder`, no search, no swipe actions, a plus button in the action bar. Go through each `folderId != 0` branch: the archive title, "unarchive" and "leave when empty" must not apply, and an empty folder stays open.
+- [x] **Step 2:** Selection menu and long press preview: hide pin, archive and "add to folder"; show `OEPrivateChatsRemove` in place of `removeFromFolderItem`.
+- [x] **Step 3:** The plus button opens `UsersSelectActivity(TYPE_PRIVATE_FOLDER)`: no chat type rows, no size limit, only chats that pass `canHide`, title `OEPrivateChatsAdd`.
+- [x] **Step 4:** Empty state: `OEPrivateChatsEmpty` and `OEPrivateChatsEmptyText`.
+- [x] **Step 5:** Build check. Commit `Add the private folder screen`.
 
 ### Task 5: Privacy and Private Chats settings
 
