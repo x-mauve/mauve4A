@@ -15090,6 +15090,10 @@ public class ChatActivity extends BaseFragment implements
         if (guestBotHintView != null) {
             guestBotHintView.hide();
         }
+        if (extraBadgeHint != null) {
+            extraBadgeHint.hide();
+            extraBadgeHint = null;
+        }
     }
 
     private void hideSendButtonHints() {
