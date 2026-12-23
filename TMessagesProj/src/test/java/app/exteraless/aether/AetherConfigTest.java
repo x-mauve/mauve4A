@@ -43,5 +43,6 @@ public class AetherConfigTest {
     public void isOffWhenTheAddressIsBroken() {
         assertNull(AetherConfig.parse("https://", "aetherBot", "a:" + SPKI));
         assertNull(AetherConfig.parse("aether.test", "aetherBot", "a:" + SPKI));
+        assertNull(AetherConfig.parse("https://aether.test/#x", "aetherBot", "a:" + SPKI));
     }
 }

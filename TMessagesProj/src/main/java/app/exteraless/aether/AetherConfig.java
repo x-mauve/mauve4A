@@ -33,7 +33,8 @@ final class AetherConfig {
         HttpUrl address = HttpUrl.parse(url.trim());
         // The manifest allows cleartext traffic for the whole app, so nothing else would stop it.
         // The path is part of the signature, so the address can't have one of its own.
-        if (address == null || !address.isHttps() || !"/".equals(address.encodedPath()) || address.query() != null) {
+        if (address == null || !address.isHttps() || !"/".equals(address.encodedPath())
+                || address.query() != null || address.fragment() != null) {
             return null;
         }
         String botName = bot.trim();
