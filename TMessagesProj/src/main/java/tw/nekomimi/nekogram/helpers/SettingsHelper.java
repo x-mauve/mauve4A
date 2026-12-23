@@ -76,7 +76,6 @@ public class SettingsHelper {
         SEARCH_TITLE_ALIASES.put("OEChats:transcribeProvider", "PremiumPreviewVoiceToText");
         SEARCH_TITLE_ALIASES.put("OEGeneral:translator", "TranslatorSettings");
         SEARCH_TITLE_ALIASES.put("OEGeneral:player", "OEPlayerSettings");
-        SEARCH_TITLE_ALIASES.put("OpenExtera:player", "OEPlayerSettings");
         SEARCH_TITLE_ALIASES.put("OpenExtera:privacy", "OEPrivacy");
         SEARCH_TITLE_ALIASES.put("OEPrivacy:privateChats", "OEPrivateChats");
         SEARCH_TITLE_ALIASES.put("OEPrivacy:hideSavedMessages", "OEHideSavedMessages");
