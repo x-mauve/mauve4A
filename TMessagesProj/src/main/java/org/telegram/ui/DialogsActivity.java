@@ -3696,6 +3696,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     if (NekoConfig.hideAllTab.Bool() && filterTabsView != null && filterTabsView.getCurrentTabId() != Integer.MAX_VALUE) {
                         filterTabsView.toggleAllTabs(true);
                         filterTabsView.selectDefaultTab();
+                    } else if (SavedMessages.isHidden() && isMainFolderList()) {
+                        SavedMessages.open(this);
+                        return true;
                     }
                     return false;
                 });

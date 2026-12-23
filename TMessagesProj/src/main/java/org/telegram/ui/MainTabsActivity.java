@@ -1684,6 +1684,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         }
         if (index == INDEX_SETTINGS) {
             ItemOptions o = ItemOptions.makeOptions(this, button);
+            if (SavedMessages.isHidden()) {
+                o.add(R.drawable.msg_saved, getString(R.string.SavedMessages), () -> SavedMessages.open(this));
+                o.addGap();
+            }
             if (NekoConfig.showGhostInDrawer.Bool()) {
                 final String msg = NekoConfig.isGhostModeActive()
                     ? getString(R.string.DisableGhostMode)
