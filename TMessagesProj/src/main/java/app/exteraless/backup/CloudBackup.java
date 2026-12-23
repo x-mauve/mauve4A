@@ -48,6 +48,8 @@ public final class CloudBackup {
     private static final String KEY_PENDING = "pending";
     private static final String KEY_REVISION = "revision_";
     private static final String KEY_SYNCED = "synced_";
+    /** Tells an upload whose answer was lost from a copy made elsewhere. */
+    private static final String KEY_HASH = "hash_";
 
     // One operation at a time, or two uploads would conflict with each other
     private static final Object operationLock = new Object();
@@ -157,8 +159,7 @@ public final class CloudBackup {
         run(background, (backup, userId) -> {
             // Changes made from here on count as new
             prefs().edit().putBoolean(KEY_PENDING, false).apply();
-            OrbitBackup.Result result = backup.save(CloudSettings.collect(), CloudSettings.knownKeys(),
-                    prefs().getLong(KEY_REVISION + userId, 0), replace);
+            OrbitBackup.Result result = backup.save(CloudSettings.collect(), CloudSettings.knownKeys(), memory(userId), replace);
             if (result.status == Status.OK) {
                 remember(userId, result.revision);
             } else {
@@ -222,13 +223,37 @@ public final class CloudBackup {
         });
     }
 
+    private static OrbitBackup.Memory memory(long userId) {
+        return new OrbitBackup.Memory() {
+            @Override
+            public long revision() {
+                return prefs().getLong(KEY_REVISION + userId, 0);
+            }
+
+            @Override
+            public String sentHash() {
+                return prefs().getString(KEY_HASH + userId, null);
+            }
+
+            @Override
+            public void onRecognized(OrbitBackup.Result copy) {
+                remember(userId, copy.revision);
+            }
+
+            @Override
+            public void onSending(String hash) {
+                prefs().edit().putString(KEY_HASH + userId, hash).commit();
+            }
+        };
+    }
+
     private static void remember(long userId, long revision) {
         prefs().edit().putLong(KEY_REVISION + userId, revision).putLong(KEY_SYNCED + userId, System.currentTimeMillis()).commit();
         Orbit.notifyStateChanged();
     }
 
     private static void forget(long userId) {
-        prefs().edit().remove(KEY_REVISION + userId).remove(KEY_SYNCED + userId).apply();
+        prefs().edit().remove(KEY_REVISION + userId).remove(KEY_SYNCED + userId).remove(KEY_HASH + userId).apply();
         Orbit.notifyStateChanged();
     }
 
