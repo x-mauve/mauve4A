@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="XChannel">Saluran Nagram X</string>
-    <string name="EnableSaveDeletedMessages">Simpan Pesan yang Dihapus</string>
     <string name="DeletedMessage">dihapus</string>
-    <string name="EnableSaveEditsHistory">Simpan Riwayat Suntingan</string>
     <string name="EditsHistoryMenuText">Riwayat Suntingan</string>
     <string name="CustomDeletedMark">Tanda Dihapus Khusus</string>
     <string name="HidePremiumSection">Sembunyikan Premium di Pengaturan</string>
@@ -70,12 +68,6 @@
     <string name="ShadowBanChannelRemoved">Dihapus dari **penyaring saluran**.</string>
     <string name="botCommandConfirmTitle">Kirim Perintah</string>
     <string name="botCommandConfirmText">Apakah Anda ingin mengirim perintah ini?\n\n%s</string>
-    <string name="MessageSavingSaveMedia">Simpan Media</string>
-    <string name="MessageSavingSaveMediaInPrivateChats">… di Obrolan Pribadi</string>
-    <string name="MessageSavingSaveMediaInPublicChannels">… di Saluran Publik</string>
-    <string name="MessageSavingSaveMediaInPrivateChannels">… di Saluran Pribadi</string>
-    <string name="MessageSavingSaveMediaInPublicGroups">… di Grup Publik</string>
-    <string name="MessageSavingSaveMediaInPrivateGroups">… di Grup Pribadi</string>
     <string name="TelegramUIAutoTranslate">Terjemahkan Seluruh Obrolan</string>
     <string name="Translated">diterjemahkan</string>
     <string name="ProviderRealMicrosoftTranslator">Microsoft Terjemahan</string>
@@ -83,7 +75,6 @@
     <string name="SettingsOnly">Hanya di pengaturan</string>
     <string name="ChatsOnly">Hanya di obrolan</string>
     <string name="InstantViewTranslation">Tampilan Instan</string>
-    <string name="SaveDeletedMessageForBot">Simpan di Obrolan Bot</string>
     <string name="HideArchive">Hapus \"Obrolan Diarsipkan\" dari Daftar Obrolan</string>
     <string name="ConfirmAllLinks">Tanya Sebelum Membuka Tautan Inline</string>
     <string name="ConfirmAllLinksDescription">Menyertakan tautan internal Telegram seperti tautan t.me pada tombol inline bot.</string>
@@ -94,7 +85,6 @@
     <string name="UseEditedIcon">Tampilkan Ikon Alih-alih \"disunting\"</string>
     <string name="SilentMessageByDefault">Kirim tanpa Suara</string>
     <string name="FolderNameAsTitle">Gunakan Nama Folder sebagai Judul</string>
-    <string name="SaveDeletedMessageForBotUser">Simpan Pesan Bot</string>
     <string name="TranslatorKeepMarkdown">Simpan Markdown</string>
     <string name="TranslatorOptions">Pilihan</string>
     <string name="GoogleTranslateExp">Gunakan Google Translate Baru</string>

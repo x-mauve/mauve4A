@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="XChannel">Canal Nagram X</string>
-    <string name="EnableSaveDeletedMessages">Salvar mensagens apagadas</string>
     <string name="DeletedMessage">apagada</string>
-    <string name="EnableSaveEditsHistory">Salvar histórico de edições</string>
     <string name="EditsHistoryMenuText">Histórico de edições</string>
     <string name="CustomDeletedMark">Marca de exclusão personalizada</string>
     <string name="HidePremiumSection">Ocultar premium nas configurações</string>
@@ -69,12 +67,6 @@
     <string name="ShadowBanChannelRemoved">Removido dos **filtros de canal**.</string>
     <string name="botCommandConfirmTitle">Enviar comando</string>
     <string name="botCommandConfirmText">Você quer enviar este comando?\n\n%s</string>
-    <string name="MessageSavingSaveMedia">Salvar mídia</string>
-    <string name="MessageSavingSaveMediaInPrivateChats">... em chats privados</string>
-    <string name="MessageSavingSaveMediaInPublicChannels">... em canais públicos</string>
-    <string name="MessageSavingSaveMediaInPrivateChannels">... em canais privados</string>
-    <string name="MessageSavingSaveMediaInPublicGroups">... em grupos públicos</string>
-    <string name="MessageSavingSaveMediaInPrivateGroups">... em grupos privados</string>
     <string name="TelegramUIAutoTranslate">Traduzir Chats Inteiros</string>
     <string name="Translated">traduzido</string>
     <string name="ProviderRealMicrosoftTranslator">Microsoft Tradutor</string>
@@ -82,7 +74,6 @@
     <string name="SettingsOnly">Apenas nas configurações</string>
     <string name="ChatsOnly">Apenas no chat</string>
     <string name="InstantViewTranslation">Leitura rápida</string>
-    <string name="SaveDeletedMessageForBot">Salvar no chat do bot</string>
     <string name="HideArchive">Remover \"Chats Arquivados\" da lista de chats</string>
     <string name="ConfirmAllLinks">Perguntar antes de abrir links inline</string>
     <string name="ConfirmAllLinksDescription">Inclui links internos do Telegram (como t.me) em botões inline de bots.</string>
@@ -93,7 +84,6 @@
     <string name="UseEditedIcon">Mostrar ícone em vez de \"editada\"</string>
     <string name="SilentMessageByDefault">Enviar sem som</string>
     <string name="FolderNameAsTitle">Usar nome da pasta como título</string>
-    <string name="SaveDeletedMessageForBotUser">Salvar mensagens do bot</string>
     <string name="TranslatorKeepMarkdown">Manter Markdown</string>
     <string name="TranslatorOptions">Opções</string>
     <string name="GoogleTranslateExp">Usar o novo Google Tradutor</string>

@@ -57,11 +57,6 @@
     <string name="DeepLFormalityDefault">Tono: como venga</string>
     <string name="DeepLFormalityInformal">Tono: informal</string>
     <string name="DeepLFormalityFormal">Tono: formal</string>
-    <string name="OEGeneralNagramHeader">Extras</string>
-    <string name="OEGeneralNagramSettings">Ajustes de NagramX</string>
-    <string name="OEGeneralAyuMoments">AyuMoments</string>
-    <string name="OEGeneralAyuMomentsInfo">Guardado de mensajes eliminados y editados, modo fantasma y filtros regex. Las funciones siguen activas aunque no abras esta pantalla.</string>
-    <string name="OEGeneralAyuMomentsDisableAll">Desactivar todas las funciones de AyuMoments</string>
     <string name="OELastActivityFormatted">última actividad %1$s</string>
     <string name="OELastActivityDateFormatted">última actividad %1$s</string>
     <string name="OEGeneralNotificationsHeader">Notificaciones</string>
@@ -90,11 +85,6 @@
     <string name="OEPrivacyFalseBottom">Doble fondo</string>
     <string name="OEPrivacyFalseBottomShowIn">Mostrar en %1$s</string>
     <string name="OEAyuSaveReadDate">Guardar fecha de lectura</string>
-    <string name="OEAyuGhostHeader">Fantasma</string>
-    <string name="OEAyuSavingHeader">Guardado</string>
-    <string name="OEAyuDeletedHeader">Eliminados en el chat</string>
-    <string name="OEAyuOtherHeader">Otros</string>
-    <string name="OEAyuDangerHeader">Zona de peligro</string>
     <string name="OEAyuSaveReadDateInfo">Recuerda cuándo se leyeron y escucharon tus mensajes. Se muestra en el menú del mensaje si Telegram no da la hora.</string>
     <string name="OEAyuPlayedTodayAt">escuchado a las %s</string>
     <string name="OEAyuPlayedYesterdayAt">escuchado ayer a las %s</string>
@@ -113,8 +103,6 @@
     <string name="OEUserLookupNotFound">Usuario %1$d no encontrado</string>
     <string name="OEUpdateTitle">Actualización disponible</string>
     <string name="OEUpdateDownloadProgress">%1$s de %2$s</string>
-    <string name="OEAyuSaveInArchived">Guardar en chats archivados</string>
-    <string name="OEAyuSaveInArchivedInfo">También se guardan los mensajes eliminados y editados de los chats archivados.</string>
     <string name="OEAyuRegexReversed">Inverso</string>
     <string name="OEAyuRegexReversedInfo">Ocultar los mensajes que no coinciden con la expresión</string>
     <string name="OEUpdaterChecking">Buscando actualizaciones…</string>

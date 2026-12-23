@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="XChannel">Nagram X Kanalı</string>
-    <string name="EnableSaveDeletedMessages">Silinen Mesajları Kaydet</string>
     <string name="DeletedMessage">silindi</string>
-    <string name="EnableSaveEditsHistory">Düzenleme Geçmişini Kaydet</string>
     <string name="EditsHistoryMenuText">Düzenleme Geçmişi</string>
     <string name="CustomDeletedMark">Özel Silindi İşareti</string>
     <string name="HidePremiumSection">Ayarlarda Premium\'u Gizle</string>
@@ -70,12 +68,6 @@
     <string name="ShadowBanChannelRemoved">**Kullanıcı filtrelerinden** kaldırıldı.</string>
     <string name="botCommandConfirmTitle">Komutu Gönder</string>
     <string name="botCommandConfirmText">Bu komutu göndermek istiyor musunuz?\n\n%s</string>
-    <string name="MessageSavingSaveMedia">Medyayı Kaydet</string>
-    <string name="MessageSavingSaveMediaInPrivateChats">… Özel Sohbetlerde</string>
-    <string name="MessageSavingSaveMediaInPublicChannels">… Herkese Açık Kanallarda</string>
-    <string name="MessageSavingSaveMediaInPrivateChannels">… Gizli Kanallarda</string>
-    <string name="MessageSavingSaveMediaInPublicGroups">… Herkese Açık Gruplarda</string>
-    <string name="MessageSavingSaveMediaInPrivateGroups">… Gizli Gruplarda</string>
     <string name="TelegramUIAutoTranslate">Tüm Sohbetleri Çevir</string>
     <string name="Translated">çevrildi</string>
     <string name="ProviderRealMicrosoftTranslator">Microsoft Translator</string>
@@ -83,7 +75,6 @@
     <string name="SettingsOnly">Sadece ayarlarda</string>
     <string name="ChatsOnly">Sadece sohbetlerde</string>
     <string name="InstantViewTranslation">Anında Görünüm</string>
-    <string name="SaveDeletedMessageForBot">Bot Sohbetlerinde Kaydet</string>
     <string name="HideArchive">\"Arşivlenmiş Sohbetler\"i Sohbet Listesinden Kaldır</string>
     <string name="ConfirmAllLinks">Satır İçi Bağlantıları Açmadan Önce Sor</string>
     <string name="ConfirmAllLinksDescription">Bot satır içi (inline) butonlarındaki t.me bağlantıları gibi Telegram dahili bağlantıları da dahildir.</string>
@@ -94,7 +85,6 @@
     <string name="UseEditedIcon">\"düzenlendi\" Yerine Simge Göster</string>
     <string name="SilentMessageByDefault">Sessiz Gönder</string>
     <string name="FolderNameAsTitle">Klasör Adını Başlık Olarak Kullan</string>
-    <string name="SaveDeletedMessageForBotUser">Bot Mesajlarını Kaydet</string>
     <string name="TranslatorKeepMarkdown">Markdown Biçimini Koru</string>
     <string name="TranslatorOptions">Seçenekler</string>
     <string name="GoogleTranslateExp">Yeni Google Çeviri\'yi Kullan</string>

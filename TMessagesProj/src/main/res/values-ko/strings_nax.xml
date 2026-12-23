@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="XChannel">Nagram X 채널</string>
-    <string name="EnableSaveDeletedMessages">삭제된 메시지 저장</string>
     <string name="DeletedMessage">삭제됨</string>
-    <string name="EnableSaveEditsHistory">수정 기록 저장</string>
     <string name="EditsHistoryMenuText">수정 기록</string>
     <string name="CustomDeletedMark">사용자 지정 삭제 표시</string>
     <string name="HidePremiumSection">설정에서 Premium 숨기기</string>
@@ -70,12 +68,6 @@
     <string name="ShadowBanChannelRemoved">**채널 필터**에서 제거했습니다.</string>
     <string name="botCommandConfirmTitle">명령 보내기</string>
     <string name="botCommandConfirmText">이 명령을 보내시겠습니까?\n\n%s</string>
-    <string name="MessageSavingSaveMedia">미디어 저장</string>
-    <string name="MessageSavingSaveMediaInPrivateChats">… 개인 채팅에서</string>
-    <string name="MessageSavingSaveMediaInPublicChannels">… 공개 채널에서</string>
-    <string name="MessageSavingSaveMediaInPrivateChannels">… 비공개 채널에서</string>
-    <string name="MessageSavingSaveMediaInPublicGroups">… 공개 그룹에서</string>
-    <string name="MessageSavingSaveMediaInPrivateGroups">… 비공개 그룹에서</string>
     <string name="TelegramUIAutoTranslate">전체 채팅 번역</string>
     <string name="Translated">번역됨</string>
     <string name="ProviderRealMicrosoftTranslator">Microsoft 번역기</string>
@@ -83,7 +75,6 @@
     <string name="SettingsOnly">설정에서만</string>
     <string name="ChatsOnly">채팅에서만</string>
     <string name="InstantViewTranslation">인스턴트</string>
-    <string name="SaveDeletedMessageForBot">봇 채팅에 저장</string>
     <string name="HideArchive">채팅 목록에서 \"보관된 채팅\" 제거</string>
     <string name="ConfirmAllLinks">인라인 링크 열기 전 확인</string>
     <string name="ConfirmAllLinksDescription">봇 인라인 버튼의 t.me 링크 같은 Telegram 내부 링크를 포함합니다.</string>
@@ -94,7 +85,6 @@
     <string name="UseEditedIcon">\"수정됨\" 대신 아이콘 표시</string>
     <string name="SilentMessageByDefault">소리 없이 보내기</string>
     <string name="FolderNameAsTitle">폴더 이름을 제목으로 사용</string>
-    <string name="SaveDeletedMessageForBotUser">봇 메시지 저장</string>
     <string name="TranslatorKeepMarkdown">Markdown 유지</string>
     <string name="TranslatorOptions">옵션</string>
     <string name="GoogleTranslateExp">새 Google 번역 사용</string>

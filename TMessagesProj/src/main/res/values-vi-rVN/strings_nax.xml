@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="XChannel">Kênh Nagram X</string>
-    <string name="EnableSaveDeletedMessages">Lưu tin nhắn đã xóa</string>
     <string name="DeletedMessage">đã xóa</string>
-    <string name="EnableSaveEditsHistory">Lưu lịch sử chỉnh sửa</string>
     <string name="EditsHistoryMenuText">Lịch sử chỉnh sửa</string>
     <string name="CustomDeletedMark">Dấu tin nhắn đã xóa tùy chỉnh</string>
     <string name="HidePremiumSection">Ẩn mục Premium trong Cài đặt</string>
@@ -62,12 +60,6 @@
     <string name="ShadowBanChannelRemoved">Đã xóa khỏi **bộ lọc kênh**.</string>
     <string name="botCommandConfirmTitle">Gửi lệnh</string>
     <string name="botCommandConfirmText">Bạn có muốn gửi lệnh này không?\n\n%s</string>
-    <string name="MessageSavingSaveMedia">Lưu phương tiện</string>
-    <string name="MessageSavingSaveMediaInPrivateChats">… trong Trò chuyện riêng tư</string>
-    <string name="MessageSavingSaveMediaInPublicChannels">… trong Kênh công khai</string>
-    <string name="MessageSavingSaveMediaInPrivateChannels">… trong Kênh riêng tư</string>
-    <string name="MessageSavingSaveMediaInPublicGroups">… trong Nhóm công khai</string>
-    <string name="MessageSavingSaveMediaInPrivateGroups">… trong Nhóm riêng tư</string>
     <string name="TelegramUIAutoTranslate">Dịch toàn bộ đoạn chat</string>
     <string name="Translated">đã dịch</string>
     <string name="ProviderRealMicrosoftTranslator">Trình dịch Microsoft</string>
@@ -75,7 +67,6 @@
     <string name="SettingsOnly">Chỉ trong cài đặt</string>
     <string name="ChatsOnly">Chỉ trong cuộc trò chuyện</string>
     <string name="InstantViewTranslation">Xem nhanh (Instant View)</string>
-    <string name="SaveDeletedMessageForBot">Lưu trong trò chuyện với Bot</string>
     <string name="HideArchive">Xóa \"Lưu trữ\" khỏi Danh sách trò chuyện</string>
     <string name="ConfirmAllLinks">Hỏi trước khi mở liên kết trong văn bản</string>
     <string name="ConfirmAllLinksDescription">Bao gồm các liên kết nội bộ của Telegram như các liên kết t.me trong các nút nội tuyến của bot.</string>
@@ -86,7 +77,6 @@
     <string name="UseEditedIcon">Hiển thị biểu tượng thay vì \"đã chỉnh sửa\"</string>
     <string name="SilentMessageByDefault">Gửi không cần âm thanh</string>
     <string name="FolderNameAsTitle">Sử dụng tên thư mục làm tiêu đề</string>
-    <string name="SaveDeletedMessageForBotUser">Lưu tin nhắn của Bot</string>
     <string name="TranslatorKeepMarkdown">Giữ nguyên định dạng (Markdown)</string>
     <string name="TranslatorOptions">Tùy chọn</string>
     <string name="GoogleTranslateExp">Sử dụng Google Dịch mới</string>

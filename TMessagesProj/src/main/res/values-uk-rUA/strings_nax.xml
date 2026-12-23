@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="XChannel">Канал Nagram X</string>
-    <string name="EnableSaveDeletedMessages">Зберігати видаленні повідомлення</string>
     <string name="DeletedMessage">видалено</string>
-    <string name="EnableSaveEditsHistory">Зберегти історію змін</string>
     <string name="EditsHistoryMenuText">Історія редагувань</string>
     <string name="CustomDeletedMark">Підпис для видалених повідомлень</string>
     <string name="HidePremiumSection">Приховати \"Преміум\" в налаштуваннях</string>
@@ -70,12 +68,6 @@
     <string name="ShadowBanChannelRemoved">Видалено з **фільтрів каналів**.</string>
     <string name="botCommandConfirmTitle">Надіслати команду</string>
     <string name="botCommandConfirmText">Ви хочете відправити цю команду? \n\n%s</string>
-    <string name="MessageSavingSaveMedia">Зберігати медіа</string>
-    <string name="MessageSavingSaveMediaInPrivateChats">… у приватних чатах</string>
-    <string name="MessageSavingSaveMediaInPublicChannels">… у публічних каналах</string>
-    <string name="MessageSavingSaveMediaInPrivateChannels">… у приватних каналах</string>
-    <string name="MessageSavingSaveMediaInPublicGroups">… у публічних групах</string>
-    <string name="MessageSavingSaveMediaInPrivateGroups">… у приватних групах</string>
     <string name="TelegramUIAutoTranslate">Перекласти весь чат</string>
     <string name="Translated">перекладено</string>
     <string name="ProviderRealMicrosoftTranslator">Microsoft</string>
@@ -83,7 +75,6 @@
     <string name="SettingsOnly">Лише в налаштуваннях</string>
     <string name="ChatsOnly">Лише в чатах</string>
     <string name="InstantViewTranslation">Миттєвий перегляд</string>
-    <string name="SaveDeletedMessageForBot">Зберегти у чатах бота</string>
     <string name="HideArchive">Видалити \"Архівні чати\" зі Списку Чату</string>
     <string name="ConfirmAllLinks">Запитувати перед відкриттям вбудованих посилань</string>
     <string name="ConfirmAllLinksDescription">Включаючи внутрішні посилання, такі як t.me у вбудованих ботах.</string>
@@ -94,7 +85,6 @@
     <string name="UseEditedIcon">Показати значок замість \"відредаговано\"</string>
     <string name="SilentMessageByDefault">Надіслати повідомлення без звуку за замовчуванням</string>
     <string name="FolderNameAsTitle">Використовувати ім\'я теки як заголовок</string>
-    <string name="SaveDeletedMessageForBotUser">Зберегти повідомлення бота</string>
     <string name="TranslatorKeepMarkdown">Зберігати розмітку</string>
     <string name="TranslatorOptions">Параметри</string>
     <string name="GoogleTranslateExp">Використовувати новий Google Translate</string>

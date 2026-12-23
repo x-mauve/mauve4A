@@ -30,7 +30,6 @@ import app.exteraless.pillstack.PillStackSettingsActivity;
 import app.exteraless.plugins.ui.PluginsActivity;
 import app.exteraless.settings.OpenExteraAppNavigationActivity;
 import app.exteraless.settings.OpenExteraAppearanceActivity;
-import app.exteraless.settings.OpenExteraAyuMomentsActivity;
 import app.exteraless.settings.OpenExteraChatsActivity;
 import app.exteraless.settings.OpenExteraGeneralActivity;
 import app.exteraless.settings.OpenExteraOtherActivity;
@@ -56,8 +55,6 @@ public class SettingsHelper {
 
     static {
         SEARCH_TITLE_ALIASES.put("OEGeneral:botPrivacyAccount", "OEBotPrivacyAccount");
-        SEARCH_TITLE_ALIASES.put("OEAyu:ayuGhost", "GhostMode");
-        SEARCH_TITLE_ALIASES.put("OEAyu:ayuDisableAll", "OEGeneralAyuMomentsDisableAll");
         SEARCH_TITLE_ALIASES.put("OEAppearance:appNavigation", "OEAppearanceNavigation");
         SEARCH_TITLE_ALIASES.put("OEChats:hideStories", "OEAppearanceStories");
         SEARCH_TITLE_ALIASES.put("OEChats:hideActionBarStatus", "OEAppearanceHideActionBarStatus");
@@ -79,6 +76,7 @@ public class SettingsHelper {
         SEARCH_TITLE_ALIASES.put("OEPrivacy:privateChats", "OEPrivateChats");
         SEARCH_TITLE_ALIASES.put("OEPrivacy:hideSavedMessages", "OEHideSavedMessages");
         SEARCH_TITLE_ALIASES.put("OEPrivacy:protectPrivacy", "OEProtectPrivacy");
+        SEARCH_TITLE_ALIASES.put("OEPrivacy:ayuGhost", "GhostMode");
         SEARCH_TITLE_ALIASES.put("OEGeneral:translateInSheet", "OEChatsTranslateInSheet");
         SEARCH_TITLE_ALIASES.put("OpenExtera:channel", "ProfileChannel");
         SEARCH_TITLE_ALIASES.put("OpenExtera:orbit", "OEOrbitFull");
@@ -100,6 +98,7 @@ public class SettingsHelper {
         SEARCH_TITLE_ALIASES.put("OEChats:videoMessagesCamera", "CameraInVideoMessages");
         SEARCH_TITLE_ALIASES.put("OEChats:voskModels", "VoskModelsShort");
         MOVED_ROWS.put("chats:translateInSheet", "general");
+        MOVED_ROWS.put("other:ayuMoments", "ayumoments");
         MOVED_ROWS.put("other:unlimitedPinnedDialogs", "chats");
         MOVED_ROWS.put("other:UnlimitedPinnedDialogs", "chats");
         MOVED_ROWS.put("other:UnlimitedFavoredStickers", "chats");
@@ -153,6 +152,11 @@ public class SettingsHelper {
         }
     }
 
+    /** Links to the other rows of AyuMoments open Privacy at the top. */
+    private static final Set<String> AYU_ROWS_IN_PRIVACY = new HashSet<>(Arrays.asList(
+            "ayuGhost", "AskBeforeOpeningStory", "SaveLocalLastSeen", "OEAyuSaveReadDate", "RegexFilters",
+            "ForwardProtectedAsCopy"));
+
     private static final Set<String> EXTERALESS_SCREENS = new HashSet<>(Arrays.asList(
             "settings", "general", "appearance", "chats", "plugins", "pillstack", "other",
             "ayumoments", "navigation", "menus", "media", "hiding", "orbit", "privacy"));
@@ -191,8 +195,6 @@ public class SettingsHelper {
                 return HOST_EXTERALESS + "/hiding";
             case "exteraless_other":
                 return HOST_EXTERALESS + "/other";
-            case "exteraless_ayumoments":
-                return HOST_EXTERALESS + "/ayumoments";
             case "exteraless_privacy":
                 return HOST_EXTERALESS + "/privacy";
             case "pillstack":
@@ -312,7 +314,8 @@ public class SettingsHelper {
                     fragment = neko_fragment = new OpenExteraOtherActivity();
                     break;
                 case "ayumoments":
-                    fragment = neko_fragment = new OpenExteraAyuMomentsActivity();
+                    fragment = neko_fragment = new OpenExteraPrivacyActivity();
+                    row = AYU_ROWS_IN_PRIVACY.contains(row) ? row : null;
                     break;
                 case "pillstack":
                     fragment = neko_fragment = new PillStackSettingsActivity();
@@ -388,7 +391,8 @@ public class SettingsHelper {
                     fragment = neko_fragment = new OpenExteraOtherActivity();
                     break;
                 case "exteraless_ayumoments":
-                    fragment = neko_fragment = new OpenExteraAyuMomentsActivity();
+                    fragment = neko_fragment = new OpenExteraPrivacyActivity();
+                    row = AYU_ROWS_IN_PRIVACY.contains(row) ? row : null;
                     break;
                 case "pillstack":
                     fragment = neko_fragment = new PillStackSettingsActivity();
@@ -523,7 +527,6 @@ public class SettingsHelper {
         exteralessFragments.add(new OpenExteraChatsActivity(OpenExteraChatsActivity.SCREEN_HIDING));
         exteralessFragments.add(new OpenExteraPlayerActivity());
         exteralessFragments.add(new OpenExteraOtherActivity());
-        exteralessFragments.add(new OpenExteraAyuMomentsActivity());
         if (app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.PILLSTACK)) {
             exteralessFragments.add(new PillStackSettingsActivity());
         }

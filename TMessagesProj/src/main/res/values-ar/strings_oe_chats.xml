@@ -104,10 +104,6 @@
     <string name="OEDetailsDuration">المدة</string>
     <string name="OEDetailsDatacenter">مركز البيانات</string>
     <string name="ReplyToDeletedAsQuote">الرد على المحذوف كاقتباس</string>
-    <string name="ReplyToDeletedAsQuoteInfo">إذا كانت الرسالة التي ترد عليها محذوفة بالفعل، يُضاف نصها إلى رسالتك كاقتباس، لأن الخادم سيتجاهل الرد.</string>
-    <string name="SaveDeletedInPrivateChats">حفظ المحذوف في المحادثات الخاصة</string>
-    <string name="SaveDeletedInGroups">حفظ المحذوف في المجموعات</string>
-    <string name="SaveDeletedInChannels">حفظ المحذوف في القنوات</string>
     <string name="ForwardProtectedAsCopy">إعادة التوجيه من المحادثات المحمية</string>
     <string name="ForwardProtectedAsCopyInfo">يرسل نسخة بدلًا من إعادة التوجيه. يجب أن تكون الوسائط منزّلة مسبقًا، ولا تحمل النسخة اسم المؤلف.</string>
     <string name="OEChatsLeftButtonActionHint">يمكنك أيضًا تغيير ذلك بالضغط المطول على الزر الأيسر في المحادثة.</string>

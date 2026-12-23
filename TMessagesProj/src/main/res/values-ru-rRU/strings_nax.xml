@@ -1,13 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="XChannel">Канал Nagram X</string>
-    <string name="EnableSaveDeletedMessages">Сохранять удалённые сообщения</string>
     <string name="DeletedMessage">удалено</string>
-    <string name="EnableSaveEditsHistory">Сохранять историю изменений</string>
     <string name="EditsHistoryMenuText">История изменений</string>
     <string name="CustomDeletedMark">Подпись для удалённых сообщений</string>
     <string name="DeletedMarkColor">Цвет метки удалённых сообщений</string>
-    <string name="DeletedMarkColorDefault">По умолчанию</string>
     <string name="HidePremiumSection">Скрыть «Premium» в настройках</string>
     <string name="HideHelpSection">Скрыть «Помощь» в настройках</string>
     <string name="ProviderLLMTranslator">ИИ</string>
@@ -81,12 +78,6 @@
     <string name="RegexFiltersExclusionsPopupInfo">В исключённых чатах не действуют фильтры сообщений и теневой бан.</string>
     <string name="botCommandConfirmTitle">Отправить команду</string>
     <string name="botCommandConfirmText">Вы хотите отправить эту команду?\n\n%s</string>
-    <string name="MessageSavingSaveMedia">Сохранять медиа</string>
-    <string name="MessageSavingSaveMediaInPrivateChats">… в личных чатах</string>
-    <string name="MessageSavingSaveMediaInPublicChannels">… в публичных каналах</string>
-    <string name="MessageSavingSaveMediaInPrivateChannels">… в частных каналах</string>
-    <string name="MessageSavingSaveMediaInPublicGroups">… в публичных группах</string>
-    <string name="MessageSavingSaveMediaInPrivateGroups">… в частных группах</string>
     <string name="TelegramUIAutoTranslate">Переводить чаты целиком</string>
     <string name="Translated">переведено</string>
     <string name="ProviderRealMicrosoftTranslator">Microsoft</string>
@@ -94,7 +85,6 @@
     <string name="SettingsOnly">Только в настройках</string>
     <string name="ChatsOnly">Только в чатах</string>
     <string name="InstantViewTranslation">Мгновенный просмотр</string>
-    <string name="SaveDeletedMessageForBot">Сохранять в чатах с ботами</string>
     <string name="HideArchive">Удалить архивные чаты из списка чатов</string>
     <string name="ConfirmAllLinks">Спрашивать перед открытием встроенных ссылок</string>
     <string name="ConfirmAllLinksDescription">Включая внутренние ссылки Telegram, такие как ссылки t.me во встроенных кнопках ботов.</string>
@@ -105,7 +95,6 @@
     <string name="UseEditedIcon">Показывать значок вместо «изменено»</string>
     <string name="SilentMessageByDefault">Отправлять без звука</string>
     <string name="FolderNameAsTitle">Название папки в качестве заголовка</string>
-    <string name="SaveDeletedMessageForBotUser">Сохранять сообщения ботов</string>
     <string name="TranslatorKeepMarkdown">Сохранять разметку</string>
     <string name="TranslatorOptions">Параметры</string>
     <string name="GoogleTranslateExp">Использовать новый Google Переводчик</string>
@@ -234,10 +223,6 @@
     <string name="SliderStyle">Стиль ползунков</string>
     <string name="StyleModern">Современный</string>
     <string name="SaveDeletedExcluded">Исключить</string>
-    <string name="SaveDeletedExceptionsMode">Исключения для удалённых</string>
-    <string name="SaveEditedExceptionsMode">Исключения для истории изменений</string>
-    <string name="SaveExceptionsAllExceptSelected">Все, кроме выбранных</string>
-    <string name="SaveExceptionsOnlySelected">Только выбранные</string>
     <string name="MarkdownParser">Парсер разметки</string>
     <string name="KeepTranslatorPreferences">Сохранять настройки переводчика</string>
     <string name="KeepTranslatorPreferencesNotice">Сохранять текущие настройки переводчика при смене языка приложения.</string>

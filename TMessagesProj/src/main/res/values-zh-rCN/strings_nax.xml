@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="XChannel">Nagram X 频道</string>
-    <string name="EnableSaveDeletedMessages">保存已删除消息</string>
     <string name="DeletedMessage">已删除</string>
-    <string name="EnableSaveEditsHistory">保存编辑历史</string>
     <string name="EditsHistoryMenuText">编辑历史</string>
     <string name="CustomDeletedMark">自定义已删除消息标记</string>
     <string name="HidePremiumSection">在设置中隐藏 Telegram Premium</string>
@@ -70,12 +68,6 @@
     <string name="ShadowBanChannelRemoved">已从**频道过滤器**中移除。</string>
     <string name="botCommandConfirmTitle">确认发送</string>
     <string name="botCommandConfirmText">您确定要发送此指令吗？\n\n%s</string>
-    <string name="MessageSavingSaveMedia">保存媒体</string>
-    <string name="MessageSavingSaveMediaInPrivateChats">私聊</string>
-    <string name="MessageSavingSaveMediaInPublicChannels">公开频道</string>
-    <string name="MessageSavingSaveMediaInPrivateChannels">私有频道</string>
-    <string name="MessageSavingSaveMediaInPublicGroups">公开群组</string>
-    <string name="MessageSavingSaveMediaInPrivateGroups">私有群组</string>
     <string name="TelegramUIAutoTranslate">自动翻译</string>
     <string name="Translated">已翻译</string>
     <string name="ProviderRealMicrosoftTranslator">微软翻译</string>
@@ -83,7 +75,6 @@
     <string name="SettingsOnly">仅设置</string>
     <string name="ChatsOnly">仅聊天</string>
     <string name="InstantViewTranslation">即时预览</string>
-    <string name="SaveDeletedMessageForBot">在机器人聊天中保存</string>
     <string name="HideArchive">移除聊天列表中的\"已归档聊天\"</string>
     <string name="ConfirmAllLinks">打开内联链接前确认</string>
     <string name="ConfirmAllLinksDescription">启用后，打开所有内联链接（包括 Telegram 内部链接，例如机器人内联按钮中的 t.me 链接）前，都会询问是否确认。</string>
@@ -94,7 +85,6 @@
     <string name="UseEditedIcon">使用图标代替“已编辑”标记</string>
     <string name="SilentMessageByDefault">默认发送无声消息</string>
     <string name="FolderNameAsTitle">使用文件夹名称作为标题</string>
-    <string name="SaveDeletedMessageForBotUser">保存机器人消息</string>
     <string name="TranslatorKeepMarkdown">保留格式</string>
     <string name="TranslatorOptions">选项</string>
     <string name="GoogleTranslateExp">使用新版谷歌翻译</string>
@@ -223,10 +213,6 @@
     <string name="SliderStyle">滑块样式</string>
     <string name="StyleModern">现代</string>
     <string name="SaveDeletedExcluded">排除</string>
-    <string name="SaveDeletedExceptionsMode">已删除消息例外</string>
-    <string name="SaveEditedExceptionsMode">编辑历史例外</string>
-    <string name="SaveExceptionsAllExceptSelected">除所选外全部</string>
-    <string name="SaveExceptionsOnlySelected">仅所选</string>
     <string name="MarkdownParser">Markdown 解析器</string>
     <string name="KeepTranslatorPreferences">保留翻译偏好</string>
     <string name="KeepTranslatorPreferencesNotice">更改应用语言时保留当前翻译器设置。</string>
