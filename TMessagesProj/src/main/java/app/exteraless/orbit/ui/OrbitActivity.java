@@ -86,6 +86,7 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
     private UniversalRecyclerView listView;
     private OrbitHeroView heroView;
     private OrbitButtonsCell buttonsView;
+    private OrbitChipsCell comingSoonView;
     private FrameLayout connectView;
     private TextView connectButton;
     private TextView signInNoteView;
@@ -251,6 +252,11 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
         if (state != OrbitPageState.FIRST_LAUNCH) {
             fillCard(items);
             fillHowOthersSeeYou(items);
+            if (state != OrbitPageState.OUTDATED) {
+                items.add(UItem.asShadow(null));
+                items.add(UItem.asHeader(getString(R.string.OEOrbitComingSoon)));
+                items.add(UItem.asCustom(comingSoonView, LayoutHelper.WRAP_CONTENT));
+            }
             return;
         }
         items.add(UItem.asCustom(connectView, LayoutHelper.WRAP_CONTENT));
@@ -328,6 +334,12 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
     private void createStateViews(Context context) {
         heroView = new OrbitHeroView(context, getResourceProvider());
         buttonsView = new OrbitButtonsCell(context, getResourceProvider());
+        comingSoonView = new OrbitChipsCell(context, getResourceProvider());
+        comingSoonView.addChip(R.drawable.orbit_lock_24, getString(R.string.OEOrbitSoonEncryption));
+        comingSoonView.addChip(R.drawable.orbit_restore_24, getString(R.string.OEOrbitSoonUpdates));
+        comingSoonView.addChip(R.drawable.orbit_crash_24, getString(R.string.OEOrbitSoonCrashes));
+        comingSoonView.addChip(R.drawable.orbit_plugin_24, getString(R.string.OEOrbitSoonPlugins));
+        comingSoonView.addChip(R.drawable.orbit_sticker_24, getString(R.string.OEOrbitSoonStickers));
 
         connectButton = createButton(context, getResourceProvider());
         connectButton.setOnClickListener(v -> connect());

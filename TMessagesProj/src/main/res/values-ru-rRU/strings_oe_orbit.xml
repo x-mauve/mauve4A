@@ -72,4 +72,10 @@
     <string name="OEOrbitMarkInfoAll">Другие видят, что вы пользуетесь mauve, для всех подключённых аккаунтов</string>
     <string name="OEOrbitBadge">Бейдж</string>
     <string name="OEOrbitBadgeInfo">Виден рядом с вашим именем</string>
+    <string name="OEOrbitComingSoon">Скоро</string>
+    <string name="OEOrbitSoonEncryption">Шифрование бэкапа</string>
+    <string name="OEOrbitSoonUpdates">Обновления через Orbit</string>
+    <string name="OEOrbitSoonCrashes">Отчёты о сбоях</string>
+    <string name="OEOrbitSoonPlugins">Проверенные плагины</string>
+    <string name="OEOrbitSoonStickers">Синхронизация стикеров</string>
 </resources>

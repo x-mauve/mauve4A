@@ -74,4 +74,10 @@
     <string name="OEOrbitMarkInfoAll">Others see that you use mauve, for all connected accounts</string>
     <string name="OEOrbitBadge">Badge</string>
     <string name="OEOrbitBadgeInfo">Shown next to your name</string>
+    <string name="OEOrbitComingSoon">Coming soon</string>
+    <string name="OEOrbitSoonEncryption">Backup encryption</string>
+    <string name="OEOrbitSoonUpdates">Updates through Orbit</string>
+    <string name="OEOrbitSoonCrashes">Crash reports</string>
+    <string name="OEOrbitSoonPlugins">Verified plugins</string>
+    <string name="OEOrbitSoonStickers">Sticker sync</string>
 </resources>
