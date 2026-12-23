@@ -36,6 +36,7 @@ import androidx.collection.LongSparseArray;
 
 import app.exteraless.appearance.LocalPremiumFolderIcons;
 import app.exteraless.feed.FeedController;
+import app.exteraless.privatechats.PrivateChats;
 
 import org.telegram.PhoneFormat.PhoneFormat;
 import org.telegram.SQLite.SQLiteCursor;
@@ -3595,6 +3596,7 @@ public class MessagesStorage extends BaseController {
             ArrayList<Integer> encryptedToLoad = new ArrayList<>();
             LongSparseIntArray dialogsByFolders = new LongSparseIntArray();
 
+            PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
             LongSparseIntArray forumUnreadCount = new LongSparseIntArray();
             cursor = database.queryFinalized("SELECT DISTINCT did FROM topics WHERE unread_count > 0 OR unread_mentions > 0");
             while (cursor.next()) {
@@ -3620,6 +3622,9 @@ public class MessagesStorage extends BaseController {
             while (cursor.next()) {
                 int folderId = cursor.intValue(1);
                 long did = cursor.longValue(0);
+                if (privateChats.isHidden(did)) {
+                    continue;
+                }
                 int unread;
                 int mentions = 0;
                 if (isForum(did, FORUM_TYPE_CHAT | FORUM_TYPE_BOT | FORUM_TYPE_DIRECT)) {
@@ -7191,6 +7196,7 @@ public class MessagesStorage extends BaseController {
         ArrayList<Integer> encryptedToLoad = new ArrayList<>();
         LongSparseArray<Integer> dialogsByFolders = new LongSparseArray<>();
         LongSparseArray<Integer> newUnreadDialogs = new LongSparseArray<>();
+        PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
 
         for (int b = 0; b < 2; b++) {
             LongSparseIntArray array = b == 0 ? dialogsToUpdate : dialogsToUpdateMentions;
@@ -7203,6 +7209,9 @@ public class MessagesStorage extends BaseController {
                     continue;
                 }
                 long did = array.keyAt(a);
+                if (privateChats.isHidden(did)) {
+                    continue;
+                }
                 if (read) {
                     if (b == 0) {
                         dialogsWithUnread.remove(did);
