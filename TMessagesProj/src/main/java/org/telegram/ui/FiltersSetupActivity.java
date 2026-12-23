@@ -77,6 +77,7 @@ import org.telegram.utils.glass.BaseFragmentSimpleGlass;
 import java.util.ArrayList;
 import java.util.HashSet;
 
+import app.exteraless.privatechats.PrivateChats;
 import tw.nekomimi.nekogram.NekoConfig;
 import tw.nekomimi.nekogram.folder.FolderIconHelper;
 
@@ -531,11 +532,13 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
                     info.append(LocaleController.getString(R.string.FilterBots));
                 }
             }
-            if (!filter.alwaysShow.isEmpty() || !filter.neverShow.isEmpty()) {
+            final PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
+            final int exceptions = privateChats.visible(filter.alwaysShow, did -> did).size() + privateChats.visible(filter.neverShow, did -> did).size();
+            if (exceptions > 0) {
                 if (info.length() != 0) {
                     info.append(", ");
                 }
-                info.append(LocaleController.formatPluralString("Exception", filter.alwaysShow.size() + filter.neverShow.size()));
+                info.append(LocaleController.formatPluralString("Exception", exceptions));
             }
             if (info.length() == 0) {
                 info.append(LocaleController.getString(R.string.FilterNoChats));

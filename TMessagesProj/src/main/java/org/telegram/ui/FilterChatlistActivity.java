@@ -93,6 +93,7 @@ import org.telegram.ui.Components.spoilers.SpoilersTextView;
 
 import java.util.ArrayList;
 
+import app.exteraless.privatechats.PrivateChats;
 import tw.nekomimi.nekogram.NekoConfig;
 
 public class FilterChatlistActivity extends BaseFragment {
@@ -108,6 +109,8 @@ public class FilterChatlistActivity extends BaseFragment {
     private ArrayList<Long> selectedPeers = new ArrayList<>();
     private ArrayList<Long> allowedPeers = new ArrayList<>();
     private ArrayList<Long> peers = new ArrayList<>();
+    // Shared with the link, but in a private folder. Not listed, but saving must not drop them.
+    private final ArrayList<Long> hiddenPeers = new ArrayList<>();
 
     private SimpleActionBarDoneButton doneButton;
 
@@ -249,10 +252,15 @@ frameLayout.addView(listView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT
 
         getMessagesController().updateFilterDialogs(filter);
         peers.clear();
+        hiddenPeers.clear();
         if (invite != null) {
             for (int i = 0; i < invite.peers.size(); ++i) {
                 TLRPC.Peer peer = invite.peers.get(i);
                 long did = DialogObject.getPeerDialogId(peer);
+                if (PrivateChats.getInstance(currentAccount).isHidden(did)) {
+                    hiddenPeers.add(did);
+                    continue;
+                }
                 peers.add(did);
                 selectedPeers.add(did);
                 allowedPeers.add(did);
@@ -286,11 +294,12 @@ frameLayout.addView(listView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT
 
     private void checkPeersChanged() {
         if (invite != null && invite.url != null && peersChanged) {
-            boolean changed = selectedPeers.size() != invite.peers.size();
+            boolean changed = selectedPeers.size() + hiddenPeers.size() != invite.peers.size();
             if (!changed) {
                 for (int i = 0; i < invite.peers.size(); ++i) {
                     TLRPC.Peer peer = invite.peers.get(i);
-                    if (!selectedPeers.contains(DialogObject.getPeerDialogId(peer))) {
+                    final long did = DialogObject.getPeerDialogId(peer);
+                    if (!selectedPeers.contains(did) && !hiddenPeers.contains(did)) {
                         changed = true;
                         break;
                     }
@@ -322,9 +331,11 @@ frameLayout.addView(listView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT
         updateDoneProgress(true);
         saving = true;
 
+        final ArrayList<Long> sharedPeers = new ArrayList<>(selectedPeers);
+        sharedPeers.addAll(hiddenPeers);
         invite.peers.clear();
-        for (int i = 0; i < selectedPeers.size(); ++i) {
-            invite.peers.add(getMessagesController().getPeer(selectedPeers.get(i)));
+        for (int i = 0; i < sharedPeers.size(); ++i) {
+            invite.peers.add(getMessagesController().getPeer(sharedPeers.get(i)));
         }
 
         TL_chatlists.TL_chatlists_editExportedInvite req = new TL_chatlists.TL_chatlists_editExportedInvite();
@@ -333,8 +344,8 @@ frameLayout.addView(listView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT
         req.slug = getSlug();
         req.revoked = invite.revoked;
         req.flags |= 4;
-        for (int i = 0; i < selectedPeers.size(); ++i) {
-            req.peers.add(getMessagesController().getInputPeer(selectedPeers.get(i)));
+        for (int i = 0; i < sharedPeers.size(); ++i) {
+            req.peers.add(getMessagesController().getInputPeer(sharedPeers.get(i)));
         }
         getConnectionsManager().sendRequest(req, (res, err) -> AndroidUtilities.runOnUIThread(() -> {
             updateDoneProgress(false);

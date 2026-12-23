@@ -73,6 +73,8 @@ import org.telegram.ui.MainTabsActivity;
 import java.util.ArrayList;
 import java.util.List;
 
+import app.exteraless.privatechats.PrivateChats;
+
 public class FolderBottomSheet extends BottomSheetWithRecyclerListView {
 
     @Override
@@ -217,6 +219,9 @@ public class FolderBottomSheet extends BottomSheetWithRecyclerListView {
 
             for (int i = 0; i < selectedPeers.size(); ++i) {
                 long did = selectedPeers.get(i);
+                if (PrivateChats.getInstance(currentAccount).isHidden(did)) {
+                    continue;
+                }
                 TLRPC.Peer peer = fragment.getMessagesController().getPeer(did);
                 if (peer instanceof TLRPC.TL_peerChat || peer instanceof TLRPC.TL_peerChannel) {
                     peers.add(peer);
@@ -225,7 +230,7 @@ public class FolderBottomSheet extends BottomSheetWithRecyclerListView {
 
             for (int i = 0; i < filter.alwaysShow.size(); ++i) {
                 long did = filter.alwaysShow.get(i);
-                if (selectedPeers.contains(did)) {
+                if (selectedPeers.contains(did) || PrivateChats.getInstance(currentAccount).isHidden(did)) {
                     continue;
                 }
                 TLRPC.Peer peer = fragment.getMessagesController().getPeer(did);
