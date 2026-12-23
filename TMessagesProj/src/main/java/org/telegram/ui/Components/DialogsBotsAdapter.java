@@ -136,7 +136,7 @@ public class DialogsBotsAdapter extends UniversalAdapter {
                 }
             }
         } else {
-            ArrayList<TLRPC.TL_topPeer> top_peers = MediaDataController.getInstance(currentAccount).webapps;
+            ArrayList<TLRPC.TL_topPeer> top_peers = MediaDataController.getInstance(currentAccount).visible(MediaDataController.getInstance(currentAccount).webapps);
             ArrayList<TLRPC.User> top_peers_bots = new ArrayList<>();
             if (top_peers != null) {
                 for (int i = 0; i < top_peers.size(); ++i) {

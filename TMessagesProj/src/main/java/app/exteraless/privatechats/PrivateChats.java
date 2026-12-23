@@ -485,13 +485,17 @@ public final class PrivateChats {
             return;
         }
         final NotificationsController controller = NotificationsController.getInstance(account);
+        final MediaDataController mediaData = MediaDataController.getInstance(account);
         for (Long dialogId : hidden) {
             controller.removeNotificationsForDialog(dialogId);
             controller.processReadStories(dialogId, 0);
             // System settings list these channels by the name of the chat
             controller.deleteNotificationChannel(dialogId, 0);
+            mediaData.uninstallShortcut(dialogId, MediaDataController.SHORTCUT_TYPE_USER_OR_CHAT);
         }
         ContactsController.getInstance(account).updateVisibleContacts();
+        mediaData.buildShortcuts();
+        NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.reloadHints);
         if (returned) {
             // Their unread messages were left out when the notifications were loaded
             MessagesStorage.getInstance(account).loadUnreadMessages();

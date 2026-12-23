@@ -120,6 +120,7 @@ import tw.nekomimi.nekogram.helpers.EntitiesHelper;
 import tw.nekomimi.nekogram.helpers.MessageHelper;
 import xyz.nextalone.nagram.NaConfig;
 
+import app.exteraless.privatechats.PrivateChats;
 import app.exteraless.chats.ChatsConfig;
 import app.exteraless.chats.LinkedCustomEmoji;
 
@@ -5236,6 +5237,15 @@ public class MediaDataController extends BaseController {
     public ArrayList<TLRPC.TL_topPeer> inlineBots = new ArrayList<>();
     public ArrayList<TLRPC.TL_topPeer> guestBots = new ArrayList<>();
     public ArrayList<TLRPC.TL_topPeer> webapps = new ArrayList<>();
+
+    /** Frequent contacts without the chats in private folders. For everything that shows them. */
+    public ArrayList<TLRPC.TL_topPeer> getVisibleHints() {
+        return visible(hints);
+    }
+
+    public ArrayList<TLRPC.TL_topPeer> visible(ArrayList<TLRPC.TL_topPeer> topPeers) {
+        return PrivateChats.getInstance(currentAccount).visible(topPeers, topPeer -> DialogObject.getPeerDialogId(topPeer.peer));
+    }
     boolean loaded;
     boolean loading;
 
@@ -5253,8 +5263,9 @@ public class MediaDataController extends BaseController {
         }
         ArrayList<TLRPC.TL_topPeer> hintsFinal = new ArrayList<>();
         if (SharedConfig.passcodeHash.length() <= 0) {
-            for (int a = 0; a < hints.size(); a++) {
-                hintsFinal.add(hints.get(a));
+            final ArrayList<TLRPC.TL_topPeer> visibleHints = getVisibleHints();
+            for (int a = 0; a < visibleHints.size(); a++) {
+                hintsFinal.add(visibleHints.get(a));
                 if (hintsFinal.size() == maxShortcuts - 2) {
                     break;
                 }
