@@ -17,6 +17,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import app.exteraless.privatechats.PrivateChats;
+
 /**
  * Настройки ленты для одного аккаунта: показывать ли каналы из архива и какие каналы исключены.
  * Хранится в отдельном SharedPreferences-файле на аккаунт, счётчик поколений растёт при любом
@@ -47,6 +49,7 @@ public final class FeedConfig {
     private final SharedPreferences preferences;
     private final AtomicInteger generation = new AtomicInteger();
 
+    private final int currentAccount;
     private volatile Set<Long> excludedChannels;
     private volatile Set<Long> knownChannels;
     private volatile boolean includeArchived;
@@ -152,6 +155,7 @@ public final class FeedConfig {
     }
 
     private FeedConfig(int account) {
+        currentAccount = account;
         preferences = ApplicationLoader.applicationContext.getSharedPreferences(PREFERENCES_PREFIX + account, 0);
         includeArchived = preferences.getBoolean(KEY_INCLUDE_ARCHIVED, false);
         addNewChannels = preferences.getBoolean(KEY_ADD_NEW_CHANNELS, true);
@@ -268,6 +272,9 @@ public final class FeedConfig {
     }
 
     public boolean isExcluded(long dialogId) {
+        if (PrivateChats.getInstance(currentAccount).isHidden(dialogId)) {
+            return true;
+        }
         Category category = selectedCategory;
         return category != null ? !category.channels.contains(dialogId) : isHiddenFromAll(dialogId);
     }
