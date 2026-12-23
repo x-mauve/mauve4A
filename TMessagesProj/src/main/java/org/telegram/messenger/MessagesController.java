@@ -19424,6 +19424,15 @@ public class MessagesController extends BaseController implements NotificationCe
                                 }
                                 continue;
                             }
+                            if (PrivateChats.getInstance(currentAccount).ignoresCallsFrom(call.admin_id)) {
+                                // Without this the caller doesn't hear it ring
+                                final TL_phone.receivedCall req = new TL_phone.receivedCall();
+                                req.peer = new TLRPC.TL_inputPhoneCall();
+                                req.peer.id = call.id;
+                                req.peer.access_hash = call.access_hash;
+                                getConnectionsManager().sendRequest(req, null);
+                                continue;
+                            }
                             boolean notificationsDisabled = false;
                             if (!NotificationManagerCompat.from(ApplicationLoader.applicationContext).areNotificationsEnabled()) {
                                 notificationsDisabled = true;

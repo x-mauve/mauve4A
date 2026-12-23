@@ -182,6 +182,11 @@ public final class PrivateChats {
                 || dialogId == NotificationsController.globalSecretChatId && !data().secretChats.isEmpty();
     }
 
+    /** Calls ring only while the folder is open. */
+    public boolean ignoresCallsFrom(long dialogId) {
+        return isHidden(dialogId) && !isInOpenFolder(dialogId);
+    }
+
     public boolean isInOpenFolder(long dialogId) {
         final String folderId = session.openFolderId();
         if (folderId == null) {
