@@ -52,6 +52,11 @@
     <string name="OEOrbitNewerText">Он сделан более новой версией. Пока вы не обновитесь, он останется нетронутым.</string>
     <string name="OEOrbitConflict">Какие настройки оставить?</string>
     <string name="OEOrbitConflictText">Бэкап в Orbit сделан на другом устройстве. Пока вы не выберете, ничего не изменится.</string>
+    <string name="OEOrbitInCloud">В Orbit</string>
+    <string name="OEOrbitOnDevice">На этом устройстве</string>
+    <string name="OEOrbitUseThis">Выбрать</string>
+    <string name="OEOrbitConflictNote">Другая копия будет заменена, вернуть её нельзя.</string>
+    <string name="OEOrbitConflictPaused">Автосохранение остановлено, пока вы не выберете.</string>
     <string name="OEOrbitUseCloud">Из Orbit</string>
     <string name="OEOrbitUseLocal">С этого устройства</string>
     <string name="OEOrbitNotNow">Не сейчас</string>

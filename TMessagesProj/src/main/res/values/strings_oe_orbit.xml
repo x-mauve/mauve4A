@@ -54,6 +54,11 @@
     <string name="OEOrbitNewerText">It was made by a newer version. Nothing is saved over it until you update.</string>
     <string name="OEOrbitConflict">Which settings to keep?</string>
     <string name="OEOrbitConflictText">The backup in Orbit was made on another device. Nothing is overwritten until you choose.</string>
+    <string name="OEOrbitInCloud">In Orbit</string>
+    <string name="OEOrbitOnDevice">On this device</string>
+    <string name="OEOrbitUseThis">Use this</string>
+    <string name="OEOrbitConflictNote">The other copy will be replaced and can\'t be brought back.</string>
+    <string name="OEOrbitConflictPaused">Automatic saving is paused until you choose.</string>
     <string name="OEOrbitUseCloud">From Orbit</string>
     <string name="OEOrbitUseLocal">From this device</string>
     <string name="OEOrbitNotNow">Not now</string>

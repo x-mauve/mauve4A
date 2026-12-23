@@ -83,6 +83,8 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
     private ActionBarMenuItem otherItem;
     private OrbitHeroView heroView;
     private OrbitButtonsCell buttonsView;
+    private OrbitChoiceCell choiceView;
+    private TextView choiceNoteView;
     private OrbitChipsCell comingSoonView;
     private FrameLayout connectView;
     private TextView connectButton;
@@ -290,11 +292,14 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
 
     /** What belongs to the backup card. */
     private void fillCard(ArrayList<UItem> items, EnumSet<Row> rows) {
-        if (state != OrbitPageState.CHECKING && state != OrbitPageState.BACKUP_OFF) {
+        if (state == OrbitPageState.CONFLICT) {
+            items.add(UItem.asCustom(choiceView, LayoutHelper.WRAP_CONTENT));
+            items.add(UItem.asCustom(choiceNoteView, LayoutHelper.WRAP_CONTENT));
+        } else if (state != OrbitPageState.CHECKING && state != OrbitPageState.BACKUP_OFF) {
             items.add(UItem.asCustom(buttonsView, LayoutHelper.WRAP_CONTENT));
         }
         if (rows.contains(Row.NOT_NOW)) {
-            items.add(UItem.asButton(ITEM_NOT_NOW, getString(R.string.OEOrbitNotNow)).accent());
+            items.add(UItem.asButton(ITEM_NOT_NOW, getString(R.string.OEOrbitNotNow)).accent().setEnabled(isIdle()));
         }
         if (rows.contains(Row.AUTO_SAVE)) {
             items.add(OrbitRowCell.Factory.asSwitch(ITEM_AUTO_SAVE, R.drawable.orbit_auto_save_24, getString(R.string.OEOrbitAutoSave),
@@ -360,6 +365,17 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
     protected void createViews(Context context) {
         heroView = new OrbitHeroView(context, getResourceProvider());
         buttonsView = new OrbitButtonsCell(context, getResourceProvider());
+        choiceView = new OrbitChoiceCell(context, getResourceProvider());
+        choiceView.setListeners(() -> {
+            if (isIdle()) {
+                backupActions.askAndRestore();
+            }
+        }, () -> {
+            if (isIdle()) {
+                backupActions.replace();
+            }
+        });
+        choiceNoteView = createNote(context);
         comingSoonView = new OrbitChipsCell(context, getResourceProvider());
         comingSoonView.addChip(R.drawable.orbit_lock_24, getString(R.string.OEOrbitSoonEncryption));
         comingSoonView.addChip(R.drawable.orbit_restore_24, getString(R.string.OEOrbitSoonUpdates));
@@ -372,16 +388,21 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
         connectView = new FrameLayout(context);
         connectView.addView(connectButton, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.CENTER, 18, 14, 18, 14));
 
-        signInNoteView = new TextView(context);
-        signInNoteView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
-        signInNoteView.setPadding(dp(21), dp(14), dp(21), dp(14));
-        signInNoteView.setGravity(LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT);
-        ThemeBind.textColor(signInNoteView, Theme.key_windowBackgroundWhiteGrayText2, getResourceProvider());
+        signInNoteView = createNote(context);
         signInNoteView.setText(getString(R.string.OEOrbitSignInNote));
 
         backupPitchView = createPitch(context, R.drawable.orbit_cloud_24, R.string.OEOrbitBackup);
         backupPitchView.setSubtitle(getString(R.string.OEOrbitBackupPitch));
         markPitchView = createPitch(context, R.drawable.msg_exteraless_seal, R.string.OEOrbitMark);
+    }
+
+    private TextView createNote(Context context) {
+        TextView view = new TextView(context);
+        view.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
+        view.setPadding(dp(21), dp(14), dp(21), dp(14));
+        view.setGravity(LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT);
+        ThemeBind.textColor(view, Theme.key_windowBackgroundWhiteGrayText2, getResourceProvider());
+        return view;
     }
 
     /** A row that only tells something, so it is a plain view the list doesn't make clickable. */
@@ -430,6 +451,7 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
                 hasBackup(), cloud != null ? cloud.status : null, cloud != null && cloud.own, CloudBackup.isClaiming());
         updateHero(user);
         updateButtons();
+        updateChoice();
         connectButton.setText(connecting ? getString(R.string.OEOrbitConnecting)
                 : LocaleController.formatString(R.string.OEOrbitConnectAs, UserObject.getUserName(user)));
         connectButton.setEnabled(!connecting);
@@ -443,25 +465,25 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
         int status = R.string.OEOrbitConnected;
         int title;
         CharSequence text = "";
-        boolean detached = false;
+        OrbitHeroView.Look look = OrbitHeroView.Look.SAVED;
         switch (state) {
             case OUTDATED:
                 status = R.string.OEOrbitUpdateNeeded;
                 title = R.string.OEOrbitOutdated;
                 text = outdatedText();
-                detached = true;
+                look = OrbitHeroView.Look.DETACHED;
                 break;
             case FIRST_LAUNCH:
                 status = R.string.OEOrbitNotConnected;
                 title = R.string.OEOrbitConnectTitle;
                 text = getString(R.string.OEOrbitConnectText);
-                detached = true;
+                look = OrbitHeroView.Look.DETACHED;
                 break;
             case NO_CONNECTION:
                 status = R.string.OEOrbitNoConnection;
                 title = R.string.OEOrbitUnreachable;
                 text = unreachableText();
-                detached = true;
+                look = OrbitHeroView.Look.DETACHED;
                 break;
             case BACKUP_OFF:
                 title = R.string.OEOrbitBackupOff;
@@ -476,7 +498,8 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
                 break;
             case CONFLICT:
                 title = R.string.OEOrbitConflict;
-                text = conflictText();
+                text = getString(R.string.OEOrbitConflictText);
+                look = OrbitHeroView.Look.ATTENTION;
                 break;
             case EMPTY:
                 title = R.string.OEOrbitEmpty;
@@ -498,7 +521,7 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
             text = TextUtils.isEmpty(text) ? keptIn : text + "\n" + keptIn;
         }
         heroView.setAccount(user, getString(status));
-        heroView.setLook(detached ? OrbitHeroView.Look.DETACHED : OrbitHeroView.Look.SAVED);
+        heroView.setLook(look);
         boolean opens = state == OrbitPageState.SAVED || state == OrbitPageState.SAVED_ELSEWHERE
                 || state == OrbitPageState.EMPTY || state == OrbitPageState.CONFLICT;
         heroView.setOnOpen(opens ? () -> presentFragment(new OrbitBackupActivity()) : null);
@@ -515,10 +538,6 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
             case NO_CONNECTION:
                 buttonsView.setPrimary(getString(R.string.OEOrbitTryAgain), 0, this::retry);
                 break;
-            case CONFLICT:
-                buttonsView.setPrimary(getString(R.string.OEOrbitUseCloud), 0, backupActions::askAndRestore);
-                buttonsView.setSecondary(getString(R.string.OEOrbitUseLocal), 0, backupActions::replace);
-                break;
             case EMPTY:
                 buttonsView.setPrimary(getString(R.string.OEOrbitSaveNow), R.drawable.orbit_save_24, backupActions::save);
                 break;
@@ -530,6 +549,16 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
         }
         boolean enabled = isIdle() && !(state == OrbitPageState.NO_CONNECTION && (retrying || checking));
         buttonsView.setEnabled(enabled, enabled);
+    }
+
+    private void updateChoice() {
+        if (state == OrbitPageState.CONFLICT) {
+            choiceView.setCloud(deviceOf(cloud), cloud.updatedAt);
+            choiceView.setLocal(Build.MODEL, CloudBackup.lastChanged());
+            String note = getString(R.string.OEOrbitConflictNote);
+            choiceNoteView.setText(CloudBackup.isAutoSync() ? note + " " + getString(R.string.OEOrbitConflictPaused) : note);
+        }
+        choiceView.setEnabled(isIdle());
     }
 
     /** Model of the device that made the copy in Orbit, null when unknown. */
@@ -545,16 +574,6 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
         String time = BackupActions.formatDate(date);
         time = time.substring(0, 1).toUpperCase() + time.substring(1);
         return device != null ? LocaleController.formatString(R.string.OEOrbitSavedFrom, time, device) : time;
-    }
-
-    private String conflictText() {
-        return getString(R.string.OEOrbitConflictText)
-                + describeChoice(R.string.OEOrbitUseCloud, describeCopy(cloud.updatedAt, deviceOf(cloud)))
-                + describeChoice(R.string.OEOrbitUseLocal, describeCopy(CloudBackup.lastChanged(), Build.MODEL));
-    }
-
-    private static String describeChoice(int title, String copy) {
-        return copy.isEmpty() ? "" : "\n" + getString(title) + ": " + copy;
     }
 
     static String unreachableText() {

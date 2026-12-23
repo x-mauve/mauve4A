@@ -26,8 +26,8 @@ import java.util.HashSet;
 /** One or two buttons under the card, side by side while their labels fit. */
 public final class OrbitButtonsCell extends ViewGroup implements Theme.Colorable {
 
-    private static final int HEIGHT = 48;
-    private static final int GAP = 10;
+    static final int HEIGHT = 48;
+    static final int GAP = 10;
 
     private final Theme.ResourcesProvider resourcesProvider;
     private final TextView primary;
@@ -40,10 +40,14 @@ public final class OrbitButtonsCell extends ViewGroup implements Theme.Colorable
         setPadding(dp(18), dp(14), dp(18), dp(14));
         primary = createButton(context);
         secondary = createButton(context);
+        for (TextView button : new TextView[]{primary, secondary}) {
+            button.setVisibility(GONE);
+            addView(button);
+        }
         updateColors();
     }
 
-    private TextView createButton(Context context) {
+    static TextView createButton(Context context) {
         TextView button = new TextView(context);
         button.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
         button.setTypeface(AndroidUtilities.bold());
@@ -52,8 +56,6 @@ public final class OrbitButtonsCell extends ViewGroup implements Theme.Colorable
         button.setMaxLines(1);
         button.setEllipsize(TextUtils.TruncateAt.END);
         button.setPadding(dp(12), 0, dp(12), 0);
-        button.setVisibility(GONE);
-        addView(button);
         return button;
     }
 
@@ -90,7 +92,7 @@ public final class OrbitButtonsCell extends ViewGroup implements Theme.Colorable
         setEnabled(secondary, secondaryEnabled);
     }
 
-    private static void setEnabled(View button, boolean enabled) {
+    static void setEnabled(View button, boolean enabled) {
         button.setEnabled(enabled);
         button.setAlpha(enabled ? 1f : 0.5f);
     }
@@ -98,12 +100,18 @@ public final class OrbitButtonsCell extends ViewGroup implements Theme.Colorable
     @Override
     public void updateColors() {
         int accent = Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider);
-        int soft = ColorUtils.blendARGB(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider), accent, 0.12f);
         float radius = ExteraConfig.getPillRadius(HEIGHT / 2f);
         primary.setTextColor(Theme.getColor(Theme.key_featuredStickers_buttonText, resourcesProvider));
         primary.setBackground(Theme.AdaptiveRipple.filledRect(accent, radius));
-        secondary.setTextColor(accent);
-        secondary.setBackground(Theme.AdaptiveRipple.filledRect(soft, radius));
+        setSoftColors(secondary, resourcesProvider);
+    }
+
+    /** The look of a button that isn't the main one. */
+    static void setSoftColors(TextView button, Theme.ResourcesProvider resourcesProvider) {
+        int accent = Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider);
+        int soft = ColorUtils.blendARGB(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider), accent, 0.12f);
+        button.setTextColor(accent);
+        button.setBackground(Theme.AdaptiveRipple.filledRect(soft, ExteraConfig.getPillRadius(HEIGHT / 2f)));
     }
 
     @Override

@@ -13,6 +13,7 @@ import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.Drawable;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
+import android.text.TextPaint;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -46,6 +47,8 @@ public class OrbitHeroView extends FrameLayout implements Theme.Colorable {
     public enum Look {
         /** Out of reach: both rings are dashed. */
         DETACHED(296),
+        /** Waiting for a choice: the cloud is outlined and carries a red mark. */
+        ATTENTION(296),
         /** The cloud is filled. */
         SAVED(236);
 
@@ -75,7 +78,10 @@ public class OrbitHeroView extends FrameLayout implements Theme.Colorable {
     private final Paint cardPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint accentPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint softPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Drawable cloudIcon;
+    private final Paint markPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint markTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private Drawable icon;
+    private int iconRes;
     private final Drawable lockIcon;
     private Look look = Look.DETACHED;
     private boolean opens;
@@ -102,7 +108,9 @@ public class OrbitHeroView extends FrameLayout implements Theme.Colorable {
         innerRingPaint.setStrokeWidth(dp(2));
         cloudRingPaint.setStyle(Paint.Style.STROKE);
         cloudRingPaint.setStrokeWidth(dp(2));
-        cloudIcon = ContextCompat.getDrawable(context, R.drawable.orbit_cloud_24).mutate();
+        markTextPaint.setTextSize(dp(13));
+        markTextPaint.setTypeface(AndroidUtilities.bold());
+        markTextPaint.setTextAlign(Paint.Align.CENTER);
         lockIcon = ContextCompat.getDrawable(context, R.drawable.orbit_lock_24).mutate();
 
         boolean rtl = LocaleController.isRTL;
@@ -138,6 +146,7 @@ public class OrbitHeroView extends FrameLayout implements Theme.Colorable {
         texts.addView(subtitleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 4, 0, 0));
         addView(texts, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 20, DECORATION_BOTTOM, 20, 20));
 
+        setIcon(R.drawable.orbit_cloud_24);
         setLook(Look.DETACHED);
     }
 
@@ -183,6 +192,15 @@ public class OrbitHeroView extends FrameLayout implements Theme.Colorable {
         setClickable(opens);
     }
 
+    /** What the big circle shows, a cloud from the start. */
+    public void setIcon(int res) {
+        if (iconRes != res) {
+            iconRes = res;
+            icon = ContextCompat.getDrawable(getContext(), res).mutate();
+            updateColors();
+        }
+    }
+
     public void setLook(Look look) {
         this.look = look;
         setMinimumHeight(dp(look.minHeight));
@@ -202,9 +220,12 @@ public class OrbitHeroView extends FrameLayout implements Theme.Colorable {
         softPaint.setColor(ColorUtils.blendARGB(card, accent, 0.12f));
         outerRingPaint.setColor(ring);
         innerRingPaint.setColor(ring);
-        cloudRingPaint.setColor(ring);
+        cloudRingPaint.setColor(look == Look.ATTENTION ? accent : ring);
+        markPaint.setColor(Theme.getColor(Theme.key_text_RedRegular, resourcesProvider));
+        // Dark themes have a light red, where white would be hard to read
+        markTextPaint.setColor(card);
         PorterDuffColorFilter filter = new PorterDuffColorFilter(accent, PorterDuff.Mode.SRC_IN);
-        cloudIcon.setColorFilter(look == Look.SAVED ? new PorterDuffColorFilter(
+        icon.setColorFilter(look == Look.SAVED ? new PorterDuffColorFilter(
                 Theme.getColor(Theme.key_featuredStickers_buttonText, resourcesProvider), PorterDuff.Mode.SRC_IN) : filter);
         lockIcon.setColorFilter(filter);
         nameView.setTextColor(text);
@@ -224,6 +245,7 @@ public class OrbitHeroView extends FrameLayout implements Theme.Colorable {
         colors.add(Theme.key_windowBackgroundGray);
         colors.add(Theme.key_windowBackgroundWhiteBlackText);
         colors.add(Theme.key_windowBackgroundWhiteGrayText2);
+        colors.add(Theme.key_text_RedRegular);
     }
 
     @Override
@@ -242,7 +264,13 @@ public class OrbitHeroView extends FrameLayout implements Theme.Colorable {
         } else {
             canvas.drawCircle(x, y, dp(23), cloudRingPaint);
         }
-        drawIcon(canvas, cloudIcon, x, y, 24);
+        drawIcon(canvas, icon, x, y, 24);
+        if (look == Look.ATTENTION) {
+            x = fromCorner(69);
+            y = dp(69);
+            canvas.drawCircle(x, y, dp(10), markPaint);
+            canvas.drawText("!", x, y - (markTextPaint.ascent() + markTextPaint.descent()) / 2, markTextPaint);
+        }
 
         x = fromCorner(164);
         y = dp(98);
