@@ -1,0 +1,177 @@
+package app.exteraless.backup;
+
+import static org.telegram.messenger.LocaleController.getString;
+
+import android.content.Context;
+import android.content.Intent;
+
+import org.telegram.messenger.ApplicationLoader;
+import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.R;
+import org.telegram.ui.ActionBar.AlertDialog;
+import org.telegram.ui.ActionBar.BaseFragment;
+import org.telegram.ui.Components.BulletinFactory;
+import org.telegram.ui.LaunchActivity;
+
+import java.util.List;
+
+import app.exteraless.orbit.OrbitBackup;
+import app.exteraless.orbit.OrbitBackup.Status;
+import app.exteraless.privacy.BotAccountRouter;
+import tw.nekomimi.nekogram.helpers.AppRestartHelper;
+
+/** What a person can do with the cloud backup, with the questions and answers shown on the way. */
+public final class BackupActions {
+
+    public enum State {
+        IDLE,
+        SAVING,
+        RESTORING,
+        DELETING
+    }
+
+    public interface Listener {
+        void onStateChanged(State state);
+
+        /** The cloud copy was saved or deleted, and this is what is there now. */
+        void onResult(OrbitBackup.Result result);
+
+        /** There is a copy from another device in the way of saving. A screen that saves asks what to do. */
+        default void onForeign(OrbitBackup.Result result) {
+        }
+    }
+
+    private final BaseFragment fragment;
+    private final Listener listener;
+
+    public BackupActions(BaseFragment fragment, Listener listener) {
+        this.fragment = fragment;
+        this.listener = listener;
+    }
+
+    public static String formatDate(long date) {
+        return date > 0 ? LocaleController.formatDateTime(date / 1000, true) : getString(R.string.CloudConfigSyncDateNever);
+    }
+
+    private void showError(int title, OrbitBackup.Result result) {
+        if (!BulletinFactory.canShowBulletin(fragment)) {
+            return;
+        }
+        int reason = result == null ? 0
+                : result.status == Status.NEWER_FORMAT ? R.string.OECloudNewerFormat
+                : result.status == Status.TOO_LARGE ? R.string.OECloudTooLarge
+                : result.status == Status.FAILED ? R.string.OECloudUnavailable : 0;
+        if (reason == 0) {
+            BulletinFactory.of(fragment).createSimpleBulletin(R.raw.error, getString(title)).show();
+        } else {
+            BulletinFactory.of(fragment).createSimpleBulletin(R.raw.error, getString(title), getString(reason)).show();
+        }
+    }
+
+    private void showDone(int text) {
+        if (BulletinFactory.canShowBulletin(fragment)) {
+            BulletinFactory.of(fragment).createSimpleBulletin(R.raw.done, getString(text)).show();
+        }
+    }
+
+    public void chooseAccount() {
+        if (fragment.getParentActivity() == null) {
+            return;
+        }
+        List<Integer> accounts = CloudBackup.accounts();
+        CharSequence[] names = new CharSequence[accounts.size()];
+        int[] icons = new int[accounts.size()];
+        for (int i = 0; i < names.length; i++) {
+            names[i] = BotAccountRouter.accountName(accounts.get(i));
+            icons[i] = R.drawable.msg_openprofile;
+        }
+        fragment.showDialog(new AlertDialog.Builder(fragment.getParentActivity(), fragment.getResourceProvider())
+                .setTitle(getString(R.string.OECloudAccount))
+                .setItems(names, icons, (dialog, which) -> {
+                    if (accounts.get(which) == CloudBackup.account()) {
+                        return;
+                    }
+                    CloudBackup.setAccount(accounts.get(which));
+                    // The other account may hold a copy from another device
+                    CloudBackup.setAutoSync(false);
+                })
+                .setNegativeButton(getString(R.string.Cancel), null)
+                .create());
+    }
+
+    public void save() {
+        save(false);
+    }
+
+    /** Saves even if the copy comes from another device. Only after the person chose to. */
+    public void replace() {
+        save(true);
+    }
+
+    private void save(boolean replace) {
+        listener.onStateChanged(State.SAVING);
+        CloudBackup.upload(replace, result -> {
+            listener.onStateChanged(State.IDLE);
+            if (result != null && result.status == Status.OK) {
+                listener.onResult(result);
+                showDone(R.string.OECloudUploaded);
+            } else if (result != null && result.status == Status.FOREIGN) {
+                listener.onForeign(result);
+            } else {
+                showError(R.string.CloudConfigSyncFailed, result);
+            }
+        });
+    }
+
+    public void askAndRestore() {
+        if (fragment.getParentActivity() == null) {
+            return;
+        }
+        fragment.showDialog(new AlertDialog.Builder(fragment.getParentActivity(), fragment.getResourceProvider())
+                .setTitle(getString(R.string.OECloudRestore))
+                .setMessage(getString(R.string.OECloudRestoreConfirm))
+                .setPositiveButton(getString(R.string.OECloudRestoreAction), (dialog, which) -> restore())
+                .setNegativeButton(getString(R.string.Cancel), null)
+                .create());
+    }
+
+    private void restore() {
+        listener.onStateChanged(State.RESTORING);
+        CloudBackup.restore(result -> {
+            listener.onStateChanged(State.IDLE);
+            if (result == null || result.status != Status.OK) {
+                showError(R.string.CloudConfigRestoreFailed, result);
+                return;
+            }
+            // The screen may be closed by now, but going on with the old settings in memory would spoil the new ones
+            Context context = fragment.getParentActivity() != null ? fragment.getParentActivity() : ApplicationLoader.applicationContext;
+            AppRestartHelper.triggerRebirth(context, new Intent(context, LaunchActivity.class));
+        });
+    }
+
+    public void askAndDelete() {
+        if (fragment.getParentActivity() == null) {
+            return;
+        }
+        fragment.showDialog(new AlertDialog.Builder(fragment.getParentActivity(), fragment.getResourceProvider())
+                .setTitle(getString(R.string.OEOrbitDeleteBackup))
+                .setMessage(getString(R.string.OEOrbitDeleteBackupText))
+                .setPositiveButton(getString(R.string.Delete), (dialog, which) -> delete())
+                .setNegativeButton(getString(R.string.Cancel), null)
+                .makeRed(AlertDialog.BUTTON_POSITIVE)
+                .create());
+    }
+
+    private void delete() {
+        listener.onStateChanged(State.DELETING);
+        CloudBackup.delete(result -> {
+            listener.onStateChanged(State.IDLE);
+            if (result != null && result.status == Status.EMPTY) {
+                listener.onResult(result);
+                showDone(R.string.DeleteCloudBackupSuccess);
+            } else {
+                showError(R.string.DeleteCloudBackupFailed, result);
+            }
+        });
+    }
+}

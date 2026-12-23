@@ -12,8 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Mauve Orbit:** badges, the client mark and the cloud backup now use Mauve's
   own server. If it switches a broken feature off, the feature hides until it's
   fixed, without an app update.
-- **Your data:** Preferences → General can delete everything the mauve server
-  keeps about an account.
+- **Your data:** the Orbit page → My data shows everything the mauve server keeps
+  about an account and can delete it.
 - **Music queue:** while music plays, a track's menu offers "Play next" and "Add to
   queue", also for tracks from other chats and for several selected ones. The
   player shows the queue, where you can reorder, remove or clear tracks.
@@ -28,14 +28,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Supported versions:** mauve asks to update when your version is outdated.
   When it's no longer supported, badges and the cloud backup turn off and a
   banner stays in the chat list. Messaging keeps working.
+- **Orbit page:** Mauve Orbit has its own page, the second tab at the bottom.
+  To bring Contacts back, hold the tab or open Preferences → Appearance → App
+  Navigation → Second tab. The page is always in Preferences → Mauve Services
+  too. Without a connection it shows the last known state and lets you try again.
+- **Orbit is opt-in:** nothing about your account goes to the mauve server until
+  you tap Connect on the Orbit page. Each account connects separately and can
+  disconnect at any time.
+- **Marks and badges:** other people's marks and badges can be hidden separately.
 
 ### Changed
 
 - **Cloud backup:** settings are saved to the mauve server instead of Telegram's
-  Mini App storage. Old cloud copies aren't moved: upload your settings again,
-  or leave auto-sync on and it happens by itself. With several accounts you can
-  choose which one holds the backup, and a copy from another device is never
-  replaced without asking.
+  Mini App storage. Old cloud copies aren't moved: connect to Orbit and save
+  your settings again. If auto-sync was on in 0.6, it goes on after you connect.
+  With several accounts you can choose which one holds the backup, and a copy
+  from another device is never replaced without asking.
+  The Orbit page shows when and on which device the last copy was made. One
+  device saves automatically at a time: when another one updates the copy,
+  saving turns off here and mauve tells you.
+- **Preferences:** the Cloud screen and the mark, badge and data rows of General
+  moved to the Orbit page. Old links open the new screens.
 
 ### Removed
 

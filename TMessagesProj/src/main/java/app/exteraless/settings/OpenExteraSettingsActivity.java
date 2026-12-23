@@ -20,6 +20,8 @@ import tw.nekomimi.nekogram.settings.BaseNekoSettingsActivity;
 import org.telegram.utils.settings.SharedSettings;
 import tw.nekomimi.nekogram.ui.cells.HeaderCell;
 
+import app.exteraless.orbit.Orbit;
+import app.exteraless.orbit.ui.OrbitActivity;
 import app.exteraless.updater.GitHubUpdater;
 import org.telegram.ui.Components.BulletinFactory;
 
@@ -29,12 +31,15 @@ import org.telegram.ui.Components.BulletinFactory;
  */
 public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
 
-    private static final int MENU_CLOUD = 1;
     private static final int MENU_SEARCH = 2;
 
     private static final int TYPE_ABOUT = 100;
 
     private int aboutRow;
+
+    private int servicesHeaderRow;
+    private int orbitRow;
+    private int servicesDividerRow;
 
     private int categoriesHeaderRow;
     private int generalRow;
@@ -64,6 +69,14 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
         super.updateRows();
 
         aboutRow = addRow("about");
+
+        if (Orbit.isConfigured()) {
+            servicesHeaderRow = addRow("servicesHeader");
+            orbitRow = addRow("orbit");
+            servicesDividerRow = addRow();
+        } else {
+            servicesHeaderRow = orbitRow = servicesDividerRow = -1;
+        }
 
         categoriesHeaderRow = addRow("categoriesHeader");
         generalRow = addRow("general");
@@ -118,16 +131,11 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
         if (actionBar != null) {
             final org.telegram.ui.ActionBar.ActionBarMenu menu = actionBar.createMenu();
             menu.addItem(MENU_SEARCH, R.drawable.outline_header_search, getResourceProvider());
-            if (app.exteraless.backup.CloudBackup.isAvailable()) {
-                menu.addItem(MENU_CLOUD, R.drawable.cloud_sync, getResourceProvider());
-            }
             actionBar.setActionBarMenuOnItemClick(new org.telegram.ui.ActionBar.ActionBar.ActionBarMenuOnItemClick() {
                 @Override
                 public void onItemClick(int id) {
                     if (id == -1) {
                         finishFragment();
-                    } else if (id == MENU_CLOUD) {
-                        presentFragment(new OpenExteraCloudActivity());
                     } else if (id == MENU_SEARCH) {
                         showSettingsSearchDialog();
                     }
@@ -214,7 +222,9 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
 
     @Override
     protected void onItemClick(View view, int position, float x, float y) {
-        if (position == generalRow) {
+        if (position == orbitRow) {
+            presentFragment(new OrbitActivity());
+        } else if (position == generalRow) {
             presentFragment(new OpenExteraGeneralActivity());
         } else if (position == appearanceRow) {
             presentFragment(new OpenExteraAppearanceActivity());
@@ -300,7 +310,9 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
             switch (holder.getItemViewType()) {
                 case TYPE_HEADER: {
                     HeaderCell cell = (HeaderCell) holder.itemView;
-                    if (position == categoriesHeaderRow) {
+                    if (position == servicesHeaderRow) {
+                        cell.setText(getString(R.string.OEMauveServices));
+                    } else if (position == categoriesHeaderRow) {
                         cell.setText(getString(R.string.OpenExteraCategories));
                     } else if (position == linksHeaderRow) {
                         cell.setText(getString(R.string.OpenExteraGeneral));
@@ -311,7 +323,9 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
                 }
                 case TYPE_TEXT: {
                     TextCell cell = (TextCell) holder.itemView;
-                    if (position == generalRow) {
+                    if (position == orbitRow) {
+                        cell.setTextAndIcon(getString(R.string.OEOrbitFull), R.drawable.tabs_orbit_24, false);
+                    } else if (position == generalRow) {
                         cell.setTextAndIcon(getString(R.string.OpenExteraGeneral), R.drawable.msg_media, true);
                     } else if (position == appearanceRow) {
                         cell.setTextAndIcon(getString(R.string.OpenExteraAppearance), R.drawable.msg_theme, true);
@@ -372,10 +386,11 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
         public int getItemViewType(int position) {
             if (position == aboutRow) {
                 return TYPE_ABOUT;
-            } else if (position == categoriesHeaderRow || position == linksHeaderRow
-                    || position == developersHeaderRow) {
+            } else if (position == servicesHeaderRow || position == categoriesHeaderRow
+                    || position == linksHeaderRow || position == developersHeaderRow) {
                 return TYPE_HEADER;
-            } else if (position == categoriesDividerRow || position == linksDividerRow) {
+            } else if (position == servicesDividerRow || position == categoriesDividerRow
+                    || position == linksDividerRow) {
                 // Промежуток между секциями — тень фиксированной высоты. TextInfoPrivacyCell
                 // здесь держал высоту под подпись, которой нет, и оставлял пустое поле.
                 return TYPE_SHADOW;

@@ -12,7 +12,9 @@ import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.NotificationCenter;
+import org.telegram.messenger.Utilities;
 
+import java.util.ArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -49,6 +51,7 @@ public final class Orbit {
     // UI thread only
     private static boolean refreshing;
     private static boolean refreshedSinceStart;
+    private static final ArrayList<Utilities.Callback<Boolean>> refreshCallbacks = new ArrayList<>();
     private static final Runnable refreshRunnable = () -> {
         // In the background the next resume does it
         if (!ApplicationLoader.mainInterfacePaused) {
@@ -100,6 +103,12 @@ public final class Orbit {
         return current != null && current.hasModule(id) && !isBelowMinimumVersion();
     }
 
+    /** Limit for the size of a backup, 0 when unknown. */
+    public static long maxBackupBytes() {
+        OrbitConfig current = config();
+        return current != null ? OrbitConfig.number(current.module(MODULE_BACKUP), "max_data_bytes", 0) : 0;
+    }
+
     /** Call when the app comes to the foreground. */
     public static void onResume() {
         if (isConfigured()) {
@@ -119,6 +128,23 @@ public final class Orbit {
             AndroidUtilities.runOnUIThread(refreshRunnable, left);
             return;
         }
+        refresh(OrbitHttp.Retry.BACKGROUND);
+    }
+
+    /** Asks for the config right away. UI thread in and out; true when the server answered. */
+    public static void refreshNow(Utilities.Callback<Boolean> callback) {
+        if (!isConfigured()) {
+            callback.run(false);
+            return;
+        }
+        refreshCallbacks.add(callback);
+        if (!refreshing) {
+            AndroidUtilities.cancelRunOnUIThread(refreshRunnable);
+            refresh(OrbitHttp.Retry.NONE);
+        }
+    }
+
+    private static void refresh(OrbitHttp.Retry retry) {
         refreshing = true;
         execute(() -> {
             OrbitConfig fresh = null;
@@ -129,7 +155,7 @@ public final class Orbit {
                 if (etag != null && config() != null) {
                     request.header("If-None-Match", etag);
                 }
-                OrbitHttp.Response response = http().send(request.build(), OrbitHttp.Retry.BACKGROUND);
+                OrbitHttp.Response response = http().send(request.build(), retry);
                 if (response.isNotModified()) {
                     received = true;
                     prefs().edit().putLong(KEY_CONFIG_TIME, System.currentTimeMillis()).apply();
@@ -161,6 +187,11 @@ public final class Orbit {
                 if (newConfig != null) {
                     NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.orbitConfigDidLoad);
                 }
+                ArrayList<Utilities.Callback<Boolean>> callbacks = new ArrayList<>(refreshCallbacks);
+                refreshCallbacks.clear();
+                for (Utilities.Callback<Boolean> callback : callbacks) {
+                    callback.run(success);
+                }
             });
         });
     }
@@ -177,6 +208,15 @@ public final class Orbit {
         }
         editor.apply();
         return parsed;
+    }
+
+    /**
+     * Tells the screens that a connection, the backup account, auto-save or the last save changed.
+     * Any thread. Never posts right away, so a screen can't be asked to update while it reads the state.
+     */
+    public static void notifyStateChanged() {
+        AndroidUtilities.runOnUIThread(() ->
+                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.orbitStateDidChange));
     }
 
     static SharedPreferences prefs() {

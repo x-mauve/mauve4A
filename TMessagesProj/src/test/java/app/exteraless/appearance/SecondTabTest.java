@@ -1,0 +1,49 @@
+package app.exteraless.appearance;
+
+import static org.junit.Assert.assertEquals;
+
+import org.junit.Test;
+
+public class SecondTabTest {
+
+    @Test
+    public void orbitIsTheDefault() {
+        assertEquals(SecondTab.ORBIT, SecondTab.resolve(false, false, true, true));
+    }
+
+    @Test
+    public void feedWinsThePlace() {
+        assertEquals(SecondTab.FEED, SecondTab.resolve(true, false, true, true));
+        assertEquals(SecondTab.FEED, SecondTab.resolve(true, true, true, true));
+    }
+
+    @Test
+    public void whoeverHidContactsGetsNoOrbitTab() {
+        assertEquals(SecondTab.NONE, SecondTab.resolve(false, true, true, true));
+    }
+
+    @Test
+    public void contactsStayWithoutAnOrbitAddress() {
+        assertEquals(SecondTab.CONTACTS, SecondTab.resolve(false, false, true, false));
+    }
+
+    @Test
+    public void contactsComeBackWhenChosen() {
+        assertEquals(SecondTab.CONTACTS, SecondTab.resolve(false, false, false, true));
+    }
+
+    @Test
+    public void theOpenTabStaysOpenWhenThePlaceGoesAway() {
+        assertEquals(0, SecondTab.positionAfter(0, true, false));
+        assertEquals(0, SecondTab.positionAfter(1, true, false));
+        assertEquals(1, SecondTab.positionAfter(2, true, false));
+        assertEquals(2, SecondTab.positionAfter(3, true, false));
+    }
+
+    @Test
+    public void theOpenTabStaysOpenWhenThePlaceComesBack() {
+        assertEquals(0, SecondTab.positionAfter(0, false, true));
+        assertEquals(2, SecondTab.positionAfter(1, false, true));
+        assertEquals(1, SecondTab.positionAfter(1, true, true));
+    }
+}

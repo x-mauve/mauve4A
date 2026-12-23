@@ -4,6 +4,7 @@ import android.content.SharedPreferences
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.FileLog
 import tw.nekomimi.nekogram.NekoConfig
+import app.exteraless.badges.BadgeSettings
 import app.exteraless.proxy.ProxyDisableCondition
 import tw.nekomimi.nekogram.config.ConfigItem
 
@@ -42,9 +43,13 @@ object OpenExteraConfig {
     @JvmField
     val showClientMark = addConfig("OEShowClientMark", ConfigItem.configTypeBool, true)
 
-    /** Loads and draws badges and client marks of other users. */
+    /** Loads and draws badges of other users. */
     @JvmField
     val showExtraBadges = addConfig("OEShowExtraBadges", ConfigItem.configTypeBool, true)
+
+    /** Loads and draws client marks of other users. */
+    @JvmField
+    val showOthersMarks = addConfig("OEShowOthersMarks", ConfigItem.configTypeBool, true)
 
     // ---- Чаты ----
 
@@ -137,6 +142,7 @@ object OpenExteraConfig {
             if (configLoaded && !force) return
             if (ApplicationLoader.applicationContext == null) return
             val preferences = getPreferences()
+            BadgeSettings.migrate(preferences)
             for (item in configs) {
                 try {
                     when (item.type) {

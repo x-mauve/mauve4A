@@ -237,7 +237,6 @@ public class NekoGeneralSettingsActivity extends BaseNekoXSettingsActivity {
     // Main Tabs
     private final AbstractConfigCell headerMainTabs = cellGroup.appendCell(new ConfigCellHeader(getString(R.string.MainTabsSettingsHeader)));
     private final AbstractConfigCell hideTitlesRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getMainTabsHideTitles()));
-    private final AbstractConfigCell hideContactsRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getMainTabsHideContacts()));
     private final AbstractConfigCell hideCallsSettingsRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getMainTabsHideCallsSettings()));
     private final AbstractConfigCell hideProfileRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getMainTabsHideProfile()));
     private final AbstractConfigCell hideBottomNavigationBarRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getHideBottomNavigationBar()));
@@ -399,8 +398,7 @@ public class NekoGeneralSettingsActivity extends BaseNekoXSettingsActivity {
                 }
             } else if (key.equals(NaConfig.INSTANCE.getMainTabsHideTitles().getKey())) {
                 parentLayout.rebuildFragments(0);
-            } else if (key.equals(NaConfig.INSTANCE.getMainTabsHideContacts().getKey())
-                    || key.equals(NaConfig.INSTANCE.getMainTabsHideCallsSettings().getKey())
+            } else if (key.equals(NaConfig.INSTANCE.getMainTabsHideCallsSettings().getKey())
                     || key.equals(NaConfig.INSTANCE.getMainTabsHideProfile().getKey())) {
                 parentLayout.rebuildFragments(0);
             } else if (key.equals(NaConfig.INSTANCE.getHideBottomNavigationBar().getKey())) {
@@ -614,7 +612,7 @@ public class NekoGeneralSettingsActivity extends BaseNekoXSettingsActivity {
 
     private void checkMainTabsRows() {
         boolean hideBottomNavigationBar = NaConfig.INSTANCE.getHideBottomNavigationBar().Bool();
-        AbstractConfigCell[] tabRows = {hideTitlesRow, hideContactsRow, hideCallsSettingsRow, hideProfileRow};
+        AbstractConfigCell[] tabRows = {hideTitlesRow, hideCallsSettingsRow, hideProfileRow};
         if (listAdapter == null) {
             if (hideBottomNavigationBar) {
                 for (AbstractConfigCell row : tabRows) {

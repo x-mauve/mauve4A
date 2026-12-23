@@ -23,8 +23,8 @@ import java.util.Set;
 
 import app.exteraless.ai.ui.AiSettingsActivity;
 import app.exteraless.icons.IconPacksActivity;
+import app.exteraless.orbit.ui.OrbitActivity;
 import app.exteraless.pillstack.pills.weather.WeatherSettingsActivity;
-import app.exteraless.settings.OpenExteraCloudActivity;
 import app.exteraless.settings.OpenExteraGlyphActivity;
 import app.exteraless.pillstack.PillStackSettingsActivity;
 import app.exteraless.plugins.ui.PluginsActivity;
@@ -82,6 +82,7 @@ public class SettingsHelper {
         SEARCH_TITLE_ALIASES.put("OEPrivacy:hideSavedMessages", "OEHideSavedMessages");
         SEARCH_TITLE_ALIASES.put("OEGeneral:translateInSheet", "OEChatsTranslateInSheet");
         SEARCH_TITLE_ALIASES.put("OpenExtera:channel", "ProfileChannel");
+        SEARCH_TITLE_ALIASES.put("OpenExtera:orbit", "OEOrbitFull");
         SEARCH_TITLE_ALIASES.put("OEGeneral:downloadSpeed", "OEGeneralSpeedHeader");
         SEARCH_TITLE_ALIASES.put("OEAppearance:md3Styles", "OEAppearanceMaterialDesign3");
         SEARCH_TITLE_ALIASES.put("OEAppearance:md3Loading", "OEAppearanceNewLoadingStyle");
@@ -105,6 +106,8 @@ public class SettingsHelper {
         MOVED_ROWS.put("other:UnlimitedFavoredStickers", "chats");
         MOVED_ROWS.put("general:unlimitedPinnedDialogs", "chats");
         MOVED_ROWS.put("general:UnlimitedPinnedDialogs", "chats");
+        moveRows("general", "orbit_mark", "showClientMark", "showExtraBadges");
+        moveRows("general", "orbit_data", "eraseOrbitData");
         moveRows("chats", "menus", "bottomButton", "adminShortcuts", "chatMenu", "messageMenu",
                 "groupedMessageMenu", "textStyle", "TextStyle", "mediaViewerMenu", "actionBarButtons",
                 "defaultDeleteMenu", "DefaultDeleteMenu");
@@ -153,7 +156,7 @@ public class SettingsHelper {
 
     private static final Set<String> EXTERALESS_SCREENS = new HashSet<>(Arrays.asList(
             "settings", "general", "appearance", "chats", "plugins", "pillstack", "other",
-            "ayumoments", "navigation", "menus", "media", "hiding", "privacy"));
+            "ayumoments", "navigation", "menus", "media", "hiding", "orbit", "privacy"));
 
     public static boolean isDeepLink(String path) {
         if (path == null) {
@@ -205,8 +208,12 @@ public class SettingsHelper {
     /** Screens of features that Orbit switched off can't be opened by a link either. */
     private static boolean isSwitchedOff(String screen) {
         switch (screen) {
-            case "exteraless_cloud":
-                return !app.exteraless.backup.CloudBackup.isAvailable();
+            // A module that is off is explained by the screen itself
+            case "orbit":
+            case "orbit_backup":
+            case "orbit_mark":
+            case "orbit_data":
+                return !app.exteraless.orbit.Orbit.isConfigured();
             case "exteraless_ai":
                 return !app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.AI);
             case "pillstack":
@@ -256,6 +263,9 @@ public class SettingsHelper {
             if (row != null && MOVED_ROWS.containsKey(base + ":" + row)) {
                 screen = base;
             }
+        }
+        if (screen == null && "exteraless_cloud".equals(segments.get(segments.size() - 1))) {
+            screen = "orbit_backup";
         }
         if (screen != null && row != null) {
             String moved = MOVED_ROWS.get(screen + ":" + row);
@@ -313,6 +323,14 @@ public class SettingsHelper {
                     break;
                 case "navigation":
                     fragment = navigation_fragment = new OpenExteraAppNavigationActivity();
+                    break;
+                case "orbit":
+                    fragment = new OrbitActivity();
+                    break;
+                case "orbit_backup":
+                case "orbit_mark":
+                case "orbit_data":
+                    fragment = OrbitActivity.forLink(screen);
                     break;
                 case "privacy":
                     if (exteraless) {
@@ -384,9 +402,6 @@ public class SettingsHelper {
                     break;
                 case "exteraless_ai":
                     fragment = neko_fragment = new AiSettingsActivity();
-                    break;
-                case "exteraless_cloud":
-                    fragment = neko_fragment = new OpenExteraCloudActivity();
                     break;
                 case "exteraless_glyph":
                     fragment = neko_fragment = new OpenExteraGlyphActivity();
@@ -488,6 +503,11 @@ public class SettingsHelper {
         void presentFragment(BaseFragment fragment);
     }
 
+    private static void addOrbitResult(ArrayList<SettingsSearchResult> items, int guid, int title, int icon, String screen, Callback callback) {
+        items.add(new SettingsSearchResult(guid, getString(title), getString(R.string.OpenExtera), getString(R.string.OEOrbitFull), icon,
+                () -> callback.presentFragment(OrbitActivity.forLink(screen))));
+    }
+
     public static ArrayList<SettingsSearchResult> onCreateSearchArray(Callback callback) {
         ArrayList<SettingsSearchResult> items = new ArrayList<>();
         ArrayList<BaseNekoXSettingsActivity> fragments = new ArrayList<>();
@@ -535,6 +555,10 @@ public class SettingsHelper {
                     continue;
                 }
                 Runnable open = () -> {
+                    if (fragment instanceof OpenExteraSettingsActivity && "orbit".equals(key)) {
+                        callback.presentFragment(new OrbitActivity());
+                        return;
+                    }
                     callback.presentFragment(fragment);
                     AndroidUtilities.runOnUIThread(() -> fragment.scrollToRow(key, null));
                 };
@@ -549,6 +573,13 @@ public class SettingsHelper {
                     callback.presentFragment(emoji);
                     AndroidUtilities.runOnUIThread(() -> emoji.scrollToRow("useSystemEmoji", null));
                 }));
+        if (app.exteraless.orbit.Orbit.isConfigured()) {
+            addOrbitResult(items, 29010, R.string.OEOrbitBackupTitle, R.drawable.orbit_cloud_24, "orbit_backup", callback);
+            addOrbitResult(items, 29011, R.string.OEOrbitShowOwnMark, R.drawable.msg_exteraless_seal, "orbit_mark", callback);
+            addOrbitResult(items, 29012, R.string.OEOrbitShowMarks, R.drawable.msg_exteraless_seal, "orbit_mark", callback);
+            addOrbitResult(items, 29013, R.string.OEOrbitShowBadges, R.drawable.msg_fave, "orbit_mark", callback);
+            addOrbitResult(items, 29014, R.string.OEOrbitDeleteAll, R.drawable.msg_delete, "orbit_data", callback);
+        }
 
         String n_title = getString(R.string.Language);
         for (BaseNekoXSettingsActivity fragment: fragments) {

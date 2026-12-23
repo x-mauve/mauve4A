@@ -504,6 +504,16 @@ object AppearanceConfig {
         return showFeedTab.Bool() && app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.FEED)
     }
 
+    /** Orbit rather than Contacts as the second tab. [SecondTab] decides what is really shown. */
+    @JvmField
+    val orbitTab = addConfig("OEAppearanceOrbitTab", ConfigItem.configTypeBool, true)
+
+    @JvmStatic
+    fun orbitTab(): Boolean {
+        ensureLoaded()
+        return orbitTab.Bool()
+    }
+
     /** Счётчик непрочитанных постов на вкладке ленты. */
     @JvmField
     val showFeedUnreadCounter =
