@@ -88,10 +88,6 @@ public final class ExtraBadgesController {
         return OpenExteraConfig.showOthersMarks.Bool() && areMarksOn();
     }
 
-    public static boolean isAvailable() {
-        return areBadgesOn() || areMarksOn();
-    }
-
     static boolean areBadgesOn() {
         return Orbit.hasModule(Orbit.MODULE_BADGES) && OrbitFeatures.isEnabled(OrbitFeatures.BADGES);
     }

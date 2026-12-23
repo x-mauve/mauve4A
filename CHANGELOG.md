@@ -12,8 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Mauve Orbit:** badges, the client mark and the cloud backup now use Mauve's
   own server. If it switches a broken feature off, the feature hides until it's
   fixed, without an app update.
-- **Your data:** Preferences → General can delete everything the mauve server
-  keeps about an account.
+- **Your data:** the Orbit page → My data shows everything the mauve server keeps
+  about an account and can delete it.
 - **Supported versions:** mauve asks to update when your version is outdated.
   When it's no longer supported, badges and the cloud backup turn off and a
   banner stays in the chat list. Messaging keeps working.
@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Orbit is opt-in:** nothing about your account goes to the mauve server until
   you tap Connect on the Orbit page. Each account connects separately and can
   disconnect at any time.
+- **Marks and badges:** other people's marks and badges can be hidden separately.
 
 ### Changed
 
@@ -35,6 +36,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   The Orbit page shows when and on which device the last copy was made. One
   device saves automatically at a time: when another one updates the copy,
   saving turns off here and mauve tells you.
+- **Preferences:** the Cloud screen and the mark, badge and data rows of General
+  moved to the Orbit page. Old links open the new screens.
 
 ### Removed
 

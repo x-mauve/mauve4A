@@ -20,9 +20,6 @@
     <string name="OEGeneralFormatTimeWithSeconds">Показывать секунды</string>
     <string name="OEGeneralFormatTimeWithSecondsValue">12:34 → 12:34:56</string>
     <string name="OEGeneralRelativeLastSeen">Относительное время в сети</string>
-    <string name="OEGeneralShowClientMark">Показывать, что я пользуюсь mauve</string>
-    <string name="OEGeneralShowClientMarkInfo">Другие пользователи mauve увидят метку в вашем профиле.</string>
-    <string name="OEGeneralShowExtraBadges">Показывать бейджи mauve</string>
     <string name="OEGeneralShowExtraBadgesInfo">Сервер mauve получает ID людей, которых вы видите, но не узнаёт, кто спрашивает. Он их не хранит.</string>
     <string name="OEOrbitErase">Удалить мои данные с сервера mauve</string>
     <string name="OEOrbitEraseConfirm">Всё, что сервер mauve хранит о %1$s, удалится навсегда: бейдж, метка о том, что вы пользуетесь mauve, и копия настроек в облаке. Метка и автосинхронизация для этого аккаунта выключатся.</string>

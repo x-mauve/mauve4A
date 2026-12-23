@@ -1,9 +1,5 @@
 package app.exteraless.settings;
 
-import app.exteraless.backup.CloudBackup;
-import app.exteraless.badges.ClientMarkSync;
-import app.exteraless.badges.ExtraBadgesController;
-import app.exteraless.orbit.Orbit;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.getString;
 
@@ -130,9 +126,6 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
     private int profileHeaderRow;
     private int relativeLastSeenRow;
     private int hidePhoneRow;
-    private int showClientMarkRow;
-    private int showExtraBadgesRow;
-    private int eraseDataRow;
     private int showIdAndDcRow;
     private int profileDividerRow;
 
@@ -211,12 +204,6 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
         relativeLastSeenRow = addRow("relativeLastSeen");
         hidePhoneRow = addRow("hidePhone");
         showIdAndDcRow = addRow("showIdAndDc");
-        // Both need Orbit, which may have them turned off
-        showClientMarkRow = ClientMarkSync.isAvailable() ? addRow("showClientMark") : -1;
-        showExtraBadgesRow = ExtraBadgesController.isAvailable() ? addRow("showExtraBadges") : -1;
-        // Works whatever modules are on, so the data never gets stuck on the server
-        eraseDataRow = Orbit.config() != null && !Orbit.isBelowMinimumVersion() && !CloudBackup.accounts().isEmpty()
-                ? addRow("eraseOrbitData") : -1;
         profileDividerRow = addRow();
 
         archiveHeaderRow = addRow("archiveHeader");
@@ -275,59 +262,6 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
     @Override
     protected BaseListAdapter createAdapter(Context context) {
         return new ListAdapter(context);
-    }
-
-    private void chooseAccountToErase() {
-        java.util.List<Integer> accounts = CloudBackup.accounts();
-        if (getParentActivity() == null || accounts.isEmpty()) {
-            return;
-        }
-        if (accounts.size() == 1) {
-            confirmErase(accounts.get(0));
-            return;
-        }
-        CharSequence[] names = new CharSequence[accounts.size()];
-        int[] icons = new int[accounts.size()];
-        for (int i = 0; i < names.length; i++) {
-            names[i] = app.exteraless.privacy.BotAccountRouter.accountName(accounts.get(i));
-            icons[i] = R.drawable.msg_openprofile;
-        }
-        showDialog(new AlertDialog.Builder(getParentActivity(), getResourceProvider())
-                .setTitle(getString(R.string.OEOrbitErase))
-                .setItems(names, icons, (dialog, which) -> confirmErase(accounts.get(which)))
-                .setNegativeButton(getString(R.string.Cancel), null)
-                .create());
-    }
-
-    private void confirmErase(int account) {
-        if (getParentActivity() == null) {
-            return;
-        }
-        showDialog(new AlertDialog.Builder(getParentActivity(), getResourceProvider())
-                .setTitle(getString(R.string.OEOrbitErase))
-                .setMessage(LocaleController.formatString(R.string.OEOrbitEraseConfirm, app.exteraless.privacy.BotAccountRouter.accountName(account)))
-                .setPositiveButton(getString(R.string.Delete), (dialog, which) -> eraseData(account))
-                .setNegativeButton(getString(R.string.Cancel), null)
-                .makeRed(AlertDialog.BUTTON_POSITIVE)
-                .create());
-    }
-
-    private void eraseData(int account) {
-        AlertDialog progress = new AlertDialog(getParentActivity(), AlertDialog.ALERT_TYPE_SPINNER);
-        progress.setCanCancel(false);
-        progress.show();
-        CloudBackup.eraseAccountData(account, success -> {
-            progress.dismiss();
-            if (success) {
-                BulletinFactory.of(this).createSimpleBulletin(R.raw.done, getString(R.string.OEOrbitErased)).show();
-                updateRows();
-                if (listAdapter != null) {
-                    listAdapter.notifyDataSetChanged();
-                }
-            } else {
-                BulletinFactory.of(this).createSimpleBulletin(R.raw.error, getString(R.string.OEOrbitEraseFailed), getString(R.string.OECloudUnavailable)).show();
-            }
-        });
     }
 
     private void setBotPrivacyMode(boolean useSelectedAccount, boolean alwaysAsk) {
@@ -417,10 +351,6 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
             showBotPrivacyDialog();
             return;
         }
-        if (position == eraseDataRow) {
-            chooseAccountToErase();
-            return;
-        }
         if (position == translatorRow) {
             presentFragment(new NekoTranslatorSettingsActivity());
             return;
@@ -504,10 +434,6 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
             item = NekoConfig.uploadBoost;
         } else if (position == hidePhoneRow) {
             item = NekoConfig.hidePhone;
-        } else if (position == showClientMarkRow) {
-            item = OpenExteraConfig.showClientMark;
-        } else if (position == showExtraBadgesRow) {
-            item = OpenExteraConfig.showExtraBadges;
         } else if (position == hideArchiveRow) {
             item = NaConfig.INSTANCE.getHideArchive();
         } else if (position == archiveOnPullRow) {
@@ -558,13 +484,6 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
             // пересборка ячейки оборвала бы анимацию переключателя, которая уже идёт.
             ((TextCheckCell) view).setValueText(
                     LocaleController.formatDateOnline(fiveMinutesAgo, new boolean[1], new boolean[1]));
-        }
-        if (position == showClientMarkRow) {
-            ClientMarkSync.onSwitchChanged();
-        }
-        if (position == showExtraBadgesRow) {
-            ExtraBadgesController.onSettingsChanged();
-            rebuildAll();
         }
         if (position == hidePhoneRow) {
             getNotificationCenter().postNotificationName(NotificationCenter.mainUserInfoChanged);
@@ -1118,12 +1037,6 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
                         cell.setTextAndValueAndCheck(getString(R.string.OEGeneralRelativeLastSeen),
                                 LocaleController.formatDateOnline(fiveMinutesAgo, new boolean[1], new boolean[1]),
                                 OpenExteraConfig.relativeLastSeen.Bool(), false, true);
-                    } else if (position == showClientMarkRow) {
-                        cell.setTextAndValueAndCheck(getString(R.string.OEGeneralShowClientMark),
-                                getString(R.string.OEGeneralShowClientMarkInfo), OpenExteraConfig.showClientMark.Bool(), true, true);
-                    } else if (position == showExtraBadgesRow) {
-                        cell.setTextAndValueAndCheck(getString(R.string.OEGeneralShowExtraBadges),
-                                getString(R.string.OEGeneralShowExtraBadgesInfo), OpenExteraConfig.showExtraBadges.Bool(), true, true);
                     } else if (position == hidePhoneRow) {
                         cell.setTextAndCheck(getString(R.string.OEGeneralHidePhone),
                                 NekoConfig.hidePhone.Bool(), true);
@@ -1181,8 +1094,6 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
                         int preview = NekoConfig.mapPreviewProvider.Int();
                         cell.setTextAndValue(getString(R.string.OEGeneralMapPreview),
                                 previews[preview < 0 || preview >= previews.length ? 0 : preview], false);
-                    } else if (position == eraseDataRow) {
-                        cell.setText(getString(R.string.OEOrbitErase), false);
                     } else if (position == botPrivacyAccountRow) {
                         cell.setTextAndValue(getString(R.string.OEBotPrivacyAccount), botPrivacyValue(), false);
                     } else if (position == dnsTypeRow) {
@@ -1212,7 +1123,7 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
                         int type = NaConfig.INSTANCE.getIdDcType().Int();
                         CharSequence[] options = idOptions();
                         cell.setTextAndValue(getString(R.string.OEGeneralShowIdAndDc),
-                                getString(R.string.OEGeneralShowIdAndDcInfo), showClientMarkRow != -1);
+                                getString(R.string.OEGeneralShowIdAndDcInfo), false);
                         cell.setSelectedOption(options[type < 0 || type >= options.length ? 0 : type]);
                     }
                     break;
@@ -1265,7 +1176,7 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
                 return TYPE_SHADOW;
             } else if (position == downloadSpeedRow) {
                 return TYPE_SLIDE;
-            } else if (position == eraseDataRow || position == botPrivacyAccountRow || position == dnsTypeRow || position == customDoHRow
+            } else if (position == botPrivacyAccountRow || position == dnsTypeRow || position == customDoHRow
                     || position == pushServiceTypeRow || position == pushGatewayRow) {
                 return TYPE_SETTINGS;
             } else if (position == mapProviderRow || position == mapPreviewRow
