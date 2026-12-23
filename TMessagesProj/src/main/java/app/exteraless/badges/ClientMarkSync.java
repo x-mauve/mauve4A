@@ -42,6 +42,11 @@ public final class ClientMarkSync {
         return Orbit.hasModule(Orbit.MODULE_CLIENTS) && OrbitFeatures.isEnabled(OrbitFeatures.CLIENT_MARK);
     }
 
+    /** Whether the server may show the mark of this account right now. */
+    public static boolean isShown(long userId) {
+        return prefs().contains(KEY_SENT + userId);
+    }
+
     /** Renews or hides the mark of every account when it is due. */
     public static void checkAll() {
         if (!observing) {
@@ -125,6 +130,9 @@ public final class ClientMarkSync {
                 editor.remove(KEY_SENT + userId);
             }
             editor.apply();
+            if (!show) {
+                Orbit.notifyStateChanged();
+            }
             failedAt[account] = 0;
             ExtraBadgesController.invalidate(userId);
         } else {

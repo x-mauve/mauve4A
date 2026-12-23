@@ -71,6 +71,7 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
     private static final int ITEM_AUTO_SAVE = 2;
     private static final int ITEM_MARK = 3;
     private static final int ITEM_BADGE = 4;
+    private static final int ITEM_DATA = 5;
 
     /** How long an answer about the cloud copy is good enough for opening the page again. */
     private static final long CHECK_INTERVAL = 30_000;
@@ -222,6 +223,10 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
                 items.add(UItem.asShadow(null));
                 items.add(UItem.asHeader(getString(R.string.OEOrbitComingSoon)));
                 items.add(UItem.asCustom(comingSoonView, LayoutHelper.WRAP_CONTENT));
+                items.add(UItem.asShadow(null));
+                // Whatever modules are on, so the data never gets stuck on the server
+                items.add(OrbitRowCell.Factory.asLink(ITEM_DATA, R.drawable.msg_info, getString(R.string.OEOrbitData),
+                        getString(R.string.OEOrbitDataInfo), null).setEnabled(state != OrbitPageState.NO_CONNECTION));
             }
             return;
         }
@@ -288,6 +293,8 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
                 CloudBackup.setAutoSync(true);
                 backupActions.save();
             }
+        } else if (item.id == ITEM_DATA) {
+            presentFragment(new OrbitDataActivity());
         } else if (item.id == ITEM_BADGE || item.id == ITEM_MARK && !((OrbitRowCell) view).isOnSwitch(x)) {
             presentFragment(new OrbitMarkActivity());
         } else if (item.id == ITEM_MARK) {

@@ -184,6 +184,11 @@ public final class CloudBackup {
         }, callback);
     }
 
+    /** Looks at the copy of any connected account, which may be an old one from the time it held the backup. */
+    public static void describe(int account, Utilities.Callback<OrbitBackup.Result> callback) {
+        run(account, false, (backup, userId) -> backup.meta(), callback);
+    }
+
     /** @param replace the user agreed to replace a copy made by another device */
     public static void upload(boolean replace, Utilities.Callback<OrbitBackup.Result> callback) {
         upload(replace, false, callback);
@@ -249,9 +254,12 @@ public final class CloudBackup {
         }, callback);
     }
 
-    /** Calls back with null when something went wrong outside of Orbit. */
     private static void run(boolean background, Operation operation, Utilities.Callback<OrbitBackup.Result> callback) {
-        int account = account();
+        run(account(), background, operation, callback);
+    }
+
+    /** Calls back with null when something went wrong outside of Orbit. */
+    private static void run(int account, boolean background, Operation operation, Utilities.Callback<OrbitBackup.Result> callback) {
         if (account < 0 || !isAvailable()) {
             callback.run(null);
             return;

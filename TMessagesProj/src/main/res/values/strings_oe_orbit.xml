@@ -108,4 +108,17 @@
     <string name="OEOrbitShowBadges">Show badges</string>
     <string name="OEOrbitShowBadgesInfo">Next to names in chats and profiles</string>
     <string name="OEOrbitMarksOff">Marks and badges are off for now</string>
+    <string name="OEOrbitData">My data</string>
+    <string name="OEOrbitDataInfo">What Orbit stores and how to delete it</string>
+    <string name="OEOrbitDataTitle">My Data</string>
+    <string name="OEOrbitDataText">Everything Orbit stores about %1$s.</string>
+    <string name="OEOrbitDataBackup">Settings backup</string>
+    <string name="OEOrbitDataMark">That this account uses mauve</string>
+    <string name="OEOrbitDataSignIn">Sign-in</string>
+    <string name="OEOrbitDataSignInInfo">Renewed by itself, valid for 30 days</string>
+    <string name="OEOrbitDelete">Delete</string>
+    <string name="OEOrbitDeleteAsk">Delete all of this from Orbit?</string>
+    <string name="OEOrbitDeleteText">The backup, mark and badge are removed from the server at once and can\'t be brought back. The mark and cloud backup turn off for this account. Settings on this device stay.</string>
+    <string name="OEOrbitDeleteOthers">If this account is connected on other devices, disconnect it there first, or they will save this again.</string>
+    <string name="OEOrbitDeleteAll">Delete all my data</string>
 </resources>

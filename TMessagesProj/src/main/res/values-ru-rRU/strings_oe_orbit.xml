@@ -106,4 +106,17 @@
     <string name="OEOrbitShowBadges">Показывать бейджи</string>
     <string name="OEOrbitShowBadgesInfo">Рядом с именами в чатах и профилях</string>
     <string name="OEOrbitMarksOff">Метки и бейджи пока выключены</string>
+    <string name="OEOrbitData">Мои данные</string>
+    <string name="OEOrbitDataInfo">Что хранит Orbit и как это удалить</string>
+    <string name="OEOrbitDataTitle">Мои данные</string>
+    <string name="OEOrbitDataText">Всё, что Orbit хранит о %1$s.</string>
+    <string name="OEOrbitDataBackup">Бэкап настроек</string>
+    <string name="OEOrbitDataMark">Что этот аккаунт пользуется mauve</string>
+    <string name="OEOrbitDataSignIn">Вход</string>
+    <string name="OEOrbitDataSignInInfo">Продлевается сам, действует 30 дней</string>
+    <string name="OEOrbitDelete">Удаление</string>
+    <string name="OEOrbitDeleteAsk">Удалить всё это из Orbit?</string>
+    <string name="OEOrbitDeleteText">Бэкап, метка и бейдж сразу удалятся с сервера, вернуть их нельзя. Метка и облачный бэкап для этого аккаунта выключатся. Настройки на этом устройстве останутся.</string>
+    <string name="OEOrbitDeleteOthers">Если этот аккаунт подключён на других устройствах, сначала отключите его там, иначе они сохранят всё снова.</string>
+    <string name="OEOrbitDeleteAll">Удалить все мои данные</string>
 </resources>

@@ -104,6 +104,8 @@ public final class OrbitRowCell extends FrameLayout {
         // A switch that moves under the finger slides, one that comes with another row doesn't
         boolean animated = itemId == item.id;
         itemId = item.id;
+        row.setAlpha(item.object == Kind.LINK && !item.enabled ? 0.5f : 1f);
+        iconView.setAlpha(row.getAlpha());
         opens = item.object == Kind.SWITCH_AND_LINK;
         hasSwitch = item.object == Kind.SWITCH || opens;
         this.divider = divider;
