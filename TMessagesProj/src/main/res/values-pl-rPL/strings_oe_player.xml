@@ -107,4 +107,11 @@
     <string name="OEPlayerAddToQueue">Dodaj do kolejki</string>
     <string name="OEPlayerPlayNextDone">Zagra jako następny</string>
     <string name="OEPlayerAddToQueueDone">Dodano do kolejki</string>
+    <string name="OEPlayerQueueNext">Następne w kolejce</string>
+    <string name="OEPlayerQueueLast">Po playliście</string>
+    <string name="OEPlayerQueueFromChat">Następne z czatu</string>
+    <string name="OEPlayerQueueFromProfile">Następne z profilu</string>
+    <string name="OEPlayerQueueFromSearch">Następne z wyszukiwania</string>
+    <string name="OEPlayerQueueClear">Wyczyść</string>
+    <string name="OEPlayerQueueRemove">Usuń z kolejki</string>
 </resources>

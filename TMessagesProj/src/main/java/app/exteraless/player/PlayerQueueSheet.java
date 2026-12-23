@@ -17,6 +17,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -35,11 +36,14 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.ui.ActionBar.BottomSheet;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.Components.BulletinFactory;
+import org.telegram.ui.Components.ItemOptions;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RecyclerListView;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 
 public class PlayerQueueSheet extends BottomSheet implements NotificationCenter.NotificationCenterDelegate {
@@ -57,7 +61,37 @@ public class PlayerQueueSheet extends BottomSheet implements NotificationCenter.
     private final GradientDrawable chipBg = new GradientDrawable();
     private final PlayerIcon chipIcon = PlayerIcon.stroke(PlayerIcon.SHUFFLE, 18);
     private final Adapter adapter = new Adapter();
-    private final ArrayList<MessageObject> items = new ArrayList<>();
+    private static final int ITEM_PLAYLIST = 0;
+    /** A queued track that is playing, it isn't in the playlist or the queue any more. */
+    private static final int ITEM_PLAYING = 1;
+    private static final int ITEM_NEXT = 2;
+    private static final int ITEM_LAST = 3;
+    private static final int ITEM_HEADER_NEXT = 4;
+    private static final int ITEM_HEADER_PLAYLIST = 5;
+    private static final int ITEM_HEADER_LAST = 6;
+
+    private static final class Item {
+        final int type;
+        final MessageObject message;
+        /** Position in the playlist or in its part of the queue. */
+        final int index;
+
+        Item(int type, MessageObject message, int index) {
+            this.type = type;
+            this.message = message;
+            this.index = index;
+        }
+
+        boolean isHeader() {
+            return type >= ITEM_HEADER_NEXT;
+        }
+
+        boolean isQueued() {
+            return type == ITEM_NEXT || type == ITEM_LAST;
+        }
+    }
+
+    private final ArrayList<Item> items = new ArrayList<>();
     private boolean touchInList;
     private boolean dragging;
     private ItemTouchHelper touchHelper;
@@ -170,12 +204,12 @@ public class PlayerQueueSheet extends BottomSheet implements NotificationCenter.
         touchHelper = new ItemTouchHelper(new ItemTouchHelper.Callback() {
             @Override
             public int getMovementFlags(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder) {
-                return makeMovementFlags(SharedConfig.shuffleMusic ? 0 : ItemTouchHelper.UP | ItemTouchHelper.DOWN, 0);
+                return makeMovementFlags(canDrag(itemAt(viewHolder.getAdapterPosition())) ? ItemTouchHelper.UP | ItemTouchHelper.DOWN : 0, 0);
             }
 
             @Override
             public boolean isLongPressDragEnabled() {
-                return !SharedConfig.shuffleMusic;
+                return true;
             }
 
             @Override
@@ -227,18 +261,40 @@ public class PlayerQueueSheet extends BottomSheet implements NotificationCenter.
         return !dragging && (!touchInList || !list.canScrollVertically(-1));
     }
 
-    private int playlistIndex(int position) {
-        return direct() ? position : items.size() - 1 - position;
+    private static boolean canDrag(Item item) {
+        return item != null && (item.isQueued() || item.type == ITEM_PLAYLIST && !SharedConfig.shuffleMusic);
+    }
+
+    /** Tracks move within their section. The current one ends the section above the queue, so it stays put then. */
+    private boolean canMove(int from, int to) {
+        int type = items.get(from).type;
+        for (int i = Math.min(from, to); i <= Math.max(from, to); i++) {
+            Item item = items.get(i);
+            if (item.type != type) {
+                return false;
+            }
+            if (type == ITEM_PLAYLIST && i + 1 < items.size() && items.get(i + 1).type != ITEM_PLAYLIST && items.get(i + 1).type != ITEM_HEADER_LAST) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private boolean moveItem(int from, int to) {
-        if (from < 0 || to < 0 || from >= items.size() || to >= items.size() || from == to) {
+        if (from < 0 || to < 0 || from >= items.size() || to >= items.size() || from == to || !canMove(from, to)) {
             return false;
         }
-        if (!MediaController.getInstance().movePlaylistItem(playlistIndex(from), playlistIndex(to))) {
+        MediaController mc = MediaController.getInstance();
+        Item source = items.get(from);
+        int target = items.get(to).index;
+        boolean moved = source.isQueued()
+                ? mc.getTrackQueue().move(source.type == ITEM_LAST, source.index, target)
+                : mc.movePlaylistItem(source.index, target);
+        if (!moved) {
             return false;
         }
-        items.add(to, items.remove(from));
+        items.clear();
+        items.addAll(buildItems());
         adapter.notifyItemMoved(from, to);
         return true;
     }
@@ -277,6 +333,8 @@ public class PlayerQueueSheet extends BottomSheet implements NotificationCenter.
             View child = list.getChildAt(i);
             if (child instanceof Row) {
                 ((Row) child).updateColors();
+            } else if (child instanceof HeaderRow) {
+                ((HeaderRow) child).updateColors();
             }
         }
         AndroidUtilities.setLightNavigationBar(this, ColorUtils.calculateLuminance(c.surfaceLow) > 0.5);
@@ -319,7 +377,8 @@ public class PlayerQueueSheet extends BottomSheet implements NotificationCenter.
     }
 
     private void updateSubtitle() {
-        int count = MediaController.getInstance().getPlaylist().size();
+        MediaController mc = MediaController.getInstance();
+        int count = mc.getPlaylist().size() + mc.getTrackQueue().tracks(false).size() + mc.getTrackQueue().tracks(true).size();
         subtitle.setText(LocaleController.formatPluralString("OEPlayerTracks", count));
     }
 
@@ -327,7 +386,7 @@ public class PlayerQueueSheet extends BottomSheet implements NotificationCenter.
         return MediaController.getInstance().currentSavedMusicList != null ? !SharedConfig.playOrderReversed : SharedConfig.playOrderReversed;
     }
 
-    private MessageObject itemAt(int position) {
+    private Item itemAt(int position) {
         if (position < 0 || position >= items.size()) {
             return null;
         }
@@ -335,29 +394,77 @@ public class PlayerQueueSheet extends BottomSheet implements NotificationCenter.
     }
 
     private boolean syncItems(boolean force) {
-        ArrayList<MessageObject> playlist = MediaController.getInstance().getPlaylist();
-        ArrayList<MessageObject> ordered = new ArrayList<>(playlist);
-        if (!direct()) {
-            Collections.reverse(ordered);
-        }
-        boolean changed = force || ordered.size() != items.size();
-        for (int i = 0; !changed && i < ordered.size(); i++) {
-            changed = ordered.get(i) != items.get(i);
+        ArrayList<Item> updated = buildItems();
+        boolean changed = force || updated.size() != items.size();
+        for (int i = 0; !changed && i < updated.size(); i++) {
+            changed = updated.get(i).message != items.get(i).message || updated.get(i).type != items.get(i).type;
         }
         if (!changed) {
             return false;
         }
         items.clear();
-        items.addAll(ordered);
+        items.addAll(updated);
         if (adapter != null) {
             adapter.notifyDataSetChanged();
         }
         return true;
     }
 
+    private void onQueueChanged() {
+        syncItems(true);
+        updateSubtitle();
+    }
+
+    /** The playlist in playing order, with the queue put in where it will play. */
+    private static ArrayList<Item> buildItems() {
+        MediaController mc = MediaController.getInstance();
+        ArrayList<Item> playlist = new ArrayList<>();
+        for (int i = 0; i < mc.getPlaylist().size(); i++) {
+            playlist.add(new Item(ITEM_PLAYLIST, mc.getPlaylist().get(i), i));
+        }
+        if (!direct()) {
+            Collections.reverse(playlist);
+        }
+        List<MessageObject> next = mc.getTrackQueue().tracks(false);
+        List<MessageObject> last = mc.getTrackQueue().tracks(true);
+        ArrayList<Item> result = new ArrayList<>(playlist);
+        if (!next.isEmpty() || mc.isPlayingQueuedTrack()) {
+            ArrayList<Item> queue = new ArrayList<>();
+            if (mc.isPlayingQueuedTrack()) {
+                queue.add(new Item(ITEM_PLAYING, mc.getPlayingMessageObject(), 0));
+            }
+            addSection(queue, ITEM_HEADER_NEXT, ITEM_NEXT, next);
+            MessageObject current = currentItem();
+            int position = 0;
+            for (int i = 0; i < playlist.size(); i++) {
+                if (playlist.get(i).message == current) {
+                    position = i + 1;
+                    break;
+                }
+            }
+            if (position < playlist.size()) {
+                queue.add(new Item(ITEM_HEADER_PLAYLIST, null, 0));
+            }
+            result.addAll(position, queue);
+        }
+        addSection(result, ITEM_HEADER_LAST, ITEM_LAST, last);
+        return result;
+    }
+
+    private static void addSection(ArrayList<Item> result, int headerType, int type, List<MessageObject> tracks) {
+        if (tracks.isEmpty()) {
+            return;
+        }
+        result.add(new Item(headerType, null, 0));
+        for (int i = 0; i < tracks.size(); i++) {
+            result.add(new Item(type, tracks.get(i), i));
+        }
+    }
+
+    /** The playlist entry that is playing, or the one a queued track interrupted. */
     private static MessageObject currentItem() {
         MediaController mc = MediaController.getInstance();
-        MessageObject playing = mc.getPlayingMessageObject();
+        MessageObject playing = mc.getPlaylistMessageObject();
         if (playing == null) {
             return null;
         }
@@ -383,11 +490,16 @@ public class PlayerQueueSheet extends BottomSheet implements NotificationCenter.
         return null;
     }
 
+    private static boolean isCurrent(Item item) {
+        if (MediaController.getInstance().isPlayingQueuedTrack()) {
+            return item.type == ITEM_PLAYING;
+        }
+        return item.type == ITEM_PLAYLIST && item.message == currentItem();
+    }
+
     private int indexOfPlaying() {
-        MessageObject playing = MediaController.getInstance().getPlayingMessageObject();
-        int count = adapter.getItemCount();
-        for (int i = 0; i < count; i++) {
-            if (itemAt(i) == playing) {
+        for (int i = 0; i < items.size(); i++) {
+            if (isCurrent(items.get(i))) {
                 return i;
             }
         }
@@ -395,12 +507,16 @@ public class PlayerQueueSheet extends BottomSheet implements NotificationCenter.
     }
 
     private void onItemClick(int position) {
-        MessageObject mo = itemAt(position);
-        if (mo == null) {
+        Item item = itemAt(position);
+        if (item == null || item.message == null) {
             return;
         }
+        MessageObject mo = item.message;
         MediaController mc = MediaController.getInstance();
-        if (mc.isPlayingMessage(mo)) {
+        if (item.isQueued()) {
+            mc.playQueuedTrack(mo);
+            onQueueChanged();
+        } else if (mc.isPlayingMessage(mo)) {
             if (mc.isMessagePaused()) {
                 mc.playMessage(mo);
             } else {
@@ -411,16 +527,32 @@ public class PlayerQueueSheet extends BottomSheet implements NotificationCenter.
         }
     }
 
+    private void showTrackOptions(View anchor, MessageObject track) {
+        ItemOptions options = ItemOptions.makeOptions(container, colors.provider(resourcesProvider), anchor, true);
+        QueueActions.addOptions(options, Collections.singletonList(track), BulletinFactory.of(root, colors.provider(resourcesProvider)), this::onQueueChanged);
+        options.show();
+    }
+
     private class Adapter extends RecyclerListView.SelectionAdapter {
 
         @Override
         public boolean isEnabled(RecyclerView.ViewHolder holder) {
-            return true;
+            return holder.getItemViewType() == 0;
+        }
+
+        @Override
+        public int getItemViewType(int position) {
+            return items.get(position).isHeader() ? 1 : 0;
         }
 
         @NonNull
         @Override
         public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            if (viewType == 1) {
+                HeaderRow header = new HeaderRow(parent.getContext());
+                header.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)));
+                return new RecyclerListView.Holder(header);
+            }
             Row row = new Row(parent.getContext());
             row.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(72)));
             return new RecyclerListView.Holder(row);
@@ -428,12 +560,66 @@ public class PlayerQueueSheet extends BottomSheet implements NotificationCenter.
 
         @Override
         public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
-            ((Row) holder.itemView).bind(itemAt(position));
+            if (holder.itemView instanceof HeaderRow) {
+                ((HeaderRow) holder.itemView).bind(items.get(position));
+            } else {
+                ((Row) holder.itemView).bind(items.get(position));
+            }
         }
 
         @Override
         public int getItemCount() {
             return items.size();
+        }
+    }
+
+    private class HeaderRow extends FrameLayout {
+
+        private final TextView title;
+        private final TextView clear;
+        private boolean afterPlaylist;
+
+        HeaderRow(Context context) {
+            super(context);
+            title = new TextView(context);
+            title.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
+            title.setTypeface(AndroidUtilities.bold());
+            title.setSingleLine(true);
+            title.setEllipsize(TextUtils.TruncateAt.END);
+            addView(title, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.CENTER_VERTICAL, 12, 0, 112, 0));
+            clear = new TextView(context);
+            clear.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
+            clear.setTypeface(AndroidUtilities.bold());
+            clear.setGravity(Gravity.CENTER);
+            clear.setPadding(dp(12), 0, dp(12), 0);
+            clear.setText(getString(R.string.OEPlayerQueueClear));
+            clear.setOnClickListener(v -> {
+                MediaController.getInstance().getTrackQueue().clear(afterPlaylist);
+                onQueueChanged();
+            });
+            addView(clear, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.MATCH_PARENT, Gravity.RIGHT | Gravity.CENTER_VERTICAL));
+        }
+
+        void bind(Item item) {
+            afterPlaylist = item.type == ITEM_HEADER_LAST;
+            clear.setVisibility(item.type == ITEM_HEADER_PLAYLIST ? GONE : VISIBLE);
+            if (item.type == ITEM_HEADER_NEXT) {
+                title.setText(getString(R.string.OEPlayerQueueNext));
+            } else if (item.type == ITEM_HEADER_LAST) {
+                title.setText(getString(R.string.OEPlayerQueueLast));
+            } else if (MediaController.getInstance().currentSavedMusicList != null) {
+                title.setText(getString(R.string.OEPlayerQueueFromProfile));
+            } else if (MediaController.getInstance().currentPlaylistIsGlobalSearch()) {
+                title.setText(getString(R.string.OEPlayerQueueFromSearch));
+            } else {
+                title.setText(getString(R.string.OEPlayerQueueFromChat));
+            }
+            updateColors();
+        }
+
+        void updateColors() {
+            title.setTextColor(colors.onSurfaceVariant);
+            clear.setTextColor(colors.primary);
         }
     }
 
@@ -446,7 +632,11 @@ public class PlayerQueueSheet extends BottomSheet implements NotificationCenter.
         private final Equalizer equalizer;
         private final View handle;
         private final PlayerIcon handleIcon = PlayerIcon.stroke(PlayerIcon.DRAG, 22);
+        private final ImageView action;
+        private final PlayerIcon removeIcon = PlayerIcon.stroke(PlayerIcon.CLOSE, 20);
+        private final PlayerIcon moreIcon = PlayerIcon.fill(PlayerIcon.MORE, 20);
         private final GradientDrawable bg = new GradientDrawable();
+        private Item item;
         private MessageObject message;
         private boolean draggingRow;
         private boolean isCurrent;
@@ -473,20 +663,31 @@ public class PlayerQueueSheet extends BottomSheet implements NotificationCenter.
             artist.setSingleLine(true);
             artist.setEllipsize(TextUtils.TruncateAt.END);
             texts.addView(artist, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 2, 0, 0));
-            addView(texts, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.CENTER_VERTICAL, 66, 0, 88, 0));
+            addView(texts, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.CENTER_VERTICAL, 66, 0, 122, 0));
             duration = new TextView(context);
             duration.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
             duration.setFontFeatureSettings("tnum");
             duration.setTextColor(colors.onSurfaceVariant);
-            addView(duration, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.RIGHT | Gravity.CENTER_VERTICAL, 0, 0, 36, 0));
+            addView(duration, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.RIGHT | Gravity.CENTER_VERTICAL, 0, 0, 70, 0));
             equalizer = new Equalizer(context);
-            addView(equalizer, LayoutHelper.createFrame(22, 20, Gravity.RIGHT | Gravity.CENTER_VERTICAL, 0, 0, 36, 0));
+            addView(equalizer, LayoutHelper.createFrame(22, 20, Gravity.RIGHT | Gravity.CENTER_VERTICAL, 0, 0, 70, 0));
+            action = new ImageView(context);
+            action.setScaleType(ImageView.ScaleType.CENTER);
+            action.setOnClickListener(v -> {
+                if (item.isQueued()) {
+                    MediaController.getInstance().getTrackQueue().remove(message);
+                    onQueueChanged();
+                } else {
+                    showTrackOptions(v, message);
+                }
+            });
+            addView(action, LayoutHelper.createFrame(40, 48, Gravity.RIGHT | Gravity.CENTER_VERTICAL, 0, 0, 26, 0));
             handle = new View(context);
             handleIcon.setColor(colors.onSurfaceVariant);
             handle.setBackground(handleIcon);
             handle.setContentDescription(getString(R.string.OEPlayerDragToReorder));
             handle.setOnTouchListener((v, event) -> {
-                if (event.getActionMasked() == MotionEvent.ACTION_DOWN && !SharedConfig.shuffleMusic) {
+                if (event.getActionMasked() == MotionEvent.ACTION_DOWN && canDrag(item)) {
                     RecyclerView.ViewHolder holder = list.findContainingViewHolder(this);
                     if (holder != null) {
                         touchHelper.startDrag(holder);
@@ -503,11 +704,11 @@ public class PlayerQueueSheet extends BottomSheet implements NotificationCenter.
             updateState();
         }
 
-        void bind(MessageObject mo) {
-            message = mo;
-            if (mo == null) {
-                return;
-            }
+        void bind(Item item) {
+            this.item = item;
+            MessageObject mo = message = item.message;
+            action.setImageDrawable(item.isQueued() ? removeIcon : moreIcon);
+            action.setContentDescription(getString(item.isQueued() ? R.string.OEPlayerQueueRemove : R.string.AccDescrMoreOptions));
             cover.setMessage(mo);
             title.setText(mo.getMusicTitle());
             artist.setText(mo.getMusicAuthor());
@@ -523,9 +724,11 @@ public class PlayerQueueSheet extends BottomSheet implements NotificationCenter.
         }
 
         void updateState() {
-            boolean current = message != null && message == currentItem();
+            boolean current = item != null && PlayerQueueSheet.isCurrent(item);
             isCurrent = current;
-            handle.setVisibility(SharedConfig.shuffleMusic ? INVISIBLE : VISIBLE);
+            handle.setVisibility(canDrag(item) ? VISIBLE : INVISIBLE);
+            boolean hasAction = item != null && (item.isQueued() || !current && MediaController.getInstance().canQueue(message));
+            action.setVisibility(hasAction ? VISIBLE : INVISIBLE);
             duration.setVisibility(current ? GONE : VISIBLE);
             equalizer.setVisibility(current ? VISIBLE : GONE);
             equalizer.setPlaying(current && !MediaController.getInstance().isMessagePaused());
@@ -539,6 +742,8 @@ public class PlayerQueueSheet extends BottomSheet implements NotificationCenter.
             cover.setColors(colors.primaryContainer, colors.onPrimaryContainer);
             duration.setTextColor(colors.onSurfaceVariant);
             handleIcon.setColor(colors.onSurfaceVariant);
+            removeIcon.setColor(colors.onSurfaceVariant);
+            moreIcon.setColor(colors.onSurfaceVariant);
             equalizer.setColor(colors.primary);
         }
     }

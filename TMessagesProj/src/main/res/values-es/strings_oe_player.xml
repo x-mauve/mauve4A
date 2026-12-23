@@ -107,4 +107,11 @@
     <string name="OEPlayerAddToQueue">Añadir a la cola</string>
     <string name="OEPlayerPlayNextDone">Sonará a continuación</string>
     <string name="OEPlayerAddToQueueDone">Añadido a la cola</string>
+    <string name="OEPlayerQueueNext">Siguiente en la cola</string>
+    <string name="OEPlayerQueueLast">Después de la lista</string>
+    <string name="OEPlayerQueueFromChat">Siguiente del chat</string>
+    <string name="OEPlayerQueueFromProfile">Siguiente del perfil</string>
+    <string name="OEPlayerQueueFromSearch">Siguiente de la búsqueda</string>
+    <string name="OEPlayerQueueClear">Borrar</string>
+    <string name="OEPlayerQueueRemove">Quitar de la cola</string>
 </resources>

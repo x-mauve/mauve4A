@@ -107,4 +107,11 @@
     <string name="OEPlayerAddToQueue">Добавить в очередь</string>
     <string name="OEPlayerPlayNextDone">Сыграет следующим</string>
     <string name="OEPlayerAddToQueueDone">Добавлено в очередь</string>
+    <string name="OEPlayerQueueNext">Далее в очереди</string>
+    <string name="OEPlayerQueueLast">После плейлиста</string>
+    <string name="OEPlayerQueueFromChat">Далее из чата</string>
+    <string name="OEPlayerQueueFromProfile">Далее из профиля</string>
+    <string name="OEPlayerQueueFromSearch">Далее из поиска</string>
+    <string name="OEPlayerQueueClear">Очистить</string>
+    <string name="OEPlayerQueueRemove">Убрать из очереди</string>
 </resources>

@@ -107,4 +107,11 @@
     <string name="OEPlayerAddToQueue">إضافة إلى قائمة الانتظار</string>
     <string name="OEPlayerPlayNextDone">سيتم تشغيله تاليًا</string>
     <string name="OEPlayerAddToQueueDone">تمت الإضافة إلى قائمة الانتظار</string>
+    <string name="OEPlayerQueueNext">التالي في قائمة الانتظار</string>
+    <string name="OEPlayerQueueLast">بعد قائمة التشغيل</string>
+    <string name="OEPlayerQueueFromChat">التالي من الدردشة</string>
+    <string name="OEPlayerQueueFromProfile">التالي من الملف الشخصي</string>
+    <string name="OEPlayerQueueFromSearch">التالي من البحث</string>
+    <string name="OEPlayerQueueClear">مسح</string>
+    <string name="OEPlayerQueueRemove">إزالة من قائمة الانتظار</string>
 </resources>

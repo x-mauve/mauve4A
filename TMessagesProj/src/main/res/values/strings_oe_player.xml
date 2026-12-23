@@ -107,4 +107,11 @@
     <string name="OEPlayerAddToQueue">Add to queue</string>
     <string name="OEPlayerPlayNextDone">Playing next</string>
     <string name="OEPlayerAddToQueueDone">Added to the queue</string>
+    <string name="OEPlayerQueueNext">Next in queue</string>
+    <string name="OEPlayerQueueLast">After the playlist</string>
+    <string name="OEPlayerQueueFromChat">Next from chat</string>
+    <string name="OEPlayerQueueFromProfile">Next from profile</string>
+    <string name="OEPlayerQueueFromSearch">Next from search</string>
+    <string name="OEPlayerQueueClear">Clear</string>
+    <string name="OEPlayerQueueRemove">Remove from queue</string>
 </resources>
