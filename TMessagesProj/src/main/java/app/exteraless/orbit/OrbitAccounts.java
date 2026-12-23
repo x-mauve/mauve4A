@@ -20,6 +20,7 @@ import java.time.Instant;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
+import app.exteraless.badges.OwnBadge;
 import okhttp3.Request;
 
 /**
@@ -69,7 +70,16 @@ public final class OrbitAccounts {
 
     /** Hides the client mark, then ends the login. The account stays connected if either fails. Blocks. */
     public static boolean disconnect(int account, long userId) {
-        return isSupported() && session().disconnect(userId, oldToken -> login(account, userId, oldToken));
+        boolean success = isSupported() && session().disconnect(userId, oldToken -> login(account, userId, oldToken));
+        if (success) {
+            OwnBadge.forget(userId);
+        }
+        return success;
+    }
+
+    private static void forget(long userId) {
+        session().forget(userId);
+        OwnBadge.forget(userId);
     }
 
     /** When the current login ends, 0 for none. */
@@ -117,7 +127,7 @@ public final class OrbitAccounts {
             return;
         }
         String token = session().storedToken(userId);
-        session().forget(userId);
+        forget(userId);
         Orbit.notifyStateChanged();
         if (token != null) {
             Orbit.execute(() -> {
@@ -135,7 +145,7 @@ public final class OrbitAccounts {
             FileLog.e("orbit: erasing data failed: " + response);
             return false;
         }
-        session().forget(userId);
+        forget(userId);
         Orbit.notifyStateChanged();
         return true;
     }

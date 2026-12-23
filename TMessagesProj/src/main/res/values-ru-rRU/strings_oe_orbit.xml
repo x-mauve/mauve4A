@@ -67,4 +67,9 @@
     <string name="OEOrbitSaveNow">Сохранить</string>
     <string name="OEOrbitRestore">Восстановить</string>
     <string name="OEOrbitSaving">Сохранение…</string>
+    <string name="OEOrbitHowOthers">Как вас видят другие</string>
+    <string name="OEOrbitMarkInfo">Другие видят, что вы пользуетесь mauve</string>
+    <string name="OEOrbitMarkInfoAll">Другие видят, что вы пользуетесь mauve, для всех подключённых аккаунтов</string>
+    <string name="OEOrbitBadge">Бейдж</string>
+    <string name="OEOrbitBadgeInfo">Виден рядом с вашим именем</string>
 </resources>

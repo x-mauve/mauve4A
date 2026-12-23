@@ -19,6 +19,7 @@ import androidx.annotation.Nullable;
 import androidx.core.view.ViewCompat;
 
 import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.api.dto.BadgeDTO;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BuildConfig;
@@ -53,6 +54,8 @@ import app.exteraless.appearance.MainTabsUiHelper;
 import app.exteraless.appearance.SecondTab;
 import app.exteraless.backup.BackupActions;
 import app.exteraless.backup.CloudBackup;
+import app.exteraless.badges.ClientMarkSync;
+import app.exteraless.badges.OwnBadge;
 import app.exteraless.orbit.Orbit;
 import app.exteraless.orbit.OrbitBackup;
 import app.exteraless.orbit.OrbitConfig;
@@ -73,6 +76,8 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
 
     private static final int ITEM_NOT_NOW = 1;
     private static final int ITEM_AUTO_SAVE = 2;
+    private static final int ITEM_MARK = 3;
+    private static final int ITEM_BADGE = 4;
 
     /** How long an answer about the cloud copy is good enough for opening the page again. */
     private static final long CHECK_INTERVAL = 30_000;
@@ -126,6 +131,7 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
     private long checkedAt;
     private boolean checking;
     private int checks;
+    private long badgeCheckedAt = -CHECK_INTERVAL;
 
     private boolean hasMainTabs;
     private int tabsHeight;
@@ -161,6 +167,10 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
         if (id == NotificationCenter.orbitConfigDidLoad) {
             // Otherwise an old failure could hide that the backup is switched off
             cloud = null;
+            badgeCheckedAt = -CHECK_INTERVAL;
+            if (!isPaused) {
+                checkBadge();
+            }
         }
         if (id != NotificationCenter.mainUserInfoChanged) {
             if (isPaused) {
@@ -240,6 +250,7 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
         items.add(UItem.asCustom(heroView, LayoutHelper.WRAP_CONTENT));
         if (state != OrbitPageState.FIRST_LAUNCH) {
             fillCard(items);
+            fillHowOthersSeeYou(items);
             return;
         }
         items.add(UItem.asCustom(connectView, LayoutHelper.WRAP_CONTENT));
@@ -272,6 +283,25 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
         }
     }
 
+    private void fillHowOthersSeeYou(ArrayList<UItem> items) {
+        BadgeDTO badge = isConnected() && OwnBadge.isAvailable() ? OwnBadge.lastKnown(getUserConfig().getClientUserId()) : null;
+        boolean mark = isConnected() && ClientMarkSync.isAvailable();
+        if (!mark && badge == null) {
+            return;
+        }
+        items.add(UItem.asShadow(null));
+        items.add(UItem.asHeader(getString(R.string.OEOrbitHowOthers)));
+        if (mark) {
+            boolean several = CloudBackup.accounts().size() > 1;
+            items.add(OrbitRowCell.Factory.asSwitch(ITEM_MARK, R.drawable.msg_exteraless_seal, getString(R.string.OEOrbitMark),
+                    getString(several ? R.string.OEOrbitMarkInfoAll : R.string.OEOrbitMarkInfo), OpenExteraConfig.showClientMark.Bool()));
+        }
+        if (badge != null) {
+            items.add(OrbitRowCell.Factory.asValue(ITEM_BADGE, R.drawable.msg_fave, getString(R.string.OEOrbitBadge),
+                    getString(R.string.OEOrbitBadgeInfo), badge.getText()));
+        }
+    }
+
     private void onItemClick(UItem item) {
         if (item.id == ITEM_NOT_NOW && isIdle()) {
             CloudBackup.setAutoSync(false);
@@ -284,6 +314,10 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
                 CloudBackup.setAutoSync(true);
                 backupActions.save();
             }
+        } else if (item.id == ITEM_MARK) {
+            OpenExteraConfig.showClientMark.toggleConfigBool();
+            ClientMarkSync.onSwitchChanged();
+            updateState(true);
         }
     }
 
@@ -556,6 +590,13 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
         updateState(true);
     }
 
+    private void checkBadge() {
+        if (SystemClock.elapsedRealtime() - badgeCheckedAt >= CHECK_INTERVAL && isConnected()) {
+            badgeCheckedAt = SystemClock.elapsedRealtime();
+            OwnBadge.refresh(getUserConfig().getClientUserId());
+        }
+    }
+
     private void retry() {
         retrying = true;
         updateState(true);
@@ -594,6 +635,8 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
                 }
                 startBackup();
             }
+            badgeCheckedAt = -CHECK_INTERVAL;
+            checkBadge();
             updateState(true);
             if (outcome != OrbitConnector.Outcome.CONNECTED) {
                 showConnectError(outcome);
@@ -661,6 +704,8 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
     private void refresh() {
         Orbit.refreshNow(success -> {
             checkCloud(true);
+            badgeCheckedAt = -CHECK_INTERVAL;
+            checkBadge();
             updateState(true);
             if (fragmentView == null || isFinishing() || getParentActivity() == null) {
                 return;
@@ -685,6 +730,7 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
             }
         });
         checkCloud(false);
+        checkBadge();
         updateState(false);
         if (!hasMainTabs) {
             OrbitTabHint.onOpened();
@@ -695,6 +741,7 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
     @Override
     public void onParentTabAppear() {
         checkCloud(false);
+        checkBadge();
         OrbitTabHint.onOpened();
     }
 

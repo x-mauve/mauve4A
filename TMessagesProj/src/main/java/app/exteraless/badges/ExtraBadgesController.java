@@ -84,7 +84,7 @@ public final class ExtraBadgesController {
         return areBadgesOn() || areMarksOn();
     }
 
-    private static boolean areBadgesOn() {
+    static boolean areBadgesOn() {
         return Orbit.hasModule(Orbit.MODULE_BADGES) && OrbitFeatures.isEnabled(OrbitFeatures.BADGES);
     }
 
