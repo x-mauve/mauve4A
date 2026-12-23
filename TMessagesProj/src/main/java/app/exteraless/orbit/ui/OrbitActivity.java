@@ -32,6 +32,7 @@ import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.AlertDialog;
+import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Cells.TextCell;
@@ -54,6 +55,7 @@ import app.exteraless.badges.OwnBadge;
 import app.exteraless.orbit.Orbit;
 import app.exteraless.orbit.OrbitBackup;
 import app.exteraless.orbit.OrbitConfig;
+import app.exteraless.orbit.OrbitConnections;
 import app.exteraless.orbit.OrbitConnector;
 import app.exteraless.settings.OpenExteraSettingsActivity;
 import app.exteraless.updater.SupportedVersions;
@@ -136,6 +138,22 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
 
     public OrbitActivity(Bundle args) {
         super(args);
+    }
+
+    /** The screen for a link or a search result. One that needs a connection gives way to this page, which offers to connect. */
+    public static BaseFragment forLink(String screen) {
+        if ("orbit_mark".equals(screen)) {
+            return new OrbitMarkActivity();
+        }
+        if (OrbitConnections.get().isConnected(UserConfig.getInstance(UserConfig.selectedAccount).getClientUserId())) {
+            if ("orbit_backup".equals(screen)) {
+                return new OrbitBackupActivity();
+            }
+            if ("orbit_data".equals(screen)) {
+                return new OrbitDataActivity(true);
+            }
+        }
+        return new OrbitActivity();
     }
 
     @Override
