@@ -32,6 +32,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   your settings again. If auto-sync was on in 0.6, it goes on after you connect.
   With several accounts you can choose which one holds the backup, and a copy
   from another device is never replaced without asking.
+  The Orbit page shows when and on which device the last copy was made. One
+  device saves automatically at a time: when another one updates the copy,
+  saving turns off here and mauve tells you.
 
 ### Removed
 
