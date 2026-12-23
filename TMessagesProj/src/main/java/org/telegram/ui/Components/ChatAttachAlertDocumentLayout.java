@@ -93,6 +93,7 @@ import java.util.Iterator;
 import java.util.Locale;
 import java.util.StringTokenizer;
 
+import app.exteraless.privatechats.HiddenPages;
 import app.exteraless.privatechats.PrivateChats;
 import tw.nekomimi.nekogram.helpers.remote.EmojiHelper;
 
@@ -1645,6 +1646,7 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
         // The next page starts after it, even if it's from a hidden chat
         private MessageObject lastLoadedMessage;
         private int hiddenCount;
+        private final HiddenPages hiddenPages = new HiddenPages();
 
         private Runnable clearCurrentResultsRunnable = new Runnable() {
             @Override
@@ -2030,6 +2032,9 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
                             totalCount = messages.size();
                         }
                         endReached = messages.size() >= totalCount;
+                        if (hiddenPages.shouldSkip(loadedCount, n)) {
+                            AndroidUtilities.runOnUIThread(this::loadMore);
+                        }
 
                         if (messages.isEmpty()) {
                             if (TextUtils.isEmpty(currentDataQuery) && dialogId == 0 && minDate == 0) {
