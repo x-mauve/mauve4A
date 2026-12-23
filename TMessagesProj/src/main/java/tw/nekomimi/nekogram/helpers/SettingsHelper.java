@@ -79,6 +79,7 @@ public class SettingsHelper {
         SEARCH_TITLE_ALIASES.put("OpenExtera:player", "OEPlayerSettings");
         SEARCH_TITLE_ALIASES.put("OpenExtera:privacy", "OEPrivacy");
         SEARCH_TITLE_ALIASES.put("OEPrivacy:privateChats", "OEPrivateChats");
+        SEARCH_TITLE_ALIASES.put("OEPrivacy:hideSavedMessages", "OEHideSavedMessages");
         SEARCH_TITLE_ALIASES.put("OEGeneral:translateInSheet", "OEChatsTranslateInSheet");
         SEARCH_TITLE_ALIASES.put("OpenExtera:channel", "ProfileChannel");
         SEARCH_TITLE_ALIASES.put("OEGeneral:downloadSpeed", "OEGeneralSpeedHeader");

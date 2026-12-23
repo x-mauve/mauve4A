@@ -21,4 +21,7 @@
     <string name="OEPrivateChatsRemove">Quitar de la carpeta</string>
     <string name="OEPrivateChatsEmpty">Aún no hay chats aquí</string>
     <string name="OEPrivateChatsEmptyText">Toca + para añadir chats. Desaparecerán de todos los demás sitios.</string>
+    <string name="OEHideSavedMessages">Ocultar Mensajes guardados</string>
+    <string name="OEHideSavedMessagesInfo">Quita el chat y sus botones, y silencia sus recordatorios. Aún puedes guardar y reenviar mensajes ahí.\n\nPara abrirlo, mantén pulsado el título de la lista de chats, o mantén pulsada la pestaña Ajustes y elígelo en el menú.</string>
+    <string name="OEOpenSavedMessages">Abrir Mensajes guardados</string>
 </resources>

@@ -21,4 +21,7 @@
     <string name="OEPrivateChatsRemove">Убрать из папки</string>
     <string name="OEPrivateChatsEmpty">Здесь пока нет чатов</string>
     <string name="OEPrivateChatsEmptyText">Нажмите +, чтобы добавить чаты. В других местах они исчезнут.</string>
+    <string name="OEHideSavedMessages">Скрыть «Избранное»</string>
+    <string name="OEHideSavedMessagesInfo">Чат и его кнопки исчезнут, а напоминания в нём станут беззвучными. Сохранять и пересылать туда сообщения можно как раньше.\n\nЧтобы открыть «Избранное», удерживайте заголовок списка чатов или выберите его в меню вкладки «Настройки», которое тоже открывается удержанием.</string>
+    <string name="OEOpenSavedMessages">Открыть «Избранное»</string>
 </resources>

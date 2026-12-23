@@ -21,4 +21,7 @@
     <string name="OEPrivateChatsRemove">Remove from folder</string>
     <string name="OEPrivateChatsEmpty">No chats here yet</string>
     <string name="OEPrivateChatsEmptyText">Tap + to add chats. They will disappear everywhere else.</string>
+    <string name="OEHideSavedMessages">Hide Saved Messages</string>
+    <string name="OEHideSavedMessagesInfo">Removes the chat and its buttons, and mutes its reminders. You can still save and forward messages there.\n\nTo open it, hold the title of the chat list, or hold the Settings tab and pick it from the menu.</string>
+    <string name="OEOpenSavedMessages">Open Saved Messages</string>
 </resources>

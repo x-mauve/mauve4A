@@ -21,4 +21,7 @@
     <string name="OEPrivateChatsRemove">إزالة من المجلد</string>
     <string name="OEPrivateChatsEmpty">لا توجد دردشات هنا بعد</string>
     <string name="OEPrivateChatsEmptyText">اضغط على + لإضافة دردشات. ستختفي من كل مكان آخر.</string>
+    <string name="OEHideSavedMessages">إخفاء الرسائل المحفوظة</string>
+    <string name="OEHideSavedMessagesInfo">يزيل الدردشة وأزرارها ويكتم تذكيراتها. لا يزال بإمكانك حفظ الرسائل وإعادة توجيهها إليها.\n\nلفتحها، اضغط مطولًا على عنوان قائمة الدردشات، أو اضغط مطولًا على تبويب الإعدادات واخترها من القائمة.</string>
+    <string name="OEOpenSavedMessages">فتح الرسائل المحفوظة</string>
 </resources>

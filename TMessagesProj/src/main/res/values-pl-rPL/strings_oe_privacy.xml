@@ -21,4 +21,7 @@
     <string name="OEPrivateChatsRemove">Usuń z folderu</string>
     <string name="OEPrivateChatsEmpty">Nie ma tu jeszcze czatów</string>
     <string name="OEPrivateChatsEmptyText">Naciśnij +, aby dodać czaty. Znikną ze wszystkich innych miejsc.</string>
+    <string name="OEHideSavedMessages">Ukryj Zapisane wiadomości</string>
+    <string name="OEHideSavedMessagesInfo">Usuwa czat i jego przyciski oraz wycisza jego przypomnienia. Nadal możesz zapisywać i przekazywać tam wiadomości.\n\nAby go otworzyć, przytrzymaj tytuł listy czatów albo przytrzymaj kartę Ustawienia i wybierz go z menu.</string>
+    <string name="OEOpenSavedMessages">Otwórz Zapisane wiadomości</string>
 </resources>

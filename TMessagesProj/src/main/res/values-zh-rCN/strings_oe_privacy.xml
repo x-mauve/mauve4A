@@ -21,4 +21,7 @@
     <string name="OEPrivateChatsRemove">从文件夹中移除</string>
     <string name="OEPrivateChatsEmpty">这里还没有聊天</string>
     <string name="OEPrivateChatsEmptyText">点按 + 添加聊天。它们将从其他所有位置消失。</string>
+    <string name="OEHideSavedMessages">隐藏收藏夹</string>
+    <string name="OEHideSavedMessagesInfo">移除该聊天及其按钮，并将其中的提醒静音。您仍可将消息保存或转发到那里。\n\n要打开收藏夹，请长按聊天列表的标题，或长按“设置”标签页并在菜单中选择。</string>
+    <string name="OEOpenSavedMessages">打开收藏夹</string>
 </resources>
