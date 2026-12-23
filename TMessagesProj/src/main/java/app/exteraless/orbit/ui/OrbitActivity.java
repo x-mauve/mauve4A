@@ -76,6 +76,9 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
     private static final int ITEM_MARK = 3;
     private static final int ITEM_BADGE = 4;
     private static final int ITEM_DATA = 5;
+    private static final int ITEM_BACKUP_OFF = 6;
+    private static final int ITEM_MARK_OFF = 7;
+    private static final int ITEM_BADGES_OFF = 8;
 
     /** How long an answer about the cloud copy is good enough for opening the page again. */
     private static final long CHECK_INTERVAL = 30_000;
@@ -87,6 +90,7 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
     private OrbitButtonsCell buttonsView;
     private OrbitChoiceCell choiceView;
     private TextView choiceNoteView;
+    private TextView outdatedNoteView;
     private OrbitChipsCell comingSoonView;
     private FrameLayout connectView;
     private TextView connectButton;
@@ -259,6 +263,14 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
             return;
         }
         fillCard(items, rows);
+        if (rows.contains(Row.OFF_UNTIL_UPDATE)) {
+            items.add(UItem.asCustom(outdatedNoteView, LayoutHelper.WRAP_CONTENT));
+            items.add(UItem.asShadow(null));
+            items.add(UItem.asHeader(getString(R.string.OEOrbitOffUntilUpdate)));
+            items.add(OrbitRowCell.Factory.asOff(ITEM_BACKUP_OFF, R.drawable.orbit_cloud_24, getString(R.string.OEOrbitBackup)));
+            items.add(OrbitRowCell.Factory.asOff(ITEM_MARK_OFF, R.drawable.msg_exteraless_seal, getString(R.string.OEOrbitMark)));
+            items.add(OrbitRowCell.Factory.asOff(ITEM_BADGES_OFF, R.drawable.msg_fave, getString(R.string.OEOrbitBadges)));
+        }
         fillHowOthersSeeYou(items, rows, badge);
         if (rows.contains(Row.COMING_SOON)) {
             items.add(UItem.asShadow(null));
@@ -387,6 +399,8 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
             }
         });
         choiceNoteView = createNote(context);
+        outdatedNoteView = createNote(context);
+        outdatedNoteView.setText(getString(R.string.OEOrbitOutdatedNote));
         comingSoonView = new OrbitChipsCell(context, getResourceProvider());
         comingSoonView.addChip(R.drawable.orbit_lock_24, getString(R.string.OEOrbitSoonEncryption));
         comingSoonView.addChip(R.drawable.orbit_restore_24, getString(R.string.OEOrbitSoonUpdates));
@@ -483,7 +497,8 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
                 status = R.string.OEOrbitUpdateNeeded;
                 title = R.string.OEOrbitOutdated;
                 text = outdatedText();
-                look = OrbitHeroView.Look.DETACHED;
+                look = OrbitHeroView.Look.MUTED;
+                icon = R.drawable.orbit_restore_24;
                 break;
             case FIRST_LAUNCH:
                 status = R.string.OEOrbitNotConnected;
@@ -547,7 +562,7 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
         switch (state) {
             case OUTDATED:
             case NEWER_FORMAT:
-                buttonsView.setPrimary(getString(R.string.OEOrbitGetUpdate), 0, () -> SupportedVersions.openRelease(getContext()));
+                buttonsView.setPrimary(getString(R.string.OEOrbitGetUpdate), R.drawable.orbit_restore_24, () -> SupportedVersions.openRelease(getContext()));
                 break;
             case NO_CONNECTION:
                 buttonsView.setPrimary(getString(R.string.OEOrbitTryAgain), R.drawable.orbit_auto_save_24, this::retry);

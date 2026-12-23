@@ -70,6 +70,8 @@
     <string name="OEOrbitTryAgain">Try again</string>
     <string name="OEOrbitOutdated">Update mauve</string>
     <string name="OEOrbitOutdatedText">Mauve %1$s is too old for Orbit. You need version %2$s or newer.</string>
+    <string name="OEOrbitOutdatedNote">Your last backup stays in Orbit. Chats and everything else in mauve work as usual.</string>
+    <string name="OEOrbitOffUntilUpdate">Off until you update</string>
     <string name="OEOrbitUpdateNeeded">Update needed</string>
     <string name="OEOrbitGetUpdate">Get the update</string>
     <string name="OEOrbitSaveNow">Save now</string>

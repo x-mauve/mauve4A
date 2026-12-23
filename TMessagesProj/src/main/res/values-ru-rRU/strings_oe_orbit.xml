@@ -68,6 +68,8 @@
     <string name="OEOrbitTryAgain">Повторить</string>
     <string name="OEOrbitOutdated">Обновите mauve</string>
     <string name="OEOrbitOutdatedText">Mauve %1$s слишком старый для Orbit. Нужна версия %2$s или новее.</string>
+    <string name="OEOrbitOutdatedNote">Последний бэкап остаётся в Orbit. Чаты и всё остальное в mauve работают как обычно.</string>
+    <string name="OEOrbitOffUntilUpdate">Выключено до обновления</string>
     <string name="OEOrbitUpdateNeeded">Нужно обновление</string>
     <string name="OEOrbitGetUpdate">Обновить mauve</string>
     <string name="OEOrbitSaveNow">Сохранить</string>

@@ -107,7 +107,7 @@ public final class OrbitRowCell extends FrameLayout {
         // A switch that moves under the finger slides, one that comes with another row doesn't
         boolean animated = itemId == item.id;
         itemId = item.id;
-        setMuted(item.object == Kind.LINK && !item.enabled);
+        setMuted(item.object == Kind.OFF || item.object == Kind.LINK && !item.enabled);
         opens = item.object == Kind.SWITCH_AND_LINK;
         hasSwitch = item.object == Kind.SWITCH || opens;
         this.divider = divider;
@@ -199,7 +199,8 @@ public final class OrbitRowCell extends FrameLayout {
         SWITCH,
         SWITCH_AND_LINK,
         VALUE,
-        LINK
+        LINK,
+        OFF
     }
 
     public static final class Factory extends UItem.UItemFactory<OrbitRowCell> {
@@ -233,6 +234,13 @@ public final class OrbitRowCell extends FrameLayout {
         public static UItem asValue(int id, int icon, CharSequence title, CharSequence subtitle, CharSequence value) {
             UItem item = create(id, icon, title, subtitle, Kind.VALUE);
             item.textValue = value;
+            item.enabled = false;
+            return item;
+        }
+
+        /** A gray row for something that doesn't work right now. */
+        public static UItem asOff(int id, int icon, CharSequence title) {
+            UItem item = create(id, icon, title, null, Kind.OFF);
             item.enabled = false;
             return item;
         }
