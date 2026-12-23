@@ -18,13 +18,13 @@ import okhttp3.Request;
 
 public class AetherHttpTest {
 
-    private static final long NOW = 1764633600L;
     private static final String OK = "{\"ok\":true,\"data\":{\"device_id\":\"d\",\"state\":\"active\"}}";
     private static final String REVOKED = "{\"ok\":false,\"error\":{\"code\":\"device_state\",\"message\":\"\",\"state\":\"revoked\"}}";
     private static final String SKEW = "{\"ok\":false,\"error\":{\"code\":\"clock_skew\",\"message\":\"\",\"server_time\":1764640000}}";
 
+    private long now = 1764633600L;
     private final FakeAether server = new FakeAether();
-    private final AetherHttp http = server.http(() -> NOW);
+    private final AetherHttp http = server.http(() -> now);
     private final AetherHttp.Signer signer = new AetherHttp.Signer("d1", FakeAether.privateKey());
 
     private AetherHttp.Answer self() {
@@ -119,8 +119,9 @@ public class AetherHttpTest {
         assertTrue(self().isSuccessful());
         assertEquals("1764640000", server.requests.get(1).header("X-Native-Time"));
         assertNotEquals(nonce(0), nonce(1));
+        now += 300;
         assertTrue(self().isSuccessful());
-        assertEquals("1764640000", server.requests.get(2).header("X-Native-Time"));
+        assertEquals("1764640300", server.requests.get(2).header("X-Native-Time"));
         assertEquals(3, server.requests.size());
     }
 
