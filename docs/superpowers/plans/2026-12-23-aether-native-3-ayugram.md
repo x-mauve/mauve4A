@@ -46,18 +46,18 @@
 - Delete: `ayu/ui/AyuViewDeleted.java`, `ayu/ui/AyuMessageHistory.java`, `ayu/ui/DummyView.java`, `ayu/messages/AyuForwardLoader.java`, `java/tw/nekomimi/nekogram/menu/saveDeleted/SaveExclusionPopupWrapper.java`
 - Modify: `tg/ui/ChatActivity.java`, `tg/ui/ProfileActivity.java`, `java/tw/nekomimi/nekogram/ui/BookmarksActivity.java`, `java/tw/nekomimi/nekogram/settings/NekoChatSettingsActivity.java`, `java/app/exteraless/settings/OpenExteraChatsActivity.java`, `CHANGELOG.md`
 
-- [ ] **Step 1: Write down** what `git show HEAD:<ayu/ui/AyuMessageHistory.java>` line 739 (`createMessageObject`) does. Stage 6 rebuilds it for the history popup from git; nothing has to be kept here.
-- [ ] **Step 2: `ChatActivity`.**
+- [x] **Step 1: Write down** what `git show HEAD:<ayu/ui/AyuMessageHistory.java>` line 739 (`createMessageObject`) does. Stage 6 rebuilds it for the history popup from git; nothing has to be kept here.
+- [x] **Step 2: `ChatActivity`.**
   - Menu: `nkbtn_viewDeleted` and `nkbtn_clearDeleted` (5222–5223, 49607–49627) with their ids
   - Message menu: the edit history block (34848–34858) and the TTL block (34860–34879); handlers `OPTION_HISTORY`, `OPTION_TTL`, `OPTION_TTL_SAVE` (37396–37517). `OPTION_READ_MESSAGE` stays. Keep the constant `OPTION_HISTORY`, stage 6 uses it
   - Forwarding as a copy (14128–14139): only the plain `sendMessagesAsCopy` call remains
   - Opening a database file from a chat (46979–46987)
-- [ ] **Step 3: `ProfileActivity`:** `createSaveExclusionItem` (13411–13420) and its calls. The Ghost Mode exclusion next to it stays.
-- [ ] **Step 4: `BookmarksActivity`:** `hasAyuDeletedContent` and the branch at 219–230. A bookmark without a local message gets the placeholder it already has.
-- [ ] **Step 5: Settings:** the switches for both chat menu items in `NekoChatSettingsActivity` and `OpenExteraChatsActivity`; `chatMenuItemViewDeleted` and `chatMenuItemClearDeleted` in `NaConfig.kt` (1032–1042).
-- [ ] **Step 6: Strings** that lost their last use, in both languages: among them `ViewDeleted`, `ClearDeleted`, `ClearDeletedAlertMessage`, `BurnTtlMessage`, `SaveDeletedExclusionMenu`, `SaveEditedExclusionMenu`, `SaveDeletedExcluded`, `SaveExceptionsIncluded`, `OEAyuForwardLoading*`, `OEAyuForwardLoadFailed`. `EditsHistoryMenuText` stays for stage 6.
+- [x] **Step 3: `ProfileActivity`:** `createSaveExclusionItem` (13411–13420) and its calls. The Ghost Mode exclusion next to it stays.
+- [x] **Step 4: `BookmarksActivity`:** `hasAyuDeletedContent` and the branch at 219–230. A bookmark without a local message gets the placeholder it already has.
+- [x] **Step 5: Settings:** the switches for both chat menu items in `NekoChatSettingsActivity` and `OpenExteraChatsActivity`; `chatMenuItemViewDeleted` and `chatMenuItemClearDeleted` in `NaConfig.kt` (1032–1042).
+- [x] **Step 6: Strings** that lost their last use, in both languages: among them `ViewDeleted`, `ClearDeleted`, `ClearDeletedAlertMessage`, `BurnTtlMessage`, `SaveDeletedExclusionMenu`, `SaveEditedExclusionMenu`, `SaveDeletedExcluded`, `SaveExceptionsIncluded`, `OEAyuForwardLoading*`, `OEAyuForwardLoadFailed`. `EditsHistoryMenuText` stays for stage 6.
 - [ ] **Step 7: Build, device check.** Expected: the chat menu has no "View Deleted" and "Clear Deleted"; the message menu of a deleted message opens; forwarding a photo from a protected chat as a copy works; Bookmarks open.
-- [ ] **Step 8: Commit** `Remove the screens of locally saved messages`
+- [x] **Step 8: Commit** `Remove the screens of locally saved messages`
 
 ---
 
