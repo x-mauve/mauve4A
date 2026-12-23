@@ -19512,7 +19512,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 currentNameStatusDrawable.draw(canvas);
             }
             if (currentNameMauveDrawable != null && !currentNameMauveDrawable.isEmpty()) {
-                final int mauveX = (int) (Math.abs(nx) + (viaNameWidth > 0 ? viaNameWidth - dp(4 + 28) : nameLayoutWidth) + dp(currentNameStatus != null ? 22 : 2));
+                final int mauveX = (int) (Math.abs(nx) + (viaNameWidth > 0 ? viaNameWidth - dp(4 + 28) : nameLayoutWidth) + getNameBadgeOffset());
                 currentNameMauveDrawable.setBounds(
                     mauveX,
                     (int) (ny + nameLayout.getHeight() / 2 - dp(9)),
@@ -20551,7 +20551,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     nameStatusSelector.setBounds(
                         (int) (nx + nameOffsetX + (viaNameWidth > 0 ? viaNameWidth - dp(4 + 28) : nameLayoutWidth)),
                         (int) (ny - dp(1.33f + 2 - starVerticalOffset)),
-                        (int) (nx + nameOffsetX + (viaNameWidth > 0 ? viaNameWidth - dp(4 + 28) : nameLayoutWidth) + dp(4 + 12 + 4 + 4 + starHorizontalOffset) + (currentNameExtraBadge != null ? dp(22) : 0)),
+                        (int) (nx + nameOffsetX + (viaNameWidth > 0 ? viaNameWidth - dp(4 + 28) : nameLayoutWidth) + (currentNameExtraBadge != null ? getNameBadgeOffset() + dp(18 + 4) : dp(4 + 12 + 4 + 4 + starHorizontalOffset))),
                         (int) (ny + nameLayout.getHeight() + dp(1.33f + 2 - starVerticalOffset))
                     );
                     nameStatusSelector.setAlpha((int) (0xFF * nameAlpha));
@@ -25214,6 +25214,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             fancyBlurFilter = new ColorMatrixColorFilter(colorMatrix);
         }
         return fancyBlurFilter;
+    }
+
+    /** From the end of the name to the mauve badge, which goes after the status. */
+    private int getNameBadgeOffset() {
+        return dp(currentNameStatus != null ? 22 : 2);
     }
 
     public int getNameStatusX() {

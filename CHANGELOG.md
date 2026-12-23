@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **Badges:** a badge next to a name in a chat now also shows for people without
-  Telegram Premium.
+  Telegram Premium, and its highlight fits the badge.
 
 ## [1.0.0-preview.1] - 2026-12-23
 
