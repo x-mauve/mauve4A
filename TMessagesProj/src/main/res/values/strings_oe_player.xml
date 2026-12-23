@@ -103,4 +103,8 @@
     <string name="OEPlayerEditorTapHint">Tap a part of the player above to open its settings</string>
     <string name="OEPlayerBlockActions">Actions</string>
     <string name="OEPlayerDragToReorder">Drag to reorder</string>
+    <string name="OEPlayerPlayNext">Play next</string>
+    <string name="OEPlayerAddToQueue">Add to queue</string>
+    <string name="OEPlayerPlayNextDone">Playing next</string>
+    <string name="OEPlayerAddToQueueDone">Added to the queue</string>
 </resources>

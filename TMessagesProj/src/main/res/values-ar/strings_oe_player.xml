@@ -103,4 +103,8 @@
     <string name="OEPlayerEditorTapHint">اضغط على جزء من المشغل في الأعلى لفتح إعداداته</string>
     <string name="OEPlayerBlockActions">الإجراءات</string>
     <string name="OEPlayerDragToReorder">اسحب لإعادة الترتيب</string>
+    <string name="OEPlayerPlayNext">تشغيل التالي</string>
+    <string name="OEPlayerAddToQueue">إضافة إلى قائمة الانتظار</string>
+    <string name="OEPlayerPlayNextDone">سيتم تشغيله تاليًا</string>
+    <string name="OEPlayerAddToQueueDone">تمت الإضافة إلى قائمة الانتظار</string>
 </resources>

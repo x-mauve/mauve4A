@@ -103,4 +103,8 @@
     <string name="OEPlayerEditorTapHint">Toca una parte del reproductor de arriba para abrir sus ajustes</string>
     <string name="OEPlayerBlockActions">Acciones</string>
     <string name="OEPlayerDragToReorder">Arrastra para reordenar</string>
+    <string name="OEPlayerPlayNext">Reproducir a continuación</string>
+    <string name="OEPlayerAddToQueue">Añadir a la cola</string>
+    <string name="OEPlayerPlayNextDone">Sonará a continuación</string>
+    <string name="OEPlayerAddToQueueDone">Añadido a la cola</string>
 </resources>

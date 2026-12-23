@@ -19,6 +19,7 @@ import app.exteraless.appearance.AppearanceConfig;
 import app.exteraless.chats.ChatsConfig;
 import app.exteraless.components.ActionRow;
 import app.exteraless.components.MessageDetailsPopupWrapper;
+import app.exteraless.player.QueueActions;
 import app.exteraless.appearance.GlassMenuHelper;
 import org.telegram.utils.wallpaper.drawable.MotionBackgroundDrawable;
 
@@ -557,6 +558,8 @@ public class ChatActivity extends BaseFragment implements
     private final static int nkbtn_clearDeleted = 2100;
     private final static int nkbtn_viewDeleted = 2101;
     private final static int nkbtn_removeDeletedQuote = 2102;
+    private final static int nkbtn_playNext = 2103;
+    private final static int nkbtn_addToQueue = 2104;
 
     public int shareAlertDebugMode = DEBUG_SHARE_ALERT_MODE_NORMAL;
     public boolean shareAlertDebugTopicsSlowMotion;
@@ -11957,6 +11960,8 @@ public class ChatActivity extends BaseFragment implements
             actionModeOtherItem.addSubItem(nkbtn_forward_noquote, R.drawable.msg_forward_noquote, LocaleController.getString(R.string.NoQuoteForward));
         }
         actionModeOtherItem.addSubItem(nkbtn_translate, LlmConfig.llmIsDefaultProvider() ? R.drawable.magic_stick_solar : R.drawable.ic_translate, LocaleController.getString(R.string.Translate));
+        actionModeOtherItem.addSubItem(nkbtn_playNext, R.drawable.baseline_playlist_play_24, LocaleController.getString(R.string.OEPlayerPlayNext));
+        actionModeOtherItem.addSubItem(nkbtn_addToQueue, R.drawable.baseline_playlist_add_24, LocaleController.getString(R.string.OEPlayerAddToQueue));
         actionModeOtherItem.addSubItem(nkbtn_sharemessage, R.drawable.msg_shareout, LocaleController.getString(R.string.ShareMessages));
         actionModeOtherItem.addSubItem(nkbtn_unpin, R.drawable.msg_unpin, LocaleController.getString(R.string.UnpinMessage));
         if (!noforward) {
@@ -22081,6 +22086,9 @@ public class ChatActivity extends BaseFragment implements
                 }
 
                 if (actionModeOtherItem != null) {
+                    boolean canQueue = QueueActions.canQueue(getSelectedMessages1());
+                    actionModeOtherItem.setSubItemVisibility(nkbtn_playNext, canQueue);
+                    actionModeOtherItem.setSubItemVisibility(nkbtn_addToQueue, canQueue);
                     actionModeOtherItem.setSubItemVisibility(nkbtn_sharemessage, NekoConfig.showShareMessages.Bool()
                             && selectedMessagesCanCopyIds[0].size() + selectedMessagesCanCopyIds[1].size() > 0);
                 }
@@ -49566,6 +49574,13 @@ public class ChatActivity extends BaseFragment implements
                     unpinMessage(selectedMessage);
                 }
             }
+        } else if (id == nkbtn_playNext || id == nkbtn_addToQueue) {
+            ArrayList<MessageObject> tracks = getSelectedMessages();
+            if (currentEncryptedChat != null) {
+                // IDs go down in secret chats, so sorting by them puts the newest first
+                Collections.reverse(tracks);
+            }
+            queueTracks(tracks, id == nkbtn_playNext);
         } else if (id == nkbtn_savemessage) {
             ArrayList<MessageObject> messages = getSelectedMessages();
             forwardMessages(messages, false, false, true, 0, UserConfig.getInstance(currentAccount).getClientUserId(), 0);
@@ -49708,12 +49723,25 @@ public class ChatActivity extends BaseFragment implements
         icons.add(R.drawable.menu_quote_delete);
     }
 
+    private void queueTracks(ArrayList<MessageObject> tracks, boolean playNext) {
+        if (playNext) {
+            QueueActions.playNext(tracks, BulletinFactory.of(this));
+        } else {
+            QueueActions.addToQueue(tracks, BulletinFactory.of(this));
+        }
+    }
+
     private void nkbtn_onclick(int id) {
         // from "items"
         createUndoView();
         switch (id) {
             case nkbtn_removeDeletedQuote: {
                 DeletedReplyQuote.remove(currentAccount, selectedObjectToEditCaption != null ? selectedObjectToEditCaption : selectedObject);
+                break;
+            }
+            case nkbtn_playNext:
+            case nkbtn_addToQueue: {
+                queueTracks(new ArrayList<>(Collections.singletonList(selectedObject)), id == nkbtn_playNext);
                 break;
             }
             case nkbtn_repeat: {
@@ -52691,6 +52719,18 @@ public class ChatActivity extends BaseFragment implements
             items.add(LocaleController.getString(R.string.OEAiAsk));
             options.add(oebtn_ask_ai);
             icons.add(R.drawable.msg_discussion);
+        }
+        if (selectedObject != null && MediaController.getInstance().canQueue(selectedObject)) {
+            int position = options.indexOf(OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC);
+            if (position < 0) {
+                position = options.size();
+            }
+            items.add(position, LocaleController.getString(R.string.OEPlayerPlayNext));
+            options.add(position, nkbtn_playNext);
+            icons.add(position, R.drawable.baseline_playlist_play_24);
+            items.add(position + 1, LocaleController.getString(R.string.OEPlayerAddToQueue));
+            options.add(position + 1, nkbtn_addToQueue);
+            icons.add(position + 1, R.drawable.baseline_playlist_add_24);
         }
         // Wide posts and compact mode hide the side button, so keep the action in the menu too.
         if (chatMode == MODE_PINNED) {

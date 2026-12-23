@@ -103,4 +103,8 @@
     <string name="OEPlayerEditorTapHint">Нажмите на часть плеера сверху, чтобы открыть её настройки</string>
     <string name="OEPlayerBlockActions">Действия</string>
     <string name="OEPlayerDragToReorder">Перетащите, чтобы изменить порядок</string>
+    <string name="OEPlayerPlayNext">Играть следующим</string>
+    <string name="OEPlayerAddToQueue">Добавить в очередь</string>
+    <string name="OEPlayerPlayNextDone">Сыграет следующим</string>
+    <string name="OEPlayerAddToQueueDone">Добавлено в очередь</string>
 </resources>
