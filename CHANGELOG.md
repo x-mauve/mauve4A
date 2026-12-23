@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Mauve Orbit:** a backup now shows the device name from the system settings
+  instead of a model code like 2311DRK48G. The name is saved in the backup, and
+  older copies keep the code until the next save.
+
 ## [1.0.0-preview.1] - 2026-12-23
 
 ### Added

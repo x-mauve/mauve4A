@@ -183,8 +183,9 @@ Stored in the backup data next to `settings`:
 {"schema_version": 1, "device": {"name": "Pixel 8"}, "settings": {}}
 ```
 
-- The name is the model, never the name the user gave the phone, which often holds a
-  real name. Some brands report a code such as `SM-X710`; it is shown as is.
+- The name is the one set in the system settings; many brands put the marketing name
+  there. Without it, the brand and the model. The owner changed this on 2026-12-23:
+  the model alone is often a code such as `SM-X710`.
 - The device remembers the name along with the revision it last saved or restored, so
   only a copy from elsewhere is downloaded in full to learn its name.
 - A copy without a name shows only its date.

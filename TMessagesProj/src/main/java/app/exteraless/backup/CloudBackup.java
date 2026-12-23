@@ -161,7 +161,7 @@ public final class CloudBackup {
         return account < 0 ? 0 : prefs().getLong(KEY_SYNCED + UserConfig.getInstance(account).getClientUserId(), 0);
     }
 
-    /** Model of the device that made that copy, null when unknown. */
+    /** Name of the device that made that copy, null when unknown. */
     public static String lastDevice() {
         int account = account();
         return account < 0 ? null : prefs().getString(KEY_DEVICE + UserConfig.getInstance(account).getClientUserId(), null);

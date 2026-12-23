@@ -4,7 +4,6 @@ import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.getString;
 
 import android.content.Context;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.text.TextUtils;
@@ -59,6 +58,7 @@ import app.exteraless.orbit.OrbitBackup;
 import app.exteraless.orbit.OrbitConfig;
 import app.exteraless.orbit.OrbitConnections;
 import app.exteraless.orbit.OrbitConnector;
+import app.exteraless.orbit.OrbitDevice;
 import app.exteraless.orbit.ui.OrbitPageRows.Row;
 import app.exteraless.settings.OpenExteraSettingsActivity;
 import app.exteraless.updater.SupportedVersions;
@@ -599,14 +599,14 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
     private void updateChoice() {
         if (state == OrbitPageState.CONFLICT) {
             choiceView.setCloud(deviceOf(cloud), cloud.updatedAt);
-            choiceView.setLocal(Build.MODEL, CloudBackup.lastChanged());
+            choiceView.setLocal(OrbitDevice.name(), CloudBackup.lastChanged());
             String note = getString(R.string.OEOrbitConflictNote);
             choiceNoteView.setText(CloudBackup.isAutoSync() ? note + " " + getString(R.string.OEOrbitConflictPaused) : note);
         }
         choiceView.setEnabled(isIdle());
     }
 
-    /** Model of the device that made the copy in Orbit, null when unknown. */
+    /** Name of the device that made the copy in Orbit, null when unknown. */
     static String deviceOf(OrbitBackup.Result cloud) {
         // An own copy isn't downloaded, so its answer has no name
         return cloud.deviceName == null && cloud.own ? CloudBackup.lastDevice() : cloud.deviceName;
