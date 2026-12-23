@@ -12,6 +12,7 @@ import static org.telegram.messenger.LocaleController.formatString;
 import static org.telegram.messenger.LocaleController.getString;
 
 import app.exteraless.privatechats.PrivateChats;
+import app.exteraless.privatechats.PrivateScreen;
 
 import org.telegram.messenger.FileLog;
 import android.animation.Animator;
@@ -89,7 +90,7 @@ import org.telegram.ui.Components.ForegroundColorSpanThemable;
 import java.util.ArrayList;
 import java.util.HashSet;
 
-public class UsersSelectActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate, View.OnClickListener {
+public class UsersSelectActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate, View.OnClickListener, PrivateScreen {
 
     public final static int TYPE_FILTER = 0;
     public final static int TYPE_AUTO_DELETE_EXISTING_CHATS = 1;
@@ -386,6 +387,11 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
         super();
         this.type = type;
         allowSelf = type != TYPE_AUTO_DELETE_EXISTING_CHATS && type != TYPE_PRIVATE_FOLDER;
+    }
+
+    @Override
+    public boolean isPrivateScreen() {
+        return type == TYPE_PRIVATE_FOLDER;
     }
 
     @Override

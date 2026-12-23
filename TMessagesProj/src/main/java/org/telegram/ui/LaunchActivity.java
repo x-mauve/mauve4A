@@ -280,6 +280,8 @@ import tw.nekomimi.nekogram.helpers.remote.PagePreviewRulesHelper;
 import tw.nekomimi.nekogram.helpers.remote.UpdateHelper;
 import app.exteraless.chats.UserLookup;
 import app.exteraless.general.HolidaySheet;
+import app.exteraless.privatechats.PrivateChats;
+import app.exteraless.privatechats.PrivateScreens;
 import app.exteraless.settings.OpenExteraSettingsActivity;
 import tw.nekomimi.nekogram.utils.AlertUtil;
 import tw.nekomimi.nekogram.utils.AndroidUtil;
@@ -419,6 +421,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     };
 
     private FlagSecureReason flagSecureReason;
+    private FlagSecureReason privateFolderSecureReason;
     private BroadcastReceiver debugThemeReceiver;
     private boolean debugInstantThemeSwitch;
     private WindowAnimatedInsetsProvider rootAnimatedInsetsListener;
@@ -499,6 +502,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
         flagSecureReason = new FlagSecureReason(getWindow(), () -> SharedConfig.passcodeHash.length() > 0 && !SharedConfig.allowScreenCapture, true);
         flagSecureReason.attach();
+        privateFolderSecureReason = new FlagSecureReason(getWindow(), PrivateChats::isAnyOpen, true);
+        privateFolderSecureReason.attach();
 
         super.onCreate(savedInstanceState);
         app.exteraless.general.GeneralHelper.applyContentCapture(this);
@@ -7200,9 +7205,16 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.activityPermissionsGranted, requestCode, permissions, grantResults);
     }
 
+    public void updatePrivateFolderSecureFlag() {
+        if (privateFolderSecureReason != null) {
+            privateFolderSecureReason.invalidate();
+        }
+    }
+
     @Override
     public void onUserInteraction() {
         super.onUserInteraction();
+        PrivateChats.onUserActivity();
         voipLaunchedInBackground = false;
     }
 
@@ -7480,6 +7492,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         if (flagSecureReason != null) {
             flagSecureReason.detach();
         }
+        if (privateFolderSecureReason != null) {
+            privateFolderSecureReason.detach();
+        }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && frameMetricsOverlayView != null) {
             frameMetricsOverlayView.detach();
@@ -7542,6 +7557,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     protected void onResume() {
         super.onResume();
         WidgetMedia.onAppPaused(false);
+        // Before the screens resume, so an expired folder doesn't flash
+        PrivateChats.checkIdle();
         isResumed = true;
         app.exteraless.plugins.PluginsController.getInstance().executeOnAppEvent(app.exteraless.plugins.PluginsConstants.EVENT_APP_RESUME);
         app.exteraless.plugins.PluginDenialNotice.flush();
@@ -8884,7 +8901,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                 }
             }
 
-            if (lastFragment != null) {
+            // Restoring a hidden chat would open it without the phrase
+            if (lastFragment != null && !PrivateScreens.isPrivate(lastFragment)) {
                 Bundle args = lastFragment.getArguments();
                 if (lastFragment instanceof ChatActivity && args != null) {
                     outState.putBundle("args", args);

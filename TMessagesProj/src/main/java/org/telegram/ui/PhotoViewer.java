@@ -360,6 +360,7 @@ import tw.nekomimi.nekogram.utils.ProxyUtil;
 import xyz.nextalone.nagram.NaConfig;
 
 import app.exteraless.appearance.M3CircularProgress;
+import app.exteraless.privatechats.PrivateChats;
 import app.exteraless.utils.VideoSubtitlesHelper;
 import tw.nekomimi.nekogram.helpers.MessageHelper;
 import tw.nekomimi.nekogram.streaming.MediaStreamingProvider;
@@ -1555,7 +1556,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         updateVideoPlayerTime();
     }
 
-    private boolean isVideoPlaying() {
+    public boolean isVideoPlaying() {
         if (photoViewerWebView != null && photoViewerWebView.isControllable()) {
             return photoViewerWebView.isPlaying();
         } else {
@@ -25242,6 +25243,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
 
         @Override
         public boolean dispatchTouchEvent(MotionEvent ev) {
+            // Touches of this window don't reach the activity
+            PrivateChats.onUserActivity();
             if (videoPlayerControlVisible && isPlaying) {
                 switch (ev.getActionMasked()) {
                     case MotionEvent.ACTION_DOWN:

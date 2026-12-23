@@ -52,6 +52,8 @@ public final class PrivateChats {
 
     private static final long SERVICE_NOTIFICATIONS = 777000;
 
+    private static final long IDLE_CHECK_INTERVAL_MS = 30_000;
+
     private static final PrivateChats[] instances = new PrivateChats[UserConfig.MAX_ACCOUNT_COUNT];
 
     static {
@@ -65,6 +67,7 @@ public final class PrivateChats {
     // Phrase checks are slow on purpose and shouldn't wait for other background work
     private static DispatchQueue phraseQueue;
     private static Runnable pendingUnlock;
+    private static final Runnable idleCheck = PrivateChats::checkIdle;
 
     private final int account;
     private final PrivateFolderSession session = new PrivateFolderSession(SystemClock::elapsedRealtime);
@@ -321,6 +324,8 @@ public final class PrivateChats {
         }
         session.open(folderId);
         openInstance = this;
+        checkIdle();
+        PrivateScreens.updateSecureFlag();
         updateLists();
         loadMissingDialogs();
         closeWithoutScreens();
@@ -332,7 +337,41 @@ public final class PrivateChats {
         }
         session.close();
         openInstance = null;
+        AndroidUtilities.cancelRunOnUIThread(idleCheck);
+        PrivateScreens.close(account);
+        PrivateScreens.updateSecureFlag();
         updateLists();
+    }
+
+    public static boolean isAnyOpen() {
+        return openInstance != null;
+    }
+
+    public static void closeOpenFolder() {
+        if (openInstance != null) {
+            openInstance.close();
+        }
+    }
+
+    /** Has to be called for every touch and key: without them the folder closes after a while. */
+    public static void onUserActivity() {
+        if (openInstance != null) {
+            openInstance.session.touch();
+        }
+    }
+
+    /** Delayed checks don't run while the phone sleeps, so coming back to the app has to call this. */
+    public static void checkIdle() {
+        AndroidUtilities.cancelRunOnUIThread(idleCheck);
+        if (openInstance == null) {
+            return;
+        }
+        final long timeLeft = openInstance.session.idleTimeLeft(PrivateScreens.isBusy(openInstance.account));
+        if (timeLeft == 0) {
+            openInstance.close();
+        } else {
+            AndroidUtilities.runOnUIThread(idleCheck, Math.min(timeLeft, IDLE_CHECK_INTERVAL_MS));
+        }
     }
 
     public void screenCreated() {

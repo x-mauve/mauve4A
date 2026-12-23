@@ -102,10 +102,8 @@ public class PrivateFolderActivity extends BaseNekoSettingsActivity implements P
         final AlertDialog dialog = new AlertDialog.Builder(getParentActivity(), getResourceProvider())
                 .setTitle(getString(R.string.OEPrivateChatsDelete))
                 .setMessage(getString(R.string.OEPrivateChatsDeleteText))
-                .setPositiveButton(getString(R.string.Delete), (d, which) -> {
-                    PrivateChats.getInstance(currentAccount).deleteFolder();
-                    finishFragment();
-                })
+                .setPositiveButton(getString(R.string.Delete), (d, which) ->
+                        PrivateChats.getInstance(currentAccount).deleteFolder())
                 .setNegativeButton(getString(R.string.Cancel), null)
                 .create();
         showDialog(dialog);
