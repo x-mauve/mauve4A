@@ -150,7 +150,7 @@
     <string name="OECloudFoundText">В облаке есть настройки с другого устройства, сохранено: %1$s. Восстановить их здесь или заменить настройками этого устройства?</string>
     <string name="OECloudReplaceAction">Заменить</string>
     <string name="OECloudReplaceConfirm">Копия в облаке сделана на другом устройстве. Заменить её настройками этого устройства?</string>
-    <string name="OECloudAutoSyncForeign">В облаке есть настройки с другого устройства. Откройте «Облако» в настройках mauve и выберите, какие оставить.</string>
+    <string name="OECloudAutoSyncForeign">В Orbit есть настройки с другого устройства. Откройте Orbit и выберите, какие оставить.</string>
     <string name="OECloudNewerFormat">Эта копия сделана более новой версией mauve. Обновите приложение.</string>
     <string name="OECloudTooLarge">Настройки не помещаются в облако.</string>
     <string name="OECloudUnavailable">Сервер mauve не ответил. Попробуйте позже.</string>

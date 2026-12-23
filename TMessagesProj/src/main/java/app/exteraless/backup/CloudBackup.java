@@ -46,6 +46,8 @@ public final class CloudBackup {
     private static final String KEY_ACCOUNT = "account";
     /** Local changes that never made it to the cloud, e.g. because the app was closed. */
     private static final String KEY_PENDING = "pending";
+    /** The person asked to save from this device, and the copy in the cloud isn't its own yet. */
+    private static final String KEY_CLAIMING = "claiming";
     private static final String KEY_REVISION = "revision_";
     private static final String KEY_SYNCED = "synced_";
     /** Who made the copy this device wrote or restored last. */
@@ -58,7 +60,11 @@ public final class CloudBackup {
     // One operation at a time, or two uploads would conflict with each other
     private static final Object operationLock = new Object();
     private static final Runnable autoSyncRunnable = CloudBackup::autoSync;
+    // The switch and the reason to turn it off are read on one thread and written on another
+    private static final Object autoSyncLock = new Object();
     private static boolean warned;
+    /** The notice about another device, kept until somebody can see it. */
+    private static CharSequence movedNotice;
 
     private CloudBackup() {
     }
@@ -101,7 +107,7 @@ public final class CloudBackup {
     }
 
     public static void setAccount(int account) {
-        prefs().edit().putLong(KEY_ACCOUNT, UserConfig.getInstance(account).getClientUserId()).apply();
+        prefs().edit().putLong(KEY_ACCOUNT, UserConfig.getInstance(account).getClientUserId()).remove(KEY_CLAIMING).apply();
         Orbit.notifyStateChanged();
     }
 
@@ -122,12 +128,25 @@ public final class CloudBackup {
         return prefs().getBoolean(KEY_AUTO_SYNC, false);
     }
 
+    /** Turning it on asks to save from this device, turning it off takes that back. */
     public static void setAutoSync(boolean value) {
-        prefs().edit().putBoolean(KEY_AUTO_SYNC, value).apply();
+        SharedPreferences.Editor editor = prefs().edit().putBoolean(KEY_AUTO_SYNC, value).putBoolean(KEY_CLAIMING, value);
+        if (value) {
+            // A restore restarts the app before the upload
+            editor.putBoolean(KEY_PENDING, true);
+        }
+        synchronized (autoSyncLock) {
+            editor.apply();
+        }
         if (!value) {
             AndroidUtilities.cancelRunOnUIThread(autoSyncRunnable);
         }
         Orbit.notifyStateChanged();
+    }
+
+    /** Whether the person asked to save from this device: a copy from elsewhere is a question then, not a reason to stop. */
+    public static boolean isClaiming() {
+        return prefs().getBoolean(KEY_CLAIMING, false);
     }
 
     /** When the copy this device wrote or restored last was made, 0 for none. */
@@ -154,7 +173,15 @@ public final class CloudBackup {
     }
 
     public static void check(Utilities.Callback<OrbitBackup.Result> callback) {
-        run(false, (backup, userId) -> backup.check(memory(userId)), callback);
+        run(false, (backup, userId) -> {
+            OrbitBackup.Result result = backup.check(memory(userId));
+            if (result.own) {
+                stopClaiming();
+            } else {
+                stopIfMoved(userId, result);
+            }
+            return result;
+        }, callback);
     }
 
     /** @param replace the user agreed to replace a copy made by another device */
@@ -172,6 +199,12 @@ public final class CloudBackup {
                 remember(userId, result);
             } else {
                 prefs().edit().putBoolean(KEY_PENDING, true).apply();
+                if (background) {
+                    stopIfMoved(userId, result);
+                } else if (result.status == Status.FOREIGN) {
+                    prefs().edit().putBoolean(KEY_CLAIMING, true).apply();
+                    Orbit.notifyStateChanged();
+                }
             }
             return result;
         }, callback);
@@ -186,6 +219,10 @@ public final class CloudBackup {
                 try {
                     CloudSettings.apply(result.settings);
                     remember(userId, result);
+                    if (isAutoSync()) {
+                        // Written once more under this device's name, so the one that saved before notices
+                        prefs().edit().putBoolean(KEY_PENDING, true).commit();
+                    }
                 } catch (Exception e) {
                     FileLog.e(e);
                     return null;
@@ -201,6 +238,7 @@ public final class CloudBackup {
             OrbitBackup.Result result = backup.delete();
             if (result.status == Status.EMPTY) {
                 forget(userId);
+                stopClaiming();
             }
             return result;
         }, callback);
@@ -260,6 +298,7 @@ public final class CloudBackup {
                 .putLong(KEY_REVISION + userId, copy.revision)
                 .putLong(KEY_SYNCED + userId, copy.updatedAt > 0 ? copy.updatedAt : System.currentTimeMillis())
                 .putString(KEY_DEVICE + userId, copy.deviceName)
+                .remove(KEY_CLAIMING)
                 .commit();
         Orbit.notifyStateChanged();
     }
@@ -268,6 +307,45 @@ public final class CloudBackup {
         prefs().edit().remove(KEY_REVISION + userId).remove(KEY_SYNCED + userId)
                 .remove(KEY_HASH + userId).remove(KEY_DEVICE + userId).apply();
         Orbit.notifyStateChanged();
+    }
+
+    private static void stopClaiming() {
+        if (isClaiming()) {
+            prefs().edit().remove(KEY_CLAIMING).apply();
+            Orbit.notifyStateChanged();
+        }
+    }
+
+    /**
+     * Turns auto-sync off when another device has updated the copy. Decided on the thread of the operation:
+     * by the time the UI thread hears of the answer, a later upload may have made the copy this device's own.
+     */
+    private static void stopIfMoved(long userId, OrbitBackup.Result copy) {
+        synchronized (autoSyncLock) {
+            if (prefs().getLong(KEY_ACCOUNT, 0) != userId
+                    || !BackupLead.stopsHere(isAutoSync(), isClaiming(), copy.status, copy.own)) {
+                return;
+            }
+            prefs().edit().putBoolean(KEY_AUTO_SYNC, false).apply();
+        }
+        Orbit.notifyStateChanged();
+        AndroidUtilities.runOnUIThread(() -> {
+            AndroidUtilities.cancelRunOnUIThread(autoSyncRunnable);
+            movedNotice = copy.deviceName != null
+                    ? LocaleController.formatString(R.string.OEOrbitMovedTo, copy.deviceName)
+                    : LocaleController.getString(R.string.OEOrbitMovedElsewhere);
+            if (!ApplicationLoader.mainInterfacePaused) {
+                showMovedNotice();
+            }
+        });
+    }
+
+    private static void showMovedNotice() {
+        if (movedNotice != null) {
+            BulletinFactory.global().createSimpleBulletin(R.raw.info,
+                    LocaleController.getString(R.string.OEOrbitAutoSaveOff), movedNotice).show();
+            movedNotice = null;
+        }
     }
 
     /** Deletes everything Orbit holds about an account and ends its connection. */
@@ -320,6 +398,7 @@ public final class CloudBackup {
 
     /** Call when the app comes to the foreground. */
     public static void onResume() {
+        showMovedNotice();
         if (isAutoSync() && prefs().getBoolean(KEY_PENDING, false)) {
             schedule();
         }
@@ -351,7 +430,8 @@ public final class CloudBackup {
             if (result == null || warned) {
                 return;
             }
-            int text = result.status == Status.FOREIGN ? R.string.OECloudAutoSyncForeign
+            // Without a claim auto-sync has just turned off and said so itself
+            int text = result.status == Status.FOREIGN && isClaiming() ? R.string.OECloudAutoSyncForeign
                     : result.status == Status.NEWER_FORMAT ? R.string.OECloudNewerFormat
                     : result.status == Status.TOO_LARGE ? R.string.OECloudTooLarge : 0;
             if (text != 0) {

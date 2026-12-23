@@ -38,4 +38,7 @@
     <string name="OEOrbitDisconnectText">Другие перестанут видеть, что %1$s пользуется mauve, а настройки больше не будут сохраняться сами. Бэкап останется в Orbit.</string>
     <string name="OEOrbitDisconnectTextMark">Другие перестанут видеть, что %1$s пользуется mauve.</string>
     <string name="OEOrbitDisconnectFailed">Не удалось отключить. Чтобы скрыть метку, нужна связь с Orbit.</string>
+    <string name="OEOrbitAutoSaveOff">Автосохранение выключено</string>
+    <string name="OEOrbitMovedTo">Бэкап обновлён с %1$s. Чтобы снова сохранять с этого устройства, включите автосохранение в Orbit.</string>
+    <string name="OEOrbitMovedElsewhere">Бэкап обновлён с другого устройства. Чтобы снова сохранять с этого устройства, включите автосохранение в Orbit.</string>
 </resources>

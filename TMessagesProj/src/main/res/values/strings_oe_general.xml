@@ -173,7 +173,7 @@
     <string name="OECloudFoundText">The cloud has settings from another device, saved %1$s. Restore them here, or replace them with the settings of this device?</string>
     <string name="OECloudReplaceAction">Replace</string>
     <string name="OECloudReplaceConfirm">The cloud copy was made on another device. Replace it with the settings of this device?</string>
-    <string name="OECloudAutoSyncForeign">The cloud has settings from another device. Open Cloud in mauve settings to choose which ones to keep.</string>
+    <string name="OECloudAutoSyncForeign">Orbit has settings from another device. Open Orbit to choose which ones to keep.</string>
     <string name="OECloudNewerFormat">This backup was made by a newer mauve. Update the app to use it.</string>
     <string name="OECloudTooLarge">The settings are too large for the cloud.</string>
     <string name="OECloudUnavailable">The mauve server didn\'t answer. Try again later.</string>

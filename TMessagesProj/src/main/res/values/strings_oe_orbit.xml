@@ -40,4 +40,7 @@
     <string name="OEOrbitDisconnectText">Others will stop seeing that %1$s uses mauve, and settings will no longer be saved automatically. The backup stays in Orbit.</string>
     <string name="OEOrbitDisconnectTextMark">Others will stop seeing that %1$s uses mauve.</string>
     <string name="OEOrbitDisconnectFailed">Couldn\'t disconnect. Your mark can only be hidden with a connection to Orbit.</string>
+    <string name="OEOrbitAutoSaveOff">Automatic saving is off</string>
+    <string name="OEOrbitMovedTo">The backup was updated from %1$s. To save from this device again, turn automatic saving on in Orbit.</string>
+    <string name="OEOrbitMovedElsewhere">The backup was updated from another device. To save from this device again, turn automatic saving on in Orbit.</string>
 </resources>
