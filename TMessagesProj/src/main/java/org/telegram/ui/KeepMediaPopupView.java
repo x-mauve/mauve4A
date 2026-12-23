@@ -184,7 +184,7 @@ public class KeepMediaPopupView extends ActionBarPopupWindow.ActionBarPopupWindo
             exceptionsView.setVisibility(View.VISIBLE);
             description.setVisibility(View.VISIBLE);
         }
-        exceptions = cacheByChatsController.getKeepMediaExceptions(type);
+        exceptions = cacheByChatsController.getVisibleKeepMediaExceptions(type);
         if (exceptions.isEmpty()) {
             exceptionsView.titleView.setText(LocaleController.getString(R.string.AddAnException));
             exceptionsView.titleView.setRightPadding(AndroidUtilities.dp(8));

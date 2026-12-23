@@ -105,6 +105,8 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Objects;
 
+import app.exteraless.privatechats.PrivateChats;
+
 public class NotificationsCustomSettingsActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate {
 
     private RecyclerListView listView;
@@ -1142,7 +1144,7 @@ public class NotificationsCustomSettingsActivity extends BaseFragment implements
                     key = key.replace("notify2_", "");
 
                     long did = Utilities.parseLong(key);
-                    if (did != 0 && did != selfId) {
+                    if (did != 0 && did != selfId && !PrivateChats.getInstance(currentAccount).isHidden(did)) {
                         NotificationsSettingsActivity.NotificationException exception = new NotificationsSettingsActivity.NotificationException();
                         exception.did = did;
                         exception.hasCustom = preferences.getBoolean("custom_" + did, false);
@@ -1204,7 +1206,7 @@ public class NotificationsCustomSettingsActivity extends BaseFragment implements
                     key = key.substring(8);
                     try {
                         long did = Utilities.parseLong(key);
-                        if (did != 0 && did != selfId) {
+                        if (did != 0 && did != selfId && !PrivateChats.getInstance(currentAccount).isHidden(did)) {
                             NotificationsSettingsActivity.NotificationException exception = new NotificationsSettingsActivity.NotificationException();
                             exception.did = did;
                             exception.story = true;
@@ -1229,7 +1231,7 @@ public class NotificationsCustomSettingsActivity extends BaseFragment implements
                 for (int i = Math.max(0, topPeers.size() - 6); i < topPeers.size(); ++i) {
                     TLRPC.TL_topPeer topPeer = topPeers.get(i);
                     final long did = DialogObject.getPeerDialogId(topPeer.peer);
-                    if (!customStories.contains(did)) {
+                    if (!customStories.contains(did) && !PrivateChats.getInstance(currentAccount).isHidden(did)) {
                         NotificationsSettingsActivity.NotificationException exception = new NotificationsSettingsActivity.NotificationException();
                         exception.did = did;
                         exception.story = true;

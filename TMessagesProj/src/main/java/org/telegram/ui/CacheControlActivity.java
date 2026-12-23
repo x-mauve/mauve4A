@@ -63,6 +63,7 @@ import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import app.exteraless.privatechats.PrivateChats;
 import app.exteraless.appearance.AppearanceConfig;
 
 import com.google.android.material.progressindicator.LinearProgressIndicator;
@@ -572,7 +573,7 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
                     for (int i = 0; i < entities.size(); i++) {
                         DialogFileEntities dialogEntities = entities.get(i);
                         boolean changed = false;
-                        if (getMessagesController().getUserOrChat(dialogEntities.dialogId) == null) {
+                        if (getMessagesController().getUserOrChat(dialogEntities.dialogId) == null || PrivateChats.getInstance(currentAccount).isHidden(dialogEntities.dialogId)) {
                             dialogEntities.dialogId = UNKNOWN_CHATS_DIALOG_ID;
                             if (unknownChatsEntity != null) {
                                 changed = true;
@@ -2749,7 +2750,7 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
                     TextCell textCell2 = (TextCell) holder.itemView;
                     CacheByChatsController cacheByChatsController = getMessagesController().getCacheByChatsController();
                     int keepMediaType = item.keepMediaType;
-                    int exceptionsCount = cacheByChatsController.getKeepMediaExceptions(itemInners.get(position).keepMediaType).size();
+                    int exceptionsCount = cacheByChatsController.getVisibleKeepMediaExceptions(itemInners.get(position).keepMediaType).size();
                     String subtitle = null;
                     if (exceptionsCount > 0) {
                         subtitle = LocaleController.formatPluralString("ExceptionShort", exceptionsCount, exceptionsCount);

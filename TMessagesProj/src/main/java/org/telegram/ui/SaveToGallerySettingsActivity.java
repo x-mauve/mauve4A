@@ -63,6 +63,8 @@ import org.telegram.ui.Components.SeekBarView;
 import java.util.ArrayList;
 import java.util.Objects;
 
+import app.exteraless.privatechats.PrivateChats;
+
 public class SaveToGallerySettingsActivity extends BaseFragment {
 
     private void bindColorfullIconBackground(TextCheckCell cell, int key) {
@@ -223,7 +225,11 @@ public class SaveToGallerySettingsActivity extends BaseFragment {
                         LocaleController.getString(R.string.NotificationsDeleteAllExceptionAlert),
                         LocaleController.getString(R.string.Delete),
                         () -> {
-                            exceptionsDialogs.clear();
+                            for (int i = exceptionsDialogs.size() - 1; i >= 0; i--) {
+                                if (!PrivateChats.getInstance(currentAccount).isHidden(exceptionsDialogs.keyAt(i))) {
+                                    exceptionsDialogs.removeAt(i);
+                                }
+                            }
                             getUserConfig().updateSaveGalleryExceptions(type, exceptionsDialogs);
                             updateRows();
                         }, null).create();
@@ -349,6 +355,9 @@ public class SaveToGallerySettingsActivity extends BaseFragment {
             items.add(new Item(VIEW_TYPE_ADD_EXCEPTION));
             boolean added = false;
             for (int i = 0; i < exceptionsDialogs.size(); i++) {
+                if (PrivateChats.getInstance(currentAccount).isHidden(exceptionsDialogs.keyAt(i))) {
+                    continue;
+                }
                 items.add(new Item(VIEW_TYPE_CHAT, exceptionsDialogs.valueAt(i)));
                 added = true;
             }
@@ -532,7 +541,7 @@ public class SaveToGallerySettingsActivity extends BaseFragment {
         public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
             if (items.get(position).viewType == VIEW_TYPE_ADD_EXCEPTION) {
                 TextCell cell = (TextCell) holder.itemView;
-                cell.setNeedDivider(exceptionsDialogs.size() > 0);
+                cell.setNeedDivider(position + 1 < items.size() && items.get(position + 1).viewType == VIEW_TYPE_CHAT);
             } else if (items.get(position).viewType == VIEW_TYPE_TOGGLE) {
                 TextCheckCell cell = (TextCheckCell) holder.itemView;
                 SaveToGallerySettingsHelper.Settings settings = getSettings();

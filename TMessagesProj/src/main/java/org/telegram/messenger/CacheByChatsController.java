@@ -10,6 +10,8 @@ import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.HashSet;
 
+import app.exteraless.privatechats.PrivateChats;
+
 public class CacheByChatsController {
 
     public static int KEEP_MEDIA_DELETE = 4;
@@ -102,7 +104,21 @@ public class CacheByChatsController {
         return exceptions;
     }
 
-    public void saveKeepMediaExceptions(int type, ArrayList<KeepMediaException> exceptions) {
+    /** Without the chats in private folders. For everything that shows the exceptions. */
+    public ArrayList<KeepMediaException> getVisibleKeepMediaExceptions(int type) {
+        final ArrayList<KeepMediaException> exceptions = getKeepMediaExceptions(type);
+        exceptions.removeIf(exception -> PrivateChats.getInstance(currentAccount).isHidden(exception.dialogId));
+        return exceptions;
+    }
+
+    public void saveKeepMediaExceptions(int type, ArrayList<KeepMediaException> visibleExceptions) {
+        final ArrayList<KeepMediaException> exceptions = new ArrayList<>(visibleExceptions);
+        // The lists don't show them, so saving must not drop them
+        for (KeepMediaException exception : getKeepMediaExceptions(type)) {
+            if (PrivateChats.getInstance(currentAccount).isHidden(exception.dialogId)) {
+                exceptions.add(exception);
+            }
+        }
         String key = "keep_media_exceptions_" + type;
         if (exceptions.isEmpty()) {
             UserConfig.getInstance(currentAccount).getPreferences().edit().remove(key).apply();
