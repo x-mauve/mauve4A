@@ -114,4 +114,9 @@
     <string name="OEPlayerQueueFromSearch">التالي من البحث</string>
     <string name="OEPlayerQueueClear">مسح</string>
     <string name="OEPlayerQueueRemove">إزالة من قائمة الانتظار</string>
+    <string name="OEPlayerSettings">المشغل</string>
+    <string name="OEPlayerQueueHeader">قائمة الانتظار</string>
+    <string name="OEPlayerQueueBeforePlaylist">قائمة الانتظار قبل قائمة التشغيل</string>
+    <string name="OEPlayerQueueBeforePlaylistInfo">المقاطع المضافة عبر «إضافة إلى قائمة الانتظار» تُشغَّل بعد المقاطع المضافة سابقًا، ثم تستمر قائمة التشغيل.</string>
+    <string name="OEPlayerQueueAfterPlaylistInfo">المقاطع المضافة عبر «إضافة إلى قائمة الانتظار» تنتظر انتهاء قائمة التشغيل. أما «تشغيل التالي» فيُشغَّل بعد المقطع الحالي مباشرة.</string>
 </resources>

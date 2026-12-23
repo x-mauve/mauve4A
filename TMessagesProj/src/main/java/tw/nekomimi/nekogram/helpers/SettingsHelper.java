@@ -34,6 +34,7 @@ import app.exteraless.settings.OpenExteraAyuMomentsActivity;
 import app.exteraless.settings.OpenExteraChatsActivity;
 import app.exteraless.settings.OpenExteraGeneralActivity;
 import app.exteraless.settings.OpenExteraOtherActivity;
+import app.exteraless.settings.OpenExteraPlayerActivity;
 import app.exteraless.settings.OpenExteraSettingsActivity;
 import tw.nekomimi.nekogram.settings.BaseNekoSettingsActivity;
 import tw.nekomimi.nekogram.settings.BaseNekoXSettingsActivity;
@@ -73,6 +74,8 @@ public class SettingsHelper {
         SEARCH_TITLE_ALIASES.put("OEChats:hideKeyboardOnScroll", "HideKeyboardOnChatScroll");
         SEARCH_TITLE_ALIASES.put("OEChats:transcribeProvider", "PremiumPreviewVoiceToText");
         SEARCH_TITLE_ALIASES.put("OEGeneral:translator", "TranslatorSettings");
+        SEARCH_TITLE_ALIASES.put("OEGeneral:player", "OEPlayerSettings");
+        SEARCH_TITLE_ALIASES.put("OpenExtera:player", "OEPlayerSettings");
         SEARCH_TITLE_ALIASES.put("OEGeneral:translateInSheet", "OEChatsTranslateInSheet");
         SEARCH_TITLE_ALIASES.put("OpenExtera:channel", "ProfileChannel");
         SEARCH_TITLE_ALIASES.put("OEGeneral:downloadSpeed", "OEGeneralSpeedHeader");
@@ -287,6 +290,9 @@ public class SettingsHelper {
                 case "hiding":
                     fragment = neko_fragment = new OpenExteraChatsActivity(OpenExteraChatsActivity.SCREEN_HIDING);
                     break;
+                case "player":
+                    fragment = neko_fragment = new OpenExteraPlayerActivity();
+                    break;
                 case "other":
                     fragment = neko_fragment = new OpenExteraOtherActivity();
                     break;
@@ -344,6 +350,9 @@ public class SettingsHelper {
                     break;
                 case "exteraless_chats":
                     fragment = neko_fragment = new OpenExteraChatsActivity();
+                    break;
+                case "exteraless_player":
+                    fragment = neko_fragment = new OpenExteraPlayerActivity();
                     break;
                 case "exteraless_other":
                     fragment = neko_fragment = new OpenExteraOtherActivity();
@@ -479,6 +488,7 @@ public class SettingsHelper {
         exteralessFragments.add(new OpenExteraChatsActivity(OpenExteraChatsActivity.SCREEN_MENUS));
         exteralessFragments.add(new OpenExteraChatsActivity(OpenExteraChatsActivity.SCREEN_MEDIA));
         exteralessFragments.add(new OpenExteraChatsActivity(OpenExteraChatsActivity.SCREEN_HIDING));
+        exteralessFragments.add(new OpenExteraPlayerActivity());
         exteralessFragments.add(new OpenExteraOtherActivity());
         exteralessFragments.add(new OpenExteraAyuMomentsActivity());
         if (app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.PILLSTACK)) {

@@ -114,4 +114,9 @@
     <string name="OEPlayerQueueFromSearch">Siguiente de la búsqueda</string>
     <string name="OEPlayerQueueClear">Borrar</string>
     <string name="OEPlayerQueueRemove">Quitar de la cola</string>
+    <string name="OEPlayerSettings">Reproductor</string>
+    <string name="OEPlayerQueueHeader">Cola</string>
+    <string name="OEPlayerQueueBeforePlaylist">Cola antes que la lista</string>
+    <string name="OEPlayerQueueBeforePlaylistInfo">Las canciones de «Añadir a la cola» suenan justo después de las que ya están en la cola y luego sigue la lista.</string>
+    <string name="OEPlayerQueueAfterPlaylistInfo">Las canciones de «Añadir a la cola» esperan a que termine la lista. «Reproducir a continuación» sigue sonando justo después de la canción actual.</string>
 </resources>

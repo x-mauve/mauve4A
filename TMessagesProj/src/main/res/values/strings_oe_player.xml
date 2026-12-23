@@ -114,4 +114,9 @@
     <string name="OEPlayerQueueFromSearch">Next from search</string>
     <string name="OEPlayerQueueClear">Clear</string>
     <string name="OEPlayerQueueRemove">Remove from queue</string>
+    <string name="OEPlayerSettings">Player</string>
+    <string name="OEPlayerQueueHeader">Queue</string>
+    <string name="OEPlayerQueueBeforePlaylist">Queue before the playlist</string>
+    <string name="OEPlayerQueueBeforePlaylistInfo">Tracks from “Add to queue” play right after the ones already queued, then the playlist goes on.</string>
+    <string name="OEPlayerQueueAfterPlaylistInfo">Tracks from “Add to queue” wait until the playlist ends. “Play next” still plays right after the current track.</string>
 </resources>

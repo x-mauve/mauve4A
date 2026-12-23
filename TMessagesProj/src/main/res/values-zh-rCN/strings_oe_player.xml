@@ -114,4 +114,9 @@
     <string name="OEPlayerQueueFromSearch">搜索结果中的下一首</string>
     <string name="OEPlayerQueueClear">清空</string>
     <string name="OEPlayerQueueRemove">从队列中移除</string>
+    <string name="OEPlayerSettings">播放器</string>
+    <string name="OEPlayerQueueHeader">队列</string>
+    <string name="OEPlayerQueueBeforePlaylist">队列优先于播放列表</string>
+    <string name="OEPlayerQueueBeforePlaylistInfo">通过“添加到队列”加入的曲目会在队列中已有曲目之后播放，然后继续播放列表。</string>
+    <string name="OEPlayerQueueAfterPlaylistInfo">通过“添加到队列”加入的曲目会等到播放列表结束后播放。“下一首播放”仍会在当前曲目之后立即播放。</string>
 </resources>

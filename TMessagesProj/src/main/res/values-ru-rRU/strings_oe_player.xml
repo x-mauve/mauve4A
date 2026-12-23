@@ -114,4 +114,9 @@
     <string name="OEPlayerQueueFromSearch">Далее из поиска</string>
     <string name="OEPlayerQueueClear">Очистить</string>
     <string name="OEPlayerQueueRemove">Убрать из очереди</string>
+    <string name="OEPlayerSettings">Плеер</string>
+    <string name="OEPlayerQueueHeader">Очередь</string>
+    <string name="OEPlayerQueueBeforePlaylist">Сначала очередь, потом плейлист</string>
+    <string name="OEPlayerQueueBeforePlaylistInfo">Треки из «Добавить в очередь» играют сразу после уже добавленных, затем плейлист продолжается.</string>
+    <string name="OEPlayerQueueAfterPlaylistInfo">Треки из «Добавить в очередь» ждут конца плейлиста. «Играть следующим» по-прежнему ставит трек сразу после текущего.</string>
 </resources>
