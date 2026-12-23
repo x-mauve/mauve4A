@@ -9738,7 +9738,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
             oldDialogs.clear();
             oldDialogs.addAll(dialogs);
             dialogs.clear();
-            dialogs.addAll(controller.allDialogs);
+            dialogs.addAll(controller.getVisibleDialogs());
             if (notify) {
                 notifyDataSetChanged();
             }

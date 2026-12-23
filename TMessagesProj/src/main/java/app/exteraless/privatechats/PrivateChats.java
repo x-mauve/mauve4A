@@ -192,6 +192,11 @@ public final class PrivateChats {
         return contains(current, current.store.hiddenPeers(), dialogId);
     }
 
+    /** Left out of the Chats tab in Saved Messages. */
+    public boolean isHiddenInSaved(long dialogId) {
+        return isPrivate(dialogId);
+    }
+
     /** Also covers pushes about secret messages that don't say which chat they are from. */
     public boolean isSilent(long dialogId) {
         return isHidden(dialogId)
@@ -275,6 +280,17 @@ public final class PrivateChats {
             }
         }
         return result == null ? items : result;
+    }
+
+    /** Adds the pinned chats that a list doesn't show: the server unpins what is missing from the order. */
+    public static ArrayList<Long> keepHidden(ArrayList<Long> order, ArrayList<Long> before, LongPredicate hidden) {
+        final ArrayList<Long> result = new ArrayList<>(order);
+        for (Long dialogId : before) {
+            if (hidden.test(dialogId) && !result.contains(dialogId)) {
+                result.add(dialogId);
+            }
+        }
+        return result;
     }
 
     static Set<Long> minus(Set<Long> from, Set<Long> what) {
@@ -476,6 +492,7 @@ public final class PrivateChats {
                 return;
             }
             updateLists();
+            NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.savedMessagesDialogsUpdate);
             final MessagesStorage storage = MessagesStorage.getInstance(account);
             storage.getStorageQueue().postRunnable(() -> {
                 addSecretChats(current, findSecretChats(storage, current));

@@ -35,4 +35,15 @@ public class PrivateChatsTest {
         assertEquals(Collections.singleton(1L), PrivateChats.minus(before, after));
         assertEquals("the sets stay as they were", new HashSet<>(Arrays.asList(1L, 2L)), before);
     }
+
+    @Test
+    public void reorderingKeepsPinsThatAreNotShown() {
+        final ArrayList<Long> before = new ArrayList<>(Arrays.asList(1L, -2L, 3L, -4L));
+        assertEquals(Arrays.asList(3L, 1L, -2L, -4L),
+                PrivateChats.keepHidden(new ArrayList<>(Arrays.asList(3L, 1L)), before, id -> id < 0));
+        assertEquals("an unpinned chat stays unpinned", Arrays.asList(3L, -2L, -4L),
+                PrivateChats.keepHidden(new ArrayList<>(Collections.singletonList(3L)), before, id -> id < 0));
+        assertEquals("nothing is added twice", Arrays.asList(-2L, 1L, -4L),
+                PrivateChats.keepHidden(new ArrayList<>(Arrays.asList(-2L, 1L)), before, id -> id < 0));
+    }
 }
