@@ -1029,18 +1029,6 @@ object NaConfig {
             ConfigItem.configTypeBool,
             true
         )
-    val chatMenuItemViewDeleted =
-        addConfig(
-            "ChatMenuItemViewDeleted",
-            ConfigItem.configTypeBool,
-            true
-        )
-    val chatMenuItemClearDeleted =
-        addConfig(
-            "ChatMenuItemClearDeleted",
-            ConfigItem.configTypeBool,
-            true
-        )
     val chatMenuItemDeleteOwnMessages =
         addConfig(
             "ChatMenuItemDeleteOwnMessages",

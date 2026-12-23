@@ -54,8 +54,6 @@
     <string name="PreferredTranslateTargetLang">Danh sách ngôn ngữ ưu tiên tùy chỉnh</string>
     <string name="PreferredTranslateTargetLangExample">ví dụ: ja, zh_cn, zh_tw</string>
     <string name="PreferredTranslateTargetLangName">Ngôn ngữ ưu tiên</string>
-    <string name="ClearDeleted">Xoá sạch</string>
-    <string name="ClearDeletedAlertMessage">Bạn có chắc chắn muốn xóa tất cả tin nhắn đã xóa trong cuộc trò chuyện này không?</string>
     <string name="ForwardsRestrictedInfoAyuDeleted">Không được phép chuyển tiếp.</string>
     <string name="RegexFiltersNotice">Chạm để chỉnh sửa.</string>
     <string name="RegexFiltersImport">Nhập</string>
@@ -186,7 +184,6 @@
     <string name="OpenAiCredentialsNotSet">Thông tin xác thực API chưa được cấu hình.</string>
     <string name="ApiNotSupportedOnAndroidVersion">API này không được hỗ trợ trên phiên bản Android của bạn (yêu cầu Android 8.0+ trở lên).</string>
     <string name="AppIconTelegramOriginal">Gốc</string>
-    <string name="BurnTtlMessage">Hủy</string>
     <string name="StreamMkvNax">Hiển thị Video dưới dạng MKV</string>
     <string name="StreamAllVideoNax">Phát trực tuyến tất cả video</string>
     <string name="MonoCode">Định dạng Code</string>
@@ -217,7 +214,6 @@
     <string name="SwitchStyle">Kiểu nút gạt</string>
     <string name="SliderStyle">Kiểu thanh trượt</string>
     <string name="StyleModern">Hiện đại</string>
-    <string name="SaveDeletedExclusionMenu">Lưu tin đã xóa</string>
     <string name="SaveDeletedExcluded">Loại trừ</string>
     <string name="MarkdownParser">Trình phân tích Markdown</string>
     <string name="KeepTranslatorPreferences">Giữ tùy chọn dịch thuật</string>
@@ -258,7 +254,6 @@
     <string name="BlockChannelsUnavailable">Một số kênh tạm thời không khả dụng.</string>
     <string name="FixLinkPreview">Sửa lỗi xem trước liên kết</string>
     <string name="NoQuoteForwardShort">NoQuote</string>
-    <string name="ViewDeleted">Xem tin đã xóa</string>
     <string name="PasskeyLogin">Đăng nhập bằng Passkey</string>
     <string name="PasskeyInfo2">Tính năng này chỉ hoạt động với các trình quản lý mật khẩu cho phép người dùng quản lý cài đặt tin cậy cho các ứng dụng đặc quyền, chẳng hạn như **Bitwarden** và **KeePassDX**.</string>
     <string name="PasskeyUnsupportedTitle">Trình quản lý mật khẩu không được hỗ trợ</string>

@@ -160,13 +160,10 @@ import com.google.zxing.common.detector.MathUtils;
 
 import com.radolyn.ayugram.AyuConstants;
 import com.radolyn.ayugram.AyuUtils;
-import com.radolyn.ayugram.database.AyuData;
 import com.radolyn.ayugram.messages.AyuMessagesController;
 import com.radolyn.ayugram.messages.AyuSavePreferences;
 import com.radolyn.ayugram.proprietary.AyuHistoryHook;
 import com.radolyn.ayugram.proprietary.AyuMessageUtils;
-import com.radolyn.ayugram.ui.AyuMessageHistory;
-import com.radolyn.ayugram.ui.AyuViewDeleted;
 import com.radolyn.ayugram.ui.DummyView;
 import com.radolyn.ayugram.utils.AyuGhostPreferences;
 import com.radolyn.ayugram.utils.AyuGhostUtils;
@@ -555,8 +552,6 @@ public class ChatActivity extends BaseFragment implements
     private final static int nkbtn_bookmark = 2039;
     private final static int nkbtn_bookmarks_manager = 2040;
     private final static int nkbtn_report = 2041;
-    private final static int nkbtn_clearDeleted = 2100;
-    private final static int nkbtn_viewDeleted = 2101;
     private final static int nkbtn_removeDeletedQuote = 2102;
     private final static int nkbtn_playNext = 2103;
     private final static int nkbtn_addToQueue = 2104;
@@ -5219,8 +5214,6 @@ public class ChatActivity extends BaseFragment implements
                 headerItem.setSubItemShown(nkbtn_bookmarks_manager, BookmarksHelper.getBookmarkedMessageIds(currentAccount, dialog_id).length > 0);
             }
             hideTitleItem = NaConfig.INSTANCE.getChatMenuItemHideTitle().Bool() ? headerItem.lazilyAddSubItem(nkheaderbtn_hide_title, R.drawable.hide_title, getString(R.string.HideTitle)) : null;
-            if (NaConfig.INSTANCE.getChatMenuItemViewDeleted().Bool() && NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool()) headerItem.lazilyAddSubItem(nkbtn_viewDeleted, R.drawable.msg_view_file, getString(R.string.ViewDeleted));
-            if (NaConfig.INSTANCE.getChatMenuItemClearDeleted().Bool() && NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool()) headerItem.lazilyAddSubItem(nkbtn_clearDeleted, R.drawable.msg_clear, getString(R.string.ClearDeleted));
             if (NaConfig.INSTANCE.getChatMenuItemDeleteOwnMessages().Bool() && (ChatObject.isMegagroup(currentChat) || currentChat != null && !ChatObject.isChannel(currentChat))) {
                 headerItem.lazilyAddSubItem(nkheaderbtn_zibi, R.drawable.msg_delete, LocaleController.getString(R.string.DeleteAllFromSelf));
             }
@@ -14125,17 +14118,6 @@ public class ChatActivity extends BaseFragment implements
         final int shortcutId = sameDialog ? getQuickReplyId() : 0;
         final long monoForumPeerId = sameDialog ? getSendMonoForumPeerId() : 0;
         final MessageSuggestionParams suggestionParams = sameDialog ? getSendMessageSuggestionParams() : null;
-        final ArrayList<MessageObject> missing = com.radolyn.ayugram.messages.AyuForwardLoader.getMissingMedia(currentAccount, arrayList);
-        if (!missing.isEmpty()) {
-            final ArrayList<MessageObject> messages = new ArrayList<>(arrayList);
-            com.radolyn.ayugram.messages.AyuForwardLoader.load(this, missing, () -> {
-                if (!getMessageHelper().sendMessagesAsCopy(messages, target, null, threadMessage, null, notify, scheduleDate,
-                        mode, shortcut, shortcutId, payStars, monoForumPeerId, suggestionParams)) {
-                    BulletinFactory.of(this).createErrorBulletin(getString(R.string.OEAyuForwardLoadFailed)).show();
-                }
-            });
-            return true;
-        }
         return getMessageHelper().sendMessagesAsCopy(arrayList, target, null, threadMessage, null, notify, scheduleDate,
                 mode, shortcut, shortcutId, payStars, monoForumPeerId, suggestionParams);
     }
@@ -34845,39 +34827,6 @@ public class ChatActivity extends BaseFragment implements
             }
 
             // AyuMoments menu start
-            if (NaConfig.INSTANCE.getEnableSaveEditsHistory().Bool()
-                    && message.messageOwner.from_id != null
-                    && message.messageOwner.from_id.user_id != getAccountInstance().getUserConfig().getClientUserId()
-                    && !(AyuMessageUtils.isExpiredDocument(message) && (message.messageOwner.media.voice || message.messageOwner.media.round))
-                    && AyuMessagesController.getInstance().hasAnyRevisions(getAccountInstance().getUserConfig().getClientUserId(), dialog_id, message.messageOwner.id)
-            ) {
-                int idx = options.isEmpty() ? 0 : options.size() - 1;
-                items.add(idx, getString(R.string.EditsHistoryMenuText));
-                options.add(idx, AyuConstants.OPTION_HISTORY);
-                icons.add(idx, R.drawable.msg_log);
-            }
-
-            if (!isAyuDeleted && NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool()) {
-                if (message.messageOwner.ttl > 0 || message.isVoiceOnce() || message.isRoundOnce()) {
-                    boolean isExpiredVideo = AyuMessageUtils.isExpiredDocument(message);
-                    boolean isExpiredPhoto = AyuMessageUtils.isExpiredPhoto(message);
-                    if (!isExpiredPhoto && message.isPhoto()) {
-                        items.add(0, getString(R.string.SaveToGallery));
-                        options.add(0, AyuConstants.OPTION_TTL_SAVE);
-                        icons.add(0, R.drawable.msg_gallery);
-                    } else if (message.isVideo() || message.isRoundOnce() || message.isVoiceOnce()) {
-                        items.add(0, getString(R.string.SaveToDownloads));
-                        options.add(0, AyuConstants.OPTION_TTL_SAVE);
-                        icons.add(0, R.drawable.msg_download);
-                    }
-                    if (!isExpiredVideo && !isExpiredPhoto) {
-                        int idx = options.isEmpty() ? 0 : options.size() - 1;
-                        items.add(idx, getString(R.string.BurnTtlMessage));
-                        options.add(idx, AyuConstants.OPTION_TTL);
-                        icons.add(idx, R.drawable.burn_solar);
-                    }
-                }
-            }
             if (!isAyuDeleted) {
                 if (!NekoConfig.sendReadMessagePackets.Bool()
                         && message.messageOwner.from_id != null
@@ -37393,128 +37342,6 @@ public class ChatActivity extends BaseFragment implements
         }
         boolean preserveDim = false;
         switch (option) {
-            case AyuConstants.OPTION_HISTORY:
-                presentFragment(new AyuMessageHistory(selectedObject));
-                break;
-            case AyuConstants.OPTION_TTL:
-                AyuState.setAllowReadPacket(true, 1);
-                if (selectedObject.messageOwner.ttl == 0x7FFFFFFF) {
-                    selectedObject.messageOwner.ttl = 1;
-                }
-                sendSecretMessageRead(selectedObject, true, true);
-
-                var prefs = new AyuSavePreferences(selectedObject.messageOwner, currentAccount);
-                prefs.setDialogId(selectedObject.getDialogId());
-                AyuMessagesController.getInstance().onMessageDeleted(prefs);
-
-                Utilities.globalQueue.postRunnable(() -> sendSecretMediaDelete(selectedObject, true), 1000);
-                BotWebViewVibrationEffect.SELECTION_CHANGE.vibrate();
-                break;
-            case AyuConstants.OPTION_TTL_SAVE:
-                if ((Build.VERSION.SDK_INT <= 28 || BuildVars.NO_SCOPED_STORAGE) && getParentActivity().checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-                    getParentActivity().requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 4);
-                    selectedObject = null;
-                    selectedObjectGroup = null;
-                    selectedObjectToEditCaption = null;
-                    return;
-                }
-                final MessageObject ttlMessage = selectedObject;
-                Utilities.globalQueue.postRunnable(() -> {
-                    File fileToSave = null;
-                    TLRPC.Document document = ttlMessage.getDocument();
-                    // save voiceOnce and roundOnce, see SecretVoicePlayer.setCell
-                    if (ttlMessage.isVoiceOnce() || ttlMessage.isRoundOnce()) {
-                        if (document != null) {
-                            fileToSave = FileLoader.getInstance(currentAccount).getPathToAttach(document);
-                            if (fileToSave != null && !fileToSave.exists()) {
-                                fileToSave = new File(fileToSave.getPath() + ".enc");
-                            }
-                            if (fileToSave == null || !fileToSave.exists()) {
-                                fileToSave = FileLoader.getInstance(currentAccount).getPathToMessage(ttlMessage.messageOwner);
-                                if (fileToSave != null && !fileToSave.exists()) {
-                                    fileToSave = new File(fileToSave.getPath() + ".enc");
-                                }
-                            }
-                            if ((fileToSave == null || !fileToSave.exists()) && ttlMessage.messageOwner.attachPath != null) {
-                                fileToSave = new File(ttlMessage.messageOwner.attachPath);
-                            }
-                            if (fileToSave != null && fileToSave.exists() && fileToSave.getName().endsWith(".enc")) {
-                                File decryptedFile = AyuMessageUtils.decryptAndSaveMedia(fileToSave.getName().replace(".enc", ""), fileToSave, ttlMessage);
-                                if (decryptedFile != null && decryptedFile.exists() && decryptedFile.length() > 0) {
-                                    fileToSave = decryptedFile;
-                                }
-                            }
-                            if (fileToSave != null && fileToSave.exists()) {
-                                MediaController.saveFile(fileToSave.getAbsolutePath(), getParentActivity(), 2, null, null);
-                                AndroidUtilities.runOnUIThread(() -> {
-                                    if (getParentActivity() != null) {
-                                        BulletinFactory.FileType fileType = BulletinFactory.FileType.VIDEO_TO_DOWNLOADS;
-                                        BulletinFactory.of(ChatActivity.this).createDownloadBulletin(fileType, themeDelegate).show();
-                                    }
-                                });
-                            } else {
-                                AndroidUtilities.runOnUIThread(() -> {
-                                    if (getParentActivity() != null) {
-                                        BulletinFactory.of(ChatActivity.this).createErrorBulletin(getString(R.string.UnsupportedAttachment), themeDelegate).show();
-                                    }
-                                });
-                            }
-                        }
-                        return;
-                    }
-                    // TTL media with encryption, see SecretMediaViewer.openMedia
-                    if (document != null) {
-                        if (ttlMessage.messageOwner.attachPath != null) {
-                            fileToSave = new File(ttlMessage.messageOwner.attachPath);
-                            if (!fileToSave.exists()) {
-                                fileToSave = null;
-                            }
-                        }
-                        if (fileToSave == null) {
-                            fileToSave = FileLoader.getInstance(currentAccount).getPathToMessage(ttlMessage.messageOwner);
-                            File encryptedFile = new File(fileToSave.getAbsolutePath() + ".enc");
-                            if (encryptedFile.exists()) {
-                                File decryptedFile = AyuMessageUtils.decryptAndSaveMedia(fileToSave.getName(), encryptedFile, ttlMessage);
-                                if (decryptedFile != null && decryptedFile.exists() && decryptedFile.length() > 0) {
-                                    fileToSave = decryptedFile;
-                                }
-                            }
-                        }
-                    } else {
-                        TLRPC.PhotoSize sizeFull = FileLoader.getClosestPhotoSizeWithSize(ttlMessage.photoThumbs, AndroidUtilities.getPhotoSize());
-                        if (sizeFull != null) {
-                            fileToSave = FileLoader.getInstance(currentAccount).getPathToAttach(sizeFull, true);
-                            if (fileToSave == null || !fileToSave.exists()) {
-                                File encryptedPhotoFile = new File(fileToSave.getAbsolutePath() + ".enc");
-                                if (encryptedPhotoFile.exists()) {
-                                    File decryptedFile = AyuMessageUtils.decryptAndSaveMedia(fileToSave.getName(), encryptedPhotoFile, ttlMessage);
-                                    if (decryptedFile != null && decryptedFile.exists() && decryptedFile.length() > 0) {
-                                        fileToSave = decryptedFile;
-                                    } else {
-                                        fileToSave = null;
-                                    }
-                                } else {
-                                    fileToSave = null;
-                                }
-                            }
-                        }
-                    }
-                    if (fileToSave != null && fileToSave.exists()) {
-                        MediaController.saveFile(fileToSave.getAbsolutePath(), getParentActivity(), ttlMessage.isVideo() ? 2 : 0, null, null);
-                        AndroidUtilities.runOnUIThread(() -> {
-                            if (getParentActivity() != null) {
-                                BulletinFactory.of(ChatActivity.this).createDownloadBulletin(ttlMessage.isVideo() ? BulletinFactory.FileType.VIDEO_TO_DOWNLOADS : BulletinFactory.FileType.PHOTO, themeDelegate).show();
-                            }
-                        });
-                    } else {
-                        AndroidUtilities.runOnUIThread(() -> {
-                            if (getParentActivity() != null) {
-                                BulletinFactory.of(ChatActivity.this).createErrorBulletin(getString(R.string.UnsupportedAttachment), themeDelegate).show();
-                            }
-                        });
-                    }
-                });
-                break;
             case AyuConstants.OPTION_READ_MESSAGE:
                 AyuGhostUtils.markReadOnServer(selectedObject, false);
                 BotWebViewVibrationEffect.SELECTION_CHANGE.vibrate();
@@ -46976,16 +46803,7 @@ public class ChatActivity extends BaseFragment implements
                     AlertUtil.showToast("FILE_NOT_FOUND");
                     return;
                 }
-                if (AyuConstants.AYU_DATABASE_EXPORT.equals(message.getDocumentName())) {
-                    File finalLocFile = locFile;
-                    AlertUtil.showConfirm(getParentActivity(),
-                            getString(R.string.ImportAyuDB),
-                            getString(R.string.ImportAyuDBAlert),
-                            R.drawable.msg_photo_settings_solar, getString(R.string.Import), true,
-                            () -> AyuData.importAyuDatabase(ChatActivity.this, finalLocFile));
-                } else if (app.exteraless.backup.AyuDatabaseImport.isAyuGramExport(message.getDocumentName())) {
-                    app.exteraless.backup.AyuDatabaseImport.confirm(ChatActivity.this, locFile);
-                } else if (app.exteraless.icons.IconPackManager.isIconPack(message)) {
+                if (app.exteraless.icons.IconPackManager.isIconPack(message)) {
                     // openExtera: иконпак, присланный файлом в чат
                     app.exteraless.icons.IconPackManager.getInstance()
                             .handleIconPack(ChatActivity.this, locFile);
@@ -49602,29 +49420,6 @@ public class ChatActivity extends BaseFragment implements
             performSelectBetweenMessages();
         } else if (id == nkheaderbtn_zibi) {
             getMessageHelper().createDeleteHistoryAlert(ChatActivity.this, currentChat, forumTopic, mergeDialogId, themeDelegate);
-        } else if (id == nkbtn_clearDeleted) {
-            AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
-            builder.setTitle(LocaleController.getString(R.string.ClearDeleted));
-            builder.setMessage(LocaleController.getString(R.string.ClearDeletedAlertMessage));
-            builder.setPositiveButton(LocaleController.getString(R.string.Clear), (dialogInterface, i) -> {
-                AyuMessagesController.getInstance().deleteCurrent(dialog_id, mergeDialogId, () -> {
-                    AndroidUtilities.runOnUIThread(() -> {
-                        getNotificationCenter().removeObserver(ChatActivity.this, NotificationCenter.closeChats);
-                        getNotificationCenter().postNotificationName(NotificationCenter.closeChats);
-                        finishFragment();
-                    });
-                    if (!NekoConfig.disableVibration.Bool()) LaunchActivity.getLastFragment().getFragmentView().performHapticFeedback(HapticFeedbackConstants.LONG_PRESS, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
-                });
-            });
-            builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
-            AlertDialog alertDialog = builder.create();
-            showDialog(alertDialog);
-            TextView button = (TextView) alertDialog.getButton(DialogInterface.BUTTON_POSITIVE);
-            if (button != null) {
-                button.setTextColor(Theme.getColor(Theme.key_dialogTextRed));
-            }
-        } else if (id == nkbtn_viewDeleted) {
-            presentFragment(new AyuViewDeleted(dialog_id));
         } else if (id == nkbtn_bookmarks_manager) {
             presentFragment(new BookmarksActivity(dialog_id));
         } else if (id == nkheaderbtn_upgrade) {

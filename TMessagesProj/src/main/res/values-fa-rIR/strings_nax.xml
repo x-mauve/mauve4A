@@ -54,8 +54,6 @@
     <string name="PreferredTranslateTargetLang">لیست سفارشی زبان‌های مقصد</string>
     <string name="PreferredTranslateTargetLangExample">مثال: fa, ar, en</string>
     <string name="PreferredTranslateTargetLangName">زبان‌های ترجیحی</string>
-    <string name="ClearDeleted">پاک کردن حذف‌شده‌ها</string>
-    <string name="ClearDeletedAlertMessage">آیا مطمئنید که می‌خواهید تمام پیام‌های حذف شده در این گفتگو را پاک کنید؟</string>
     <string name="ForwardsRestrictedInfoAyuDeleted">ارسال پیام ممنوع است.</string>
     <string name="RegexFiltersNotice">برای ویرایش ضربه بزنید.</string>
     <string name="RegexFiltersImport">وارد کردن</string>
@@ -197,7 +195,6 @@
     <string name="OpenAiCredentialsNotSet">اطلاعات API پیکربندی نشده است.</string>
     <string name="ApiNotSupportedOnAndroidVersion">این ارائه‌دهنده API در نسخه اندروید شما پشتیبانی نمی‌شود (نیازمند اندروید ۸.۰ به بالا).</string>
     <string name="AppIconTelegramOriginal">اصلی</string>
-    <string name="BurnTtlMessage">سوزاندن</string>
     <string name="StreamMkvNax">نمایش MKV به عنوان ویدیو</string>
     <string name="StreamAllVideoNax">پخش آنلاین همه ویدیوها</string>
     <string name="MonoCode">کد</string>
@@ -229,7 +226,6 @@
     <string name="SwitchStyle">سبک دکمه سوییچ</string>
     <string name="SliderStyle">سبک اسلایدر</string>
     <string name="StyleModern">مدرن</string>
-    <string name="SaveDeletedExclusionMenu">ذخیره حذف شده‌ها</string>
     <string name="SaveDeletedExcluded">مستثنی کردن</string>
     <string name="MarkdownParser">تجزیه‌کننده مارک‌داون</string>
     <string name="KeepTranslatorPreferences">حفظ تنظیمات مترجم</string>
@@ -270,7 +266,6 @@
     <string name="BlockChannelsUnavailable">برخی از کانال‌ها به‌طور موقت در دسترس نیستند.</string>
     <string name="FixLinkPreview">رفع مشکل پیش‌نمایش لینک</string>
     <string name="NoQuoteForwardShort">بدون نقل قول</string>
-    <string name="ViewDeleted">مشاهده موارد حذف‌شده</string>
     <string name="PasskeyLogin">ورود با رمز عبور</string>
     <string name="PasskeyInfo2">این ویژگی فقط با برنامه‌های مدیریت رمز عبوری کار می‌کند که به کاربر اجازه می‌دهند تنظیمات اعتماد را برای برنامه‌های دارای امتیاز بالا، مانند **Bitwarden** و **KeePassDX**، مدیریت کند.</string>
     <string name="PasskeyUnsupportedTitle">مدیریت گذرواژه پشتیبانی نشده</string>

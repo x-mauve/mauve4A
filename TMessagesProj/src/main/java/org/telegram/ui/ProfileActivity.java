@@ -399,7 +399,6 @@ import tw.nekomimi.nekogram.llm.LlmConfig;
 import tw.nekomimi.nekogram.menu.forum.CustomForumTabsPopupWrapper;
 import tw.nekomimi.nekogram.menu.ghostmode.GhostModeExclusionPopupWrapper;
 import tw.nekomimi.nekogram.menu.regexfilters.RegexFiltersExclusionPopupWrapper;
-import tw.nekomimi.nekogram.menu.saveDeleted.SaveExclusionPopupWrapper;
 import tw.nekomimi.nekogram.parts.DialogTransKt;
 import tw.nekomimi.nekogram.settings.NekoSettingsActivity;
 import tw.nekomimi.nekogram.translate.Translator;
@@ -13097,7 +13096,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                             createAutoDeleteItem(context);
                         }
                         createGhostModeExclusionItem(userId);
-                        createSaveExclusionItem(userId);
                         createMessageFilterItem();
                         createExtraItems(otherItem);
                         otherItem.addSubItem(add_shortcut, R.drawable.msg_home, LocaleController.getString(R.string.AddShortcut));
@@ -13136,7 +13134,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         createAutoDeleteItem(context);
                     }
                     createGhostModeExclusionItem(userId);
-                    createSaveExclusionItem(userId);
                     createMessageFilterItem();
                     createExtraItems(otherItem);
                     if (!TextUtils.isEmpty(user.phone)) {
@@ -13181,7 +13178,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 createAutoDeleteItem(context);
             }
             createGhostModeExclusionItem(chatId);
-            createSaveExclusionItem(chatId);
             createMessageFilterItem();
             if (chat.forum) {
                 createCustomForumTabsItem();
@@ -13406,17 +13402,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         }
         var ghostModePopupWrapper = new GhostModeExclusionPopupWrapper(ProfileActivity.this, otherItem.getPopupLayout().getSwipeBack(), chatId, getResourceProvider());
         otherItem.addSwipeBackItem(R.drawable.ayu_ghost_solar, null, getString(R.string.GhostMode), ghostModePopupWrapper.windowLayout);
-    }
-
-    private void createSaveExclusionItem(long chatId) {
-        if (NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool()) {
-            var deletedPopupWrapper = new SaveExclusionPopupWrapper(ProfileActivity.this, otherItem.getPopupLayout().getSwipeBack(), chatId, false, getResourceProvider());
-            otherItem.addSwipeBackItem(R.drawable.msg_delete_24_solar, null, getString(R.string.SaveDeletedExclusionMenu), deletedPopupWrapper.windowLayout);
-        }
-        if (NaConfig.INSTANCE.getEnableSaveEditsHistory().Bool()) {
-            var editsPopupWrapper = new SaveExclusionPopupWrapper(ProfileActivity.this, otherItem.getPopupLayout().getSwipeBack(), chatId, true, getResourceProvider());
-            otherItem.addSwipeBackItem(R.drawable.msg_edit_24_solar, null, getString(R.string.SaveEditedExclusionMenu), editsPopupWrapper.windowLayout);
-        }
     }
 
     private void createMessageFilterItem() {

@@ -54,8 +54,6 @@
     <string name="PreferredTranslateTargetLang">Özel tercih edilen dil listesi</string>
     <string name="PreferredTranslateTargetLangExample">örn. ja, tr, zh_cn</string>
     <string name="PreferredTranslateTargetLangName">Tercih Edilen Diller</string>
-    <string name="ClearDeleted">Silinenleri Temizle</string>
-    <string name="ClearDeletedAlertMessage">Bu sohbetteki silinmiş tüm mesajları temizlemek istediğinizden emin misiniz?</string>
     <string name="ForwardsRestrictedInfoAyuDeleted">İletmeye izin verilmiyor.</string>
     <string name="RegexFiltersNotice">Düzenlemek için dokunun.</string>
     <string name="RegexFiltersImport">İçe Aktar</string>
@@ -197,7 +195,6 @@
     <string name="OpenAiCredentialsNotSet">API kimlik bilgileri yapılandırılmadı.</string>
     <string name="ApiNotSupportedOnAndroidVersion">Bu API sağlayıcısı Android sürümünüzde desteklenmiyor (Android 8.0+ gerektirir).</string>
     <string name="AppIconTelegramOriginal">Orijinal</string>
-    <string name="BurnTtlMessage">Yak</string>
     <string name="StreamMkvNax">MKV\'yi Video Olarak Göster</string>
     <string name="StreamAllVideoNax">Tüm Videoları Akışla (Stream)</string>
     <string name="MonoCode">Kod</string>
@@ -228,7 +225,6 @@
     <string name="SwitchStyle">Anahtar Stili</string>
     <string name="SliderStyle">Kaydırıcı Stili</string>
     <string name="StyleModern">Modern</string>
-    <string name="SaveDeletedExclusionMenu">Silinenleri Kaydet</string>
     <string name="SaveDeletedExcluded">Hariç Tut</string>
     <string name="MarkdownParser">Markdown Ayrıştırıcı</string>
     <string name="KeepTranslatorPreferences">Çevirmen Tercihlerini Koru</string>
@@ -269,7 +265,6 @@
     <string name="BlockChannelsUnavailable">Bazı kanallar geçici olarak kullanılamıyor.</string>
     <string name="FixLinkPreview">Bağlantı Önizlemesini Düzelt</string>
     <string name="NoQuoteForwardShort">Alıntısız</string>
-    <string name="ViewDeleted">Silinenleri Görüntüle</string>
     <string name="PasskeyLogin">Geçiş Anahtarı (Passkey) ile Giriş</string>
     <string name="PasskeyInfo2">Bu özellik yalnızca kullanıcının ayrıcalıklı uygulamalar için güven ayarlarını yönetmesine olanak tanıyan **Bitwarden** ve **KeePassDX** gibi parola yöneticileriyle çalışır.</string>
     <string name="PasskeyUnsupportedTitle">Desteklenmeyen parola yöneticisi</string>

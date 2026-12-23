@@ -54,8 +54,6 @@
     <string name="PreferredTranslateTargetLang">カスタム優先言語リスト</string>
     <string name="PreferredTranslateTargetLangExample">例：ja, zh_cn, zh_tw</string>
     <string name="PreferredTranslateTargetLangName">優先言語</string>
-    <string name="ClearDeleted">削除済みをクリア</string>
-    <string name="ClearDeletedAlertMessage">このチャット内のすべての削除済みメッセージをクリアしますか？</string>
     <string name="ForwardsRestrictedInfoAyuDeleted">転送は許可されていません。</string>
     <string name="RegexFiltersNotice">タップして編集。</string>
     <string name="RegexFiltersImport">インポート</string>
@@ -197,7 +195,6 @@
     <string name="OpenAiCredentialsNotSet">API 認証情報が設定されていません。</string>
     <string name="ApiNotSupportedOnAndroidVersion">この API プロバイダは、お使いの Android バージョンではサポートされていません（Android 8.0以上が必要です）。</string>
     <string name="AppIconTelegramOriginal">オリジナル</string>
-    <string name="BurnTtlMessage">消去</string>
     <string name="StreamMkvNax">MKV をビデオとして表示</string>
     <string name="StreamAllVideoNax">すべてのビデオをストリーミング</string>
     <string name="MonoCode">コード</string>
@@ -229,7 +226,6 @@
     <string name="SwitchStyle">スイッチスタイル</string>
     <string name="SliderStyle">スライダースタイル</string>
     <string name="StyleModern">モダン</string>
-    <string name="SaveDeletedExclusionMenu">削除済を保存</string>
     <string name="SaveDeletedExcluded">除外</string>
     <string name="MarkdownParser">Markdown パーサー</string>
     <string name="KeepTranslatorPreferences">翻訳設定を維持</string>
@@ -270,7 +266,6 @@
     <string name="BlockChannelsUnavailable">一部のチャンネルは一時的に表示できません。</string>
     <string name="FixLinkPreview">リンクプレビューを改善</string>
     <string name="NoQuoteForwardShort">引用なし</string>
-    <string name="ViewDeleted">削除済みを表示</string>
     <string name="PasskeyLogin">パスキーログイン</string>
     <string name="PasskeyInfo2">この機能は、**Bitwarden** や **KeePassDX** など、特権アプリの信頼設定をユーザーが管理できるパスワードマネージャーでのみ動作します。</string>
     <string name="PasskeyUnsupportedTitle">非対応のパスワードマネージャー</string>
@@ -336,7 +331,5 @@
     <string name="DeepLTranslateKeyNotice">DeepL API キーを設定します。組み込みの認証情報を使用する場合は空白のままにしてください。</string>
     <string name="DefaultScheduleDelay">デフォルトの遅延</string>
     <string name="ExportAyuDB">データベースをエクスポート</string>
-    <string name="ImportAyuDB">データベースをインポート</string>
-    <string name="ImportAyuDBAlert">現在のメッセージデータベースは置き換えられます。インポート後、アプリが再起動します。</string>
     <string name="DisableSwipeToNext">「スワイプして次へ」を無効化</string>
 </resources>

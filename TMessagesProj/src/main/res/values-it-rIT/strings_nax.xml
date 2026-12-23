@@ -54,8 +54,6 @@
     <string name="PreferredTranslateTargetLang">Elenco lingue preferite personalizzato</string>
     <string name="PreferredTranslateTargetLangExample">ad es. ja, zh_cn, zh_tw</string>
     <string name="PreferredTranslateTargetLangName">Lingue preferite</string>
-    <string name="ClearDeleted">Cancella eliminati</string>
-    <string name="ClearDeletedAlertMessage">Sei sicuro di voler eliminare tutti i messaggi cancellati in questa chat?</string>
     <string name="ForwardsRestrictedInfoAyuDeleted">L\'inoltro non è consentito.</string>
     <string name="RegexFiltersNotice">Tocca per modificare.</string>
     <string name="RegexFiltersImport">Importa</string>
@@ -197,7 +195,6 @@
     <string name="OpenAiCredentialsNotSet">Le credenziali API non sono configurate.</string>
     <string name="ApiNotSupportedOnAndroidVersion">Questo provider API non è supportato dalla tua versione Android (richiede Android 8.0+).</string>
     <string name="AppIconTelegramOriginal">Originale</string>
-    <string name="BurnTtlMessage">Brucia</string>
     <string name="StreamMkvNax">Mostra MKV come video</string>
     <string name="StreamAllVideoNax">Riproduci tutti i video</string>
     <string name="MonoCode">Codice</string>
@@ -229,7 +226,6 @@
     <string name="SwitchStyle">Cambia Stile</string>
     <string name="SliderStyle">Stile cursore</string>
     <string name="StyleModern">Moderno</string>
-    <string name="SaveDeletedExclusionMenu">Salva eliminati</string>
     <string name="SaveDeletedExcluded">Escludi</string>
     <string name="MarkdownParser">Parser Markdown</string>
     <string name="KeepTranslatorPreferences">Mantieni le preferenze del traduttore</string>
@@ -274,7 +270,6 @@ Non possiamo aiutarti in questo caso; se hai problemi di accesso, contatta il Su
     <string name="BlockChannelsUnavailable">Alcuni canali sono temporaneamente non disponibili.</string>
     <string name="FixLinkPreview">Correggi l\'anteprima link</string>
     <string name="NoQuoteForwardShort">Ness. cit.</string>
-    <string name="ViewDeleted">Visualizza eliminati</string>
     <string name="PasskeyLogin">Accesso con Passkey</string>
     <string name="PasskeyInfo2">Questa funzione è compatibile solo con i gestori di password che consentono all\'utente di gestire le impostazioni di affidabilità per le app privilegiate, come **Bitwarden** e **KeePassDX**.</string>
     <string name="PasskeyUnsupportedTitle">Password manager non supportato</string>
@@ -340,7 +335,5 @@ Non possiamo aiutarti in questo caso; se hai problemi di accesso, contatta il Su
     <string name="DeepLTranslateKeyNotice">Configura la chiave API DeepL; lascia vuoto il campo per utilizzare le credenziali predefinite.</string>
     <string name="DefaultScheduleDelay">Ritardo predefinito</string>
     <string name="ExportAyuDB">Esporta database</string>
-    <string name="ImportAyuDB">Importa Database</string>
-    <string name="ImportAyuDBAlert">L\'attuale database dei messaggi verrà sostituito. L\'app si riavvierà al termine dell\'importazione.</string>
     <string name="DisableSwipeToNext">Disabilita \"Scorri verso il Prossimo\"</string>
 </resources>

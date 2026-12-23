@@ -56,8 +56,6 @@
     <string name="PreferredTranslateTargetLang">Пользовательский список языков</string>
     <string name="PreferredTranslateTargetLangExample">Например: ja, zh_cn, zh_tw</string>
     <string name="PreferredTranslateTargetLangName">Предпочитаемые языки</string>
-    <string name="ClearDeleted">Очистить удалённые</string>
-    <string name="ClearDeletedAlertMessage">Вы уверены, что хотите очистить все удалённые сообщения в этом чате?</string>
     <string name="ForwardsRestrictedInfoAyuDeleted">Пересылка запрещена.</string>
     <string name="RegexFiltersNotice">Нажмите, чтобы изменить.</string>
     <string name="RegexFiltersImport">Импорт</string>
@@ -208,7 +206,6 @@
     <string name="OpenAiCredentialsNotSet">Учётные данные API не настроены.</string>
     <string name="ApiNotSupportedOnAndroidVersion">Этот поставщик API не поддерживается на вашей версии Android (требуется Android 8.0+).</string>
     <string name="AppIconTelegramOriginal">Оригинальная</string>
-    <string name="BurnTtlMessage">Сжечь</string>
     <string name="StreamMkvNax">Показывать MKV как видео</string>
     <string name="StreamAllVideoNax">Стриминг всех видео</string>
     <string name="MonoCode">Код</string>
@@ -240,14 +237,11 @@
     <string name="SwitchStyle">Стиль переключателей</string>
     <string name="SliderStyle">Стиль ползунков</string>
     <string name="StyleModern">Современный</string>
-    <string name="SaveDeletedExclusionMenu">Сохранять удалённые</string>
     <string name="SaveDeletedExcluded">Исключить</string>
     <string name="SaveDeletedExceptionsMode">Исключения для удалённых</string>
     <string name="SaveEditedExceptionsMode">Исключения для истории изменений</string>
     <string name="SaveExceptionsAllExceptSelected">Все, кроме выбранных</string>
     <string name="SaveExceptionsOnlySelected">Только выбранные</string>
-    <string name="SaveExceptionsIncluded">Сохранять</string>
-    <string name="SaveEditedExclusionMenu">Сохранять изменения</string>
     <string name="MarkdownParser">Парсер разметки</string>
     <string name="KeepTranslatorPreferences">Сохранять настройки переводчика</string>
     <string name="KeepTranslatorPreferencesNotice">Сохранять текущие настройки переводчика при смене языка приложения.</string>
@@ -287,7 +281,6 @@
     <string name="BlockChannelsUnavailable">Некоторые каналы временно недоступны.</string>
     <string name="FixLinkPreview">Исправить предпросмотр ссылок</string>
     <string name="NoQuoteForwardShort">Без автора</string>
-    <string name="ViewDeleted">Просмотреть удалённые</string>
     <string name="PasskeyLogin">Вход по паролю</string>
     <string name="PasskeyInfo2">Эта функция работает только с менеджерами паролей, которые позволяют пользователю управлять настройками доверия для привилегированных приложений, такими как **Bitwarden** и **KeePassDX**.</string>
     <string name="PasskeyUnsupportedTitle">Неподдерживаемый менеджер паролей</string>
@@ -353,8 +346,6 @@
     <string name="DeepLTranslateKeyNotice">Настройте ключ API DeepL. Оставьте поле пустым, чтобы использовать встроенные учётные данные.</string>
     <string name="DefaultScheduleDelay">Задержка по умолчанию</string>
     <string name="ExportAyuDB">Экспорт базы данных</string>
-    <string name="ImportAyuDB">Импорт базы данных</string>
-    <string name="ImportAyuDBAlert">Текущая база данных сообщений будет заменена. После импорта приложение перезапустится.</string>
     <string name="DisableSwipeToNext">Отключить переход к следующему</string>
     <string name="IconReplacementRemix">Remix Icons от @Remixicon</string>
 </resources>

@@ -54,8 +54,6 @@
     <string name="PreferredTranslateTargetLang">自訂首選語言清單</string>
     <string name="PreferredTranslateTargetLangExample">例如：ja, zh_cn, zh_tw</string>
     <string name="PreferredTranslateTargetLangName">首選語言</string>
-    <string name="ClearDeleted">清除已刪除訊息</string>
-    <string name="ClearDeletedAlertMessage">您確定要清除此聊天中的所有已刪除訊息嗎？</string>
     <string name="ForwardsRestrictedInfoAyuDeleted">不允許轉發。</string>
     <string name="RegexFiltersNotice">點擊以編輯。</string>
     <string name="RegexFiltersImport">匯入</string>
@@ -197,7 +195,6 @@
     <string name="OpenAiCredentialsNotSet">尚未設定 API 憑證。</string>
     <string name="ApiNotSupportedOnAndroidVersion">此 API 提供者不支援您的 Android 版本 (需要 Android 8.0+)。</string>
     <string name="AppIconTelegramOriginal">官方預設</string>
-    <string name="BurnTtlMessage">銷燬</string>
     <string name="StreamMkvNax">MKV 顯示為影片</string>
     <string name="StreamAllVideoNax">流式播放所有影片</string>
     <string name="MonoCode">程式碼</string>
@@ -229,7 +226,6 @@
     <string name="SwitchStyle">開關樣式</string>
     <string name="SliderStyle">滑塊樣式</string>
     <string name="StyleModern">現代</string>
-    <string name="SaveDeletedExclusionMenu">儲存已刪除</string>
     <string name="SaveDeletedExcluded">排除</string>
     <string name="MarkdownParser">Markdown 解析器</string>
     <string name="KeepTranslatorPreferences">保留翻譯偏好</string>
@@ -270,7 +266,6 @@
     <string name="BlockChannelsUnavailable">某些頻道暫時無法顯示。</string>
     <string name="FixLinkPreview">修復連結預覽</string>
     <string name="NoQuoteForwardShort">無引用</string>
-    <string name="ViewDeleted">檢視已刪除訊息</string>
     <string name="PasskeyLogin">Passkey 登入</string>
     <string name="PasskeyInfo2">此功能僅適用於允許使用者管理特權應用的信任設定的密碼管理器，例如 **Bitwarden** 和 **KeePassDX**。</string>
     <string name="PasskeyUnsupportedTitle">不支援的密碼管理器</string>
@@ -336,7 +331,5 @@
     <string name="DeepLTranslateKeyNotice">設定 DeepL API 金鑰，留空則使用內建金鑰。</string>
     <string name="DefaultScheduleDelay">預設延遲</string>
     <string name="ExportAyuDB">匯出資料庫</string>
-    <string name="ImportAyuDB">匯入資料庫</string>
-    <string name="ImportAyuDBAlert">目前的訊息資料庫將被取代。匯入後應用程式將重新啟動。</string>
     <string name="DisableSwipeToNext">停用滑動到下一個</string>
 </resources>

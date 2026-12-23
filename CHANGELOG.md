@@ -17,6 +17,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Mauve Orbit:** a backup now shows the device name from the system settings
   instead of a model code like 2311DRK48G. The name is saved in the backup, and
   older copies keep the code until the next save.
+- **Forward from protected chats:** media you haven't opened yet is no longer
+  downloaded first. Open it in the chat, then forward.
+
+### Removed
+
+- **Saved messages:** the "View Deleted" and "Clear Deleted" items of the chat
+  menu, the list of deleted messages and the edit history screen.
+- **Self-destructing media:** "Save to Gallery", "Save to Downloads" and "Burn" in
+  the message menu.
+- **Bookmarks:** a bookmark no longer brings back the text of a deleted message.
 
 ### Fixed
 

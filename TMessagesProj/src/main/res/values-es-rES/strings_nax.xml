@@ -54,8 +54,6 @@
     <string name="PreferredTranslateTargetLang">Lista de idiomas personalizada preferida</string>
     <string name="PreferredTranslateTargetLangExample">e.j. ja, zh_cn, zh_tw</string>
     <string name="PreferredTranslateTargetLangName">Idiomas preferidos</string>
-    <string name="ClearDeleted">Limpiar eliminados</string>
-    <string name="ClearDeletedAlertMessage">¿Estás seguro de que quieres borrar todos los mensajes eliminados de este chat?</string>
     <string name="ForwardsRestrictedInfoAyuDeleted">El reenvío no está permitido.</string>
     <string name="RegexFiltersNotice">Toca para editar.</string>
     <string name="RegexFiltersImport">Importar</string>
@@ -197,7 +195,6 @@
     <string name="OpenAiCredentialsNotSet">Las credenciales de la API no están configuradas.</string>
     <string name="ApiNotSupportedOnAndroidVersion">Este proveedor de API no es compatible con tu versión de Android (requiere Android 8.0+).</string>
     <string name="AppIconTelegramOriginal">Original</string>
-    <string name="BurnTtlMessage">Quemado</string>
     <string name="StreamMkvNax">Mostrar MKV como Vídeo</string>
     <string name="StreamAllVideoNax">Transmitir todos los vídeos</string>
     <string name="MonoCode">Código</string>
@@ -229,14 +226,11 @@
     <string name="SwitchStyle">Cambiar estilo</string>
     <string name="SliderStyle">Estilo del control deslizante</string>
     <string name="StyleModern">Moderno</string>
-    <string name="SaveDeletedExclusionMenu">Guardar eliminados</string>
     <string name="SaveDeletedExcluded">Excluir</string>
     <string name="SaveDeletedExceptionsMode">Excepciones de eliminados</string>
     <string name="SaveEditedExceptionsMode">Excepciones del historial de ediciones</string>
     <string name="SaveExceptionsAllExceptSelected">Todos excepto los seleccionados</string>
     <string name="SaveExceptionsOnlySelected">Solo los seleccionados</string>
-    <string name="SaveExceptionsIncluded">Guardar</string>
-    <string name="SaveEditedExclusionMenu">Guardar ediciones</string>
     <string name="MarkdownParser">Analizador Markdown</string>
     <string name="KeepTranslatorPreferences">Mantener Preferencias del Traductor</string>
     <string name="KeepTranslatorPreferencesNotice">Conservar la configuración actual del traductor al cambiar el idioma de la aplicación.</string>
@@ -276,7 +270,6 @@
     <string name="BlockChannelsUnavailable">Algunos canales no están disponibles temporalmente.</string>
     <string name="FixLinkPreview">Corregir vista previa de enlaces</string>
     <string name="NoQuoteForwardShort">Sin citar</string>
-    <string name="ViewDeleted">Ver eliminados</string>
     <string name="PasskeyLogin">Passkey Login</string>
     <string name="PasskeyInfo2">Esta función solo funciona con administradores de contraseñas que permiten al usuario gestionar la configuración de confianza para aplicaciones privilegiadas, como **Bitwarden** y **KeePassDX**.</string>
     <string name="PasskeyUnsupportedTitle">Gestor de contraseñas no compatible</string>
