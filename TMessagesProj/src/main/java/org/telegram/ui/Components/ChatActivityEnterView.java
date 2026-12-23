@@ -124,6 +124,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import app.exteraless.chats.LinkedCustomEmoji;
 import app.exteraless.components.ChatActivityEnterViewStaticIconView;
+import app.exteraless.privatechats.PrivateChats;
 
 import org.jetbrains.annotations.NotNull;
 import org.telegram.messenger.AccountInstance;
@@ -9518,6 +9519,8 @@ public class ChatActivityEnterView extends FrameLayout implements
             @Override
             public void afterTextChanged(Editable editable) {
                 checkIosIconVibrant(); // [INPUT-ICON-VIBRANT] the placeholder's layer only while empty
+                // Typing on the keyboard isn't a user interaction for the activity
+                PrivateChats.onUserActivity();
                 if (ignorePrevTextChange) {
                     return;
                 }

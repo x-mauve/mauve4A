@@ -41,6 +41,8 @@ import org.telegram.ui.VoIPFragment;
 import java.util.ArrayList;
 import java.util.HashSet;
 
+import app.exteraless.privatechats.PrivateChats;
+
 public class VoIPGroupNotification {
 
     public static final class State implements VoIPServiceState {
@@ -145,6 +147,7 @@ public class VoIPGroupNotification {
             return;
         }
         if (MessagesController.getInstance(account).config.callRequestsDisabled.get()) return;
+        if (PrivateChats.getInstance(account).ignoresCallsFrom(dialogId)) return;
         if (ignoreCalls != null && ignoreCalls.contains(msg_id))
             return;
 

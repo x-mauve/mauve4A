@@ -51,6 +51,8 @@ import org.telegram.ui.PremiumPreviewFragment;
 
 import java.util.ArrayList;
 
+import app.exteraless.privatechats.PrivateChats;
+
 @SuppressLint("ViewConstructor")
 public class SearchDownloadsContainer extends FrameLayout implements NotificationCenter.NotificationCenterDelegate {
 
@@ -382,10 +384,17 @@ public class SearchDownloadsContainer extends FrameLayout implements Notificatio
     }
 
     private boolean isEmptyDownloads() {
-        return DownloadController.getInstance(currentAccount).downloadingFiles.isEmpty() && DownloadController.getInstance(currentAccount).recentDownloadingFiles.isEmpty();
+        final DownloadController controller = DownloadController.getInstance(currentAccount);
+        return visible(controller.downloadingFiles).isEmpty() && visible(controller.recentDownloadingFiles).isEmpty();
     }
 
-    private void updateListInternal(boolean animated, ArrayList<MessageObject> currentLoadingFilesTmp, ArrayList<MessageObject> recentLoadingFilesTmp) {
+    private ArrayList<MessageObject> visible(ArrayList<MessageObject> files) {
+        return PrivateChats.getInstance(currentAccount).visible(files, MessageObject::getDialogId);
+    }
+
+    private void updateListInternal(boolean animated, ArrayList<MessageObject> currentFiles, ArrayList<MessageObject> recentFiles) {
+        final ArrayList<MessageObject> currentLoadingFilesTmp = visible(currentFiles);
+        final ArrayList<MessageObject> recentLoadingFilesTmp = visible(recentFiles);
         if (animated) {
             int oldDownloadingFilesHeader = downloadingFilesHeader;
             int oldDownloadingFilesStartRow = downloadingFilesStartRow;

@@ -8598,7 +8598,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                     return attachMenuBots.get(position - attachBotsStartRow).short_name;
                 }
                 final int index = position - buttonsCount;
-                final ArrayList<TLRPC.TL_topPeer> inlineBots = MediaDataController.getInstance(currentAccount).inlineBots;
+                final ArrayList<TLRPC.TL_topPeer> inlineBots = MediaDataController.getInstance(currentAccount).visible(MediaDataController.getInstance(currentAccount).inlineBots);
                 final TLRPC.User user = index >= 0 && index < inlineBots.size() ? MessagesController.getInstance(currentAccount).getUser(inlineBots.get(index).peer.user_id) : null;
                 return user != null ? org.telegram.messenger.ContactsController.formatName(user.first_name, user.last_name) : "";
             }
@@ -8754,7 +8754,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
 
                     position -= buttonsCount;
                     child.setTag(position);
-                    child.setUser(MessagesController.getInstance(currentAccount).getUser(MediaDataController.getInstance(currentAccount).inlineBots.get(position).peer.user_id));
+                    child.setUser(MessagesController.getInstance(currentAccount).getUser(MediaDataController.getInstance(currentAccount).visible(MediaDataController.getInstance(currentAccount).inlineBots).get(position).peer.user_id));
                     naturalWidths.put(position + buttonsCount, (int) child.glassTabView.measureAttachTabWidth());
                     child.glassTabView.setAdditionalWidth(getAdditionalWidth(position + buttonsCount));
                     child.updateCheckedState(false);
@@ -8776,7 +8776,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
         public int getItemCount() {
             int count = buttonsCount;
             if (editingMessageObject == null && baseFragment instanceof ChatActivity && !isPollAttach) {
-                count += MediaDataController.getInstance(currentAccount).inlineBots.size();
+                count += MediaDataController.getInstance(currentAccount).visible(MediaDataController.getInstance(currentAccount).inlineBots).size();
             }
             return count;
         }

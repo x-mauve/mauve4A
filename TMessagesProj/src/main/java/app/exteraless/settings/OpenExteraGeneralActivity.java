@@ -103,6 +103,9 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
     private int filterZalgoRow;
     private int generalDividerRow;
 
+    private int playerRow;
+    private int playerDividerRow;
+
     private int speedHeaderRow;
     private int downloadSpeedRow;
     private int uploadBoostRow;
@@ -179,6 +182,9 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
         inAppVibrationRow = addRow("inAppVibration");
         filterZalgoRow = addRow("filterZalgo");
         generalDividerRow = addRow();
+
+        playerRow = addRow("player");
+        playerDividerRow = addRow();
 
         speedHeaderRow = addRow("speedHeader");
         downloadSpeedRow = addRow("downloadSpeed");
@@ -353,6 +359,11 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
         }
         if (position == translatorRow) {
             presentFragment(new NekoTranslatorSettingsActivity());
+            return;
+        }
+
+        if (position == playerRow) {
+            presentFragment(new OpenExteraPlayerActivity());
             return;
         }
 
@@ -1071,6 +1082,8 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
                     TextSettingsCell cell = (TextSettingsCell) holder.itemView;
                     if (position == translatorRow) {
                         cell.setText(getString(R.string.TranslatorSettings), true);
+                    } else if (position == playerRow) {
+                        cell.setText(getString(R.string.OEPlayerSettings), false);
                     } else if (position == pushStatusRow) {
                         cell.setTextAndValue(getString(R.string.OEGeneralPushStatus),
                                 formatPushStatus(), true);
@@ -1172,6 +1185,7 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
                     || position == archiveDividerRow) {
                 return TYPE_INFO_PRIVACY;
             } else if (position == networkDividerRow || position == translateDividerRow
+                    || position == playerDividerRow
                     || position == profileDividerRow) {
                 return TYPE_SHADOW;
             } else if (position == downloadSpeedRow) {
@@ -1182,7 +1196,7 @@ public class OpenExteraGeneralActivity extends BaseNekoSettingsActivity {
             } else if (position == mapProviderRow || position == mapPreviewRow
                     || position == pushStatusRow || position == batteryOptimizationRow
                     || position == savePathRow
-                    || position == translatorRow) {
+                    || position == translatorRow || position == playerRow) {
                 return TYPE_SETTINGS;
             } else if (position == showIdAndDcRow) {
                 return TYPE_DETAIL_SETTINGS;

@@ -103,4 +103,20 @@
     <string name="OEPlayerEditorTapHint">Tap a part of the player above to open its settings</string>
     <string name="OEPlayerBlockActions">Actions</string>
     <string name="OEPlayerDragToReorder">Drag to reorder</string>
+    <string name="OEPlayerPlayNext">Play next</string>
+    <string name="OEPlayerAddToQueue">Add to queue</string>
+    <string name="OEPlayerPlayNextDone">Playing next</string>
+    <string name="OEPlayerAddToQueueDone">Added to the queue</string>
+    <string name="OEPlayerQueueNext">Next in queue</string>
+    <string name="OEPlayerQueueLast">After the playlist</string>
+    <string name="OEPlayerQueueFromChat">Next from chat</string>
+    <string name="OEPlayerQueueFromProfile">Next from profile</string>
+    <string name="OEPlayerQueueFromSearch">Next from search</string>
+    <string name="OEPlayerQueueClear">Clear</string>
+    <string name="OEPlayerQueueRemove">Remove from queue</string>
+    <string name="OEPlayerSettings">Player</string>
+    <string name="OEPlayerQueueHeader">Queue</string>
+    <string name="OEPlayerQueueBeforePlaylist">Queue before the playlist</string>
+    <string name="OEPlayerQueueBeforePlaylistInfo">Tracks from “Add to queue” play right after the ones already queued, then the playlist goes on.</string>
+    <string name="OEPlayerQueueAfterPlaylistInfo">Tracks from “Add to queue” wait until the playlist ends. “Play next” still plays right after the current track.</string>
 </resources>

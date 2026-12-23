@@ -19,6 +19,8 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import app.exteraless.privatechats.PrivateChats;
+
 /**
  * Чтение ленты из локальной базы: перечисление каналов пользователя и выборка их сообщений,
  * слитых в один поток по ключу (date, uid, mid) в порядке убывания.
@@ -196,7 +198,7 @@ final class FeedTimelineLoader {
             for (int i = 0; i < rows.size(); i++) {
                 long[] row = rows.get(i);
                 TLRPC.Chat chat = chatsById.get(-row[0]);
-                if (!FeedController.isEligibleChannel(chat)) {
+                if (!FeedController.isEligibleChannel(chat) || PrivateChats.getInstance(currentAccount).isHidden(row[0])) {
                     continue;
                 }
                 channelSet.hasChannels = true;

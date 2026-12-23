@@ -37,6 +37,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 
+import app.exteraless.privatechats.PrivateChats;
 import tw.nekomimi.nekogram.filters.AyuFilter;
 import xyz.nextalone.nagram.NaConfig;
 import tw.nekomimi.nekogram.utils.AndroidUtil;
@@ -1638,7 +1639,16 @@ public class DownloadController extends BaseController implements NotificationCe
     }
 
     public boolean hasUnviewedDownloads() {
-        return unviewedDownloads.size() > 0;
+        final PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
+        if (!privateChats.isActive()) {
+            return unviewedDownloads.size() > 0;
+        }
+        for (MessageObject message : unviewedDownloads.values()) {
+            if (!privateChats.isHidden(message.getDialogId())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public void loadDownloadingFiles() {

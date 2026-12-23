@@ -93,6 +93,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 
+import app.exteraless.privatechats.PrivateChats;
 import xyz.nextalone.nagram.NaConfig;
 
 @OptIn(markerClass = UnstableApi.class)
@@ -290,7 +291,7 @@ public class StoriesController {
 
     public boolean hasStories() {
         if (NaConfig.INSTANCE.getDisableStories().Bool()) return false;
-        return (dialogListStories != null && dialogListStories.size() > 0) || hasSelfStories();
+        return !getDialogListStories().isEmpty() || hasSelfStories();
     }
 
     public void loadStories() {
@@ -730,7 +731,7 @@ public class StoriesController {
     }
 
     public ArrayList<TL_stories.PeerStories> getDialogListStories() {
-        return dialogListStories;
+        return visible(dialogListStories);
     }
 
     public TL_stories.PeerStories getStories(long peerId) {
@@ -1734,7 +1735,7 @@ public class StoriesController {
     }
 
     public ArrayList<TL_stories.PeerStories> getHiddenList() {
-        return hiddenListStories;
+        return visible(hiddenListStories);
     }
 
     public int getUnreadStoriesCount(long dialogId) {
@@ -1748,11 +1749,20 @@ public class StoriesController {
     }
 
     public int getTotalStoriesCount(boolean hidden) {
-        if (hidden) {
-            return hasMoreHidden ? Math.max(1, totalStoriesCountHidden) : hiddenListStories.size();
-        } else {
-            return hasMore ? Math.max(1, totalStoriesCount) : dialogListStories.size();
+        final ArrayList<TL_stories.PeerStories> stories = hidden ? hiddenListStories : dialogListStories;
+        final int visibleCount = visible(stories).size();
+        if (hidden ? hasMoreHidden : hasMore) {
+            // The server's count includes chats from private folders
+            return Math.max(1, (hidden ? totalStoriesCountHidden : totalStoriesCount) - (stories.size() - visibleCount));
         }
+        return visibleCount;
+    }
+
+    /** Without the chats in private folders. */
+    private ArrayList<TL_stories.PeerStories> visible(ArrayList<TL_stories.PeerStories> stories) {
+        // Hidden Saved Messages share their id with the user's own stories, which stay
+        return PrivateChats.without(stories, peerStories -> DialogObject.getPeerDialogId(peerStories.peer),
+                PrivateChats.getInstance(currentAccount)::isPrivate);
     }
 
     public void putStories(long dialogId, TL_stories.PeerStories stories) {
@@ -1805,7 +1815,7 @@ public class StoriesController {
     }
 
     public boolean hasHiddenStories() {
-        return !hiddenListStories.isEmpty();
+        return !getHiddenList().isEmpty();
     }
 
     public void checkExpiredStories() {
@@ -3194,6 +3204,10 @@ public class StoriesController {
                     MessagesController.getInstance(currentAccount).putChats(r.chats, false);
                     for (TL_stories.TL_foundStory s : r.stories) {
                         s.storyItem.dialogId = DialogObject.getPeerDialogId(s.peer);
+                        // Stories of the chat that is being searched stay
+                        if (req.peer == null && PrivateChats.getInstance(currentAccount).isPrivate(s.storyItem.dialogId)) {
+                            continue;
+                        }
                         s.storyItem.messageId = messageObjects.size();
                         MessageObject msg = new MessageObject(currentAccount, s.storyItem);
                         msg.generateThumbs(false);

@@ -11,6 +11,9 @@ package org.telegram.ui;
 import static org.telegram.messenger.LocaleController.formatString;
 import static org.telegram.messenger.LocaleController.getString;
 
+import app.exteraless.privatechats.PrivateChats;
+import app.exteraless.privatechats.PrivateScreen;
+
 import org.telegram.messenger.FileLog;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
@@ -87,11 +90,12 @@ import org.telegram.ui.Components.ForegroundColorSpanThemable;
 import java.util.ArrayList;
 import java.util.HashSet;
 
-public class UsersSelectActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate, View.OnClickListener {
+public class UsersSelectActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate, View.OnClickListener, PrivateScreen {
 
     public final static int TYPE_FILTER = 0;
     public final static int TYPE_AUTO_DELETE_EXISTING_CHATS = 1;
     public final static int TYPE_PRIVATE = 2;
+    public final static int TYPE_PRIVATE_FOLDER = 3;
 
     private ScrollView scrollView;
     private SpansContainer spansContainer;
@@ -382,7 +386,12 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
     public UsersSelectActivity(int type) {
         super();
         this.type = type;
-        allowSelf = type != TYPE_AUTO_DELETE_EXISTING_CHATS;
+        allowSelf = type != TYPE_AUTO_DELETE_EXISTING_CHATS && type != TYPE_PRIVATE_FOLDER;
+    }
+
+    @Override
+    public boolean isPrivateScreen() {
+        return type == TYPE_PRIVATE_FOLDER;
     }
 
     @Override
@@ -468,6 +477,8 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
             } else {
                 actionBar.setTitle(getString(R.string.FilterNeverShow));
             }
+        } else if (type == TYPE_PRIVATE_FOLDER) {
+            actionBar.setTitle(getString(R.string.OEPrivateChatsAdd));
         } else if (type == TYPE_AUTO_DELETE_EXISTING_CHATS){
             updateHint();
         }
@@ -800,7 +811,7 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
                     GroupCreateSpan span = selectedContacts.get(id);
                     spansContainer.removeSpan(span);
                 } else {
-                    if (!(object instanceof String) && (!getUserConfig().isPremium() && selectedCount >= MessagesController.getInstance(currentAccount).config.dialogFiltersChatsLimitDefault.get()) || selectedCount >= MessagesController.getInstance(currentAccount).config.dialogFiltersChatsLimitPremium.get()) {
+                    if (type != TYPE_PRIVATE_FOLDER && (!(object instanceof String) && (!getUserConfig().isPremium() && selectedCount >= MessagesController.getInstance(currentAccount).config.dialogFiltersChatsLimitDefault.get()) || selectedCount >= MessagesController.getInstance(currentAccount).config.dialogFiltersChatsLimitPremium.get())) {
                         LimitReachedBottomSheet limitReachedBottomSheet = new LimitReachedBottomSheet(this, context, LimitReachedBottomSheet.TYPE_CHATS_IN_FOLDER, currentAccount, null);
                         limitReachedBottomSheet.setCurrentValue(selectedCount);
                         showDialog(limitReachedBottomSheet);
@@ -1124,7 +1135,7 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
             ArrayList<TLRPC.Dialog> dialogs = getMessagesController().getAllDialogs();
             for (int a = 0, N = dialogs.size(); a < N; a++) {
                 TLRPC.Dialog dialog = dialogs.get(a);
-                if (DialogObject.isEncryptedDialog(dialog.id)) {
+                if (DialogObject.isEncryptedDialog(dialog.id) || type == TYPE_PRIVATE_FOLDER && !PrivateChats.canHide(currentAccount, dialog.id)) {
                     continue;
                 }
                 if (DialogObject.isUserDialog(dialog.id)) {
@@ -1154,7 +1165,16 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
                 contacts.add(0, user);
             }
 
-            searchAdapterHelper = new SearchAdapterHelper(false);
+            searchAdapterHelper = new SearchAdapterHelper(false) {
+                @Override
+                protected boolean filter(TLObject object) {
+                    if (type != TYPE_PRIVATE_FOLDER) {
+                        return true;
+                    }
+                    final long id = object instanceof TLRPC.User ? ((TLRPC.User) object).id : object instanceof TLRPC.Chat ? -((TLRPC.Chat) object).id : 0;
+                    return PrivateChats.canHide(currentAccount, id) && !PrivateChats.getInstance(currentAccount).isHidden(id);
+                }
+            };
             searchAdapterHelper.setAllowGlobalResults(false);
             searchAdapterHelper.setDelegate((searchId) -> {
                 if (searchRunnable == null && !searchAdapterHelper.isSearchInProgress()) {
@@ -1407,7 +1427,7 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
                     }
                     boolean blueText = false;
                     boolean enabled = true;
-                    if (type == TYPE_PRIVATE) {
+                    if (type == TYPE_PRIVATE || type == TYPE_PRIVATE_FOLDER) {
 
                     } else if (type == TYPE_FILTER) {
                         if (!searching) {

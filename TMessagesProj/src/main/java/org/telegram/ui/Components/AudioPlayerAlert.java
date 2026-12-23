@@ -70,6 +70,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.media3.common.C;
 import com.google.android.gms.cast.framework.CastContext;
 
+import app.exteraless.player.QueueActions;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BuildVars;
@@ -3019,6 +3021,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
 
     private void showOptions(AudioPlayerCell cell, MessageObject messageObject) {
         final ItemOptions o = ItemOptions.makeOptions(container, resourcesProvider, cell, true);
+        QueueActions.addOptions(o, messageObject, BulletinFactory.of((FrameLayout) containerView, resourcesProvider));
 
         if (isMyList()) {
             o.addIf(!noforwards, R.drawable.msg_forward, getString(R.string.Forward), () -> {

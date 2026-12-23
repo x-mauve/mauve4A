@@ -45,6 +45,8 @@ import org.telegram.ui.TopicsFragment;
 import java.util.LinkedList;
 import java.util.concurrent.atomic.AtomicReference;
 
+import app.exteraless.privatechats.PrivateChats;
+
 public class BackButtonMenuRecent {
 
     private static final int MAX_RECENT_DIALOGS = 25;
@@ -61,7 +63,7 @@ public class BackButtonMenuRecent {
         if (context == null || fragmentView == null) {
             return;
         }
-        LinkedList<Long> dialogs = getRecentDialogs(fragment.getCurrentAccount());
+        LinkedList<Long> dialogs = getVisibleDialogs(fragment.getCurrentAccount());
         if (dialogs.isEmpty()) {
             return;
         }
@@ -238,6 +240,12 @@ public class BackButtonMenuRecent {
         scrimPopupWindow.dimBehind();
     }
 
+    private static LinkedList<Long> getVisibleDialogs(int currentAccount) {
+        LinkedList<Long> dialogs = new LinkedList<>(getRecentDialogs(currentAccount));
+        dialogs.removeIf(PrivateChats.getInstance(currentAccount)::isHidden);
+        return dialogs;
+    }
+
     private static LinkedList<Long> getRecentDialogs(int currentAccount) {
         LinkedList<Long> recentDialog = recentDialogs.get(currentAccount);
         if (recentDialog == null) {
@@ -258,7 +266,7 @@ public class BackButtonMenuRecent {
     }
 
     public static boolean hasRecentDialogs(int currentAccount) {
-        return !getRecentDialogs(currentAccount).isEmpty();
+        return !getVisibleDialogs(currentAccount).isEmpty();
     }
 
     public static void addToRecentDialogs(int currentAccount, long dialogId) {

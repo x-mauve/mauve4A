@@ -34,6 +34,8 @@ import app.exteraless.settings.OpenExteraAyuMomentsActivity;
 import app.exteraless.settings.OpenExteraChatsActivity;
 import app.exteraless.settings.OpenExteraGeneralActivity;
 import app.exteraless.settings.OpenExteraOtherActivity;
+import app.exteraless.settings.OpenExteraPlayerActivity;
+import app.exteraless.settings.OpenExteraPrivacyActivity;
 import app.exteraless.settings.OpenExteraSettingsActivity;
 import tw.nekomimi.nekogram.settings.BaseNekoSettingsActivity;
 import tw.nekomimi.nekogram.settings.BaseNekoXSettingsActivity;
@@ -73,6 +75,11 @@ public class SettingsHelper {
         SEARCH_TITLE_ALIASES.put("OEChats:hideKeyboardOnScroll", "HideKeyboardOnChatScroll");
         SEARCH_TITLE_ALIASES.put("OEChats:transcribeProvider", "PremiumPreviewVoiceToText");
         SEARCH_TITLE_ALIASES.put("OEGeneral:translator", "TranslatorSettings");
+        SEARCH_TITLE_ALIASES.put("OEGeneral:player", "OEPlayerSettings");
+        SEARCH_TITLE_ALIASES.put("OpenExtera:player", "OEPlayerSettings");
+        SEARCH_TITLE_ALIASES.put("OpenExtera:privacy", "OEPrivacy");
+        SEARCH_TITLE_ALIASES.put("OEPrivacy:privateChats", "OEPrivateChats");
+        SEARCH_TITLE_ALIASES.put("OEPrivacy:hideSavedMessages", "OEHideSavedMessages");
         SEARCH_TITLE_ALIASES.put("OEGeneral:translateInSheet", "OEChatsTranslateInSheet");
         SEARCH_TITLE_ALIASES.put("OpenExtera:channel", "ProfileChannel");
         SEARCH_TITLE_ALIASES.put("OpenExtera:orbit", "OEOrbitFull");
@@ -149,7 +156,7 @@ public class SettingsHelper {
 
     private static final Set<String> EXTERALESS_SCREENS = new HashSet<>(Arrays.asList(
             "settings", "general", "appearance", "chats", "plugins", "pillstack", "other",
-            "ayumoments", "navigation", "menus", "media", "hiding", "orbit"));
+            "ayumoments", "navigation", "menus", "media", "hiding", "orbit", "privacy"));
 
     public static boolean isDeepLink(String path) {
         if (path == null) {
@@ -187,6 +194,8 @@ public class SettingsHelper {
                 return HOST_EXTERALESS + "/other";
             case "exteraless_ayumoments":
                 return HOST_EXTERALESS + "/ayumoments";
+            case "exteraless_privacy":
+                return HOST_EXTERALESS + "/privacy";
             case "pillstack":
                 return HOST_EXTERALESS + "/pillstack";
             case "exteraless_navigation":
@@ -297,6 +306,9 @@ public class SettingsHelper {
                 case "hiding":
                     fragment = neko_fragment = new OpenExteraChatsActivity(OpenExteraChatsActivity.SCREEN_HIDING);
                     break;
+                case "player":
+                    fragment = neko_fragment = new OpenExteraPlayerActivity();
+                    break;
                 case "other":
                     fragment = neko_fragment = new OpenExteraOtherActivity();
                     break;
@@ -321,7 +333,11 @@ public class SettingsHelper {
                     fragment = OrbitActivity.forLink(screen);
                     break;
                 case "privacy":
-                    fragment = new PrivacySettingsActivity();
+                    if (exteraless) {
+                        fragment = neko_fragment = new OpenExteraPrivacyActivity();
+                    } else {
+                        fragment = new PrivacySettingsActivity();
+                    }
                     break;
                 case "powersaving":
                     fragment = new LiteModeSettingsActivity();
@@ -362,6 +378,12 @@ public class SettingsHelper {
                     break;
                 case "exteraless_chats":
                     fragment = neko_fragment = new OpenExteraChatsActivity();
+                    break;
+                case "exteraless_privacy":
+                    fragment = neko_fragment = new OpenExteraPrivacyActivity();
+                    break;
+                case "exteraless_player":
+                    fragment = neko_fragment = new OpenExteraPlayerActivity();
                     break;
                 case "exteraless_other":
                     fragment = neko_fragment = new OpenExteraOtherActivity();
@@ -495,10 +517,12 @@ public class SettingsHelper {
         exteralessFragments.add(new OpenExteraSettingsActivity());
         exteralessFragments.add(new OpenExteraGeneralActivity());
         exteralessFragments.add(new OpenExteraAppearanceActivity());
+        exteralessFragments.add(new OpenExteraPrivacyActivity());
         exteralessFragments.add(new OpenExteraChatsActivity());
         exteralessFragments.add(new OpenExteraChatsActivity(OpenExteraChatsActivity.SCREEN_MENUS));
         exteralessFragments.add(new OpenExteraChatsActivity(OpenExteraChatsActivity.SCREEN_MEDIA));
         exteralessFragments.add(new OpenExteraChatsActivity(OpenExteraChatsActivity.SCREEN_HIDING));
+        exteralessFragments.add(new OpenExteraPlayerActivity());
         exteralessFragments.add(new OpenExteraOtherActivity());
         exteralessFragments.add(new OpenExteraAyuMomentsActivity());
         if (app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.PILLSTACK)) {

@@ -280,6 +280,8 @@ import tw.nekomimi.nekogram.helpers.remote.PagePreviewRulesHelper;
 import tw.nekomimi.nekogram.helpers.remote.UpdateHelper;
 import app.exteraless.chats.UserLookup;
 import app.exteraless.general.HolidaySheet;
+import app.exteraless.privatechats.PrivateChats;
+import app.exteraless.privatechats.PrivateScreens;
 import app.exteraless.settings.OpenExteraSettingsActivity;
 import tw.nekomimi.nekogram.utils.AlertUtil;
 import tw.nekomimi.nekogram.utils.AndroidUtil;
@@ -419,6 +421,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     };
 
     private FlagSecureReason flagSecureReason;
+    private FlagSecureReason privateFolderSecureReason;
     private BroadcastReceiver debugThemeReceiver;
     private boolean debugInstantThemeSwitch;
     private WindowAnimatedInsetsProvider rootAnimatedInsetsListener;
@@ -499,6 +502,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
         flagSecureReason = new FlagSecureReason(getWindow(), () -> SharedConfig.passcodeHash.length() > 0 && !SharedConfig.allowScreenCapture, true);
         flagSecureReason.attach();
+        privateFolderSecureReason = new FlagSecureReason(getWindow(), PrivateChats::isAnyOpen, true);
+        privateFolderSecureReason.attach();
 
         super.onCreate(savedInstanceState);
         app.exteraless.general.GeneralHelper.applyContentCapture(this);
@@ -6337,7 +6342,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     private List<TLRPC.TL_contact> findContacts(String userName, String userPhone, boolean allowSelf) {
         final MessagesController messagesController = MessagesController.getInstance(currentAccount);
         final ContactsController contactsController = ContactsController.getInstance(currentAccount);
-        final List<TLRPC.TL_contact> contacts = new ArrayList<>(contactsController.contacts);
+        final List<TLRPC.TL_contact> contacts = new ArrayList<>(contactsController.getVisibleContacts());
         final List<TLRPC.TL_contact> foundContacts = new ArrayList<>();
 
         if (userPhone != null) {
@@ -6346,6 +6351,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             if (contact == null) {
                 String shortUserPhone = userPhone.substring(Math.max(0, userPhone.length() - 7));
                 contact = contactsController.contactsByShortPhone.get(shortUserPhone);
+            }
+            if (contact != null && PrivateChats.getInstance(currentAccount).isHidden(contact.user_id)) {
+                contact = null;
             }
             if (contact != null) {
                 final TLRPC.User user = messagesController.getUser(contact.user_id);
@@ -7200,9 +7208,16 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.activityPermissionsGranted, requestCode, permissions, grantResults);
     }
 
+    public void updatePrivateFolderSecureFlag() {
+        if (privateFolderSecureReason != null) {
+            privateFolderSecureReason.invalidate();
+        }
+    }
+
     @Override
     public void onUserInteraction() {
         super.onUserInteraction();
+        PrivateChats.onUserActivity();
         voipLaunchedInBackground = false;
     }
 
@@ -7480,6 +7495,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         if (flagSecureReason != null) {
             flagSecureReason.detach();
         }
+        if (privateFolderSecureReason != null) {
+            privateFolderSecureReason.detach();
+        }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && frameMetricsOverlayView != null) {
             frameMetricsOverlayView.detach();
@@ -7542,6 +7560,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     protected void onResume() {
         super.onResume();
         WidgetMedia.onAppPaused(false);
+        // Before the screens resume, so an expired folder doesn't flash
+        PrivateChats.checkIdle();
         isResumed = true;
         app.exteraless.plugins.PluginsController.getInstance().executeOnAppEvent(app.exteraless.plugins.PluginsConstants.EVENT_APP_RESUME);
         app.exteraless.plugins.PluginDenialNotice.flush();
@@ -8884,7 +8904,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                 }
             }
 
-            if (lastFragment != null) {
+            // Restoring a hidden chat would open it without the phrase
+            if (lastFragment != null && !PrivateScreens.isPrivate(lastFragment)) {
                 Bundle args = lastFragment.getArguments();
                 if (lastFragment instanceof ChatActivity && args != null) {
                     outState.putBundle("args", args);
@@ -9173,7 +9194,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                     }
                     return false;
                 }
-                if (layout == actionBarLayout && dialogsActivity.getArguments() != null && (dialogsActivity.getArguments().getInt("folderId", 0) == 1 || dialogsActivity.getArguments().getLong("community_id", 0) != 0)) {
+                if (layout == actionBarLayout && dialogsActivity.getArguments() != null && (dialogsActivity.getArguments().getInt("folderId", 0) != 0 || dialogsActivity.getArguments().getLong("community_id", 0) != 0)) {
                     return true;
                 }
             }

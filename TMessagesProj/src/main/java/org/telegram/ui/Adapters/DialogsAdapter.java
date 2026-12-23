@@ -32,6 +32,8 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager.widget.ViewPager;
 
+import app.exteraless.privatechats.PrivateChats;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.ChatObject;
@@ -928,6 +930,8 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
             }
         } else if (folderId == 1) {
             return DialogsEmptyCell.TYPE_FILTER_NO_CHATS_TO_DISPLAY;
+        } else if (folderId == PrivateChats.FOLDER_ID) {
+            return DialogsEmptyCell.TYPE_PRIVATE_FOLDER;
         } else {
             return onlineContacts != null ? DialogsEmptyCell.TYPE_WELCOME_WITH_CONTACTS : DialogsEmptyCell.TYPE_WELCOME_NO_CONTACTS;
         }
@@ -1082,7 +1086,7 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
                 DialogsEmptyCell cell = (DialogsEmptyCell) holder.itemView;
                 int fromDialogsEmptyType = lastDialogsEmptyType;
                 cell.setType(lastDialogsEmptyType = dialogsEmptyType(), isOnlySelect);
-                if (dialogsType != 7 && dialogsType != 8 && lastDialogsEmptyType != DialogsEmptyCell.TYPE_FILTER_NO_UNREAD_CHATS) {
+                if (dialogsType != 7 && dialogsType != 8 && lastDialogsEmptyType != DialogsEmptyCell.TYPE_FILTER_NO_UNREAD_CHATS && lastDialogsEmptyType != DialogsEmptyCell.TYPE_PRIVATE_FOLDER) {
                     cell.setOnUtyanAnimationEndListener(() -> parentFragment.setScrollDisabled(false));
                     cell.setOnUtyanAnimationUpdateListener(progress -> parentFragment.setContactsAlpha(progress));
                     if (!cell.isUtyanAnimationTriggered() && dialogsCount == 0) {
@@ -1686,8 +1690,8 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
         }
 
         if (!hasHints && dialogsType == 0 && folderId == 0 && messagesController.isDialogsEndReached(folderId) && !forceUpdatingContacts) {
-            if (messagesController.getAllFoldersDialogsCount() <= 10 && ContactsController.getInstance(currentAccount).doneLoadingContacts && !ContactsController.getInstance(currentAccount).contacts.isEmpty()) {
-                onlineContacts = new ArrayList<>(ContactsController.getInstance(currentAccount).contacts);
+            if (messagesController.getAllFoldersDialogsCount() <= 10 && ContactsController.getInstance(currentAccount).doneLoadingContacts && !ContactsController.getInstance(currentAccount).getVisibleContacts().isEmpty()) {
+                onlineContacts = new ArrayList<>(ContactsController.getInstance(currentAccount).getVisibleContacts());
                 long selfId = UserConfig.getInstance(currentAccount).clientUserId;
                 for (int a = 0, N = onlineContacts.size(); a < N; a++) {
                     long userId = onlineContacts.get(a).user_id;

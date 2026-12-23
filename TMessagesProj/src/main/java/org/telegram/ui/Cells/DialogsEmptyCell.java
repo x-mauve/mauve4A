@@ -48,7 +48,8 @@ public class DialogsEmptyCell extends LinearLayout {
         TYPE_WELCOME_WITH_CONTACTS = 1,
         TYPE_FILTER_NO_CHATS_TO_DISPLAY = 2,
         TYPE_FILTER_ADDING_CHATS = 3,
-        TYPE_FILTER_NO_UNREAD_CHATS = 4;
+        TYPE_FILTER_NO_UNREAD_CHATS = 4,
+        TYPE_PRIVATE_FOLDER = 5;
     private final static int TYPE_UNSPECIFIED = -1;
 
     @Retention(RetentionPolicy.SOURCE)
@@ -58,7 +59,8 @@ public class DialogsEmptyCell extends LinearLayout {
             TYPE_WELCOME_WITH_CONTACTS,
             TYPE_FILTER_NO_CHATS_TO_DISPLAY,
             TYPE_FILTER_ADDING_CHATS,
-            TYPE_FILTER_NO_UNREAD_CHATS
+            TYPE_FILTER_NO_UNREAD_CHATS,
+            TYPE_PRIVATE_FOLDER
     })
     public @interface EmptyType {}
 
@@ -157,6 +159,12 @@ public class DialogsEmptyCell extends LinearLayout {
                 icon = R.raw.filter_no_chats;
                 titleView.setText(LocaleController.getString(R.string.FilterNoUnreadChats));
                 help = LocaleController.getString(R.string.FilterNoUnreadChatsInfo);
+                break;
+            case TYPE_PRIVATE_FOLDER:
+                imageView.setAutoRepeat(false);
+                icon = R.raw.filter_no_chats;
+                titleView.setText(LocaleController.getString(R.string.OEPrivateChatsEmpty));
+                help = LocaleController.getString(R.string.OEPrivateChatsEmptyText);
                 break;
             default:
             case TYPE_FILTER_ADDING_CHATS:
@@ -277,7 +285,7 @@ public class DialogsEmptyCell extends LinearLayout {
 
     public void updateLayout() {
         int offset = 0;
-        if (getParent() instanceof View && (currentType == TYPE_FILTER_NO_CHATS_TO_DISPLAY || currentType == TYPE_FILTER_ADDING_CHATS || currentType == TYPE_FILTER_NO_UNREAD_CHATS)) {
+        if (getParent() instanceof View && (currentType == TYPE_FILTER_NO_CHATS_TO_DISPLAY || currentType == TYPE_FILTER_ADDING_CHATS || currentType == TYPE_FILTER_NO_UNREAD_CHATS || currentType == TYPE_PRIVATE_FOLDER)) {
             View view = (View) getParent();
             int paddingTop = view.getPaddingTop();
             if (paddingTop != 0) {
@@ -311,7 +319,7 @@ public class DialogsEmptyCell extends LinearLayout {
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         if (currentType == TYPE_WELCOME_NO_CONTACTS || currentType == TYPE_WELCOME_WITH_CONTACTS) {
             super.onMeasure(MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(measureUtyanHeight(heightMeasureSpec), MeasureSpec.EXACTLY));
-        } else if (currentType == TYPE_FILTER_NO_CHATS_TO_DISPLAY || currentType == TYPE_FILTER_ADDING_CHATS || currentType == TYPE_FILTER_NO_UNREAD_CHATS) {
+        } else if (currentType == TYPE_FILTER_NO_CHATS_TO_DISPLAY || currentType == TYPE_FILTER_ADDING_CHATS || currentType == TYPE_FILTER_NO_UNREAD_CHATS || currentType == TYPE_PRIVATE_FOLDER) {
             int totalHeight;
             if (getParent() instanceof View) {
                 View view = (View) getParent();

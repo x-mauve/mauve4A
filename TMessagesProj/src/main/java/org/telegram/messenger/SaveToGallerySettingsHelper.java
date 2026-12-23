@@ -8,6 +8,8 @@ import android.app.Activity;
 import android.content.SharedPreferences;
 import android.util.LongSparseArray;
 
+import app.exteraless.privatechats.PrivateChats;
+
 public class SaveToGallerySettingsHelper {
 
     //shared settings
@@ -213,11 +215,17 @@ public class SaveToGallerySettingsHelper {
                 builder.append(LocaleController.getString(R.string.SaveToGalleryOff));
             }
             LongSparseArray<DialogException> exceptions = UserConfig.getInstance(currentAccount).getSaveGalleryExceptions(type);
-            if (exceptions.size() != 0) {
+            int exceptionsCount = 0;
+            for (int i = 0; i < exceptions.size(); i++) {
+                if (!PrivateChats.getInstance(currentAccount).isHidden(exceptions.keyAt(i))) {
+                    exceptionsCount++;
+                }
+            }
+            if (exceptionsCount != 0) {
                 if (builder.length() != 0) {
                     builder.append(", ");
                 }
-                builder.append(LocaleController.formatPluralString("Exception", exceptions.size(), exceptions.size()));
+                builder.append(LocaleController.formatPluralString("Exception", exceptionsCount, exceptionsCount));
             }
             return builder;
         }

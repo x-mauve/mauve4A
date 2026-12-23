@@ -307,12 +307,12 @@ public class MultiContactsSelectorBottomSheet extends BottomSheetWithRecyclerLis
         headerView.setText(getTitle());
         updateActionButton(false);
 
-        contacts.addAll(ContactsController.getInstance(currentAccount).contacts);
+        contacts.addAll(ContactsController.getInstance(currentAccount).getVisibleContacts());
         contactsMap.putAll(ContactsController.getInstance(currentAccount).usersSectionsDict);
         contactsLetters.addAll(ContactsController.getInstance(currentAccount).sortedUsersSectionsArray);
-        hints.addAll(MediaDataController.getInstance(currentAccount).hints);
+        hints.addAll(MediaDataController.getInstance(currentAccount).getVisibleHints());
         if (filterBots != null && filterBots) {
-            hints.addAll(MediaDataController.getInstance(currentAccount).webapps);
+            hints.addAll(MediaDataController.getInstance(currentAccount).visible(MediaDataController.getInstance(currentAccount).webapps));
         }
         updateList(false, true);
         fixNavigationBar();

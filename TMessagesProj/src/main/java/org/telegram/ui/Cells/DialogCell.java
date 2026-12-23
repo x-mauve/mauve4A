@@ -82,6 +82,7 @@ import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.NotificationCenter;
 import app.exteraless.badges.ExtraBadgesController;
 import app.exteraless.badges.NameIconPairDrawable;
+import app.exteraless.privatechats.PrivateChats;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
@@ -3617,7 +3618,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                             MessagesController.DialogFilter filter = MessagesController.getInstance(currentAccount).selectedDialogFilter[dialogsType == 8 ? 1 : 0];
                             drawPin = filter != null && filter.pinnedDialogs.indexOfKey(dialog.id) >= 0;
                         } else {
-                            drawPin = currentDialogFolderId == 0 && dialog.pinned;
+                            drawPin = currentDialogFolderId == 0 && dialog.pinned && folderId != PrivateChats.FOLDER_ID;
                         }
                         if (message != null) {
                             lastSendState = message.messageOwner.send_state;

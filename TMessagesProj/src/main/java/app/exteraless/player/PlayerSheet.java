@@ -1241,11 +1241,13 @@ public class PlayerSheet extends BottomSheet implements NotificationCenter.Notif
         if (mo == null) {
             return;
         }
+        // A queued track comes from its own chat, whatever the playlist is
+        boolean queued = MediaController.getInstance().isPlayingQueuedTrack();
         MessagesController.SavedMusicList saved = MediaController.getInstance().currentSavedMusicList;
-        if (saved != null) {
+        if (saved != null && !queued) {
             headerLabel.setText(getString(R.string.OEPlayerFromProfile));
             headerTitle.setText(DialogObject.getShortName(saved.currentAccount, saved.dialogId));
-        } else if (MediaController.getInstance().currentPlaylistIsGlobalSearch()) {
+        } else if (MediaController.getInstance().currentPlaylistIsGlobalSearch() && !queued) {
             headerLabel.setText(getString(R.string.OEPlayerFromSearch));
             headerTitle.setText(getString(R.string.OEPlayerMusic));
         } else {

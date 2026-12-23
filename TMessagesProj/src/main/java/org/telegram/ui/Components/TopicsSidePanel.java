@@ -179,7 +179,7 @@ public class TopicsSidePanel extends FrameLayout implements NotificationCenter.N
             avatarDrawable.setScaleSize(.75f);
             avatarView.setImageDrawable(avatarDrawable);
             title = getString(R.string.SavedMessages);
-            final int count = controller.getSavedMessagesController().allDialogs.size();
+            final int count = controller.getSavedMessagesController().getVisibleDialogs().size();
             subtitle = LocaleController.formatPluralString("Chats", count);
         } else if (mono) {
             // a channel's direct messages: the channel itself
@@ -1194,7 +1194,7 @@ public class TopicsSidePanel extends FrameLayout implements NotificationCenter.N
                 items.add(new Item());
             }
             if (saved) {
-                for (SavedMessagesController.SavedDialog d : MessagesController.getInstance(currentAccount).getSavedMessagesController().allDialogs) {
+                for (SavedMessagesController.SavedDialog d : MessagesController.getInstance(currentAccount).getSavedMessagesController().getVisibleDialogs()) {
                     final Item item = new Item();
                     item.savedDialog = d;
                     if (!matchesQuery(item)) continue;

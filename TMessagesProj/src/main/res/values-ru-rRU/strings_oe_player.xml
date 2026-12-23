@@ -103,4 +103,20 @@
     <string name="OEPlayerEditorTapHint">Нажмите на часть плеера сверху, чтобы открыть её настройки</string>
     <string name="OEPlayerBlockActions">Действия</string>
     <string name="OEPlayerDragToReorder">Перетащите, чтобы изменить порядок</string>
+    <string name="OEPlayerPlayNext">Играть следующим</string>
+    <string name="OEPlayerAddToQueue">Добавить в очередь</string>
+    <string name="OEPlayerPlayNextDone">Сыграет следующим</string>
+    <string name="OEPlayerAddToQueueDone">Добавлено в очередь</string>
+    <string name="OEPlayerQueueNext">Далее в очереди</string>
+    <string name="OEPlayerQueueLast">После плейлиста</string>
+    <string name="OEPlayerQueueFromChat">Далее из чата</string>
+    <string name="OEPlayerQueueFromProfile">Далее из профиля</string>
+    <string name="OEPlayerQueueFromSearch">Далее из поиска</string>
+    <string name="OEPlayerQueueClear">Очистить</string>
+    <string name="OEPlayerQueueRemove">Убрать из очереди</string>
+    <string name="OEPlayerSettings">Плеер</string>
+    <string name="OEPlayerQueueHeader">Очередь</string>
+    <string name="OEPlayerQueueBeforePlaylist">Сначала очередь, потом плейлист</string>
+    <string name="OEPlayerQueueBeforePlaylistInfo">Треки из «Добавить в очередь» играют сразу после уже добавленных, затем плейлист продолжается.</string>
+    <string name="OEPlayerQueueAfterPlaylistInfo">Треки из «Добавить в очередь» ждут конца плейлиста. «Играть следующим» по-прежнему ставит трек сразу после текущего.</string>
 </resources>

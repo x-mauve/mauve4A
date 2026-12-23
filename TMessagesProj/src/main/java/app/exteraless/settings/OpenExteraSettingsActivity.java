@@ -44,7 +44,9 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
     private int categoriesHeaderRow;
     private int generalRow;
     private int appearanceRow;
+    private int privacyRow;
     private int chatsRow;
+    private int playerRow;
     private int pluginsRow;
     private int otherRow;
     private int experimentalFeaturesRow;
@@ -79,7 +81,9 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
         categoriesHeaderRow = addRow("categoriesHeader");
         generalRow = addRow("general");
         appearanceRow = addRow("appearance");
+        privacyRow = addRow("privacy");
         chatsRow = addRow("chats");
+        playerRow = addRow("player");
         pluginsRow = app.exteraless.plugins.PluginsController.isAvailable() ? addRow("plugins") : -1;
         otherRow = addRow("other");
         // Появляется только с включённым «Allow Experimental Features»: флаг
@@ -224,8 +228,12 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
             presentFragment(new OpenExteraGeneralActivity());
         } else if (position == appearanceRow) {
             presentFragment(new OpenExteraAppearanceActivity());
+        } else if (position == privacyRow) {
+            presentFragment(new OpenExteraPrivacyActivity());
         } else if (position == chatsRow) {
             presentFragment(new OpenExteraChatsActivity());
+        } else if (position == playerRow) {
+            presentFragment(new OpenExteraPlayerActivity());
         } else if (position == pluginsRow) {
             presentFragment(new app.exteraless.plugins.ui.PluginsActivity());
         } else if (position == otherRow) {
@@ -321,8 +329,12 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
                         cell.setTextAndIcon(getString(R.string.OpenExteraGeneral), R.drawable.msg_media, true);
                     } else if (position == appearanceRow) {
                         cell.setTextAndIcon(getString(R.string.OpenExteraAppearance), R.drawable.msg_theme, true);
+                    } else if (position == privacyRow) {
+                        cell.setTextAndIcon(getString(R.string.OEPrivacy), R.drawable.msg_secret, true);
                     } else if (position == chatsRow) {
                         cell.setTextAndIcon(getString(R.string.OpenExteraChats), R.drawable.msg_discussion, true);
+                    } else if (position == playerRow) {
+                        cell.setTextAndIcon(getString(R.string.OEPlayerSettings), R.drawable.msg_filled_data_music, true);
                     } else if (position == pluginsRow) {
                         cell.setTextAndIcon(getString(R.string.OpenExteraPlugins), R.drawable.msg_plugins, true);
                     } else if (position == otherRow) {

@@ -103,4 +103,20 @@
     <string name="OEPlayerEditorTapHint">Toca una parte del reproductor de arriba para abrir sus ajustes</string>
     <string name="OEPlayerBlockActions">Acciones</string>
     <string name="OEPlayerDragToReorder">Arrastra para reordenar</string>
+    <string name="OEPlayerPlayNext">Reproducir a continuación</string>
+    <string name="OEPlayerAddToQueue">Añadir a la cola</string>
+    <string name="OEPlayerPlayNextDone">Sonará a continuación</string>
+    <string name="OEPlayerAddToQueueDone">Añadido a la cola</string>
+    <string name="OEPlayerQueueNext">Siguiente en la cola</string>
+    <string name="OEPlayerQueueLast">Después de la lista</string>
+    <string name="OEPlayerQueueFromChat">Siguiente del chat</string>
+    <string name="OEPlayerQueueFromProfile">Siguiente del perfil</string>
+    <string name="OEPlayerQueueFromSearch">Siguiente de la búsqueda</string>
+    <string name="OEPlayerQueueClear">Borrar</string>
+    <string name="OEPlayerQueueRemove">Quitar de la cola</string>
+    <string name="OEPlayerSettings">Reproductor</string>
+    <string name="OEPlayerQueueHeader">Cola</string>
+    <string name="OEPlayerQueueBeforePlaylist">Cola antes que la lista</string>
+    <string name="OEPlayerQueueBeforePlaylistInfo">Las canciones de «Añadir a la cola» suenan justo después de las que ya están en la cola y luego sigue la lista.</string>
+    <string name="OEPlayerQueueAfterPlaylistInfo">Las canciones de «Añadir a la cola» esperan a que termine la lista. «Reproducir a continuación» sigue sonando justo después de la canción actual.</string>
 </resources>

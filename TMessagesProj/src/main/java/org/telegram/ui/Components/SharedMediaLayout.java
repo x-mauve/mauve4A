@@ -1,6 +1,7 @@
 package org.telegram.ui.Components;
 
 import app.exteraless.chats.LinkedCustomEmoji;
+import app.exteraless.player.QueueActions;
 import app.exteraless.utils.AppUtils;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -761,6 +762,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
     private RLottieImageView optionsSearchImageView;
     private ActionBarMenuItem forwardItem;
     private ActionBarMenuItem gotoItem;
+    private ActionBarMenuItem audioMenuItem;
     private ActionBarMenuItem pinItem;
     private ActionBarMenuItem unpinItem;
     private int searchItemState;
@@ -1629,6 +1631,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
     private final static int gotochat = 102;
     private final static int pin = 103;
     private final static int unpin = 104;
+    private final static int audio_menu = 1002;
 
     private BaseFragment profileActivity;
 
@@ -2055,6 +2058,10 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
             unpinItem.setVisibility(View.GONE);
 
             updateForwardItem();
+        }
+        if (!isStoriesView()) {
+            audioMenuItem = createActionModeItem(context, audio_menu, R.drawable.ic_ab_other, getString(R.string.AccDescrMoreOptions));
+            audioMenuItem.setVisibility(View.GONE);
         }
         deleteItem = createActionModeItem(context, delete, R.drawable.msg_delete, getString("Delete", R.string.Delete));
 
@@ -3741,6 +3748,46 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
         return 0;
     }
 
+    /** Selected tracks in the order the list shows them, newest first. */
+    private ArrayList<MessageObject> getSelectedTracks() {
+        ArrayList<MessageObject> tracks = new ArrayList<>();
+        for (SparseArray<MessageObject> files : selectedFiles) {
+            ArrayList<MessageObject> part = new ArrayList<>();
+            for (int i = 0; i < files.size(); i++) {
+                part.add(files.valueAt(i));
+            }
+            if (!DialogObject.isEncryptedDialog(dialog_id)) {
+                Collections.reverse(part);
+            }
+            tracks.addAll(part);
+        }
+        return tracks;
+    }
+
+    /** The header has no room for more buttons, so the menu takes the place of the one it includes. */
+    private void updateAudioMenuItem() {
+        if (audioMenuItem == null) {
+            return;
+        }
+        boolean show = getClosestTab() == TAB_AUDIO && QueueActions.canQueue(getSelectedTracks());
+        audioMenuItem.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (show && forwardNoQuoteItem != null) {
+            forwardNoQuoteItem.setVisibility(View.GONE);
+        }
+    }
+
+    private void showAudioMenu(View anchor) {
+        ItemOptions options = ItemOptions.makeOptions(profileActivity, anchor);
+        QueueActions.addOptions(options, getSelectedTracks(), BulletinFactory.of(profileActivity), this::closeActionMode);
+        if (forwardNoQuoteItem != null) {
+            options.add(R.drawable.msg_share_solar, getString(R.string.NoQuoteForward), () -> {
+                options.dismiss();
+                onActionBarItemClick(forwardNoQuoteItem, forward_noquote);
+            });
+        }
+        options.show();
+    }
+
     private void updateForwardItem() {
         if (forwardItem == null) {
             return;
@@ -5055,6 +5102,10 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
     }
 
     public void onActionBarItemClick(View v, int id) {
+        if (id == audio_menu) {
+            showAudioMenu(v);
+            return;
+        }
         if (id == delete) {
             if (isAnyStoryPageType(getSelectedTab()) || getSelectedTab() == TAB_BOT_PREVIEWS) {
                 if (selectedFiles[0] != null) {
@@ -7614,6 +7665,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
         if (forwardNoQuoteItem != null) {
             forwardNoQuoteItem.setVisibility(getClosestTab() != TAB_STORIES && getClosestTab() != TAB_BOT_PREVIEWS && getClosestTab() != TAB_GIFTS ? View.VISIBLE : View.GONE);
         }
+        updateAudioMenuItem();
         setSelectedMessagesCount(1, false);
         AnimatorSet animatorSet = new AnimatorSet();
         ArrayList<Animator> animators = new ArrayList<>();
@@ -7688,6 +7740,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                 if (forwardNoQuoteItem != null) {
                     forwardNoQuoteItem.setVisibility(getClosestTab() != TAB_STORIES && getClosestTab() != TAB_BOT_PREVIEWS && getClosestTab() != TAB_GIFTS ? View.VISIBLE : View.GONE);
                 }
+                updateAudioMenuItem();
                 updateStoriesPinButton();
             }
             scrolling = false;
@@ -9685,7 +9738,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
             oldDialogs.clear();
             oldDialogs.addAll(dialogs);
             dialogs.clear();
-            dialogs.addAll(controller.allDialogs);
+            dialogs.addAll(controller.getVisibleDialogs());
             if (notify) {
                 notifyDataSetChanged();
             }
@@ -13256,7 +13309,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
             }
             lastActionModeIconColor = iconColor;
             lastActionModeSelectorColor = selectorColor;
-            final ActionBarMenuItem[] items = new ActionBarMenuItem[] { gotoItem, forwardItem, pinItem, unpinItem, deleteItem };
+            final ActionBarMenuItem[] items = new ActionBarMenuItem[] { gotoItem, audioMenuItem, forwardItem, pinItem, unpinItem, deleteItem };
             for (ActionBarMenuItem item : items) {
                 if (item == null) continue;
                 item.setIconColor(iconColor);

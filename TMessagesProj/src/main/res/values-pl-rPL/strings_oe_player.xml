@@ -103,4 +103,20 @@
     <string name="OEPlayerEditorTapHint">Dotknij części odtwarzacza powyżej, aby otworzyć jej ustawienia</string>
     <string name="OEPlayerBlockActions">Akcje</string>
     <string name="OEPlayerDragToReorder">Przeciągnij, aby zmienić kolejność</string>
+    <string name="OEPlayerPlayNext">Odtwórz następnie</string>
+    <string name="OEPlayerAddToQueue">Dodaj do kolejki</string>
+    <string name="OEPlayerPlayNextDone">Zagra jako następny</string>
+    <string name="OEPlayerAddToQueueDone">Dodano do kolejki</string>
+    <string name="OEPlayerQueueNext">Następne w kolejce</string>
+    <string name="OEPlayerQueueLast">Po playliście</string>
+    <string name="OEPlayerQueueFromChat">Następne z czatu</string>
+    <string name="OEPlayerQueueFromProfile">Następne z profilu</string>
+    <string name="OEPlayerQueueFromSearch">Następne z wyszukiwania</string>
+    <string name="OEPlayerQueueClear">Wyczyść</string>
+    <string name="OEPlayerQueueRemove">Usuń z kolejki</string>
+    <string name="OEPlayerSettings">Odtwarzacz</string>
+    <string name="OEPlayerQueueHeader">Kolejka</string>
+    <string name="OEPlayerQueueBeforePlaylist">Kolejka przed playlistą</string>
+    <string name="OEPlayerQueueBeforePlaylistInfo">Utwory z „Dodaj do kolejki” grają zaraz po już dodanych, a potem playlista gra dalej.</string>
+    <string name="OEPlayerQueueAfterPlaylistInfo">Utwory z „Dodaj do kolejki” czekają na koniec playlisty. „Odtwórz następnie” nadal gra zaraz po bieżącym utworze.</string>
 </resources>

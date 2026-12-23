@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="OEPrivacy">Приватность</string>
+    <string name="OEPrivateChats">Приватные чаты</string>
+    <string name="OEPrivateChatsOpenOrCreate">Открыть или создать папку</string>
+    <string name="OEPrivateChatsInfo">Чаты из приватной папки больше нигде не видны. Чтобы открыть папку, введите её фразу в поиске по чатам.\n\nНа других ваших устройствах эти чаты видны, и их могут увидеть плагины с доступом к чатам. Забытую фразу нельзя восстановить: чаты вернутся, только если выйти из аккаунта.</string>
+    <string name="OEPrivateChatsPhrase">Секретная фраза</string>
+    <string name="OEPrivateChatsPhraseHint">Не меньше 8 символов</string>
+    <string name="OEPrivateChatsRepeatPhrase">Повторите фразу</string>
+    <string name="OEPrivateChatsCreateTitle">Новая приватная папка</string>
+    <string name="OEPrivateChatsCreateText">Папки с такой фразой нет. Повторите фразу, чтобы создать папку.</string>
+    <string name="OEPrivateChatsMismatch">Фразы не совпадают</string>
+    <string name="OEPrivateChatsPhraseTaken">Выберите другую фразу</string>
+    <string name="OEPrivateChatsOpen">Открыть папку</string>
+    <string name="OEPrivateChatsChangePhrase">Сменить фразу</string>
+    <string name="OEPrivateChatsPhraseChanged">Фраза изменена</string>
+    <string name="OEPrivateChatsDelete">Удалить папку</string>
+    <string name="OEPrivateChatsDeleteText">Чаты вернутся в обычные списки. Сообщения не удалятся.</string>
+    <string name="OEPrivateChatsFolder">Приватная папка</string>
+    <string name="OEPrivateChatsAdd">Добавить чаты</string>
+    <string name="OEPrivateChatsRemove">Убрать из папки</string>
+    <string name="OEPrivateChatsEmpty">Здесь пока нет чатов</string>
+    <string name="OEPrivateChatsEmptyText">Нажмите +, чтобы добавить чаты. В других местах они исчезнут.</string>
+    <string name="OEHideSavedMessages">Скрыть «Избранное»</string>
+    <string name="OEHideSavedMessagesInfo">Чат и его кнопки исчезнут, а напоминания в нём станут беззвучными. Сохранять и пересылать туда сообщения можно как раньше.\n\nЧтобы открыть «Избранное», удерживайте заголовок списка чатов или выберите его в меню вкладки «Настройки», которое тоже открывается удержанием.</string>
+    <string name="OEOpenSavedMessages">Открыть «Избранное»</string>
+    <string name="OEPrivateChatsHideInSaved">Скрывать в «Избранном»</string>
+    <string name="OEPrivateChatsHideInSavedInfo">Чаты из всех приватных папок не появятся на вкладке «Чаты» в «Избранном». Сохранённое из них останется там среди сообщений.</string>
+</resources>

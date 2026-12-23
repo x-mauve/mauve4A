@@ -103,4 +103,20 @@
     <string name="OEPlayerEditorTapHint">点按上方播放器的某个部分即可打开其设置</string>
     <string name="OEPlayerBlockActions">操作</string>
     <string name="OEPlayerDragToReorder">拖动以调整顺序</string>
+    <string name="OEPlayerPlayNext">下一首播放</string>
+    <string name="OEPlayerAddToQueue">添加到队列</string>
+    <string name="OEPlayerPlayNextDone">将在下一首播放</string>
+    <string name="OEPlayerAddToQueueDone">已添加到队列</string>
+    <string name="OEPlayerQueueNext">队列中的下一首</string>
+    <string name="OEPlayerQueueLast">播放列表之后</string>
+    <string name="OEPlayerQueueFromChat">聊天中的下一首</string>
+    <string name="OEPlayerQueueFromProfile">个人资料中的下一首</string>
+    <string name="OEPlayerQueueFromSearch">搜索结果中的下一首</string>
+    <string name="OEPlayerQueueClear">清空</string>
+    <string name="OEPlayerQueueRemove">从队列中移除</string>
+    <string name="OEPlayerSettings">播放器</string>
+    <string name="OEPlayerQueueHeader">队列</string>
+    <string name="OEPlayerQueueBeforePlaylist">队列优先于播放列表</string>
+    <string name="OEPlayerQueueBeforePlaylistInfo">通过“添加到队列”加入的曲目会在队列中已有曲目之后播放，然后继续播放列表。</string>
+    <string name="OEPlayerQueueAfterPlaylistInfo">通过“添加到队列”加入的曲目会等到播放列表结束后播放。“下一首播放”仍会在当前曲目之后立即播放。</string>
 </resources>

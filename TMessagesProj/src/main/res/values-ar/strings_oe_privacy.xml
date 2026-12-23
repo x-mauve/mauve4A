@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="OEPrivacy">الخصوصية</string>
+    <string name="OEPrivateChats">الدردشات الخاصة</string>
+    <string name="OEPrivateChatsOpenOrCreate">فتح مجلد أو إنشاؤه</string>
+    <string name="OEPrivateChatsInfo">الدردشات الموجودة في مجلد خاص مخفية في كل مكان آخر. لفتح المجلد، اكتب عبارته في بحث الدردشات.\n\nتبقى الدردشات ظاهرة على أجهزتك الأخرى، وقد تراها الإضافات المسموح لها بقراءة الدردشات. لا يمكن استرداد عبارة منسية: لن تعود الدردشات إلا بتسجيل الخروج من هذا الحساب.</string>
+    <string name="OEPrivateChatsPhrase">العبارة السرية</string>
+    <string name="OEPrivateChatsPhraseHint">8 أحرف على الأقل</string>
+    <string name="OEPrivateChatsRepeatPhrase">كرر العبارة</string>
+    <string name="OEPrivateChatsCreateTitle">مجلد خاص جديد</string>
+    <string name="OEPrivateChatsCreateText">لا يوجد مجلد بهذه العبارة. كررها لإنشاء مجلد.</string>
+    <string name="OEPrivateChatsMismatch">العبارتان غير متطابقتين</string>
+    <string name="OEPrivateChatsPhraseTaken">اختر عبارة أخرى</string>
+    <string name="OEPrivateChatsOpen">فتح المجلد</string>
+    <string name="OEPrivateChatsChangePhrase">تغيير العبارة</string>
+    <string name="OEPrivateChatsPhraseChanged">تم تغيير العبارة</string>
+    <string name="OEPrivateChatsDelete">حذف المجلد</string>
+    <string name="OEPrivateChatsDeleteText">ستعود دردشاته إلى القوائم المعتادة. لن تُحذف أي رسائل.</string>
+    <string name="OEPrivateChatsFolder">مجلد خاص</string>
+    <string name="OEPrivateChatsAdd">إضافة دردشات</string>
+    <string name="OEPrivateChatsRemove">إزالة من المجلد</string>
+    <string name="OEPrivateChatsEmpty">لا توجد دردشات هنا بعد</string>
+    <string name="OEPrivateChatsEmptyText">اضغط على + لإضافة دردشات. ستختفي من كل مكان آخر.</string>
+    <string name="OEHideSavedMessages">إخفاء الرسائل المحفوظة</string>
+    <string name="OEHideSavedMessagesInfo">يزيل الدردشة وأزرارها ويكتم تذكيراتها. لا يزال بإمكانك حفظ الرسائل وإعادة توجيهها إليها.\n\nلفتحها، اضغط مطولًا على عنوان قائمة الدردشات، أو اضغط مطولًا على تبويب الإعدادات واخترها من القائمة.</string>
+    <string name="OEOpenSavedMessages">فتح الرسائل المحفوظة</string>
+    <string name="OEPrivateChatsHideInSaved">إخفاء في الرسائل المحفوظة</string>
+    <string name="OEPrivateChatsHideInSavedInfo">لا تظهر دردشات جميع المجلدات الخاصة في تبويب الدردشات ضمن الرسائل المحفوظة. ما حفظته منها يبقى هناك بين الرسائل.</string>
+</resources>
