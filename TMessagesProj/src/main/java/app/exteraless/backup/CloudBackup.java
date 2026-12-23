@@ -10,9 +10,11 @@ import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
+import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.ui.Components.BulletinFactory;
+import org.telegram.ui.LaunchActivity;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -56,6 +58,8 @@ public final class CloudBackup {
     private static final String KEY_CHANGED = "changed";
     /** Tells an upload whose answer was lost from a copy made elsewhere. */
     private static final String KEY_HASH = "hash_";
+    /** The device that made auto-sync turn off, empty when unknown. Kept until somebody can see the notice. */
+    private static final String KEY_MOVED_TO = "moved_to";
 
     // One operation at a time, or two uploads would conflict with each other
     private static final Object operationLock = new Object();
@@ -63,8 +67,6 @@ public final class CloudBackup {
     // The switch and the reason to turn it off are read on one thread and written on another
     private static final Object autoSyncLock = new Object();
     private static boolean warned;
-    /** The notice about another device, kept until somebody can see it. */
-    private static CharSequence movedNotice;
 
     private CloudBackup() {
     }
@@ -130,7 +132,8 @@ public final class CloudBackup {
 
     /** Turning it on asks to save from this device, turning it off takes that back. */
     public static void setAutoSync(boolean value) {
-        SharedPreferences.Editor editor = prefs().edit().putBoolean(KEY_AUTO_SYNC, value).putBoolean(KEY_CLAIMING, value);
+        SharedPreferences.Editor editor = prefs().edit().putBoolean(KEY_AUTO_SYNC, value)
+                .putBoolean(KEY_CLAIMING, value).remove(KEY_MOVED_TO);
         if (value) {
             // A restore restarts the app before the upload
             editor.putBoolean(KEY_PENDING, true);
@@ -339,14 +342,12 @@ public final class CloudBackup {
                     || !BackupLead.stopsHere(isAutoSync(), isClaiming(), copy.status, copy.own)) {
                 return;
             }
-            prefs().edit().putBoolean(KEY_AUTO_SYNC, false).apply();
+            prefs().edit().putBoolean(KEY_AUTO_SYNC, false)
+                    .putString(KEY_MOVED_TO, copy.deviceName != null ? copy.deviceName : "").apply();
         }
         Orbit.notifyStateChanged();
         AndroidUtilities.runOnUIThread(() -> {
             AndroidUtilities.cancelRunOnUIThread(autoSyncRunnable);
-            movedNotice = copy.deviceName != null
-                    ? LocaleController.formatString(R.string.OEOrbitMovedTo, copy.deviceName)
-                    : LocaleController.getString(R.string.OEOrbitMovedElsewhere);
             if (!ApplicationLoader.mainInterfacePaused) {
                 showMovedNotice();
             }
@@ -354,11 +355,14 @@ public final class CloudBackup {
     }
 
     private static void showMovedNotice() {
-        if (movedNotice != null) {
-            BulletinFactory.global().createSimpleBulletin(R.raw.info,
-                    LocaleController.getString(R.string.OEOrbitAutoSaveOff), movedNotice).show();
-            movedNotice = null;
+        String device = prefs().getString(KEY_MOVED_TO, null);
+        if (device == null || SharedConfig.appLocked || !BulletinFactory.canShowBulletin(LaunchActivity.getSafeLastFragment())) {
+            return;
         }
+        prefs().edit().remove(KEY_MOVED_TO).apply();
+        BulletinFactory.global().createSimpleBulletin(R.raw.info, LocaleController.getString(R.string.OEOrbitAutoSaveOff),
+                device.isEmpty() ? LocaleController.getString(R.string.OEOrbitMovedElsewhere)
+                        : LocaleController.formatString(R.string.OEOrbitMovedTo, device)).show();
     }
 
     /** Deletes everything Orbit holds about an account and ends its connection. */
