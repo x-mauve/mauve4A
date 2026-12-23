@@ -198,9 +198,9 @@ public void nothingToEraseCountsAsDone()          // a folder that doesn't exist
 **Files:**
 - Modify: `TMessagesProj/src/main/python/extera_utils/plugin_loader.py` (444–445), `tests/test_reflection_gate.py` (249–276) if a listed class is gone, `tests/baselines/*.json` only for a class that really disappeared
 
-- [ ] **Step 1: Keep the rules.** `com.radolyn.ayugram.database.` and `com.radolyn.ayugram.messages.` still hold last seen and read dates, so both stay behind `messages.read`. The test checks names, not classes: it passes unchanged unless it imports something.
-- [ ] **Step 2: Run** `python3 -m pytest tests/ -q`. Expected: the result written down before the stage. If plugins of the corpus use a deleted class, list them in the report and leave the decision to the owner; don't add an empty stand-in.
-- [ ] **Step 3: Check nothing is left:**
+- [x] **Step 1: Keep the rules.** `com.radolyn.ayugram.database.` and `com.radolyn.ayugram.messages.` still hold last seen and read dates, so both stay behind `messages.read`. The test checks names, not classes: it passes unchanged unless it imports something.
+- [x] **Step 2: Run** `python3 -m pytest tests/ -q`. Expected: the result written down before the stage. If plugins of the corpus use a deleted class, list them in the report and leave the decision to the owner; don't add an empty stand-in.
+- [x] **Step 3: Check nothing is left:**
 
 ```bash
 grep -rnE "AyuMessagesController|AyuSavePreferences|AyuHistoryHook|AyuMessageUtils|AyuFileLocation|AyuForwardLoader|AyuMessageHistory|AyuViewDeleted|AyuDatabaseImport|MESSAGES_DELETED_NOTIFICATION|DELETED_MEDIA_LOADED|permitDeleteMessage" TMessagesProj/src/main --include=*.java --include=*.kt
@@ -208,6 +208,6 @@ grep -rnE "AyuMessagesController|AyuSavePreferences|AyuHistoryHook|AyuMessageUti
 
 Expected: no output.
 
-- [ ] **Step 4: Release build with R8,** without sending its mapping anywhere: `./gradlew :TMessagesProj:minifyReleaseWithR8 -x :TMessagesProj:uploadCrashlyticsMappingFileRelease`. Expected: SUCCESSFUL.
+- [x] **Step 4: Release build with R8,** without sending its mapping anywhere: `./gradlew :TMessagesProj:minifyReleaseWithR8 -x :TMessagesProj:uploadCrashlyticsMappingFileRelease`. Expected: SUCCESSFUL.
 - [ ] **Step 5: Device check** of the whole list in the spec's "Stay" line: Ghost Mode, last seen, read dates, regex filters.
-- [ ] **Step 6: Commit** if anything changed: `Update plugin checks after removing local saving`
+- [x] **Step 6: Commit** if anything changed: `Update plugin checks after removing local saving`
