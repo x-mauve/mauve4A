@@ -310,21 +310,21 @@ Preferences file `mauve_private_chats`: key `folders_<user id>` holds the docume
 
 **Files:** Modify `StoriesController` (`getDialogListStories`, `getHiddenList`, `hasStories`), `MessagesStorage.getWidgetDialogs`, `CallLogActivity`, `CacheControlActivity`, `NotificationsSettingsActivity.loadExceptions`, `FilterCreateActivity`, `FeedChannelRegistry.rebuild`, `FeedUnreadTracker`, `BookmarkManagerActivity`.
 
-- [ ] **Step 1:** Filter each one. In `getWidgetDialogs` also skip hidden ids in the default top 10 query, and refresh the widgets when a chat is hidden. `CacheControlActivity` counts hidden chats under its existing "other chats" group, so the total still adds up.
-- [ ] **Step 2:** `FilterCreateActivity` only skips drawing hidden chats: `alwaysShow` and `neverShow` stay as they are.
-- [ ] **Step 3:** Audit. `grep -rnE "\ballDialogs\b|dialogs_dict|\.contacts\b|\.hints\b|FROM dialogs"` over `org`, `app`, `tw` and `com`: each place that shows a chat is filtered or already gets filtered data. Fix what is left, one commit per area.
-- [ ] **Step 4:** Build check. Commit by area: `Leave hidden chats out of stories`, `… of widgets`, `… of the call log`, `… of settings lists`, `… of the feed and bookmarks`.
+- [x] **Step 1:** Filter each one. In `getWidgetDialogs` also skip hidden ids in the default top 10 query, and refresh the widgets when a chat is hidden. `CacheControlActivity` counts hidden chats under its existing "other chats" group, so the total still adds up.
+- [x] **Step 2:** `FilterCreateActivity` only skips drawing hidden chats: `alwaysShow` and `neverShow` stay as they are.
+- [x] **Step 3:** Audit. `grep -rnE "\ballDialogs\b|dialogs_dict|\.contacts\b|\.hints\b|FROM dialogs"` over `org`, `app`, `tw` and `com`: each place that shows a chat is filtered or already gets filtered data. Fix what is left, one commit per area.
+- [x] **Step 4:** Build check. Commit by area: `Leave hidden chats out of stories`, `… of widgets`, `… of the call log`, `… of settings lists`, `… of the feed and bookmarks`.
 - [ ] **Step 5:** Device: check each list. Edit a chat folder that includes a hidden chat, save it, delete the private folder: the chat is still in the chat folder.
 
 ### Task 10: Changelog
 
-- [ ] **Step 1:** Under `[Unreleased]`, `Added`:
+- [x] **Step 1:** Under `[Unreleased]`, `Added`:
 
 > - **Private chats:** type a secret phrase in the chat search to open a folder whose
 >   chats show up nowhere else: not in lists, search, notifications or widgets. Set
 >   it up in Preferences → Privacy.
 
-- [ ] **Step 2:** Run all unit tests and the build check. Commit `Add private chats to the changelog`, without a version bump.
+- [x] **Step 2:** Run all unit tests and the build check. Commit `Add private chats to the changelog`, without a version bump.
 - [ ] **Step 3:** Full pass over the spec on a device, then hand the branch to the owner.
 
 ---
@@ -403,7 +403,7 @@ For the build machine: `:media:lib-effect-ndk` needs `ndk;28.2.13676358`, and
 ### Stage 2, 2026-12-23
 
 No device or emulator was attached, so the device steps (task 7 step 5, task 8 step 5)
-stay open. The code is built and unit tested.
+stay open, and so do task 9 step 5 and task 10 step 3. The code is built and unit tested.
 
 Different from the plan, task 7:
 
@@ -428,3 +428,29 @@ Different from the plan, task 8:
 - **Bots.** Inline bots, guest bots and recent mini apps go through
   `MediaDataController.visible()`.
 - **Pinned shortcuts** that the user put on the home screen stay: an app can't remove them.
+
+Different from the plan, task 9:
+
+- **Widgets.** A widget whose chosen chats are all hidden stays empty instead of showing
+  the default top chats. Its settings don't list hidden chats, but saving keeps them,
+  unless the list is cleared. The channel feed widget is empty for a hidden channel.
+- **Chat folders.** Invite links made from a folder leave hidden chats out. Links that
+  already share one keep it.
+- **More settings lists.** Exceptions for keeping media and for saving to the gallery are
+  filtered too. "Delete all exceptions" leaves the hidden ones.
+- **Calls tab.** Active voice chats and people in group calls are filtered as well.
+- **From the audit:** birthdays, recently opened chats, story search by hashtag and the
+  Android Auto music library.
+
+Still shows hidden chats, and isn't in the spec:
+
+- the Chats tab of Saved Messages, blocked users, privacy exceptions, and recipients in
+  Telegram Business settings;
+- the media tabs of Storage Usage. They show the files, but not which chat they are from;
+- the player and its queue, when a track comes from a hidden chat;
+- the bar about sharing live location;
+- contacts that Telegram syncs to the phone's own address book.
+
+Found in the self-review and fixed: a page of hidden files alone stopped the file picker,
+another account could take over the launcher menu, and a file in Storage Usage could open
+its hidden chat.
