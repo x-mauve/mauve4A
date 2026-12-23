@@ -146,9 +146,12 @@ final class AetherApi {
                 data -> AetherJson.list(data, "devices", device -> AetherDevice.parse(device.getAsJsonObject())));
     }
 
+    /** A device that is already gone counts as revoked. */
     Result<Boolean> revoke(AetherHttp.Signer signer, String deviceId) {
-        return result("revoke", http.send("DELETE", "/devices/" + deviceId, null, signer),
+        Result<Boolean> result = result("revoke", http.send("DELETE", "/devices/" + deviceId, null, signer),
                 data -> AetherJson.flag(AetherJson.required(data, "revoked")));
+        // A repeat after a lost answer finds nothing, because the first request did the work
+        return !result.isSuccessful() && result.error.kind == AetherError.Kind.NOT_FOUND ? Result.success(true) : result;
     }
 
     /** @param cursor null for the first page */

@@ -10,6 +10,7 @@ import com.google.gson.JsonParser;
 
 import org.junit.Test;
 
+import java.io.IOException;
 import java.net.SocketTimeoutException;
 import java.util.Collections;
 import java.util.List;
@@ -113,6 +114,18 @@ public class AetherApiTest {
         answer("{\"revoked\":true}");
         assertTrue(api.revoke(signer, "d2").value);
         assertSent("DELETE", "/devices/d2", "");
+    }
+
+    /** What a repeated request gets when the first one arrived and its answer was lost. */
+    @Test
+    public void aDeviceThatIsGoneIsRevoked() {
+        server.fail(new IOException());
+        refuse(404, "not_found", "");
+        AetherApi.Result<Boolean> result = api.revoke(signer, "d2");
+        assertTrue(result.isSuccessful());
+        assertTrue(result.value);
+        refuse(429, "rate_limited", "");
+        assertFalse(api.revoke(signer, "d2").isSuccessful());
     }
 
     @Test
