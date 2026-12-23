@@ -127,7 +127,8 @@ public final class OrbitRowCell extends FrameLayout {
 
     /** Whether a tap at this point is meant for the switch and not for the row. */
     boolean isOnSwitch(float x) {
-        return LocaleController.isRTL ? x < dp(SWITCH_AREA) : x > getWidth() - dp(SWITCH_AREA);
+        // Zero comes from a screen reader, which taps the row as a whole
+        return LocaleController.isRTL ? x > 0 && x < dp(SWITCH_AREA) : x > getWidth() - dp(SWITCH_AREA);
     }
 
     private void setTextLeft(int left) {
@@ -177,7 +178,7 @@ public final class OrbitRowCell extends FrameLayout {
         }
         info.setContentDescription(text);
         if (hasSwitch) {
-            // A screen reader taps the middle of the row, which opens the screen with the same switch
+            // A screen reader opens the screen, which has the same switch
             info.setClassName(opens ? "android.widget.Button" : "android.widget.Switch");
             info.setCheckable(true);
             info.setChecked(switchView.isChecked());
