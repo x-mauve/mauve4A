@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="OEPrivacy">الخصوصية</string>
     <string name="OEPrivateChats">الدردشات الخاصة</string>
     <string name="OEPrivateChatsOpenOrCreate">فتح مجلد أو إنشاؤه</string>
     <string name="OEPrivateChatsInfo">الدردشات الموجودة في مجلد خاص مخفية في كل مكان آخر. لفتح المجلد، اكتب عبارته في بحث الدردشات.\n\nتبقى الدردشات ظاهرة على أجهزتك الأخرى، وقد تراها الإضافات المسموح لها بقراءة الدردشات. لا يمكن استرداد عبارة منسية: لن تعود الدردشات إلا بتسجيل الخروج من هذا الحساب.</string>

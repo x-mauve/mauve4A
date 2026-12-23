@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="OEPrivacy">Privacidad</string>
     <string name="OEPrivateChats">Chats privados</string>
     <string name="OEPrivateChatsOpenOrCreate">Abrir o crear una carpeta</string>
     <string name="OEPrivateChatsInfo">Los chats de una carpeta privada quedan ocultos en todos los demás sitios. Para abrir la carpeta, escribe su frase en la búsqueda de chats.\n\nLos chats siguen visibles en tus otros dispositivos, y los plugins con permiso para leer chats pueden verlos. Una frase olvidada no se puede recuperar: los chats solo vuelven si cierras sesión en esta cuenta.</string>

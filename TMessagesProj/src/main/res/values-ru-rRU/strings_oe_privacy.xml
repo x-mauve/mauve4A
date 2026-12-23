@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="OEPrivacy">Приватность</string>
     <string name="OEPrivateChats">Приватные чаты</string>
     <string name="OEPrivateChatsOpenOrCreate">Открыть или создать папку</string>
     <string name="OEPrivateChatsInfo">Чаты из приватной папки больше нигде не видны. Чтобы открыть папку, введите её фразу в поиске по чатам.\n\nНа других ваших устройствах эти чаты видны, и их могут увидеть плагины с доступом к чатам. Забытую фразу нельзя восстановить: чаты вернутся, только если выйти из аккаунта.</string>

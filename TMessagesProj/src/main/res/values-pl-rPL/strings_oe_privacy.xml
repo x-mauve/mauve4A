@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="OEPrivacy">Prywatność</string>
     <string name="OEPrivateChats">Prywatne czaty</string>
     <string name="OEPrivateChatsOpenOrCreate">Otwórz lub utwórz folder</string>
     <string name="OEPrivateChatsInfo">Czaty z prywatnego folderu są ukryte wszędzie indziej. Aby otworzyć folder, wpisz jego frazę w wyszukiwarce czatów.\n\nCzaty pozostają widoczne na innych urządzeniach, a wtyczki z dostępem do czatów mogą je zobaczyć. Zapomnianej frazy nie da się odzyskać: czaty wrócą dopiero po wylogowaniu z tego konta.</string>

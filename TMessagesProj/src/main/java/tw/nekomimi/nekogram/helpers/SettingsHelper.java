@@ -35,6 +35,7 @@ import app.exteraless.settings.OpenExteraChatsActivity;
 import app.exteraless.settings.OpenExteraGeneralActivity;
 import app.exteraless.settings.OpenExteraOtherActivity;
 import app.exteraless.settings.OpenExteraPlayerActivity;
+import app.exteraless.settings.OpenExteraPrivacyActivity;
 import app.exteraless.settings.OpenExteraSettingsActivity;
 import tw.nekomimi.nekogram.settings.BaseNekoSettingsActivity;
 import tw.nekomimi.nekogram.settings.BaseNekoXSettingsActivity;
@@ -76,6 +77,8 @@ public class SettingsHelper {
         SEARCH_TITLE_ALIASES.put("OEGeneral:translator", "TranslatorSettings");
         SEARCH_TITLE_ALIASES.put("OEGeneral:player", "OEPlayerSettings");
         SEARCH_TITLE_ALIASES.put("OpenExtera:player", "OEPlayerSettings");
+        SEARCH_TITLE_ALIASES.put("OpenExtera:privacy", "OEPrivacy");
+        SEARCH_TITLE_ALIASES.put("OEPrivacy:privateChats", "OEPrivateChats");
         SEARCH_TITLE_ALIASES.put("OEGeneral:translateInSheet", "OEChatsTranslateInSheet");
         SEARCH_TITLE_ALIASES.put("OpenExtera:channel", "ProfileChannel");
         SEARCH_TITLE_ALIASES.put("OEGeneral:downloadSpeed", "OEGeneralSpeedHeader");
@@ -149,7 +152,7 @@ public class SettingsHelper {
 
     private static final Set<String> EXTERALESS_SCREENS = new HashSet<>(Arrays.asList(
             "settings", "general", "appearance", "chats", "plugins", "pillstack", "other",
-            "ayumoments", "navigation", "menus", "media", "hiding"));
+            "ayumoments", "navigation", "menus", "media", "hiding", "privacy"));
 
     public static boolean isDeepLink(String path) {
         if (path == null) {
@@ -187,6 +190,8 @@ public class SettingsHelper {
                 return HOST_EXTERALESS + "/other";
             case "exteraless_ayumoments":
                 return HOST_EXTERALESS + "/ayumoments";
+            case "exteraless_privacy":
+                return HOST_EXTERALESS + "/privacy";
             case "pillstack":
                 return HOST_EXTERALESS + "/pillstack";
             case "exteraless_navigation":
@@ -309,7 +314,11 @@ public class SettingsHelper {
                     fragment = navigation_fragment = new OpenExteraAppNavigationActivity();
                     break;
                 case "privacy":
-                    fragment = new PrivacySettingsActivity();
+                    if (exteraless) {
+                        fragment = neko_fragment = new OpenExteraPrivacyActivity();
+                    } else {
+                        fragment = new PrivacySettingsActivity();
+                    }
                     break;
                 case "powersaving":
                     fragment = new LiteModeSettingsActivity();
@@ -350,6 +359,9 @@ public class SettingsHelper {
                     break;
                 case "exteraless_chats":
                     fragment = neko_fragment = new OpenExteraChatsActivity();
+                    break;
+                case "exteraless_privacy":
+                    fragment = neko_fragment = new OpenExteraPrivacyActivity();
                     break;
                 case "exteraless_player":
                     fragment = neko_fragment = new OpenExteraPlayerActivity();
@@ -484,6 +496,7 @@ public class SettingsHelper {
         exteralessFragments.add(new OpenExteraSettingsActivity());
         exteralessFragments.add(new OpenExteraGeneralActivity());
         exteralessFragments.add(new OpenExteraAppearanceActivity());
+        exteralessFragments.add(new OpenExteraPrivacyActivity());
         exteralessFragments.add(new OpenExteraChatsActivity());
         exteralessFragments.add(new OpenExteraChatsActivity(OpenExteraChatsActivity.SCREEN_MENUS));
         exteralessFragments.add(new OpenExteraChatsActivity(OpenExteraChatsActivity.SCREEN_MEDIA));

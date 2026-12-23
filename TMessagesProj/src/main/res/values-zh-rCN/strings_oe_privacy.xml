@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="OEPrivacy">隐私</string>
     <string name="OEPrivateChats">私密聊天</string>
     <string name="OEPrivateChatsOpenOrCreate">打开或创建文件夹</string>
     <string name="OEPrivateChatsInfo">私密文件夹中的聊天在其他任何位置都不会显示。要打开文件夹，请在聊天搜索中输入其短语。\n\n这些聊天在您的其他设备上仍然可见，获准读取聊天的插件也可能看到它们。忘记的短语无法找回：只有退出此账号，聊天才会恢复显示。</string>

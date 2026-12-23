@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="OEPrivacy">Privacy</string>
     <string name="OEPrivateChats">Private Chats</string>
     <string name="OEPrivateChatsOpenOrCreate">Open or create a folder</string>
     <string name="OEPrivateChatsInfo">Chats in a private folder are hidden everywhere else. To open the folder, type its phrase in the chat search.\n\nThe chats stay visible on your other devices, and plugins allowed to read chats may see them. A forgotten phrase can\'t be recovered: only logging out of this account brings the chats back.</string>
