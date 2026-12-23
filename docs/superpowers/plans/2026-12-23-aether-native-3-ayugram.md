@@ -90,11 +90,11 @@
 - Modify in `tg/messenger/`: `FileLoader.java`, `ImageLoader.java`, `ImageLocation.java`, `MediaController.java`, `DownloadController.java`; `tg/ui/SecretMediaViewer.java`, `java/tw/nekomimi/nekogram/helpers/MessageHelper.java`
 - Delete: `ayu/utils/AyuFileLocation.java`
 
-- [ ] **Step 1: Remove** `AyuFileLocation` handling (`FileLoader` 1468–1480, `ImageLocation` 142 and 363), the `DELETED_MEDIA_LOADED_NOTIFICATION` posts with the `ayuDeleted` variable that feeds them (`ImageLoader` 1769–1777, 2307, 2315, 2333–2335; `MediaController` 4120–4123, 4220–4223), the lookup in `Saved Attachments` (`MessageHelper` 137–147).
-- [ ] **Step 2: `SecretMediaViewer`** 1526–1533 and 1551–1558: play and show the `.enc` file directly, as Telegram does; no decrypted copy is written.
-- [ ] **Step 3: `DownloadController`** 1593: `isAyuDeleted()` stays, because a deleted message has no file to download.
+- [x] **Step 1: Remove** `AyuFileLocation` handling (`FileLoader` 1468–1480, `ImageLocation` 142 and 363), the `DELETED_MEDIA_LOADED_NOTIFICATION` posts with the `ayuDeleted` variable that feeds them (`ImageLoader` 1769–1777, 2307, 2315, 2333–2335; `MediaController` 4120–4123, 4220–4223), the lookup in `Saved Attachments` (`MessageHelper` 137–147).
+- [x] **Step 2: `SecretMediaViewer`** 1526–1533 and 1551–1558: play and show the `.enc` file directly, as Telegram does; no decrypted copy is written.
+- [x] **Step 3: `DownloadController`** 1593: `isAyuDeleted()` stays, because a deleted message has no file to download.
 - [ ] **Step 4: Build, device check.** Expected: photos, videos and voice messages load and play; a view-once photo and video open; "Save to gallery" works.
-- [ ] **Step 5: Commit** `Stop keeping files of deleted messages`
+- [x] **Step 5: Commit** `Stop keeping files of deleted messages`
 
 ---
 
