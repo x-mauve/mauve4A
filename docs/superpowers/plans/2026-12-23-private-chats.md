@@ -6,9 +6,38 @@
 
 **Architecture:** Plain Java classes hold the folders, the phrase check and the closing rules. `PrivateChats`, one per account, connects them to the app and answers "is this chat hidden". `MessagesController` drops hidden chats while it builds its lists; every other source of chats asks `PrivateChats` itself. The folder is the existing chat list screen with a folder id of its own, like the archive.
 
-**Tech Stack:** Java 17, Android (minSdk 24), Gson, okio, JUnit 4.
+**Tech Stack:** Java 21, Android (minSdk 24), Gson, okio, JUnit 4.
 
 **Spec:** `docs/superpowers/specs/2026-12-23-private-chats-design.md`
+
+## Sessions
+
+One session per stage, in order, never in parallel: both change the same files and
+the same `MAUVE_VERSION_CODE`. The owner's preference is to work without subagents
+unless they ask for them.
+
+**To start:**
+
+1. Check out `feat/private-chats`, pull it, and push only there. A cloud session may
+   open on another branch.
+2. Read `AGENTS.md`, the spec and this plan, including the notes at the end.
+3. Compare the ticked steps with `git log mauve-1.0..`. The code wins.
+4. Run the unit tests before changing anything, so a broken setup doesn't look like
+   a broken change.
+5. Stage 2 only: the line "Stage 1 accepted" is in the notes. If it isn't, ask.
+
+**After each task:** tick its steps, and if a name, signature or decision differs from
+the plan, write it in the notes. Commit that as docs, without a version bump, and push:
+a cloud container doesn't outlive its session.
+
+**To build:** what `.github/workflows/pr.yml` installs. That is JDK 21, Python 3.11 for
+Chaquopy, all submodules, and the SDK packages `platforms;android-37.0`,
+`build-tools;36.0.0` and `ndk;27.2.12479018`. `local.properties` needs `sdk.dir` and is
+never committed.
+
+**Device checks** need an x86_64 build on the owner's Waydroid
+(`NATIVE_TARGET=x86_64 ./gradlew :TMessagesProj:assembleDebug`). Without access to it,
+list what wasn't checked instead of calling the stage done.
 
 ## Global Constraints
 
@@ -23,7 +52,6 @@
 - With no hidden chats every check must cost next to nothing: return the original list, don't copy it.
 - Unit tests: `NATIVE_TARGET=x86_64 ./gradlew :TMessagesProj:testDebugUnitTest --tests 'app.exteraless.privatechats.*'`. Never with `NATIVE_TARGET=SKIP`: it turns tests off and still reports success.
 - Build check: `NATIVE_TARGET=SKIP ./gradlew :TMessagesProj:assembleDebug`. Expected: `BUILD SUCCESSFUL`.
-- A cloud container has no Android SDK: install the command line tools from `dl.google.com`, and create `local.properties` (never committed) before the first build.
 
 ## Review Focus
 
@@ -252,7 +280,7 @@ Preferences file `mauve_private_chats`: key `folders_<user id>` holds the docume
 - [ ] **Step 4:** A `FlagSecureReason` on the main window, active while a folder is open.
 - [ ] **Step 5:** `onSaveInstanceState` saves nothing for a hidden chat, or a restart would open it.
 - [ ] **Step 6:** Build check. Commit as two: `Open a private folder from the chat search`, `Close the private folder when idle or locked`.
-- [ ] **Step 7: Stage check on a device.** Create two folders with one chat each. Verify: the chats leave All Chats, chat folders, the archive, their counters and the forward list; each phrase opens its own folder, capitalized too; a wrong phrase searches; Back, screen off and 5 idle minutes close it; a chat open at that moment closes too; a 6-minute video doesn't; after a restart the chats are still hidden; deleting a folder brings its chat back. **Stop here and let the owner try it.**
+- [ ] **Step 7: Stage check on a device.** Create two folders with one chat each. Verify: the chats leave All Chats, chat folders, the archive, their counters and the forward list; each phrase opens its own folder, capitalized too; a wrong phrase searches; Back, screen off and 5 idle minutes close it; a chat open at that moment closes too; a 6-minute video doesn't; after a restart the chats are still hidden; deleting a folder brings its chat back. **Stop here and let the owner try it.** Once they accept it, add "Stage 1 accepted" with the date to the notes.
 
 ---
 
@@ -325,3 +353,9 @@ Preferences file `mauve_private_chats`: key `folders_<user id>` holds the docume
 | `OEPrivateChatsRemove` | Remove from folder | Убрать из папки |
 | `OEPrivateChatsEmpty` | No chats here yet | Здесь пока нет чатов |
 | `OEPrivateChatsEmptyText` | Tap + to add chats. They will disappear everywhere else. | Нажмите +, чтобы добавить чаты. В других местах они исчезнут. |
+
+---
+
+## Notes between sessions
+
+None yet.
