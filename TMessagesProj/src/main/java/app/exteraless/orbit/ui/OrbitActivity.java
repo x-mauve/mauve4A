@@ -32,19 +32,14 @@ import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.AlertDialog;
-import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Cells.TextCell;
-import org.telegram.ui.Components.Bulletin;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.LayoutHelper;
-import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
-import org.telegram.ui.Components.UniversalRecyclerView;
 import org.telegram.ui.MainTabsActivity;
-import org.telegram.utils.glass.BaseFragmentSimpleGlass;
 import org.telegram.utils.glass.source.GlassSourceRenderNode;
 
 import java.util.ArrayList;
@@ -59,14 +54,13 @@ import app.exteraless.badges.OwnBadge;
 import app.exteraless.orbit.Orbit;
 import app.exteraless.orbit.OrbitBackup;
 import app.exteraless.orbit.OrbitConfig;
-import app.exteraless.orbit.OrbitConnections;
 import app.exteraless.orbit.OrbitConnector;
 import app.exteraless.settings.OpenExteraCloudActivity;
 import app.exteraless.settings.OpenExteraSettingsActivity;
 import app.exteraless.updater.SupportedVersions;
 
 /** The Mauve Orbit page: a bottom tab with {@code hasMainTabs} in the arguments, a pushed screen without it. */
-public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabFragmentDelegate, NotificationCenter.NotificationCenterDelegate {
+public class OrbitActivity extends OrbitListActivity implements MainTabsActivity.TabFragmentDelegate {
 
     private static final int MENU_OTHER = 0;
     private static final int MENU_REFRESH = 1;
@@ -83,7 +77,6 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
     private static final long CHECK_INTERVAL = 30_000;
 
     private ActionBarMenuItem otherItem;
-    private UniversalRecyclerView listView;
     private OrbitHeroView heroView;
     private OrbitButtonsCell buttonsView;
     private OrbitChipsCell comingSoonView;
@@ -149,18 +142,7 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
     @Override
     public boolean onFragmentCreate() {
         hasMainTabs = arguments != null && arguments.getBoolean("hasMainTabs", false);
-        NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.orbitStateDidChange);
-        NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.orbitConfigDidLoad);
-        getNotificationCenter().addObserver(this, NotificationCenter.mainUserInfoChanged);
         return super.onFragmentCreate();
-    }
-
-    @Override
-    public void onFragmentDestroy() {
-        NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.orbitStateDidChange);
-        NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.orbitConfigDidLoad);
-        getNotificationCenter().removeObserver(this, NotificationCenter.mainUserInfoChanged);
-        super.onFragmentDestroy();
     }
 
     @Override
@@ -184,20 +166,25 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
     }
 
     @Override
-    protected boolean useSimpleActionBar() {
-        return true;
+    protected CharSequence title() {
+        return getString(R.string.OEOrbit);
     }
 
     @Override
     public View createView(Context context) {
-        setHasOwnBackground(true);
         // The bar style may change while the page is alive, and the view is rebuilt then
         tabsHeight = hasMainTabs ? dp(MainTabsUiHelper.getTabsViewHeightDp()) : 0;
-
-        if (!hasMainTabs) {
-            simpleActionBar.setBackButtonImage(R.drawable.ic_ab_back);
+        super.createView(context);
+        createMenu();
+        updateState(false);
+        if (hasMainTabs) {
+            // Inside the tabs nobody but the page itself listens to the insets
+            ViewCompat.setOnApplyWindowInsetsListener(fragmentView, this::onInsetsInternal);
         }
-        simpleActionBar.setTitle(getString(R.string.OEOrbit));
+        return fragmentView;
+    }
+
+    private void createMenu() {
         simpleActionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
             @Override
             public void onItemClick(int id) {
@@ -225,29 +212,10 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
         otherItem.addSubItem(MENU_PREFERENCES, R.drawable.msg_settings, getString(R.string.OEOrbitPreferences));
         otherItem.addSubItem(MENU_DISCONNECT, R.drawable.msg_leave, getString(R.string.OEOrbitDisconnect))
                 .setColorKeys(Theme.key_text_RedRegular, Theme.key_text_RedRegular);
-
-        createStateViews(context);
-
-        FrameLayout contentView = new FrameLayout(context);
-        ThemeBind.backgroundColor(contentView, Theme.key_windowBackgroundGray, getResourceProvider());
-
-        listView = new UniversalRecyclerView(this, this::fillItems, (item, view, position, x, y) -> onItemClick(item), null);
-        listView.setSections();
-        listView.setSectionsDrawBackground(true);
-        listView.adapter.setApplyBackground(false);
-        contentView.addView(listView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
-
-        updateState(false);
-
-        fragmentView = contentView;
-        if (hasMainTabs) {
-            // Inside the tabs nobody but the page itself listens to the insets
-            ViewCompat.setOnApplyWindowInsetsListener(fragmentView, this::onInsetsInternal);
-        }
-        return fragmentView;
     }
 
-    private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+    @Override
+    protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(UItem.asCustom(heroView, LayoutHelper.WRAP_CONTENT));
         if (state != OrbitPageState.FIRST_LAUNCH) {
             fillCard(items);
@@ -308,7 +276,8 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
         }
     }
 
-    private void onItemClick(UItem item) {
+    @Override
+    protected void onItemClick(UItem item, View view, int position, float x, float y) {
         if (item.id == ITEM_NOT_NOW && isIdle()) {
             CloudBackup.setAutoSync(false);
             updateState(true);
@@ -331,7 +300,8 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
         return backupState == BackupActions.State.IDLE;
     }
 
-    private void createStateViews(Context context) {
+    @Override
+    protected void createViews(Context context) {
         heroView = new OrbitHeroView(context, getResourceProvider());
         buttonsView = new OrbitButtonsCell(context, getResourceProvider());
         comingSoonView = new OrbitChipsCell(context, getResourceProvider());
@@ -383,8 +353,9 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
         return button;
     }
 
-    private boolean isConnected() {
-        return OrbitConnections.get().isConnected(getUserConfig().getClientUserId());
+    @Override
+    protected void update() {
+        updateState(true);
     }
 
     private void updateState(boolean animated) {
@@ -553,11 +524,6 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
     /** Whether there is a backup to look at: it is switched on, and an account is there to hold it. */
     private static boolean hasBackup() {
         return CloudBackup.isAvailable() && CloudBackup.account() >= 0;
-    }
-
-    private static long backupUserId() {
-        int account = CloudBackup.account();
-        return account >= 0 ? UserConfig.getInstance(account).getClientUserId() : 0;
     }
 
     /** @param force ask even if the last answer is fresh */
@@ -730,17 +696,6 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
     @Override
     public void onResume() {
         super.onResume();
-        Bulletin.addDelegate(this, new Bulletin.Delegate() {
-            @Override
-            public int getTopOffset(int tag) {
-                return AndroidUtilities.statusBarHeight + ActionBar.getCurrentActionBarHeight();
-            }
-
-            @Override
-            public int getBottomOffset(int tag) {
-                return mSystemInsets.bottom + tabsHeight + miniPlayerPadding;
-            }
-        });
         checkCloud(false);
         checkBadge();
         updateState(false);
@@ -758,40 +713,18 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
     }
 
     @Override
-    public void onPause() {
-        super.onPause();
-        Bulletin.removeDelegate(this);
-    }
-
-    @Override
-    public boolean isSupportEdgeToEdge() {
-        return true;
-    }
-
-    @Override
     public boolean drawEdgeNavigationBar() {
         return !hasMainTabs;
     }
 
     @Override
-    protected void onViewCreated(View view) {
-        super.onViewCreated(view);
-        updateListPadding();
+    protected boolean hasBackButton() {
+        return !hasMainTabs;
     }
 
     @Override
-    public void onInsets(int left, int top, int right, int bottom) {
-        updateListPadding();
-    }
-
-    /** The base class pads the list for the header and the system bars; the tabs and the mini player come on top of that. */
-    private void updateListPadding() {
-        if (listView == null) {
-            return;
-        }
-        int bottom = mSystemInsets.bottom;
-        listView.setPadding(listView.getPaddingLeft(), listView.getPaddingTop(), listView.getPaddingRight(),
-                bottom + BaseFragmentSimpleGlass.getOverscan(bottom) + tabsHeight + miniPlayerPadding);
+    protected int bottomOverlay() {
+        return tabsHeight + miniPlayerPadding;
     }
 
     @Override
@@ -812,12 +745,6 @@ public class OrbitActivity extends BaseFragment implements MainTabsActivity.TabF
     @Override
     public boolean canParentTabsSlide(MotionEvent ev, boolean forward) {
         return true;
-    }
-
-    @Nullable
-    @Override
-    protected RecyclerListView getListViewForSimpleGlass() {
-        return listView;
     }
 
     @Override
