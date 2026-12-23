@@ -5,6 +5,7 @@ import static org.telegram.messenger.LocaleController.getString;
 import android.content.Context;
 import android.content.Intent;
 
+import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.AlertDialog;
@@ -161,10 +162,9 @@ public final class BackupActions {
                 showError(R.string.CloudConfigRestoreFailed, result);
                 return;
             }
-            Context context = fragment.getParentActivity();
-            if (context != null) {
-                AppRestartHelper.triggerRebirth(context, new Intent(context, LaunchActivity.class));
-            }
+            // The screen may be closed by now, but going on with the old settings in memory would spoil the new ones
+            Context context = fragment.getParentActivity() != null ? fragment.getParentActivity() : ApplicationLoader.applicationContext;
+            AppRestartHelper.triggerRebirth(context, new Intent(context, LaunchActivity.class));
         });
     }
 
