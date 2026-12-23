@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- **Saving messages on the phone:** mauve no longer keeps deleted messages and
+  the earlier versions of edited ones. In every chat, secret chats included, they
+  disappear and change as in Telegram. The option to keep your own deleted
+  messages and the exceptions for single chats are gone too.
 - **Saved messages:** the "View Deleted" and "Clear Deleted" items of the chat
   menu, the list of deleted messages and the edit history screen.
 - **Self-destructing media:** "Save to Gallery", "Save to Downloads" and "Burn" in

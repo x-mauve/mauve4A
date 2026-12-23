@@ -5,7 +5,6 @@
     <string name="DeletedMessage">حذف شده</string>
     <string name="EnableSaveEditsHistory">ذخیره تاریخچه ویرایش پیام‌ها</string>
     <string name="EditsHistoryMenuText">تاریخچه ویرایش</string>
-    <string name="DeleteKeepLocally">نگهداری در حافظه محلی</string>
     <string name="ClearMessageDatabase">پاک کردن پایگاه داده پیام‌ها</string>
     <string name="ClearMessageDatabaseNotification">پایگاه داده پاک شد.</string>
     <string name="CustomDeletedMark">نماد سفارشی پیام حذف شده</string>

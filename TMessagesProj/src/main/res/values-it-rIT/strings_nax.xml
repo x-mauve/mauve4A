@@ -5,7 +5,6 @@
     <string name="DeletedMessage">eliminato</string>
     <string name="EnableSaveEditsHistory">Salva cronologia modifiche</string>
     <string name="EditsHistoryMenuText">Cronologia delle modifiche</string>
-    <string name="DeleteKeepLocally">Conserva localmente</string>
     <string name="ClearMessageDatabase">Cancella database messaggi</string>
     <string name="ClearMessageDatabaseNotification">Database messaggi svuotato.</string>
     <string name="CustomDeletedMark">Icona Eliminato Personalizzata</string>

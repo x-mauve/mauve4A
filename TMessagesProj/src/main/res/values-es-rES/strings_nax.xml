@@ -5,7 +5,6 @@
     <string name="DeletedMessage">eliminado</string>
     <string name="EnableSaveEditsHistory">Guardar Historial de Edición</string>
     <string name="EditsHistoryMenuText">Historial de ediciones</string>
-    <string name="DeleteKeepLocally">Mantener localmente</string>
     <string name="ClearMessageDatabase">Limpiar la base de datos de mensajes</string>
     <string name="ClearMessageDatabaseNotification">Base de datos de mensajes limpiada.</string>
     <string name="CustomDeletedMark">Marca personalizada eliminada</string>

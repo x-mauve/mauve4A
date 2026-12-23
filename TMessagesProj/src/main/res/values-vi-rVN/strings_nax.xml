@@ -5,7 +5,6 @@
     <string name="DeletedMessage">đã xóa</string>
     <string name="EnableSaveEditsHistory">Lưu lịch sử chỉnh sửa</string>
     <string name="EditsHistoryMenuText">Lịch sử chỉnh sửa</string>
-    <string name="DeleteKeepLocally">Giữ cục bộ</string>
     <string name="ClearMessageDatabase">Xóa cơ sở dữ liệu tin nhắn</string>
     <string name="ClearMessageDatabaseNotification">Đã xóa cơ sở dữ liệu tin nhắn.</string>
     <string name="CustomDeletedMark">Dấu tin nhắn đã xóa tùy chỉnh</string>

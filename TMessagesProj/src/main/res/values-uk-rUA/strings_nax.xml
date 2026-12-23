@@ -5,7 +5,6 @@
     <string name="DeletedMessage">видалено</string>
     <string name="EnableSaveEditsHistory">Зберегти історію змін</string>
     <string name="EditsHistoryMenuText">Історія редагувань</string>
-    <string name="DeleteKeepLocally">Зберігати локально</string>
     <string name="ClearMessageDatabase">Очистити базу даних</string>
     <string name="ClearMessageDatabaseNotification">База повідомлень очищена</string>
     <string name="CustomDeletedMark">Підпис для видалених повідомлень</string>

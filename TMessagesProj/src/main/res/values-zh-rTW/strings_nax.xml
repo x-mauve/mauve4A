@@ -5,7 +5,6 @@
     <string name="DeletedMessage">已刪除</string>
     <string name="EnableSaveEditsHistory">儲存編輯歷史</string>
     <string name="EditsHistoryMenuText">編輯歷史</string>
-    <string name="DeleteKeepLocally">保留在本機</string>
     <string name="ClearMessageDatabase">清除訊息資料庫</string>
     <string name="ClearMessageDatabaseNotification">訊息資料庫已清除</string>
     <string name="CustomDeletedMark">自訂已刪除訊息標記</string>

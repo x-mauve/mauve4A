@@ -5,7 +5,6 @@
     <string name="DeletedMessage">silindi</string>
     <string name="EnableSaveEditsHistory">Düzenleme Geçmişini Kaydet</string>
     <string name="EditsHistoryMenuText">Düzenleme Geçmişi</string>
-    <string name="DeleteKeepLocally">Yerelde tut</string>
     <string name="ClearMessageDatabase">Mesaj Veritabanını Temizle</string>
     <string name="ClearMessageDatabaseNotification">Mesaj veritabanı temizlendi.</string>
     <string name="CustomDeletedMark">Özel Silindi İşareti</string>

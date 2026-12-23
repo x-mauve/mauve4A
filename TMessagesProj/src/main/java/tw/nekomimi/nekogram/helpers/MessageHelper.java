@@ -30,7 +30,6 @@ import androidx.annotation.NonNull;
 import androidx.core.content.FileProvider;
 
 import com.radolyn.ayugram.proprietary.AyuMessageUtils;
-import com.radolyn.ayugram.utils.AyuState;
 
 import org.telegram.SQLite.SQLiteCursor;
 import org.telegram.SQLite.SQLiteException;
@@ -313,38 +312,6 @@ public class MessageHelper extends BaseController {
             }
         }
         return message;
-    }
-
-    public ArrayList<TLRPC.Message> getMessagesStorageMessages(long dialogId, ArrayList<Integer> messageIds) {
-        ArrayList<TLRPC.Message> messages = null;
-        SQLiteCursor cursor = null;
-        try {
-            String ids = TextUtils.join(",", messageIds);
-            cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US,"SELECT data FROM messages_v2 WHERE uid = %d AND mid IN (%s)", dialogId, ids));
-            while (cursor.next()) {
-                NativeByteBuffer data = cursor.byteBufferValue(0);
-                if (data != null) {
-                    TLRPC.Message message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
-                    if (message != null) {
-                        message.readAttachPath(data, UserConfig.getInstance(currentAccount).clientUserId);
-                        if (messages == null) {
-                            messages = new ArrayList<>();
-                        }
-                        messages.add(message);
-                    }
-                    data.reuse();
-                }
-            }
-            cursor.dispose();
-            cursor = null;
-        } catch (SQLiteException e) {
-            FileLog.e(e);
-        } finally {
-            if (cursor != null) {
-                cursor.dispose();
-            }
-        }
-        return messages;
     }
 
     public void saveStickerToGallery(Context context, MessageObject messageObject, Utilities.Callback<Uri> callback) {
@@ -638,9 +605,6 @@ public class MessageHelper extends BaseController {
                 }
                 Runnable deleteAction = () -> {
                     for (ArrayList<Integer> list : lists) {
-                        for (int msgId : list) {
-                            AyuState.permitDeleteMessage(dialogId, msgId);
-                        }
                         getMessagesController().deleteMessages(list, null, null, dialogId, 0, true, 0);
                     }
                 };

@@ -5,7 +5,6 @@
     <string name="DeletedMessage">dihapus</string>
     <string name="EnableSaveEditsHistory">Simpan Riwayat Suntingan</string>
     <string name="EditsHistoryMenuText">Riwayat Suntingan</string>
-    <string name="DeleteKeepLocally">Simpan secara lokal</string>
     <string name="ClearMessageDatabase">Bersihkan Basis Data Pesan</string>
     <string name="ClearMessageDatabaseNotification">Basis data pesan telah dibersihkan.</string>
     <string name="CustomDeletedMark">Tanda Dihapus Khusus</string>

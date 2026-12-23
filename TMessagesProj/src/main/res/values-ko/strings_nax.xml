@@ -5,7 +5,6 @@
     <string name="DeletedMessage">삭제됨</string>
     <string name="EnableSaveEditsHistory">수정 기록 저장</string>
     <string name="EditsHistoryMenuText">수정 기록</string>
-    <string name="DeleteKeepLocally">로컬에 유지</string>
     <string name="ClearMessageDatabase">메시지 데이터베이스 지우기</string>
     <string name="ClearMessageDatabaseNotification">메시지 데이터베이스가 지워졌습니다.</string>
     <string name="CustomDeletedMark">사용자 지정 삭제 표시</string>

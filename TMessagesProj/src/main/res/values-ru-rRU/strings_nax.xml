@@ -5,7 +5,6 @@
     <string name="DeletedMessage">удалено</string>
     <string name="EnableSaveEditsHistory">Сохранять историю изменений</string>
     <string name="EditsHistoryMenuText">История изменений</string>
-    <string name="DeleteKeepLocally">Хранить локально</string>
     <string name="ClearMessageDatabase">Очистить базу данных сообщений</string>
     <string name="ClearMessageDatabaseNotification">База данных сообщений очищена.</string>
     <string name="CustomDeletedMark">Подпись для удалённых сообщений</string>
