@@ -29,7 +29,6 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.core.content.FileProvider;
 
-import com.radolyn.ayugram.proprietary.AyuMessageUtils;
 
 import org.telegram.SQLite.SQLiteCursor;
 import org.telegram.SQLite.SQLiteException;
@@ -132,19 +131,6 @@ public class MessageHelper extends BaseController {
             File f = new File(path);
             if (!f.exists() || f.getAbsolutePath().endsWith("/cache")) {
                 path = null;
-            }
-            if (TextUtils.isEmpty(path) && (NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool() || NaConfig.INSTANCE.getEnableSaveEditsHistory().Bool())) {
-                String fileName = f.getName();
-                if (!TextUtils.isEmpty(fileName)) {
-                    File found = AyuMessageUtils.findExistingFileByBaseNameFast(fileName);
-                    if (found == null || !found.exists()) {
-                        fileName = "ttl_" + messageObject.getDialogId() + "_" + messageObject.getId() + "_" + fileName;
-                        found = AyuMessageUtils.findExistingFileByBaseNameFast(fileName);
-                    }
-                    if (found != null && found.exists()) {
-                        path = found.getAbsolutePath();
-                    }
-                }
             }
         }
         if (TextUtils.isEmpty(path)) {
