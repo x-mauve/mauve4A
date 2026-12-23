@@ -74,6 +74,8 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Objects;
 
+import app.exteraless.privatechats.PrivateChats;
+
 public class CachedMediaLayout extends FrameLayout implements Theme.Colorable, NestedSizeNotifierLayout.ChildLayout {
 
     private static final int PAGE_TYPE_CHATS = 0;
@@ -252,7 +254,7 @@ public class CachedMediaLayout extends FrameLayout implements Theme.Colorable, N
                                 }
                             });
                         }
-                        if (itemInner.file.dialogId != 0 && itemInner.file.messageId != 0) {
+                        if (itemInner.file.dialogId != 0 && itemInner.file.messageId != 0 && !PrivateChats.getInstance(parentFragment.getCurrentAccount()).isHidden(itemInner.file.dialogId)) {
                             ActionBarMenuItem.addItem(popupWindowLayout, R.drawable.msg_viewintopic, LocaleController.getString(R.string.ViewInChat), false, null).setOnClickListener(v -> {
                                 Bundle args = new Bundle();
                                 if (itemInner.file.dialogId > 0) {
