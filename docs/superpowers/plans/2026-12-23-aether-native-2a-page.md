@@ -56,7 +56,7 @@
 - [x] **Step 2: Split the list screen.** Build, run `--tests 'app.exteraless.orbit.*'`. Expected: PASS.
 - [x] **Step 3: Device check:** every Orbit screen looks as before.
 - [x] **Step 4: Commit** `Share the list screen of Orbit with other services`
-- [ ] **Step 5: Add `asButton` and `asDanger`** with the sizes of the visual design. **Commit** `Add rows with a button to service screens`
+- [x] **Step 5: Add `asButton` and `asDanger`** with the sizes of the visual design. **Commit** `Add rows with a button to service screens`
 
 ---
 
