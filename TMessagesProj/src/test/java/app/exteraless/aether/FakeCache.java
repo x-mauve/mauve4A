@@ -100,4 +100,18 @@ final class FakeCache implements AetherCache {
         covered.keySet().removeIf(key -> key.startsWith(userId + ":"));
         epochs.remove(userId);
     }
+
+    @Override
+    public void forEachKey(long userId, KeyVisitor visitor) {
+        read();
+        for (Map.Entry<String, NavigableMap<Integer, AetherMessage>> chat : messages.entrySet()) {
+            if (chat.getKey().startsWith(userId + ":")) {
+                for (AetherMessage message : chat.getValue().values()) {
+                    if (!message.isEmpty()) {
+                        visitor.visit(message.peer, message.messageId, (int) message.date);
+                    }
+                }
+            }
+        }
+    }
 }

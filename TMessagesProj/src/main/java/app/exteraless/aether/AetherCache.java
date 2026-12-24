@@ -31,4 +31,11 @@ interface AetherCache {
     void saveWindow(long userId, long peer, AetherRanges.Range answered, List<AetherMessage> messages, int epoch);
 
     void deleteAccount(long userId);
+
+    interface KeyVisitor {
+        void visit(long peer, int messageId, int date);
+    }
+
+    /** Every message of the account that has something to show, in no order. */
+    void forEachKey(long userId, KeyVisitor visitor);
 }

@@ -201,6 +201,17 @@ abstract class AetherDatabase extends RoomDatabase {
             deleteRanges(userId);
             deleteSyncState(userId);
         }
+
+        /** Without the messages that have nothing to show, see {@link AetherMessage#isEmpty}. */
+        @Query("SELECT peer, messageId, date FROM deleted_message WHERE userId = :userId AND (text != '' OR mediaType IS NOT NULL)")
+        abstract List<KeyRow> keys(long userId);
+    }
+
+    /** A message without its content. */
+    static class KeyRow {
+        public long peer;
+        public int messageId;
+        public long date;
     }
 
     abstract Dao dao();
