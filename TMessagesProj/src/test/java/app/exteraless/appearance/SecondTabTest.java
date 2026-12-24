@@ -1,15 +1,14 @@
 package app.exteraless.appearance;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import com.google.gson.JsonParser;
 
 import org.junit.Test;
 
 public class SecondTabTest {
-
-    @Test
-    public void orbitIsTheDefault() {
-        assertEquals(SecondTab.ORBIT, SecondTab.resolve(false, false, false, true, true, true));
-    }
 
     @Test
     public void feedWinsThePlace() {
@@ -33,7 +32,7 @@ public class SecondTabTest {
     }
 
     @Test
-    public void orbitIsStillTheDefault() {
+    public void orbitIsTheDefault() {
         assertEquals(SecondTab.ORBIT, SecondTab.resolve(false, false, false, true, true, true));
     }
 
@@ -47,6 +46,15 @@ public class SecondTabTest {
     public void withoutAetherThePreviousChoiceIsBack() {
         assertEquals(SecondTab.ORBIT, SecondTab.resolve(false, false, true, false, true, true));
         assertEquals(SecondTab.CONTACTS, SecondTab.resolve(false, false, true, false, false, true));
+    }
+
+    @Test
+    public void aBackupThatDoesNotKnowAetherTakesItsPlace() {
+        assertTrue(SecondTab.replacesAether(JsonParser.parseString("{\"OEAppearanceOrbitTab\":false}").getAsJsonObject()));
+        assertFalse(SecondTab.replacesAether(JsonParser.parseString(
+                "{\"OEAppearanceOrbitTab\":false,\"OEAppearanceAetherTab\":true}").getAsJsonObject()));
+        // Says nothing about the tab at all
+        assertFalse(SecondTab.replacesAether(JsonParser.parseString("{\"OEAppearanceDividerStyle\":2}").getAsJsonObject()));
     }
 
     @Test

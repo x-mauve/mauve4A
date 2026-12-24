@@ -1,5 +1,7 @@
 package app.exteraless.appearance;
 
+import com.google.gson.JsonObject;
+
 import org.telegram.messenger.NotificationCenter;
 
 import app.exteraless.aether.Aether;
@@ -71,6 +73,14 @@ public enum SecondTab {
         }
         NaConfig.INSTANCE.getMainTabsHideContacts().setConfigBool(tab == NONE);
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.secondTabDidChange);
+    }
+
+    /**
+     * Whether importing these settings has to drop the pick of Aether. A backup without the key was made when
+     * something else stood in the tab, and the import leaves alone what a backup doesn't name.
+     */
+    public static boolean replacesAether(JsonObject backup) {
+        return backup.has("OEAppearanceOrbitTab") && !backup.has("OEAppearanceAetherTab");
     }
 
     private static boolean isHidden() {
