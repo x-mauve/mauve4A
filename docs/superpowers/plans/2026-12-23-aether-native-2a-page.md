@@ -78,9 +78,9 @@ final class AetherLogoView extends View {
 }
 ```
 
-- [ ] **Step 1: Create the drawables** from the paths in the table. Compare each with the canvas at 200%.
-- [ ] **Step 2: Implement `AetherLogoView`.** The ring around the badge has the color of the page's background, so it works on any theme.
-- [ ] **Step 3: Commit** `Add the Aether icons`
+- [x] **Step 1: Create the drawables** from the paths in the table. Compare each with the canvas at 200%.
+- [x] **Step 2: Implement `AetherLogoView`.** The ring around the badge has the color of the page's background, so it works on any theme.
+- [x] **Step 3: Commit** `Add the Aether icons`
 
 ---
 
