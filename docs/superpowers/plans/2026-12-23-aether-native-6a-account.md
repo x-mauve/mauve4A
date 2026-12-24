@@ -168,7 +168,7 @@ public final class AetherPlanBulletin {
 }
 ```
 
-- [ ] **Step 1: Write the failing tests** with executors that run by hand.
+- [x] **Step 1: Write the failing tests** with executors that run by hand.
 
 ```java
 @Test
@@ -187,8 +187,8 @@ public void anErrorKeepsTheOldValue()             // NETWORK: onError once, isCh
 public void aRefusalByThePlanReloads()            // PLAN_REQUIRED: onError, then load, so the lock appears
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** Run them. Expected: PASS. **Commit** `Change Aether settings one at a time`
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement.** Run them. Expected: PASS. **Commit** `Change Aether settings one at a time`
 - [ ] **Step 4: The screen** of the board `Settings`:
   - Language and Delete from the archive open the app's list of choices; language names are written in their own language, `auto` is Automatic; seconds become days or "Never"
   - the two archive modes are radio rows; a mode the app doesn't know is a third one with its name as received
