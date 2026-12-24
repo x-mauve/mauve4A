@@ -547,6 +547,8 @@ public class AetherPairingTest {
         assertEquals(AetherState.CONNECTED, accounts.state(USER));
         assertEquals("d2", accounts.deviceId(USER));
         assertNotNull(keys.get(USER));
+        // The bot may have connected the first key too
+        assertRevoked("d1");
     }
 
     /** Keystore may be busy when the app starts, and then a good connection must not look like a broken attempt. */
@@ -563,5 +565,29 @@ public class AetherPairingTest {
         keys.unreadable = false;
         assertEquals(AetherState.CONNECTED, accounts.state(USER));
         assertEquals("d1", accounts.signer(USER).deviceId);
+    }
+
+    /** The page says "revoked" while the key can't be read, and the person connects again. */
+    @Test
+    public void theKeyThatCouldNotBeReadIsRevokedLater() {
+        registered();
+        self("active");
+        run();
+        restart();
+        keys.unreadable = true;
+        registered("d2", "anotherBot");
+        pairing.run(USER, new AetherPairing.Server() {
+            @Override
+            public AetherApi.Result<AetherApi.Registration> register(String publicKey, String sessionRef) {
+                keys.unreadable = false;
+                return server(USER).register(publicKey, sessionRef);
+            }
+
+            @Override
+            public AetherApi.Result<AetherApi.Self> self() {
+                throw new AssertionError();
+            }
+        }, telegram);
+        assertRevoked("d1");
     }
 }

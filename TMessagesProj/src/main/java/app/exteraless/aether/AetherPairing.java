@@ -76,6 +76,8 @@ final class AetherPairing {
     }
 
     private void connect(long userId, Server server, Telegram telegram) {
+        // The phone may still be connected with it: after an attempt that was cut off, or when Keystore can't read it
+        oldKeys.setAside(userId);
         accounts.onStarted(userId);
         String publicKey = keys.create(userId);
         if (publicKey == null) {
