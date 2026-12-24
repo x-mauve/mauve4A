@@ -135,6 +135,11 @@
     <string name="OEAetherAvailableFrom">Available from %1$s</string>
     <string name="OEAetherChangeFailed">Couldn\'t change it. Try again.</string>
     <string name="OEAetherAttachment">Attachment</string>
+    <string name="OEAetherOnlyMauve">Only mauve Sessions</string>
+    <string name="OEAetherSessionConnected">Aether connected</string>
+    <string name="OEAetherTerminateNote">Also revokes Aether access on the other mauve devices.</string>
+    <string name="OEAetherSessionsNote">Ending a mauve session revokes its Aether key.</string>
+    <string name="OEAetherNoMauveSessions">No other mauve sessions</string>
     <string name="OEServicesOrbitInfo">Backup, badges and the mauve mark</string>
     <string name="OEServicesAetherInfo">Deletions and edit history</string>
 </resources>

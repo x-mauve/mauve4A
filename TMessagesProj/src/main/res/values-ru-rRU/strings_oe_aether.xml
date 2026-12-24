@@ -134,6 +134,11 @@
     <string name="OEAetherAvailableFrom">Доступно с тарифа %1$s</string>
     <string name="OEAetherChangeFailed">Не удалось изменить. Попробуйте ещё раз.</string>
     <string name="OEAetherAttachment">Вложение</string>
+    <string name="OEAetherOnlyMauve">Только сессии mauve</string>
+    <string name="OEAetherSessionConnected">Aether подключён</string>
+    <string name="OEAetherTerminateNote">Заодно отзовёт доступ к Aether у других устройств с mauve.</string>
+    <string name="OEAetherSessionsNote">Вместе с сессией mauve отзывается её ключ Aether.</string>
+    <string name="OEAetherNoMauveSessions">Других сессий mauve нет</string>
     <string name="OEServicesOrbitInfo">Бэкап, бейджи и метка mauve</string>
     <string name="OEServicesAetherInfo">Удаления и история правок</string>
 </resources>

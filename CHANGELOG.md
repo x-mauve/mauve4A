@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   message once more, to take it off this device. A chat that the other person
   cleared stays in the list.
 - **Navigation:** the second tab can show Aether.
+- **Devices:** show only mauve sessions, and see which ones are connected to
+  Aether.
 
 ### Changed
 
