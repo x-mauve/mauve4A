@@ -108,7 +108,7 @@ public final class AetherAccounts {
 
     /** Where the button of the state leads, null for nowhere. Comes from the server: see {@link AetherLinks}. */
     synchronized String link(long userId) {
-        return preferences.getString(KEY_LINK + userId, null);
+        return attempts.containsKey(userId) ? null : preferences.getString(KEY_LINK + userId, null);
     }
 
     /** Whether Aether knows this phone, even if it doesn't serve it right now. */

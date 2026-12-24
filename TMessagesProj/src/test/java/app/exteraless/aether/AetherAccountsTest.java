@@ -186,11 +186,15 @@ public class AetherAccountsTest {
 
     @Test
     public void aBlockedBotIsAStateOfItsOwn() {
+        reach("no_account");
         register(USER, "d1");
         accounts.onFailed(USER, null);
         assertEquals(AetherState.BOT_BLOCKED, accounts.state(USER));
         assertNull(accounts.failure(USER));
-        assertEquals(AetherState.NOT_CONNECTED, start().state(USER));
+        assertNull(accounts.link(USER));
+        accounts = start();
+        assertEquals(AetherState.NO_ACCOUNT, accounts.state(USER));
+        assertEquals(LINK, accounts.link(USER));
     }
 
     @Test

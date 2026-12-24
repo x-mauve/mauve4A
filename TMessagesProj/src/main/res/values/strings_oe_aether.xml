@@ -59,6 +59,7 @@
     <string name="OEAetherSeen_other">%2$s, seen %1$d days ago</string>
     <string name="OEAetherRevoke">Revoke</string>
     <string name="OEAetherRevokeNote">A revoked device keeps the messages it already has.</string>
+    <string name="OEAetherNoAnswer">No connection to Aether</string>
     <string name="OEAetherDisconnect">Disconnect this device</string>
     <string name="OEServicesOrbitInfo">Backup, badges and the mauve mark</string>
     <string name="OEServicesAetherInfo">Deletions and edit history</string>
