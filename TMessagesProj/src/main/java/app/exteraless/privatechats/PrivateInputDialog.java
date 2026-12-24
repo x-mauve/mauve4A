@@ -21,49 +21,49 @@ import org.telegram.ui.Components.EditTextBoldCursor;
 import org.telegram.ui.Components.LayoutHelper;
 
 import java.util.function.BiConsumer;
-import java.util.function.Consumer;
 
-/** Asks for the phrase of a private folder. Stays open while the phrase is checked. */
-public final class PhraseDialog {
+/** Asks for the ID, the name or the phrase of a private folder. Stays open while the answer is checked. */
+public final class PrivateInputDialog {
 
     private final AlertDialog dialog;
     private final EditTextBoldCursor field;
     private final TextView errorView;
-    private boolean checking;
+    private boolean waiting;
 
-    /** The callback has to dismiss the dialog. */
-    public static void ask(BaseFragment fragment, String title, String error, BiConsumer<PhraseDialog, String> done) {
-        show(fragment, title, null, getString(R.string.OEPrivateChatsPhraseHint), error, (dialog, phrase) -> {
+    /** The callback gets the text and has to call dismiss() or fail(). A second tap on Done does nothing until then. */
+    public static void show(BaseFragment fragment, String title, String text, String hint, String value,
+                            BiConsumer<PrivateInputDialog, String> done) {
+        if (fragment.getParentActivity() != null) {
+            new PrivateInputDialog(fragment, title, text, hint, value, done);
+        }
+    }
+
+    /** Asks for a new phrase and then to repeat it. The callback has to dismiss the dialog. */
+    public static void askNewPhrase(BaseFragment fragment, String title, BiConsumer<PrivateInputDialog, String> done) {
+        show(fragment, title, null, getString(R.string.OEPrivateChatsPhraseHint), null, (dialog, phrase) -> {
             if (PrivateChats.isLongEnough(phrase)) {
-                dialog.checking = true;
-                done.accept(dialog, phrase);
+                dialog.dismiss();
+                repeat(fragment, title, null, phrase, done);
             } else {
-                dialog.showError(getString(R.string.OEPrivateChatsPhraseHint));
+                dialog.fail(getString(R.string.OEPrivateChatsPhraseHint));
             }
         });
     }
 
     /** Asks for the same phrase again. The callback has to dismiss the dialog. */
-    public static void repeat(BaseFragment fragment, String title, String text, String phrase, Consumer<PhraseDialog> done) {
+    public static void repeat(BaseFragment fragment, String title, String text, String phrase,
+                              BiConsumer<PrivateInputDialog, String> done) {
         show(fragment, title, text, getString(R.string.OEPrivateChatsRepeatPhrase), null, (dialog, repeated) -> {
             if (PhraseKey.normalize(phrase).equals(PhraseKey.normalize(repeated))) {
-                dialog.checking = true;
-                done.accept(dialog);
+                done.accept(dialog, phrase);
             } else {
-                dialog.showError(getString(R.string.OEPrivateChatsMismatch));
+                dialog.fail(getString(R.string.OEPrivateChatsMismatch));
             }
         });
     }
 
-    private static void show(BaseFragment fragment, String title, String text, String hint, String error,
-                             BiConsumer<PhraseDialog, String> done) {
-        if (fragment.getParentActivity() != null) {
-            new PhraseDialog(fragment, title, text, hint, error, done);
-        }
-    }
-
-    private PhraseDialog(BaseFragment fragment, String title, String text, String hint, String error,
-                         BiConsumer<PhraseDialog, String> done) {
+    private PrivateInputDialog(BaseFragment fragment, String title, String text, String hint, String value,
+                         BiConsumer<PrivateInputDialog, String> done) {
         final Context context = fragment.getParentActivity();
         final Theme.ResourcesProvider resourcesProvider = fragment.getResourceProvider();
 
@@ -73,7 +73,7 @@ public final class PhraseDialog {
         field.setTextColor(Theme.getColor(Theme.key_dialogTextBlack, resourcesProvider));
         field.setHintColor(Theme.getColor(Theme.key_groupcreate_hintText, resourcesProvider));
         field.setHintText(hint);
-        // The keyboard shouldn't learn the phrase, and password managers shouldn't offer to keep it
+        // The keyboard shouldn't learn what is typed here, and password managers shouldn't offer to keep it
         field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         field.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -86,12 +86,15 @@ public final class PhraseDialog {
                 Theme.getColor(Theme.key_text_RedRegular, resourcesProvider));
         field.setCursorColor(Theme.getColor(Theme.key_windowBackgroundWhiteInputFieldActivated, resourcesProvider));
         field.setPadding(0, dp(6), 0, dp(6));
+        if (value != null) {
+            field.setText(value);
+            field.setSelection(field.length());
+        }
 
         errorView = new TextView(context);
         errorView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
         errorView.setTextColor(Theme.getColor(Theme.key_text_RedRegular, resourcesProvider));
-        errorView.setText(error);
-        errorView.setVisibility(error == null ? View.INVISIBLE : View.VISIBLE);
+        errorView.setVisibility(View.INVISIBLE);
 
         final LinearLayout layout = new LinearLayout(context);
         layout.setOrientation(LinearLayout.VERTICAL);
@@ -122,14 +125,17 @@ public final class PhraseDialog {
         fragment.showDialog(dialog);
     }
 
-    private void submit(BiConsumer<PhraseDialog, String> done) {
-        if (!checking) {
+    private void submit(BiConsumer<PrivateInputDialog, String> done) {
+        if (!waiting) {
+            waiting = true;
             errorView.setVisibility(View.INVISIBLE);
             done.accept(this, field.getText().toString());
         }
     }
 
-    private void showError(String error) {
+    /** Shows the error and lets the user try again. */
+    public void fail(String error) {
+        waiting = false;
         errorView.setText(error);
         errorView.setVisibility(View.VISIBLE);
         AndroidUtilities.shakeViewSpring(field, 5);

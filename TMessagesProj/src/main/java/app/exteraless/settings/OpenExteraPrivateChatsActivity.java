@@ -12,9 +12,9 @@ import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.TextInfoPrivacyCell;
 import org.telegram.ui.Cells.TextSettingsCell;
 
-import app.exteraless.privatechats.PhraseDialog;
 import app.exteraless.privatechats.PrivateChats;
 import app.exteraless.privatechats.PrivateFolderActivity;
+import app.exteraless.privatechats.PrivateInputDialog;
 import tw.nekomimi.nekogram.settings.BaseNekoSettingsActivity;
 
 /** Looks the same with and without folders, so it doesn't tell whether there are any. */
@@ -48,23 +48,29 @@ public class OpenExteraPrivateChatsActivity extends BaseNekoSettingsActivity {
     }
 
     private void askPhrase() {
-        PhraseDialog.ask(this, getString(R.string.OEPrivateChatsPhrase), null, (dialog, phrase) ->
-                PrivateChats.getInstance(currentAccount).unlock(phrase, found -> {
-                    if (!dialog.isShowing()) {
+        PrivateInputDialog.show(this, getString(R.string.OEPrivateChatsPhrase), null,
+                getString(R.string.OEPrivateChatsPhraseHint), null, (dialog, phrase) -> {
+                    if (!PrivateChats.isLongEnough(phrase)) {
+                        dialog.fail(getString(R.string.OEPrivateChatsPhraseHint));
                         return;
                     }
-                    dialog.dismiss();
-                    if (found) {
-                        presentFragment(new PrivateFolderActivity());
-                    } else {
-                        askToCreate(phrase);
-                    }
-                }));
+                    PrivateChats.getInstance(currentAccount).unlock(phrase, found -> {
+                        if (!dialog.isShowing()) {
+                            return;
+                        }
+                        dialog.dismiss();
+                        if (found) {
+                            presentFragment(new PrivateFolderActivity());
+                        } else {
+                            askToCreate(phrase);
+                        }
+                    });
+                });
     }
 
     private void askToCreate(String phrase) {
-        PhraseDialog.repeat(this, getString(R.string.OEPrivateChatsCreateTitle),
-                getString(R.string.OEPrivateChatsCreateText), phrase, dialog ->
+        PrivateInputDialog.repeat(this, getString(R.string.OEPrivateChatsCreateTitle),
+                getString(R.string.OEPrivateChatsCreateText), phrase, (dialog, repeated) ->
                         PrivateChats.getInstance(currentAccount).create(phrase, () -> {
                             if (dialog.isShowing()) {
                                 dialog.dismiss();

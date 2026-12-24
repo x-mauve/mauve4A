@@ -79,7 +79,7 @@ public class PrivateFolderActivity extends BaseNekoSettingsActivity implements P
         if (position == openRow) {
             PrivateScreens.openFolder(this);
         } else if (position == changePhraseRow) {
-            changePhrase(null);
+            changePhrase();
         } else if (position == deleteRow) {
             confirmDelete();
         } else if (position == hideInSavedRow) {
@@ -89,22 +89,17 @@ public class PrivateFolderActivity extends BaseNekoSettingsActivity implements P
         }
     }
 
-    private void changePhrase(String error) {
-        final String title = getString(R.string.OEPrivateChatsChangePhrase);
-        PhraseDialog.ask(this, title, error, (dialog, phrase) -> {
-            dialog.dismiss();
-            PhraseDialog.repeat(this, title, null, phrase, repeatDialog ->
-                    PrivateChats.getInstance(currentAccount).changePhrase(phrase, changed -> {
-                        final boolean showing = repeatDialog.isShowing();
-                        repeatDialog.dismiss();
-                        if (changed) {
-                            BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check,
-                                    getString(R.string.OEPrivateChatsPhraseChanged)).show();
-                        } else if (showing) {
-                            changePhrase(getString(R.string.OEPrivateChatsPhraseTaken));
-                        }
-                    }));
-        });
+    private void changePhrase() {
+        PrivateInputDialog.askNewPhrase(this, getString(R.string.OEPrivateChatsChangePhrase), (dialog, phrase) ->
+                PrivateChats.getInstance(currentAccount).changePhrase(phrase, changed -> {
+                    if (changed) {
+                        dialog.dismiss();
+                        BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check,
+                                getString(R.string.OEPrivateChatsPhraseChanged)).show();
+                    } else {
+                        dialog.fail(getString(R.string.OEPrivateChatsPhraseTaken));
+                    }
+                }));
     }
 
     private void confirmDelete() {
