@@ -213,7 +213,7 @@ boolean removePhrase(String folderId);                // false without an ID or 
 
 An ID is taken when another folder has it, or when it is the phrase of another folder that has no ID yet. The second check is slow, so `add` and `setHandle` belong on the phrase queue. The slow part always runs outside `synchronized`; the check for equal IDs runs inside.
 
-- [ ] **Step 1: Write the failing tests for several folders.** `aPeerStaysInOneFolder` is replaced:
+- [x] **Step 1: Write the failing tests for several folders.** `aPeerStaysInOneFolder` is replaced:
 
 ```java
 @Test public void aPeerCanBeInSeveralFolders() {
@@ -241,9 +241,9 @@ An ID is taken when another folder has it, or when it is the phrase of another f
 }
 ```
 
-- [ ] **Step 2: Run them, see them fail, then change `addPeers` and `replacePeer`.** `replacePeer` saves once.
-- [ ] **Step 3: Run the unit tests.** Expected: all pass. **Commit** `Allow a chat in several private folders`.
-- [ ] **Step 4: Write the failing tests for the new operations.** `ids` is a test helper that maps folders to their `id`.
+- [x] **Step 2: Run them, see them fail, then change `addPeers` and `replacePeer`.** `replacePeer` saves once.
+- [x] **Step 3: Run the unit tests.** Expected: all pass. **Commit** `Allow a chat in several private folders`.
+- [x] **Step 4: Write the failing tests for the new operations.** `ids` is a test helper that maps folders to their `id`.
 
 ```java
 @Test public void findsAFolderByItsId() {
@@ -330,8 +330,8 @@ An ID is taken when another folder has it, or when it is the phrase of another f
 }
 ```
 
-- [ ] **Step 5: Run them, see compilation fail, implement, run again.** Expected: all pass.
-- [ ] **Step 6: Commit** `Find private folders by ID`. Run the build check.
+- [x] **Step 5: Run them, see compilation fail, implement, run again.** Expected: all pass.
+- [x] **Step 6: Commit** `Find private folders by ID`. Run the build check.
 
 ### Task 3: Folder list and settings
 
@@ -505,3 +505,9 @@ Needs a build on the owner's Waydroid or phone: `NATIVE_TARGET=x86_64 ./gradlew 
 
 - A blank `handle` or `name` in the JSON reads as missing, like one of a wrong type.
 - `PhraseKey.trim` holds the loop that `clean` and `normalize` share.
+
+### Task 2, 2026-12-24
+
+- The store itself refuses an ID or a phrase of the wrong length, though the dialogs
+  check it first. A folder without an ID, or locked with a phrase too short to match,
+  couldn't be opened again.
