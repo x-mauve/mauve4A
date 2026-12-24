@@ -21,8 +21,8 @@ import okio.ByteString;
  */
 public final class PrivateFolder {
 
-    /** Runs while the user types: about 30 ms on a phone. */
-    static final int ITERATIONS = 10_000;
+    /** About 0.6 s on a phone. Folders made before IDs have 10,000: their phrases are checked while the user types. */
+    static final int ITERATIONS = 200_000;
 
     private static final String KDF_NAME = "pbkdf2-sha256";
     private static final int SALT_LENGTH = 16;

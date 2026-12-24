@@ -19,6 +19,9 @@ import java.util.Set;
 public class PrivateFolderTest {
 
     private static final String PHRASE = "correct horse";
+    /** Made by 1.0.0-preview.1 with 10,000 iterations. */
+    private static final String OLD_JSON = "{\"id\":\"4a2f3d84-9bed-4c54-90fb-1b5059e49f97\",\"peers\":[123,-456],"
+            + "\"kdf\":{\"name\":\"pbkdf2-sha256\",\"iterations\":10000,\"salt\":\"rdHAhSLOJFPCDIFLvZAZng==\"},\"check\":\"axCpZUqmoqWEWrc6LKEI+TlT6sPP2lNWejMzwEaWx9E=\"}";
     private static final Set<Long> PEERS = new HashSet<>(Arrays.asList(123L, -456L));
 
     @Test
@@ -106,6 +109,13 @@ public class PrivateFolderTest {
         assertFalse(folder.listed);
         assertTrue(folder.matches(PHRASE));
         assertEquals(PEERS, folder.peers);
+    }
+
+    @Test
+    public void newPhrasesAreHashedLongerThanOldOnes() {
+        final JsonObject json = PrivateFolder.create("work").withLock(PrivateFolder.Lock.of(PHRASE)).toJson();
+        assertEquals(200_000, json.getAsJsonObject("kdf").get("iterations").getAsInt());
+        assertTrue(PrivateFolder.fromJson(JsonParser.parseString(OLD_JSON).getAsJsonObject()).matches(PHRASE));
     }
 
     @Test
