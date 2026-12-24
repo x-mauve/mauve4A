@@ -120,6 +120,7 @@ import tw.nekomimi.nekogram.helpers.EntitiesHelper;
 import tw.nekomimi.nekogram.helpers.MessageHelper;
 import xyz.nextalone.nagram.NaConfig;
 
+import app.exteraless.aether.AetherChats;
 import app.exteraless.privatechats.PrivateChats;
 import app.exteraless.chats.ChatsConfig;
 import app.exteraless.chats.LinkedCustomEmoji;
@@ -8238,6 +8239,10 @@ public class MediaDataController extends BaseController {
     public void saveDraft(long dialogId, long threadId, CharSequence message, ArrayList<TLRPC.MessageEntity> entities, TLRPC.Message replyToMessage, ChatActivity.ReplyQuote quote, TLRPC.SuggestedPost suggestedPost, long effectId, boolean noWebpage, boolean clean, TL_iv.RichMessage richMessage) {
         TLRPC.DraftMessage draftMessage;
         if (getMessagesController().isForum(dialogId) && threadId == 0) {
+            replyToMessage = null;
+        }
+        if (replyToMessage != null && replyToMessage.ayuDeleted && !AetherChats.isKnownDeleted(currentAccount, MessageObject.getDialogId(replyToMessage), replyToMessage.id)) {
+            // Only the screen still has this message, and a draft would put it on the disk
             replyToMessage = null;
         }
         if (!TextUtils.isEmpty(message) || replyToMessage != null || richMessage != null) {
