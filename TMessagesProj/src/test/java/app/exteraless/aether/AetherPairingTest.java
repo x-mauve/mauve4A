@@ -183,6 +183,28 @@ public class AetherPairingTest {
         assertTrue(String.valueOf(waited), waited >= 120_000 && waited <= 123_000);
     }
 
+    /** Android may freeze the app during a request and wake it up when the code is long gone. */
+    @Test
+    public void asksOnceMoreAfterTheCodeExpired() {
+        registered();
+        self("pending");
+        self("active");
+        AetherPairing.Server real = server(USER);
+        pairing.run(USER, new AetherPairing.Server() {
+            @Override
+            public AetherApi.Result<AetherApi.Registration> register(String publicKey, String sessionRef) {
+                return real.register(publicKey, sessionRef);
+            }
+
+            @Override
+            public AetherApi.Result<AetherApi.Self> self() {
+                clock.now += 600_000;
+                return real.self();
+            }
+        }, telegram);
+        assertEquals(AetherState.CONNECTED, accounts.state(USER));
+    }
+
     @Test
     public void aRestartedServerIsAFailure() {
         registered();

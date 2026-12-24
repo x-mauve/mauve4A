@@ -116,9 +116,13 @@ final class AetherPairing {
     }
 
     private void waitForTheBot(long userId, Server server, String deviceId, long expiresAt) {
-        boolean answered = false;
-        for (int asked = 0; clock.now() < expiresAt; asked++) {
-            clock.sleep(asked < QUICK_QUESTIONS ? QUICK_PAUSE : PAUSE);
+        boolean answered;
+        boolean expired;
+        int asked = 0;
+        do {
+            clock.sleep(asked++ < QUICK_QUESTIONS ? QUICK_PAUSE : PAUSE);
+            // Android may have frozen the app for longer than the code lives, so the last question comes after that
+            expired = clock.now() >= expiresAt;
             // The account may have logged out
             if (!accounts.isConnecting(userId)) {
                 return;
@@ -139,7 +143,7 @@ final class AetherPairing {
                 return;
             }
             // After any other error the code is still good
-        }
+        } while (!expired);
         if (!answered) {
             // The bot may have connected this phone, and it would take one of the places for a month
             oldKeys.setAside(userId, deviceId);
