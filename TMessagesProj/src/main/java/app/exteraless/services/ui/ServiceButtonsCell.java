@@ -69,7 +69,12 @@ public final class ServiceButtonsCell extends ViewGroup implements Theme.Colorab
     }
 
     private static TextView createPill(Context context, int textKey, int backgroundKey, Theme.ResourcesProvider resourcesProvider) {
-        TextView button = new TextView(context);
+        TextView button = new TextView(context) {
+            @Override
+            public CharSequence getAccessibilityClassName() {
+                return "android.widget.Button";
+            }
+        };
         button.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
         button.setTypeface(AndroidUtilities.bold());
         button.setGravity(Gravity.CENTER);

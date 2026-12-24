@@ -36,6 +36,8 @@ final class AetherHeaderView extends LinearLayout {
         logoView = new AetherLogoView(context, resourcesProvider);
         addView(logoView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT));
         titleView = createText(context, 24, 30, AndroidUtilities.bold(), Theme.key_windowBackgroundWhiteBlackText);
+        // A screen reader says when the state changes by itself
+        titleView.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
         addView(titleView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, 24, 0, 24, 0));
         textView = createText(context, 15, 21, Typeface.DEFAULT, Theme.key_windowBackgroundWhiteGrayText2);
         textView.setMaxWidth(dp(MAX_TEXT_WIDTH));
