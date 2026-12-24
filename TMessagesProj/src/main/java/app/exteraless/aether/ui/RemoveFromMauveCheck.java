@@ -3,6 +3,7 @@ package app.exteraless.aether.ui;
 import android.content.Context;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.widget.FrameLayout;
 import android.widget.TextView;
 
 import org.telegram.messenger.LocaleController;
@@ -12,6 +13,7 @@ import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.CheckBoxCell;
+import org.telegram.ui.Components.LayoutHelper;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -52,18 +54,23 @@ public final class RemoveFromMauveCheck {
      * Asks before messages that are deleted already leave this phone. Telegram isn't told: it has nothing
      * to delete anymore.
      */
-    public static void confirm(BaseFragment fragment, long dialogId, ArrayList<Integer> ids, Runnable onRemove,
-                               Runnable onDismiss, Theme.ResourcesProvider resourcesProvider) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(fragment.getParentActivity(), resourcesProvider)
+    public static AlertDialog.Builder confirmation(Context context, int account, long dialogId, ArrayList<Integer> ids,
+                                                   Runnable onRemove, Theme.ResourcesProvider resourcesProvider) {
+        return new AlertDialog.Builder(context, resourcesProvider)
                 .setTitle(LocaleController.getString(R.string.OEAetherRemoveTitle))
                 .setMessage(LocaleController.getString(ids.size() == 1 ? R.string.OEAetherRemoveText : R.string.OEAetherRemoveTextSeveral))
                 .setPositiveButton(LocaleController.getString(R.string.OEAetherRemove), (dialog, which) -> {
-                    AetherChats.removeDeleted(fragment.getCurrentAccount(), dialogId, ids);
+                    AetherChats.removeDeleted(account, dialogId, ids);
                     if (onRemove != null) {
                         onRemove.run();
                     }
                 })
                 .setNegativeButton(LocaleController.getString(R.string.Cancel), null);
+    }
+
+    public static void confirm(BaseFragment fragment, long dialogId, ArrayList<Integer> ids, Runnable onRemove,
+                               Runnable onDismiss, Theme.ResourcesProvider resourcesProvider) {
+        AlertDialog.Builder builder = confirmation(fragment.getParentActivity(), fragment.getCurrentAccount(), dialogId, ids, onRemove, resourcesProvider);
         if (onDismiss != null) {
             // Goes together with the dim behind the menu of the message
             builder.setDimAlpha(.5f);
@@ -73,6 +80,13 @@ public final class RemoveFromMauveCheck {
         fragment.showDialog(alert);
         // The buttons are there only now
         alert.makeRed(AlertDialog.BUTTON_POSITIVE);
+    }
+
+    /** Puts the checkbox and the line below the checkboxes that a dialog for deleting messages has already. */
+    public void addTo(FrameLayout checks, Theme.ResourcesProvider resourcesProvider, boolean several) {
+        int top = 48 * checks.getChildCount();
+        checks.addView(createCell(checks.getContext(), resourcesProvider), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.TOP | Gravity.LEFT, 0, top, 0, 0));
+        checks.addView(createNote(checks.getContext(), resourcesProvider, several), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.LEFT, 0, top + 48, 0, 0));
     }
 
     public CheckBoxCell createCell(Context context, Theme.ResourcesProvider resourcesProvider) {
@@ -87,8 +101,7 @@ public final class RemoveFromMauveCheck {
         return cell;
     }
 
-    /** The line under the checkbox, for deleting messages only. */
-    public TextView createNote(Context context, Theme.ResourcesProvider resourcesProvider, boolean several) {
+    private static TextView createNote(Context context, Theme.ResourcesProvider resourcesProvider, boolean several) {
         TextView note = new TextView(context);
         note.setText(LocaleController.getString(several ? R.string.OEAetherAlsoRemoveNoteSeveral : R.string.OEAetherAlsoRemoveNote));
         note.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);

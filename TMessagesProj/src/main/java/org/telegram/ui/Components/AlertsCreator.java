@@ -8154,9 +8154,7 @@ public class AlertsCreator {
                 builder.setView(checksLayout);
                 builder.setCustomViewOffset(9);
             }
-            final int top = 48 * checksLayout.getChildCount();
-            checksLayout.addView(removeCheck.createCell(activity, resourcesProvider), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.TOP | Gravity.LEFT, 0, top, 0, 0));
-            checksLayout.addView(removeCheck.createNote(activity, resourcesProvider, count - alreadyDeleted.size() > 1), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.LEFT, 0, top + 48, 0, 0));
+            removeCheck.addTo(checksLayout, resourcesProvider, count - alreadyDeleted.size() > 1);
         }
 
         AlertDialog.OnButtonClickListener deleteAction = (dialogInterface, i) -> {
