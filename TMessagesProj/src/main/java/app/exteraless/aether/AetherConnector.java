@@ -27,14 +27,15 @@ import app.exteraless.privacy.BotAccountRouter;
 public final class AetherConnector {
 
     private static final long REFRESH_INTERVAL = 10_000;
-    /** Between revocations that nobody waits for. */
-    private static final long PENDING_INTERVAL = 30_000;
+    /** Before the next try to revoke old keys, each longer than the last. Nobody waits for them. */
+    private static final long[] PENDING_PAUSES = {30_000, 120_000, 600_000, 3_600_000};
 
     /** By user ID, in the time of {@link SystemClock#elapsedRealtime}. */
     private static final Map<Long, Long> refreshedAt = new HashMap<>();
     private static Runnable delayedRefresh;
     private static final Runnable sendPendingRunnable = AetherConnector::sendPending;
-    private static volatile long pendingSentAt;
+    private static long pendingSentAt;
+    private static int pendingFailures;
 
     /** Touch it only when Aether is configured. */
     private static final class Parts {
@@ -100,7 +101,7 @@ public final class AetherConnector {
                     Parts.pairing.resume(userId, new Server(userId));
                 }
             }
-            sendPending();
+            AndroidUtilities.runOnUIThread(AetherConnector::sendPending);
         });
     }
 
@@ -109,9 +110,7 @@ public final class AetherConnector {
         NotificationCenter.NotificationCenterDelegate observer = (id, account, args) -> {
             if (ConnectionsManager.getInstance(account).getConnectionState() == ConnectionsManager.ConnectionStateConnected
                     && !Parts.oldKeys.isEmpty()) {
-                AndroidUtilities.cancelRunOnUIThread(sendPendingRunnable);
-                AndroidUtilities.runOnUIThread(sendPendingRunnable,
-                        Math.max(0, pendingSentAt + PENDING_INTERVAL - SystemClock.elapsedRealtime()));
+                planPending(PENDING_PAUSES[0]);
             }
         };
         for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
@@ -119,12 +118,30 @@ public final class AetherConnector {
         }
     }
 
-    /** Revokes the keys that this phone gave up without a connection. Any thread. */
+    /** Revokes the keys that this phone gave up, and keeps trying until the server has answered about each. */
     static void sendPending() {
-        if (!Parts.oldKeys.isEmpty()) {
-            pendingSentAt = SystemClock.elapsedRealtime();
-            Aether.execute(Parts.oldKeys::send);
+        AndroidUtilities.cancelRunOnUIThread(sendPendingRunnable);
+        if (Parts.oldKeys.isEmpty()) {
+            pendingFailures = 0;
+            return;
         }
+        pendingSentAt = SystemClock.elapsedRealtime();
+        Aether.execute(() -> {
+            Parts.oldKeys.send();
+            AndroidUtilities.runOnUIThread(() -> {
+                if (Parts.oldKeys.isEmpty()) {
+                    pendingFailures = 0;
+                } else {
+                    planPending(PENDING_PAUSES[Math.min(pendingFailures++, PENDING_PAUSES.length - 1)]);
+                }
+            });
+        });
+    }
+
+    /** @param pause since the last try */
+    private static void planPending(long pause) {
+        AndroidUtilities.cancelRunOnUIThread(sendPendingRunnable);
+        AndroidUtilities.runOnUIThread(sendPendingRunnable, Math.max(0, pendingSentAt + pause - SystemClock.elapsedRealtime()));
     }
 
     /** Only ever because the person asked for it. */
@@ -138,7 +155,11 @@ public final class AetherConnector {
             return;
         }
         // Lasts up to two minutes, too long for one of the shared threads
-        new Thread(() -> Parts.pairing.run(userId, new Server(userId), new TelegramPairing(account, userId)), "aether-pairing").start();
+        new Thread(() -> {
+            Parts.pairing.run(userId, new Server(userId), new TelegramPairing(account, userId));
+            // An attempt without an end leaves a key to revoke
+            AndroidUtilities.runOnUIThread(AetherConnector::sendPending);
+        }, "aether-pairing").start();
     }
 
     /** @param done gets null when the devices didn't come */
