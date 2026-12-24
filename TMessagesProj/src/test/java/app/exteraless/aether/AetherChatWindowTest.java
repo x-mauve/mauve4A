@@ -332,6 +332,16 @@ public class AetherChatWindowTest {
     }
 
     @Test
+    public void aFailedReadIsAnErrorAndNotACrash() {
+        cache.failReads = true;
+        source.answer(window(List.of(message(15)), 20, false));
+        assertEquals(AetherError.Kind.SERVER, load(10, 20).kind);
+        assertEquals(AetherError.Kind.SERVER, window.load(ME, PEER, new Range(1, OPEN), true, source, sink).kind);
+        assertEquals(AetherError.Kind.SERVER, window.load(ME, PEER, new Range(1, OPEN), true, null, sink).kind);
+        assertEquals(List.of(), sink.shownIds);
+    }
+
+    @Test
     public void chatsDoNotMix() {
         cache.saveWindow(ME, OTHER_PEER, new Range(10, 20), List.of(message(15)), 0);
         source.answer(window(List.of(), 20, false));

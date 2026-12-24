@@ -20,12 +20,20 @@ final class FakeCache implements AetherCache {
     private final Map<String, Covered> covered = new HashMap<>();
     private final Map<Long, Integer> epochs = new HashMap<>();
     boolean failNext;
+    boolean failReads;
 
     private static String chat(long userId, long peer) {
         return userId + ":" + peer;
     }
 
+    private void read() {
+        if (failReads) {
+            throw new IllegalStateException("disk full");
+        }
+    }
+
     private NavigableMap<Integer, AetherMessage> chatMessages(long userId, long peer) {
+        read();
         return messages.getOrDefault(chat(userId, peer), new TreeMap<>());
     }
 
@@ -58,11 +66,13 @@ final class FakeCache implements AetherCache {
 
     @Override
     public int epoch(long userId) {
+        read();
         return epochs.getOrDefault(userId, 0);
     }
 
     @Override
     public List<AetherRanges.Range> covered(long userId, long peer) {
+        read();
         Covered chat = covered.get(chat(userId, peer));
         return chat != null && chat.epoch == epoch(userId) ? new ArrayList<>(chat.ranges) : new ArrayList<>();
     }

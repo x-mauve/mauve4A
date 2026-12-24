@@ -8,6 +8,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /** Brings the deleted messages of a loaded part of a chat: first from the phone, then from the server. */
 final class AetherChatWindow {
@@ -35,6 +36,13 @@ final class AetherChatWindow {
         this.removed = removed;
     }
 
+    /** The cache couldn't be read, as on a full disk. */
+    private static final class UnreadableException extends RuntimeException {
+        UnreadableException(RuntimeException cause) {
+            super(cause);
+        }
+    }
+
     private static final class Answer {
         /** Null when it went well. */
         final AetherError error;
@@ -58,7 +66,13 @@ final class AetherChatWindow {
      * stays not covered and is asked for the next time
      */
     AetherError load(long userId, long peer, AetherRanges.Range range, boolean emptyChat, Source source, Sink sink) {
-        return emptyChat ? loadLatest(userId, peer, range, source, sink) : loadRange(userId, peer, range, source, sink);
+        try {
+            return emptyChat ? loadLatest(userId, peer, range, source, sink) : loadRange(userId, peer, range, source, sink);
+        } catch (UnreadableException e) {
+            // Only the type: the text may name the row
+            FileLog.e("aether: deleted messages weren't read: " + e.getCause().getClass().getSimpleName());
+            return AetherError.broken();
+        }
     }
 
     private AetherError loadRange(long userId, long peer, AetherRanges.Range range, Source source, Sink sink) {
@@ -72,11 +86,11 @@ final class AetherChatWindow {
             }
             show(peer, fresh, sink);
         };
-        show.accept(cache.messages(userId, peer, range.min, range.max));
+        show.accept(read(() -> cache.messages(userId, peer, range.min, range.max)));
         if (source == null) {
             return null;
         }
-        for (AetherRanges.Range hole : AetherRanges.holes(cache.covered(userId, peer), range.min, range.max)) {
+        for (AetherRanges.Range hole : AetherRanges.holes(covered(userId, peer), range.min, range.max)) {
             int min = hole.min;
             int cut = 0;
             while (true) {
@@ -111,7 +125,7 @@ final class AetherChatWindow {
         int cutAt = -1;
         long step = 0;
         for (int i = 0; i < MAX_SEARCH_REQUESTS; i++) {
-            List<AetherRanges.Range> holes = AetherRanges.holes(cache.covered(userId, peer), range.min, range.max);
+            List<AetherRanges.Range> holes = AetherRanges.holes(covered(userId, peer), range.min, range.max);
             if (holes.isEmpty()) {
                 return null;
             }
@@ -142,7 +156,7 @@ final class AetherChatWindow {
     /** One request, saved and then shown. */
     private Answer ask(long userId, long peer, AetherRanges.Range range, Source source, Consumer<List<AetherMessage>> show) {
         // Read before asking: a gap found meanwhile makes this answer too old to cover anything
-        int epoch = cache.epoch(userId);
+        int epoch = epoch(userId);
         AetherApi.Result<AetherApi.Window> result = source.ask(peer, range.min, range.max);
         if (!result.isSuccessful()) {
             return new Answer(result.error, 0, false);
@@ -154,7 +168,23 @@ final class AetherChatWindow {
         int coveredTo = Math.min(window.coveredMaxId, range.max);
         boolean saved = save(userId, peer, new AetherRanges.Range(range.min, coveredTo), window.messages, epoch);
         show.accept(window.messages);
-        return new Answer(saved ? null : AetherError.broken(), coveredTo, saved && cache.epoch(userId) != epoch);
+        return new Answer(saved ? null : AetherError.broken(), coveredTo, saved && epoch(userId) != epoch);
+    }
+
+    private List<AetherRanges.Range> covered(long userId, long peer) {
+        return read(() -> cache.covered(userId, peer));
+    }
+
+    private int epoch(long userId) {
+        return read(() -> cache.epoch(userId));
+    }
+
+    private static <T> T read(Supplier<T> cached) {
+        try {
+            return cached.get();
+        } catch (RuntimeException e) {
+            throw new UnreadableException(e);
+        }
     }
 
     private boolean save(long userId, long peer, AetherRanges.Range answered, List<AetherMessage> messages, int epoch) {
@@ -171,7 +201,7 @@ final class AetherChatWindow {
     /** Ascending, without the removed ones and not fewer because of them. */
     private List<AetherMessage> latest(long userId, long peer) {
         List<AetherMessage> latest = new ArrayList<>();
-        List<AetherMessage> page = cache.latest(userId, peer, LATEST);
+        List<AetherMessage> page = read(() -> cache.latest(userId, peer, LATEST));
         Collections.reverse(page);
         while (!page.isEmpty()) {
             for (AetherMessage message : page) {
@@ -183,7 +213,7 @@ final class AetherChatWindow {
                 break;
             }
             int oldest = page.get(page.size() - 1).messageId;
-            page = cache.older(userId, peer, oldest, LATEST);
+            page = read(() -> cache.older(userId, peer, oldest, LATEST));
         }
         Collections.reverse(latest);
         return latest;
