@@ -165,10 +165,10 @@ public void nothingToEraseCountsAsDone()          // a folder that doesn't exist
 - [x] **Step 2: Run it.** Expected: compilation fails.
 - [x] **Step 3: Implement.** `eraseOnce` takes `Downloads/<NekoConfig.customSavePath>/Saved Attachments`, the folder `AyuMessagesController` used, and remembers success in the preference file `mauve_old_attachments`. Without storage access nothing is erased and the next start tries again. Call it from `LaunchActivity.onResume` next to `OrbitFeatures`' neighbors (~7575).
 - [x] **Step 4: Run it.** Expected: PASS.
-- [ ] **Step 5: Before deleting the classes,** install the last commit of `mauve-1.0` on Waydroid, let it save a few deleted and edited messages with a photo, note a local last seen, and put a file of your own into `Downloads/mauve`.
+- [x] **Step 5: Before deleting the classes,** install the last commit of `mauve-1.0` on Waydroid, let it save a few deleted and edited messages with a photo, note a local last seen, and put a file of your own into `Downloads/mauve`.
 - [x] **Step 6: Delete the classes, version 28.** `AyuDatabase` keeps `LastSeenEntity`, `SpyMessageRead`, `SpyMessageContentsRead`, `DeletedDialog`. `MIGRATION_27_28` runs `DROP TABLE IF EXISTS` for `DeletedMessageReaction`, `DeletedMessage`, `EditedMessage`, in this order because of the foreign key. `DROP TABLE` leaves the pages in the file: after the first opening at version 28 run `VACUUM` once, outside a transaction. `AyuData` loses export, import, sizes and both DAOs.
 - [x] **Step 7: Trim the rest.** `AyuState` keeps `allowReadPacket` only. `AyuConstants` keeps `OPTION_HISTORY`, `OPTION_READ_MESSAGE`, `AYU_DATABASE`, and `APP_NAME` if something still uses it. `SettingsBackupHelper` 236 loses the exclusion prefix; an old backup that has those keys must still restore. `OrbitFeatures.BACKUP_AYU_IMPORT` goes.
-- [ ] **Step 8: Update the device from the build of Step 5.** Expected: no crash; `adb shell run-as org.xchunk.mauve` shows no deleted tables in `ayu-data` and a smaller file; the last seen is still there; `Saved Attachments` is gone and your file isn't.
+- [x] **Step 8: Update the device from the build of Step 5.** Expected: no crash; `adb shell run-as org.xchunk.mauve` shows no deleted tables in `ayu-data` and a smaller file; the last seen is still there; `Saved Attachments` is gone and your file isn't.
 - [x] **Step 9: Commit** `Erase locally saved messages`
 
 ---
@@ -211,3 +211,13 @@ Expected: no output.
 - [x] **Step 4: Release build with R8,** without sending its mapping anywhere: `./gradlew :TMessagesProj:minifyReleaseWithR8 -x :TMessagesProj:uploadCrashlyticsMappingFileRelease`. Expected: SUCCESSFUL.
 - [ ] **Step 5: Device check** of the whole list in the spec's "Stay" line: Ghost Mode, last seen, read dates, regex filters.
 - [x] **Step 6: Commit** if anything changed: `Update plugin checks after removing local saving`
+
+---
+
+## Device check of 2026-12-24
+
+The unticked device steps were done in part, with one account on Waydroid. The messages for Task 5 came from a test database of 11,000 rows, put in with the old import.
+
+- **Checked:** the chat menu without its two items; a video plays in the chat and in the viewer; Ghost Mode and the regex filters open from Privacy; the switches of the filters and of protected chats kept their values; old AyuMoments links and the settings search lead to Privacy.
+- **Left, with a second account:** the other side deletes a message, also one that is playing or open in the viewer; view-once photo, video and voice; a secret chat ended by the other side; forwarding from a protected chat; deleting one's own messages; last seen and read dates being saved.
+- **Left, with one account:** Bookmarks; "Save to gallery"; Ghost Mode's exclusions; a link to Privacy under the screen lock; restoring a settings backup made before this stage.

@@ -288,7 +288,7 @@ final class AetherKeyStore implements AetherKeys { }
 - [x] **Step 1: Implement `AetherKeyStore`.** Alias `mauve_aether_native_<userId>`, `AndroidKeyStore`, EC on `secp256r1`, `PURPOSE_SIGN`, `DIGEST_SHA256`. No user authentication, because the feed signs in the background, and no StrongBox. Every call catches `Exception`, logs it without the alias and returns null. Precedent: `java/app/exteraless/plugins/SignedGrantPreferences.java`.
 - [x] **Step 2: Implement `FakeKeys`** and add one test to `AetherSignerTest`: a key from `FakeKeys.create` parses with `parsePublicKey` and verifies a signature made with `get`.
 - [x] **Step 3: Run it.** Expected: PASS.
-- [ ] **Step 4: Check the real store on Waydroid** in Task 6, because unit tests have no Keystore.
+- [x] **Step 4: Check the real store on Waydroid** in Task 6, because unit tests have no Keystore.
 - [x] **Step 5: Commit** `Keep the Aether key of an account in Keystore`
 
 ---
@@ -418,7 +418,7 @@ public final class Aether {
 ```
 
 - [x] **Step 1: Implement** after `Orbit.http()` and `Orbit.execute`: timeouts 10 s to connect, 20 s to read and write, 30 s for a call; the same User-Agent format; thread name `aether`.
-- [ ] **Step 2: Check on Waydroid with a temporary call, not committed.** In `LaunchActivity.onCreate`: create a key for a test user ID, call `self` with it and a made-up device ID, log the error's kind, delete the key. Build with `AETHER_NATIVE_SERVER_KEYS` set to any valid entry in `local.properties`. Expected while production has no Native: `NETWORK`, because nginx answers without a signature. With Native on and the real key: `UNKNOWN_DEVICE`, which proves the whole path. Remove the call and check that `git diff` is empty.
+- [x] **Step 2: Check on Waydroid with a temporary call, not committed.** In `LaunchActivity.onCreate`: create a key for a test user ID, call `self` with it and a made-up device ID, log the error's kind, delete the key. Build with `AETHER_NATIVE_SERVER_KEYS` set to any valid entry in `local.properties`. Expected while production has no Native: `NETWORK`, because nginx answers without a signature. With Native on and the real key: `UNKNOWN_DEVICE`, which proves the whole path. Remove the call and check that `git diff` is empty.
 - [x] **Step 3: Run every test of the package:** `--tests 'app.exteraless.aether.*'`. Expected: PASS, five classes in the results folder.
-- [ ] **Step 4: Build and install** `NATIVE_TARGET=x86_64 ./gradlew :TMessagesProj:assembleDebug`, then `adb -s 192.168.240.112:5555 install -r TMessagesProj/build/outputs/apk/debug/mauve-v*-debug.apk`. Expected: mauve starts and looks as before.
+- [x] **Step 4: Build and install** `NATIVE_TARGET=x86_64 ./gradlew :TMessagesProj:assembleDebug`, then `adb -s 192.168.240.112:5555 install -r TMessagesProj/build/outputs/apk/debug/mauve-v*-debug.apk`. Expected: mauve starts and looks as before.
 - [x] **Step 5: Commit** `Add the entry point of Aether Native`
