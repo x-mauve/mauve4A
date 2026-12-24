@@ -158,7 +158,7 @@ public final class ServiceRowCell extends FrameLayout {
         itemId = item.id;
         boolean danger = item.object == Kind.DANGER;
         // Gray instead of half transparent, so the text stays readable
-        boolean muted = item.object == Kind.OFF || item.object == Kind.LINK && !item.enabled;
+        boolean muted = item.object == Kind.OFF || item.object == Kind.LINK && !item.enabled && !item.collapsed;
         setColors(danger ? Theme.key_text_RedRegular : muted ? Theme.key_windowBackgroundWhiteGrayText2 : Theme.key_windowBackgroundWhiteBlackText,
                 danger ? Theme.key_text_RedRegular : Theme.key_windowBackgroundWhiteGrayIcon);
         opens = item.object == Kind.SWITCH_AND_LINK;
@@ -173,10 +173,10 @@ public final class ServiceRowCell extends FrameLayout {
         setMinimumHeight(dp(item.include ? subtitle ? 68 : 56 : subtitle ? 64 : 50));
         boolean hasButton = item.object == Kind.BUTTON;
         boolean locked = item.object == Kind.LOCKED;
-        value = item.textValue;
-        valueView.setText(hasButton ? null : locked ? withLock(value) : value);
+        value = locked ? (CharSequence) item.object2 : item.textValue;
+        valueView.setText(hasButton ? null : locked ? withLock(item.textValue) : value);
         setValueColor(locked ? Theme.key_windowBackgroundWhiteGrayText2 : Theme.key_windowBackgroundWhiteValueText);
-        valueView.setVisibility(hasButton || TextUtils.isEmpty(item.textValue) ? GONE : VISIBLE);
+        valueView.setVisibility(hasButton || !locked && TextUtils.isEmpty(item.textValue) ? GONE : VISIBLE);
         buttonView.setText(hasButton ? item.textValue : null);
         boolean loading = hasButton && item.locked;
         // Keeps its width, so the texts don't move
@@ -370,10 +370,16 @@ public final class ServiceRowCell extends FrameLayout {
             return item;
         }
 
-        /** A row with a lock in place of its control. */
-        public static UItem asLocked(int id, CharSequence title, CharSequence subtitle, CharSequence reason) {
+        /**
+         * A row with a lock in place of its control.
+         *
+         * @param reason      stands next to the lock
+         * @param description what a screen reader says instead of both
+         */
+        public static UItem asLocked(int id, CharSequence title, CharSequence subtitle, CharSequence reason, CharSequence description) {
             UItem item = create(id, 0, title, subtitle, Kind.LOCKED);
             item.textValue = reason;
+            item.object2 = description;
             return item;
         }
 

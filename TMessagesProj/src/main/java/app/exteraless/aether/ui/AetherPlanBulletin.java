@@ -23,9 +23,9 @@ public final class AetherPlanBulletin {
     private AetherPlanBulletin() {
     }
 
-    /** "Available from Pro". */
+    /** "Available from Pro", or a way out when the server didn't name the plan. */
     static CharSequence availableFrom(String tier) {
-        return formatString(R.string.OEAetherAvailableFrom, AetherFormat.planName(tier));
+        return tier.isEmpty() ? getString(R.string.OEAetherOtherPlans) : formatString(R.string.OEAetherAvailableFrom, AetherFormat.planName(tier));
     }
 
     /** @param link of the store, null for no button */

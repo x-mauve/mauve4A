@@ -210,7 +210,8 @@ public class AetherSettingsActivity extends AetherAccountScreen implements Aethe
         String secret = AetherText.duration(settings.vaultRevealTtlSeconds.value);
         String tier = settings.vaultRevealTtlSeconds.lockedTier;
         if (tier != null) {
-            items.add(row(ITEM_SECRET, R.string.OEAetherSecret, formatString(R.string.OEAetherSecretLocked, secret, AetherFormat.planName(tier)),
+            items.add(row(ITEM_SECRET, R.string.OEAetherSecret, tier.isEmpty() ? secret
+                    : formatString(R.string.OEAetherSecretLocked, secret, AetherFormat.planName(tier)),
                     null, settings.vaultRevealTtlSeconds, AetherSettings.VAULT_REVEAL_TTL_SECONDS));
         } else if (stops(settings).size() > 1) {
             items.add(UItem.asCustom(secretView, LayoutHelper.WRAP_CONTENT));
@@ -236,7 +237,8 @@ public class AetherSettingsActivity extends AetherAccountScreen implements Aethe
             boolean chosen = mode.equals(setting.value);
             // The chosen one keeps its mark, or nobody could tell which one it is
             UItem item = setting.lockedTier != null && !chosen
-                    ? ServiceRowCell.Factory.asLocked(ITEM_MODE + i, title, info, AetherFormat.planName(setting.lockedTier))
+                    ? ServiceRowCell.Factory.asLocked(ITEM_MODE + i, title, info, AetherFormat.planName(setting.lockedTier),
+                    AetherPlanBulletin.availableFrom(setting.lockedTier))
                     : waiting(AetherSettings.RETENTION_MODE, ServiceRowCell.Factory.asRadio(ITEM_MODE + i, title, info, chosen));
             items.add(ServiceRowCell.Factory.roomy(item));
         }
@@ -245,7 +247,8 @@ public class AetherSettingsActivity extends AetherAccountScreen implements Aethe
     /** A row with its value, or with a lock when the plan doesn't include it. */
     private UItem row(int id, int title, CharSequence info, CharSequence value, AetherSettings.Setting<?> setting, String field) {
         return ServiceRowCell.Factory.roomy(setting.lockedTier != null
-                ? ServiceRowCell.Factory.asLocked(id, getString(title), info, AetherFormat.planName(setting.lockedTier))
+                ? ServiceRowCell.Factory.asLocked(id, getString(title), info, AetherFormat.planName(setting.lockedTier),
+                    AetherPlanBulletin.availableFrom(setting.lockedTier))
                 : waiting(field, ServiceRowCell.Factory.asLink(id, 0, getString(title), info, value)));
     }
 
