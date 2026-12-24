@@ -394,6 +394,9 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
                             }
                             ConnectionsManager.getInstance(currentAccount).sendRequest(new TLRPC.TL_auth_resetAuthorizations(), (response, error) -> {
                                 AndroidUtilities.runOnUIThread(() -> {
+                                    if (error == null && response instanceof TLRPC.TL_boolTrue) {
+                                        AetherSessions.onEndedAllOthers(currentAccount);
+                                    }
                                     if (getParentActivity() == null) {
                                         return;
                                     }
@@ -434,6 +437,9 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
                     if (currentType == 0) {
                         ConnectionsManager.getInstance(currentAccount).sendRequest(new TLRPC.TL_auth_resetAuthorizations(), (response, error) -> {
                             AndroidUtilities.runOnUIThread(() -> {
+                                if (error == null && response instanceof TLRPC.TL_boolTrue) {
+                                    AetherSessions.onEndedAllOthers(currentAccount);
+                                }
                                 if (getParentActivity() == null) {
                                     return;
                                 }
@@ -570,6 +576,9 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
                             if (error == null) {
                                 sessions.remove(authorization);
                                 passwordSessions.remove(authorization);
+                                if (response instanceof TLRPC.TL_boolTrue) {
+                                    AetherSessions.onEnded(currentAccount, authorization);
+                                }
                                 updateRows();
                                 if (listAdapter != null) {
                                     listAdapter.notifyDataSetChanged();
@@ -621,6 +630,9 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
                             if (error == null) {
                                 sessions.remove(authorization);
                                 passwordSessions.remove(authorization);
+                                if (response instanceof TLRPC.TL_boolTrue) {
+                                    AetherSessions.onEnded(currentAccount, authorization);
+                                }
                                 updateRows();
                                 if (listAdapter != null) {
                                     listAdapter.notifyDataSetChanged();
@@ -658,6 +670,9 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
                     if (error == null) {
                         sessions.remove(authorization);
                         passwordSessions.remove(authorization);
+                        if (response instanceof TLRPC.TL_boolTrue) {
+                            AetherSessions.onEnded(currentAccount, authorization);
+                        }
                         updateRows();
                         if (listAdapter != null) {
                             listAdapter.notifyDataSetChanged();

@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Aether. It takes one tap; mauve sends the bot a code and removes it from the
   chat. The page then shows your plan, balance, limits and invited friends, also
   without a connection. The settings of the bot can be changed from mauve too.
+  Ending a session in Devices also closes its access to Aether.
 - **Aether:** messages deleted in private chats stay in their places, whoever
   deleted them. Tick "Also remove from mauve" while deleting, or delete such a
   message once more, to take it off this device. A chat that the other person
