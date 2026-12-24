@@ -507,6 +507,27 @@ public final class RemoveFromMauveCheck {
 
 ### Task 8: The whole stage
 
-- [ ] **Step 1: Run** `--tests 'app.exteraless.aether.*'` and `python3 -m pytest tests/ -q`. Expected: PASS, and the same pytest result as after stage 3.
-- [ ] **Step 2: Release build:** `./gradlew :TMessagesProj:minifyReleaseWithR8 -x :TMessagesProj:uploadCrashlyticsMappingFileRelease`. Expected: SUCCESSFUL; Room finds both databases by their generated names, so look for `AetherDatabase_Impl` and `RemovedDatabase_Impl` in `mapping.txt`.
-- [ ] **Step 3: Go through Review Focus** on the device and write the result into the report.
+- [x] **Step 1: Run** `--tests 'app.exteraless.aether.*'` and `python3 -m pytest tests/ -q`. Expected: PASS, and the same pytest result as after stage 3.
+- [x] **Step 2: Release build:** `./gradlew :TMessagesProj:minifyReleaseWithR8 -x :TMessagesProj:uploadCrashlyticsMappingFileRelease`. Expected: SUCCESSFUL; Room finds both databases by their generated names, so look for `AetherDatabase_Impl` and `RemovedDatabase_Impl` in `mapping.txt`.
+- [x] **Step 3: Go through Review Focus** on the device and write the result into the report.
+
+---
+
+## Device check of 2026-12-24
+
+Tasks 5–8 ran on Waydroid against production, with two accounts of the owner. The final review found four important problems, all fixed in commits of their own.
+
+- **Not seen on the device:** a chat really cleared by the other side, its restart, and a chat deleted by the person (Task 6, Step 3), because the owner's test chat must not be cleared. A simulation in memory passed. An emptied chat that leaves the list after a second Delete on its last message. The server's answer that comes after the chat is closed: it always came earlier, unit tests cover it.
+- **Fast scrolling** was checked in a chat of about 85 messages: two requests, one covered range, no gap.
+- **R8:** the build didn't rewrite `mapping.txt`, so both `_Impl` names were checked in `seeds.txt` and in the dex.
+
+Small things the review found and nobody fixed:
+
+- Cached messages wait in the chat's queue behind a slow request.
+- `AetherLeftovers` pages through everything removed, on the UI thread when a chat is emptied.
+- The chat with the Aether bot may stay in the list after connecting, if the state turns Connected before the chat is dropped.
+- An old deleted message can replace the draft bubble of a bot that streams its answer.
+- Buttons, polls and reactions of a held message still send requests.
+- A short quote finds the newest message that contains it, not the one that equals it.
+- In a bot chat with topics the dialog promises that the message stays, and it doesn't.
+- Logging out creates the database of removed messages for people who never used Aether.

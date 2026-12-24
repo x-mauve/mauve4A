@@ -219,5 +219,7 @@ Expected: no output.
 The unticked device steps were done in part, with one account on Waydroid. The messages for Task 5 came from a test database of 11,000 rows, put in with the old import.
 
 - **Checked:** the chat menu without its two items; a video plays in the chat and in the viewer; Ghost Mode and the regex filters open from Privacy; the switches of the filters and of protected chats kept their values; old AyuMoments links and the settings search lead to Privacy.
-- **Left, with a second account:** the other side deletes a message, also one that is playing or open in the viewer; view-once photo, video and voice; a secret chat ended by the other side; forwarding from a protected chat; deleting one's own messages; last seen and read dates being saved.
+- **Checked with a second account, together with stage 4b:** a voice message that is playing stops and a photo or a video open in the viewer closes when the other side deletes it; a view-once photo and voice message are spent after one use, a view-once video after its viewer closes, and an unopened one leaves the chat when it is deleted; a secret chat ended by the other side leaves the list; a photo from a protected chat goes as a copy without an author, and doesn't go at all with the switch off.
+- **Left, on a phone:** that a view-once video plays. On this Waydroid a new player with the system decoder shows no frames, a normal video opened from the profile stands at 00:00 too.
+- **Left:** clearing a whole chat; last seen and read dates being saved.
 - **Left, with one account:** Bookmarks; "Save to gallery"; Ghost Mode's exclusions; a link to Privacy under the screen lock; restoring a settings backup made before this stage.
