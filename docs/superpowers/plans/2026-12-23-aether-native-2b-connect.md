@@ -79,7 +79,7 @@ final class AetherLinks { static boolean isAllowed(String link, String bot); }
 
   - Preferences file `mauve_aether_accounts`, keys by user id. Not in the settings backup.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```java
 @Test
@@ -110,10 +110,10 @@ public void tellsAboutChangesOnly()               // onChange runs once for a ne
 // AetherLinksTest: https://t.me/<bot>, with ?start=…, any case of the name: yes; another bot, host, scheme, t.me.evil.com, null: no
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** `BAD_SIGNATURE` counts as `UNKNOWN_DEVICE` only when it comes twice in a row: once may be a clock that is being corrected. `KEY` is a key that is there but can't sign: it counts as a missing one, because connecting again makes a new key.
-- [ ] **Step 4: Run them.** Expected: PASS.
-- [ ] **Step 5: Commit** `Keep the Aether state of every account`
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement.** `BAD_SIGNATURE` counts as `UNKNOWN_DEVICE` only when it comes twice in a row: once may be a clock that is being corrected. `KEY` is a key that is there but can't sign: it counts as a missing one, because connecting again makes a new key.
+- [x] **Step 4: Run them.** Expected: PASS.
+- [x] **Step 5: Commit** `Keep the Aether state of every account`
 
 ---
 
