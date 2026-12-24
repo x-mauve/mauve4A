@@ -8,6 +8,7 @@
 
 package org.telegram.ui;
 
+import app.exteraless.aether.ui.RemoveFromMauveCheck;
 import app.exteraless.appearance.AppearanceConfig;
 import app.exteraless.components.TranslateBeforeSendWrapper;
 import app.exteraless.drawer.DrawerContainer;
@@ -10031,7 +10032,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 }
             }
 
-            createClearOrDeleteDialogsAlert(this, action == clear, action == delete, canClearCacheCount, count, hasDialogsToRevoke, param -> {
+            createClearOrDeleteDialogsAlert(this, action == clear, action == delete, canClearCacheCount, count, hasDialogsToRevoke, RemoveFromMauveCheck.forChats(currentAccount, selectedDialogs), param -> {
                     if (selectedDialogs.isEmpty()) {
                         return;
                     }

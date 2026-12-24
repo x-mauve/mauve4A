@@ -76,6 +76,7 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Calendar;
 
+import app.exteraless.aether.ui.RemoveFromMauveCheck;
 import tw.nekomimi.nekogram.NekoConfig;
 
 public class CalendarActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate {
@@ -438,17 +439,18 @@ public class CalendarActivity extends BaseFragment implements NotificationCenter
                     selectDaysHint.showForView(bottomBar, true);
                     return;
                 }
-                AlertsCreator.createClearDaysDialogAlert(this, lastDaysSelected, getMessagesController().getUser(dialogId), null, false, new MessagesStorage.BooleanCallback() {
+                final RemoveFromMauveCheck removeCheck = RemoveFromMauveCheck.forChats(currentAccount, dialogId);
+                AlertsCreator.createClearDaysDialogAlert(this, lastDaysSelected, getMessagesController().getUser(dialogId), null, false, removeCheck, new MessagesStorage.BooleanCallback() {
                     @Override
                     public void run(boolean forAll) {
                         finishFragment();
                         if (parentLayout != null && parentLayout.getFragmentStack().size() >= 2) {
                             BaseFragment fragment = parentLayout.getFragmentStack().get(parentLayout.getFragmentStack().size() - 2);
                             if (fragment instanceof ChatActivity) {
-                                ((ChatActivity) fragment).deleteHistory(dateSelectedStart, dateSelectedEnd + 86400, forAll);
+                                ((ChatActivity) fragment).deleteHistory(dateSelectedStart, dateSelectedEnd + 86400, forAll, removeCheck != null && removeCheck.isChecked());
                             }
                         } else if (chatActivity != null) {
-                            chatActivity.deleteHistory(dateSelectedStart, dateSelectedEnd + 86400, forAll);
+                            chatActivity.deleteHistory(dateSelectedStart, dateSelectedEnd + 86400, forAll, removeCheck != null && removeCheck.isChecked());
                         }
                     }
                 }, null);
@@ -1072,11 +1074,12 @@ public class CalendarActivity extends BaseFragment implements NotificationCenter
                                 if (parentLayout.getFragmentStack().size() >= 3) {
                                     BaseFragment fragment = parentLayout.getFragmentStack().get(parentLayout.getFragmentStack().size() - 3);
                                     if (fragment instanceof ChatActivity) {
-                                        AlertsCreator.createClearDaysDialogAlert(CalendarActivity.this, 1, getMessagesController().getUser(dialogId), null, false, new MessagesStorage.BooleanCallback() {
+                                        final RemoveFromMauveCheck removeCheck = RemoveFromMauveCheck.forChats(currentAccount, dialogId);
+                                        AlertsCreator.createClearDaysDialogAlert(CalendarActivity.this, 1, getMessagesController().getUser(dialogId), null, false, removeCheck, new MessagesStorage.BooleanCallback() {
                                             @Override
                                             public void run(boolean forAll) {
                                                 finishFragment();
-                                                ((ChatActivity) fragment).deleteHistory(dateSelectedStart, dateSelectedEnd + 86400, forAll);
+                                                ((ChatActivity) fragment).deleteHistory(dateSelectedStart, dateSelectedEnd + 86400, forAll, removeCheck != null && removeCheck.isChecked());
                                             }
                                         }, null);
                                     }

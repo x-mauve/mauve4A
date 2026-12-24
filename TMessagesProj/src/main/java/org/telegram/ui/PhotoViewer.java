@@ -359,6 +359,8 @@ import tw.nekomimi.nekogram.utils.AndroidUtil;
 import tw.nekomimi.nekogram.utils.ProxyUtil;
 import xyz.nextalone.nagram.NaConfig;
 
+import app.exteraless.aether.AetherChats;
+import app.exteraless.aether.ui.RemoveFromMauveCheck;
 import app.exteraless.appearance.M3CircularProgress;
 import app.exteraless.privatechats.PrivateChats;
 import app.exteraless.utils.VideoSubtitlesHelper;
@@ -5568,6 +5570,15 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                     if (parentActivity == null || placeProvider == null) {
                         return;
                     }
+                    if (currentMessageObject != null && currentMessageObject.isAyuDeleted()) {
+                        final ArrayList<Integer> deletedIds = new ArrayList<>();
+                        deletedIds.add(currentMessageObject.getId());
+                        showAlertDialog(RemoveFromMauveCheck.confirmation(parentActivity, currentAccount, currentMessageObject.getDialogId(), deletedIds, () -> closePhoto(false, false), null));
+                        if (visibleDialog != null) {
+                            visibleDialog.makeRed(AlertDialog.BUTTON_POSITIVE);
+                        }
+                        return;
+                    }
                     boolean isChannel = false;
                     if (currentMessageObject != null && !currentMessageObject.scheduled) {
                         long dialogId = currentMessageObject.getDialogId();
@@ -5604,6 +5615,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                     }
 
                     final boolean[] deleteForAll = new boolean[1];
+                    FrameLayout checksLayout = null;
                     if (currentMessageObject != null && !currentMessageObject.scheduled) {
                         long dialogId = currentMessageObject.getDialogId();
                         if (!DialogObject.isEncryptedDialog(dialogId)) {
@@ -5630,7 +5642,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                                 if (currentUser != null && currentUser.id != UserConfig.getInstance(currentAccount).getClientUserId() || currentChat != null) {
                                     boolean canRevokeInbox = currentUser != null && MessagesController.getInstance(currentAccount).canRevokePmInbox;
                                     if ((currentMessageObject.messageOwner.action == null || currentMessageObject.messageOwner.action instanceof TLRPC.TL_messageActionEmpty) && (currentMessageObject.isOut() || canRevokeInbox || ChatObject.hasAdminRights(currentChat)) && (currentDate - currentMessageObject.messageOwner.date) <= revokeTimeLimit) {
-                                        FrameLayout frameLayout = new FrameLayout(parentActivity);
+                                        FrameLayout frameLayout = checksLayout = new FrameLayout(parentActivity);
                                         CheckBoxCell cell = new CheckBoxCell(parentActivity, 1, resourcesProvider);
                                         cell.setBackgroundDrawable(Theme.getSelectorDrawable(false));
                                         if (currentChat != null) {
@@ -5651,6 +5663,15 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                                 }
                             }
                         }
+                    }
+                    final RemoveFromMauveCheck removeCheck = AetherChats.keepsInPlace(currentAccount, currentMessageObject) ? RemoveFromMauveCheck.forChats(currentAccount, currentMessageObject.getDialogId()) : null;
+                    if (removeCheck != null) {
+                        if (checksLayout == null) {
+                            checksLayout = new FrameLayout(parentActivity);
+                            builder.setView(checksLayout);
+                            builder.setCustomViewOffset(9);
+                        }
+                        removeCheck.addTo(checksLayout, resourcesProvider, false);
                     }
                     builder.setPositiveButton(getString("Delete", R.string.Delete), (dialogInterface, i) -> {
                         if (!placeProvider.onDeletePhoto(currentIndex)) {
@@ -5679,6 +5700,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                                     encryptedChat = MessagesController.getInstance(currentAccount).getEncryptedChat(DialogObject.getEncryptedChatId(obj.getDialogId()));
                                 }
 
+                                if (removeCheck != null && removeCheck.isChecked()) {
+                                    AetherChats.remove(currentAccount, obj.getDialogId(), arr);
+                                }
                                 MessagesController.getInstance(currentAccount).deleteMessages(arr, random_ids, encryptedChat, obj.getDialogId(), obj.getQuickReplyId(), deleteForAll[0], obj.getChatMode());
                             }
                         } else if (!avatarsArr.isEmpty()) {

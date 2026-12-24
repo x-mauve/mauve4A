@@ -29,6 +29,11 @@ final class RoomAetherCache implements AetherCache {
         return instance;
     }
 
+    /** Without it there is nothing to read, and who never used Aether gets no database. */
+    static synchronized boolean exists() {
+        return instance != null || ApplicationLoader.applicationContext.getDatabasePath(AetherDatabase.NAME).exists();
+    }
+
     @Override
     public List<AetherMessage> messages(long userId, long peer, int minId, int maxId) {
         return read(dao.messages(userId, peer, minId, maxId));

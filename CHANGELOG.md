@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Aether:** connect your Aether account in mauve Preferences → Mauve Services →
   Aether. It takes one tap; mauve sends the bot a code and removes it from the
   chat.
+- **Aether:** messages deleted in private chats stay in their places, whoever
+  deleted them. Tick "Also remove from mauve" while deleting, or delete such a
+  message once more, to take it off this device. A chat that the other person
+  cleared stays in the list.
 - **Navigation:** the second tab can show Aether.
 
 ### Changed
@@ -32,10 +36,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 
 - **Saving messages on the phone:** mauve no longer keeps deleted messages and
-  the earlier versions of edited ones. In every chat, secret chats included, they
-  disappear and change as in Telegram, also while you are watching or listening
-  to them. The option to keep your own deleted messages and the exceptions for
-  single chats are gone too.
+  the earlier versions of edited ones by itself. Without Aether they disappear and
+  change as in Telegram, also while you are watching or listening to them. In
+  groups, channels and secret chats they always do. The option to keep your own
+  deleted messages and the exceptions for single chats are gone too.
 - **Everything saved before:** the update erases the messages mauve kept and the
   "Saved Attachments" folder in Downloads. It can't be undone, and there is no
   export. Files you saved yourself stay. If you changed the save folder before,

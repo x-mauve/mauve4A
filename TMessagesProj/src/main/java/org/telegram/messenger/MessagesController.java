@@ -144,6 +144,8 @@ import java.util.stream.Collectors;
 
 import me.vkryl.core.BitwiseUtils;
 
+import app.exteraless.aether.AetherChats;
+import app.exteraless.aether.AetherEmptiedDialogs;
 import app.exteraless.privatechats.PrivateChats;
 import tw.nekomimi.nekogram.NekoConfig;
 import tw.nekomimi.nekogram.filters.AyuFilter;
@@ -7917,6 +7919,11 @@ public class MessagesController extends BaseController implements NotificationCe
         return PrivateChats.getInstance(currentAccount).visible(allDialogs, dialog -> dialog.id);
     }
 
+    public void addRestoredDialog(TLRPC.Dialog dialog) {
+        dialogs_dict.put(dialog.id, dialog);
+        allDialogs.add(dialog);
+    }
+
     public void putDialogsEndReachedAfterRegistration() {
         dialogsEndReached.put(0, true);
         serverDialogsEndReached.put(0, true);
@@ -8350,6 +8357,13 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     protected void deleteDialog(long did, int first, int onlyHistory, int max_id, boolean revoke, TLRPC.InputPeer peer, long taskId) {
+        if (onlyHistory == 3 && first == 1 && AetherEmptiedDialogs.onEmptied(currentAccount, did)) {
+            return;
+        }
+        if (first == 1 && (onlyHistory == 0 || onlyHistory == 1)) {
+            AetherEmptiedDialogs.forget(currentAccount, did);
+            AetherChats.onClearing(currentAccount, did);
+        }
         if (onlyHistory == 2) {
             if (did == getUserConfig().getClientUserId()) {
                 getSavedMessagesController().deleteAllDialogs();
@@ -12276,6 +12290,9 @@ public class MessagesController extends BaseController implements NotificationCe
                     reloadDialogsReadValue(dialogsToReload, 0);
                 }
                 loadUnreadDialogs();
+                if (loadType == DIALOGS_LOAD_TYPE_CACHE && folderId == 0) {
+                    AetherEmptiedDialogs.restore(currentAccount);
+                }
                 if (dialogsRes.dialogs != null) {
                     for (int i = 0; i < dialogsRes.dialogs.size(); i++) {
                         final long dialogId = dialogsRes.dialogs.get(i).id;
@@ -12712,6 +12729,9 @@ public class MessagesController extends BaseController implements NotificationCe
                         if (BuildVars.LOGS_ENABLED) {
                             FileLog.d("processDialogsUpdate oldMsgs (count = " + (oldMsgs == null ? "null" : oldMsgs.size()) + ") old top_message = " + currentDialog.top_message + " new top_message = " + value.top_message + "  unread_count =" + currentDialog.unread_count + " fromCache=" + fromCache);
                             FileLog.d("processDialogsUpdate oldMsgDeleted " + oldMsgsDeleted);
+                        }
+                        if (oldMsgsDeleted && newMsgs == null) {
+                            AetherEmptiedDialogs.onLastDeleted(currentAccount, key, oldMsgs);
                         }
                         if (oldMsgs == null || currentDialog.top_message > 0) {
                             if (oldMsgsDeleted || value.top_message > currentDialog.top_message || (oldMsgs == null) != (newMsgs == null) || oldMsgs != null && newMsgs != null && oldMsgs.size() != newMsgs.size()) {
@@ -21025,6 +21045,9 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void removeDialogAction(long did, boolean clean, boolean apply) {
+        if (!apply) {
+            AetherChats.onClearingUndone(currentAccount, did);
+        }
         TLRPC.Dialog dialog = dialogs_dict.get(did);
         if (dialog == null) {
             return;
@@ -22106,6 +22129,10 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void deleteMessagesRange(long dialogId, long channelId, int minDate, int maxDate, boolean forAll, Runnable callback) {
+        deleteMessagesRange(dialogId, channelId, minDate, maxDate, forAll, false, callback);
+    }
+
+    public void deleteMessagesRange(long dialogId, long channelId, int minDate, int maxDate, boolean forAll, boolean removeFromMauve, Runnable callback) {
         TLRPC.TL_messages_deleteHistory req = new TLRPC.TL_messages_deleteHistory();
         req.peer = getInputPeer(dialogId);
         req.flags = (1 << 2) | (1 << 3);
@@ -22116,6 +22143,9 @@ public class MessagesController extends BaseController implements NotificationCe
         getConnectionsManager().sendRequest(req, (response, error) -> {
             if (error == null) {
                 TLRPC.TL_messages_affectedHistory res = (TLRPC.TL_messages_affectedHistory) response;
+                if (removeFromMauve) {
+                    AetherChats.removeDays(currentAccount, dialogId, minDate, maxDate);
+                }
                 processNewDifferenceParams(-1, res.pts, -1, res.pts_count);
                 getMessagesStorage().getStorageQueue().postRunnable(() -> {
                     ArrayList<Integer> dbMessages = getMessagesStorage().getCachedMessagesInRange(dialogId, minDate, maxDate);
@@ -22124,7 +22154,8 @@ public class MessagesController extends BaseController implements NotificationCe
                     AndroidUtilities.runOnUIThread(() -> {
                         getNotificationCenter().postNotificationName(NotificationCenter.messagesDeleted, dbMessages, channelId, false);
                         if (res.offset > 0) {
-                            deleteMessagesRange(dialogId, channelId, minDate, maxDate, forAll, callback);
+                            // The dates are removed already
+                            deleteMessagesRange(dialogId, channelId, minDate, maxDate, forAll, false, callback);
                         } else {
                             callback.run();
                         }

@@ -421,6 +421,7 @@ public class NotificationCenter {
     public static final int orbitConfigDidLoad = totalEvents++;
     public static final int orbitStateDidChange = totalEvents++;
     public static final int aetherStateDidChange = totalEvents++;
+    public static final int aetherMessagesDidLoad = totalEvents++;
     public static final int secondTabDidChange = totalEvents++;
 
     private final SparseArray<ArrayList<NotificationCenterDelegate>> observers = new SparseArray<>();

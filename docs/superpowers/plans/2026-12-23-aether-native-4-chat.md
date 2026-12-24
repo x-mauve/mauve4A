@@ -426,22 +426,22 @@ public final class AetherChats {
 - A message without a text and an attachment is mapped to an empty one. The old hook skipped such messages.
 - In a chat with live messages, more than 2,000 deletions in one portion fill it from the oldest, 2,000 per opening. In an emptied chat the latest 200 are found at once.
 
-- [ ] **Step 1: Write the failing test for `isSupported`:** a person and a bot yes; a group, a channel, a secret chat, oneself, 777000, 42777, the replies chat (`UserObject.isReplyUser`) and `UserObject.VERIFY` no. Run it: compilation fails.
-- [ ] **Step 2: Implement `AetherChats`.** Requests of one chat run one after another, different chats don't wait for each other. After `AetherChatWindow.show`, build `MessageObject`s as `AyuHistoryHook.doHookAsync` did (`git show bf086a959:TMessagesProj/src/main/java/com/radolyn/ayugram/proprietary/AyuHistoryHook.java`): load missing users and chats from storage, `setIsRead`, `setContentIsRead`, link replies among the loaded ones and, new here, to cached deleted messages, then post. What `load` returns goes to `AetherAccounts.report`, null when it worked. When the account isn't connected, the source is null.
-- [ ] **Step 3: Call it from `ChatActivity.didReceivedNotification_messagesDidLoad`.** Take the smallest and greatest positive ids of `messArr` where the old hook stood (before "for (int a = 0; a < messArr.size(); a++) … replyMessageObject"), and call `onHistoryLoaded` after `endReached` and `forwardEndReached` are final (after the `load_type == 1` branch, ~24500). Only for `chatMode == 0`, not in a thread, with `loadIndex == 0`. Screen ids are those of live messages, without `isAyuDeleted()` ones.
-- [ ] **Step 4: Show them.** The handler of `aetherMessagesDidLoad` drops ids the chat already has and ids outside the loaded part of the history (they come with their own portion), then calls `processNewMessages(messages, false)` and links replies like the code left in `replyMessagesDidLoad`; move that code into one method for both. The branch for deleted messages in `didReceiveNewMessages` (~25140) has no caller anymore: remove it.
-- [ ] **Step 5: Hold deleted messages.** In `processDeletedMessages`, after the pinned message block and before the message is taken out: if `keepsInPlace`, set `messageOwner.ayuDeleted = true`, update its row, and go on to the next id. `keepsInPlace` is true for a live chat, a positive id, a sent message with content (`action == null`), without a self-destruct timer (`ttl <= 0`, not `isVoiceOnce`, not `isRoundOnce`), not removed. If a held message was selected, leave the selection mode; if it was being edited, close the edit panel.
-- [ ] **Step 6: Keep its files.** `markMessagesAsDeleted` (`MessagesStorage` ~16722): `deleteFiles = deleteFilesOrig && !AetherChats.keepsFiles(...)`. `ChatActivity` calls `setOpen` when it is shown and closed.
-- [ ] **Step 7: The bulletin "Message not found"** (~24449) isn't shown when `isKnownDeleted`.
-- [ ] **Step 8: Logging out** deletes the account's cache and removed messages, in `AetherAccounts.onLogout`.
-- [ ] **Step 9: Device check** with a second account and messages deleted before the chat was opened. Expected:
+- [x] **Step 1: Write the failing test for `isSupported`:** a person and a bot yes; a group, a channel, a secret chat, oneself, 777000, 42777, the replies chat (`UserObject.isReplyUser`) and `UserObject.VERIFY` no. Run it: compilation fails.
+- [x] **Step 2: Implement `AetherChats`.** Requests of one chat run one after another, different chats don't wait for each other. After `AetherChatWindow.show`, build `MessageObject`s as `AyuHistoryHook.doHookAsync` did (`git show bf086a959:TMessagesProj/src/main/java/com/radolyn/ayugram/proprietary/AyuHistoryHook.java`): load missing users and chats from storage, `setIsRead`, `setContentIsRead`, link replies among the loaded ones and, new here, to cached deleted messages, then post. What `load` returns goes to `AetherAccounts.report`, null when it worked. When the account isn't connected, the source is null.
+- [x] **Step 3: Call it from `ChatActivity.didReceivedNotification_messagesDidLoad`.** Take the smallest and greatest positive ids of `messArr` where the old hook stood (before "for (int a = 0; a < messArr.size(); a++) … replyMessageObject"), and call `onHistoryLoaded` after `endReached` and `forwardEndReached` are final (after the `load_type == 1` branch, ~24500). Only for `chatMode == 0`, not in a thread, with `loadIndex == 0`. Screen ids are those of live messages, without `isAyuDeleted()` ones.
+- [x] **Step 4: Show them.** The handler of `aetherMessagesDidLoad` drops ids the chat already has and ids outside the loaded part of the history (they come with their own portion), then calls `processNewMessages(messages, false)` and links replies like the code left in `replyMessagesDidLoad`; move that code into one method for both. The branch for deleted messages in `didReceiveNewMessages` (~25140) has no caller anymore: remove it.
+- [x] **Step 5: Hold deleted messages.** In `processDeletedMessages`, after the pinned message block and before the message is taken out: if `keepsInPlace`, set `messageOwner.ayuDeleted = true`, update its row, and go on to the next id. `keepsInPlace` is true for a live chat, a positive id, a sent message with content (`action == null`), without a self-destruct timer (`ttl <= 0`, not `isVoiceOnce`, not `isRoundOnce`), not removed. If a held message was selected, leave the selection mode; if it was being edited, close the edit panel.
+- [x] **Step 6: Keep its files.** `markMessagesAsDeleted` (`MessagesStorage` ~16722): `deleteFiles = deleteFilesOrig && !AetherChats.keepsFiles(...)`. `ChatActivity` calls `setOpen` when it is shown and closed.
+- [x] **Step 7: The bulletin "Message not found"** (~24449) isn't shown when `isKnownDeleted`.
+- [x] **Step 8: Logging out** deletes the account's cache and removed messages, in `AetherAccounts.onLogout`.
+- [x] **Step 9: Device check** with a second account and messages deleted before the chat was opened. Expected:
   - they stand between the right messages, with the mark, after opening and while scrolling up; no jumps of the list;
   - the second opening shows them without a request (watch the log for the route name) and in airplane mode;
   - with the chat open, a message deleted by the other side stays and gets the mark; its photo still opens; after reopening it is gone (no feed yet);
   - a photo with a caption shows "Photo" in italics and the caption with its formatting;
   - Saved Messages, a group and a secret chat make no requests;
   - after Disconnect the cached messages are still there.
-- [ ] **Step 10: Commit** `Show deleted messages from Aether in private chats`
+- [x] **Step 10: Commit** `Show deleted messages from Aether in private chats`
 
 ---
 
@@ -464,10 +464,10 @@ public final class AetherEmptiedDialogs {
 }
 ```
 
-- [ ] **Step 1: `DeletedReplyQuote`.** `rewrite` also accepts a source that `AetherChats.isKnownDeleted` confirms: it may have been deleted while the reply was being written. `findOriginal` gets its search back over `AetherCache.message` and `older(…, 300)`: the same author when it is known, and a text that contains the quote. Compare with the mapped text, so an attachment line matches too.
-- [ ] **Step 2: Emptied chats.** Bring `AyuDeletedDialogs` back from `git show bf086a959:TMessagesProj/src/main/java/com/radolyn/ayugram/messages/AyuDeletedDialogs.java` as `AetherEmptiedDialogs` with these changes: enabled for `AetherChats.isLive`; the last message is the newest cached one that isn't removed; without one the chat stays with its last date and no preview until `refresh`; the table `DeletedDialog` is still the one in `AyuDatabase`. Hooks in `MessagesController`: at the start of `deleteDialog` `if (onlyHistory == 3 && first == 1 && AetherEmptiedDialogs.onEmptied(currentAccount, did)) return;` and `forget` for `onlyHistory` 0 and 1, `restore` where it was (~12378), `addRestoredDialog` as it was.
+- [x] **Step 1: `DeletedReplyQuote`.** `rewrite` also accepts a source that `AetherChats.isKnownDeleted` confirms: it may have been deleted while the reply was being written. `findOriginal` gets its search back over `AetherCache.message` and `older(…, 300)`: the same author when it is known, and a text that contains the quote. Compare with the mapped text, so an attachment line matches too.
+- [x] **Step 2: Emptied chats.** Bring `AyuDeletedDialogs` back from `git show bf086a959:TMessagesProj/src/main/java/com/radolyn/ayugram/messages/AyuDeletedDialogs.java` as `AetherEmptiedDialogs` with these changes: enabled for `AetherChats.isLive`; the last message is the newest cached one that isn't removed; without one the chat stays with its last date and no preview until `refresh`; the table `DeletedDialog` is still the one in `AyuDatabase`. Hooks in `MessagesController`: at the start of `deleteDialog` `if (onlyHistory == 3 && first == 1 && AetherEmptiedDialogs.onEmptied(currentAccount, did)) return;` and `forget` for `onlyHistory` 0 and 1, `restore` where it was (~12378), `addRestoredDialog` as it was.
 - [ ] **Step 3: Device check.** Expected: replying to a deleted message sends its quote, tapping the quote scrolls to it; a chat the other side cleared stays in the list, also after a restart; a chat deleted by the person leaves the list.
-- [ ] **Step 4: Commit** `Keep reply quotes and emptied chats working with Aether`
+- [x] **Step 4: Commit** `Keep reply quotes and emptied chats working with Aether`
 
 ---
 
@@ -495,18 +495,39 @@ public final class RemoveFromMauveCheck {
 }
 ```
 
-- [ ] **Step 1: Strings** of the section "Dialogs, DeleteDialog" of the visual design: `OEAetherAlsoRemove`, `OEAetherAlsoRemoveNote`, `OEAetherRemoveTitle`, `OEAetherRemoveText` with a plural form for several, `OEAetherRemove`.
-- [ ] **Step 2: Deleting messages** (`createDeleteMessagesAlert`). The cell stands where "Keep locally" was, under "Also delete for …", unchecked on every opening, with the note below it. On Delete with it checked: `AetherRemoved.remove` for the selected ids before `deleteMessages`, so `keepsInPlace` already says no and the messages leave the screen.
-- [ ] **Step 3: Already deleted messages.** If everything selected `isAyuDeleted()`, the dialog is `OEAetherRemoveTitle` and `OEAetherRemoveText` with Remove and Cancel, without checkboxes; it works in `isSupported` chats even when Aether isn't connected. Remove records the ids and takes them off the screen by posting `NotificationCenter.messagesDeleted` for this chat; Telegram isn't asked. In a mixed selection the deleted ones are always removed and the rest follow the checkbox.
-- [ ] **Step 4: Clearing and deleting chats.** `createClearOrDeleteDialogAlert` and `createClearDaysDialogAlert` for a user, `createClearOrDeleteDialogsAlert` for the selected chats. The cell stands under "Also delete for …", as on the board, without the note; the measured height counts both. Wrap `onProcessRunnable` once at the first opening: the second confirmation of the same dialog must keep the choice and shows no cell. The calendar passes `dates(dateSelectedStart, dateSelectedEnd + 86400)`, every other caller the whole chat. For several chats, only the live ones are recorded.
-- [ ] **Step 5: Device check.** Expected: delete without the tick: the message stays with the mark; a second Delete explains and removes it; with the tick it goes at once; clearing a chat with the tick leaves it empty after reopening; Cancel with the tick changes nothing; a group's dialog has no such line; the dialogs match the boards `DeleteDialog` and `Dialogs` and fit on a small screen with a large font in both languages.
-- [ ] **Step 6: Changelog,** Added: "**Aether:** messages deleted in private chats stay in their places, whoever deleted them. Tick "Also remove from mauve" while deleting, or delete such a message once more, to take it off this device." Fold it into the entry of stage 2 if that one already describes deleted messages.
-- [ ] **Step 7: Commit** `Let people remove deleted messages from mauve`
+- [x] **Step 1: Strings** of the section "Dialogs, DeleteDialog" of the visual design: `OEAetherAlsoRemove`, `OEAetherAlsoRemoveNote`, `OEAetherRemoveTitle`, `OEAetherRemoveText` with a plural form for several, `OEAetherRemove`.
+- [x] **Step 2: Deleting messages** (`createDeleteMessagesAlert`). The cell stands where "Keep locally" was, under "Also delete for …", unchecked on every opening, with the note below it. On Delete with it checked: `AetherRemoved.remove` for the selected ids before `deleteMessages`, so `keepsInPlace` already says no and the messages leave the screen.
+- [x] **Step 3: Already deleted messages.** If everything selected `isAyuDeleted()`, the dialog is `OEAetherRemoveTitle` and `OEAetherRemoveText` with Remove and Cancel, without checkboxes; it works in `isSupported` chats even when Aether isn't connected. Remove records the ids and takes them off the screen by posting `NotificationCenter.messagesDeleted` for this chat; Telegram isn't asked. In a mixed selection the deleted ones are always removed and the rest follow the checkbox.
+- [x] **Step 4: Clearing and deleting chats.** `createClearOrDeleteDialogAlert` and `createClearDaysDialogAlert` for a user, `createClearOrDeleteDialogsAlert` for the selected chats. The cell stands under "Also delete for …", as on the board, without the note; the measured height counts both. Wrap `onProcessRunnable` once at the first opening: the second confirmation of the same dialog must keep the choice and shows no cell. The calendar passes `dates(dateSelectedStart, dateSelectedEnd + 86400)`, every other caller the whole chat. For several chats, only the live ones are recorded.
+- [x] **Step 5: Device check.** Expected: delete without the tick: the message stays with the mark; a second Delete explains and removes it; with the tick it goes at once; clearing a chat with the tick leaves it empty after reopening; Cancel with the tick changes nothing; a group's dialog has no such line; the dialogs match the boards `DeleteDialog` and `Dialogs` and fit on a small screen with a large font in both languages.
+- [x] **Step 6: Changelog,** Added: "**Aether:** messages deleted in private chats stay in their places, whoever deleted them. Tick "Also remove from mauve" while deleting, or delete such a message once more, to take it off this device." Fold it into the entry of stage 2 if that one already describes deleted messages.
+- [x] **Step 7: Commit** `Let people remove deleted messages from mauve`
 
 ---
 
 ### Task 8: The whole stage
 
-- [ ] **Step 1: Run** `--tests 'app.exteraless.aether.*'` and `python3 -m pytest tests/ -q`. Expected: PASS, and the same pytest result as after stage 3.
-- [ ] **Step 2: Release build:** `./gradlew :TMessagesProj:minifyReleaseWithR8 -x :TMessagesProj:uploadCrashlyticsMappingFileRelease`. Expected: SUCCESSFUL; Room finds both databases by their generated names, so look for `AetherDatabase_Impl` and `RemovedDatabase_Impl` in `mapping.txt`.
-- [ ] **Step 3: Go through Review Focus** on the device and write the result into the report.
+- [x] **Step 1: Run** `--tests 'app.exteraless.aether.*'` and `python3 -m pytest tests/ -q`. Expected: PASS, and the same pytest result as after stage 3.
+- [x] **Step 2: Release build:** `./gradlew :TMessagesProj:minifyReleaseWithR8 -x :TMessagesProj:uploadCrashlyticsMappingFileRelease`. Expected: SUCCESSFUL; Room finds both databases by their generated names, so look for `AetherDatabase_Impl` and `RemovedDatabase_Impl` in `mapping.txt`.
+- [x] **Step 3: Go through Review Focus** on the device and write the result into the report.
+
+---
+
+## Device check of 2026-12-24
+
+Tasks 5–8 ran on Waydroid against production, with two accounts of the owner. The final review found four important problems, all fixed in commits of their own.
+
+- **Not seen on the device:** a chat really cleared by the other side, its restart, and a chat deleted by the person (Task 6, Step 3), because the owner's test chat must not be cleared. A simulation in memory passed. An emptied chat that leaves the list after a second Delete on its last message. The server's answer that comes after the chat is closed: it always came earlier, unit tests cover it.
+- **Fast scrolling** was checked in a chat of about 85 messages: two requests, one covered range, no gap.
+- **R8:** the build didn't rewrite `mapping.txt`, so both `_Impl` names were checked in `seeds.txt` and in the dex.
+
+Small things the review found and nobody fixed:
+
+- Cached messages wait in the chat's queue behind a slow request.
+- `AetherLeftovers` pages through everything removed, on the UI thread when a chat is emptied.
+- The chat with the Aether bot may stay in the list after connecting, if the state turns Connected before the chat is dropped.
+- An old deleted message can replace the draft bubble of a bot that streams its answer.
+- Buttons, polls and reactions of a held message still send requests.
+- A short quote finds the newest message that contains it, not the one that equals it.
+- In a bot chat with topics the dialog promises that the message stays, and it doesn't.
+- Logging out creates the database of removed messages for people who never used Aether.

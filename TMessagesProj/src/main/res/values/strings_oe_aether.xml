@@ -64,6 +64,13 @@
     <string name="OEAetherDisconnectTitle">Disconnect Aether</string>
     <string name="OEAetherDisconnectText">New deleted messages stop coming. The ones already here stay in your chats.</string>
     <string name="OEAetherDisconnectButton">Disconnect</string>
+    <string name="OEAetherAlsoRemove">Also remove from mauve</string>
+    <string name="OEAetherAlsoRemoveNote">Without it the message stays here, marked as deleted.</string>
+    <string name="OEAetherAlsoRemoveNoteSeveral">Without it the messages stay here, marked as deleted.</string>
+    <string name="OEAetherRemoveTitle">Remove from mauve</string>
+    <string name="OEAetherRemoveText">The message goes away only on this phone. You can bring it back in Aether, Deleted messages.</string>
+    <string name="OEAetherRemoveTextSeveral">The messages go away only on this phone. You can bring them back in Aether, Deleted messages.</string>
+    <string name="OEAetherRemove">Remove</string>
     <string name="OEAetherAttachment">Attachment</string>
     <string name="OEServicesOrbitInfo">Backup, badges and the mauve mark</string>
     <string name="OEServicesAetherInfo">Deletions and edit history</string>
