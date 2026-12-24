@@ -16,4 +16,16 @@ interface AetherKeys {
     PrivateKey get(long userId);
 
     void delete(long userId);
+
+    /**
+     * Makes room for a new key and keeps the old one.
+     *
+     * @return what the old key is found by from now on; null when there is none
+     */
+    String setAside(long userId);
+
+    /** Null when there is none, like {@link #get}. */
+    PrivateKey aside(String handle);
+
+    void deleteAside(String handle);
 }

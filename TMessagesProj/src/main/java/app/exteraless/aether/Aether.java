@@ -1,7 +1,10 @@
 package app.exteraless.aether;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Build;
 
+import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BuildConfig;
 
 import java.util.concurrent.LinkedBlockingQueue;
@@ -13,10 +16,11 @@ import okhttp3.OkHttpClient;
 /** Entry point to Aether Native, the server that archives the deleted messages of an account. */
 public final class Aether {
 
+    private static final String PREFS_NAME = "mauve_aether_accounts";
     private static final int MAX_THREADS = 3;
 
     private static final Object lock = new Object();
-    private static final AetherKeys keys = new AetherKeyStore();
+    private static AetherKeys keys;
     private static boolean configRead;
     private static AetherConfig config;
     private static AetherApi api;
@@ -61,7 +65,17 @@ public final class Aether {
     }
 
     static AetherKeys keys() {
-        return keys;
+        synchronized (lock) {
+            if (keys == null) {
+                keys = new AetherKeyStore(preferences());
+            }
+            return keys;
+        }
+    }
+
+    /** Everything about the accounts. Kept out of the settings backup: it is of no use on another phone. */
+    static SharedPreferences preferences() {
+        return ApplicationLoader.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
     }
 
     /** Runs blocking Aether work. */

@@ -16,6 +16,8 @@ import java.security.PrivateKey;
 import java.util.ArrayList;
 import java.util.List;
 
+import okhttp3.Request;
+
 import app.exteraless.FakePreferences;
 
 public class AetherPairingTest {
@@ -31,7 +33,8 @@ public class AetherPairingTest {
     private final FakeClock clock = new FakeClock();
     private final FakeTelegram telegram = new FakeTelegram();
     private AetherAccounts accounts = start();
-    private AetherPairing pairing = new AetherPairing(accounts, keys, BOT, clock);
+    private AetherOldKeys oldKeys = new AetherOldKeys(preferences, accounts, keys, api);
+    private AetherPairing pairing = new AetherPairing(accounts, keys, oldKeys, BOT, clock);
 
     private AetherAccounts start() {
         return new AetherAccounts(preferences, keys, () -> {});
@@ -39,7 +42,8 @@ public class AetherPairingTest {
 
     private void restart() {
         accounts = start();
-        pairing = new AetherPairing(accounts, keys, BOT, clock);
+        oldKeys = new AetherOldKeys(preferences, accounts, keys, api);
+        pairing = new AetherPairing(accounts, keys, oldKeys, BOT, clock);
     }
 
     private static final class FakeClock implements AetherPairing.Clock {
@@ -330,8 +334,22 @@ public class AetherPairingTest {
             @Override
             public void delete(long userId) {
             }
+
+            @Override
+            public String setAside(long userId) {
+                return null;
+            }
+
+            @Override
+            public PrivateKey aside(String handle) {
+                return null;
+            }
+
+            @Override
+            public void deleteAside(String handle) {
+            }
         };
-        new AetherPairing(accounts, noKeys, BOT, clock).run(USER, server(USER), telegram);
+        new AetherPairing(accounts, noKeys, oldKeys, BOT, clock).run(USER, server(USER), telegram);
         assertFailed(AetherFailure.UNREACHABLE);
         assertTrue(server.requests.isEmpty());
     }
@@ -360,6 +378,64 @@ public class AetherPairingTest {
         assertEquals("d1", accounts.deviceId(USER));
         assertEquals(AetherState.NO_ACCOUNT, accounts.state(OTHER));
         assertEquals(1, otherTelegram.sent.size());
+    }
+
+    /** The bot may have taken the code while the phone had no connection, and the phone counts at the limit then. */
+    @Test
+    public void anAttemptWithoutAnEndIsRevokedLater() {
+        registered();
+        for (int i = 0; i < 200; i++) {
+            breakConnection();
+        }
+        run();
+        assertFailed(AetherFailure.EXPIRED);
+        assertNull(keys.get(USER));
+        assertRevoked("d1");
+    }
+
+    @Test
+    public void aCodeThatMayHaveArrivedIsRevokedLater() {
+        registered();
+        telegram.result = AetherPairing.Sent.FAILED;
+        run();
+        assertRevoked("d1");
+    }
+
+    @Test
+    public void anAttemptThatTheServerEndedIsNotRevoked() {
+        registered();
+        refuse(401, "unknown_device");
+        run();
+        assertTrue(oldKeys.isEmpty());
+
+        registered();
+        for (int i = 0; i < 200; i++) {
+            self("pending");
+        }
+        run();
+        assertFailed(AetherFailure.EXPIRED);
+        assertTrue(oldKeys.isEmpty());
+    }
+
+    @Test
+    public void anAttemptBeforeARestartIsRevokedWhenNobodyAnswers() {
+        closeAfterSending();
+        breakConnection();
+        pairing.resume(USER, server(USER));
+        assertEquals(AetherState.NOT_CONNECTED, accounts.state(USER));
+        assertRevoked("d1");
+    }
+
+    private void assertRevoked(String deviceId) {
+        assertFalse(oldKeys.isEmpty());
+        server.clearAnswers();
+        answer("{\"revoked\":true}");
+        oldKeys.send();
+        Request last = server.requests.get(server.requests.size() - 1);
+        assertEquals("DELETE", last.method());
+        assertEquals("/native/v1/devices/" + deviceId, FakeAether.pathOf(last));
+        assertTrue(oldKeys.isEmpty());
+        assertTrue(keys.aside.isEmpty());
     }
 
     /** Logging out in the middle ends the attempt. */

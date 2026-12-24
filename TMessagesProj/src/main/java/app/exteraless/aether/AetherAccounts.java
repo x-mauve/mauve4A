@@ -1,10 +1,8 @@
 package app.exteraless.aether;
 
-import android.content.Context;
 import android.content.SharedPreferences;
 
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.UserConfig;
@@ -23,7 +21,6 @@ import java.util.Set;
  */
 public final class AetherAccounts {
 
-    private static final String PREFS_NAME = "mauve_aether_accounts";
     private static final String KEY_STATE = "state_";
     private static final String KEY_LINK = "link_";
     private static final String KEY_DEVICE = "device_";
@@ -69,10 +66,8 @@ public final class AetherAccounts {
 
     public static synchronized AetherAccounts get() {
         if (instance == null) {
-            instance = new AetherAccounts(
-                    ApplicationLoader.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE), Aether.keys(),
-                    () -> AndroidUtilities.runOnUIThread(() ->
-                            NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.aetherStateDidChange)));
+            instance = new AetherAccounts(Aether.preferences(), Aether.keys(), () -> AndroidUtilities.runOnUIThread(() ->
+                    NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.aetherStateDidChange)));
         }
         return instance;
     }

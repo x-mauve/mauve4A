@@ -13,6 +13,9 @@ import java.util.Map;
 final class FakeKeys implements AetherKeys {
 
     private final Map<Long, PrivateKey> keys = new HashMap<>();
+    /** By handle. */
+    final Map<String, PrivateKey> aside = new HashMap<>();
+    private int handles;
 
     @Override
     public String create(long userId) {
@@ -35,5 +38,26 @@ final class FakeKeys implements AetherKeys {
     @Override
     public void delete(long userId) {
         keys.remove(userId);
+    }
+
+    @Override
+    public String setAside(long userId) {
+        PrivateKey key = keys.remove(userId);
+        if (key == null) {
+            return null;
+        }
+        String handle = "key" + handles++;
+        aside.put(handle, key);
+        return handle;
+    }
+
+    @Override
+    public PrivateKey aside(String handle) {
+        return aside.get(handle);
+    }
+
+    @Override
+    public void deleteAside(String handle) {
+        aside.remove(handle);
     }
 }

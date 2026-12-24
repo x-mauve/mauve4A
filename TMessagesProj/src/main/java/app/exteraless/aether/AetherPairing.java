@@ -47,14 +47,16 @@ final class AetherPairing {
 
     private final AetherAccounts accounts;
     private final AetherKeys keys;
+    private final AetherOldKeys oldKeys;
     private final String bot;
     private final Clock clock;
     private final Set<Long> running = ConcurrentHashMap.newKeySet();
 
     /** @param bot the one of the build */
-    AetherPairing(AetherAccounts accounts, AetherKeys keys, String bot, Clock clock) {
+    AetherPairing(AetherAccounts accounts, AetherKeys keys, AetherOldKeys oldKeys, String bot, Clock clock) {
         this.accounts = accounts;
         this.keys = keys;
+        this.oldKeys = oldKeys;
         this.bot = bot;
         this.clock = clock;
     }
@@ -100,18 +102,21 @@ final class AetherPairing {
         }
         switch (telegram.start(bot, registration.startParam)) {
             case OK:
-                waitForTheBot(userId, server, expiresAt);
+                waitForTheBot(userId, server, registration.deviceId, expiresAt);
                 break;
             case BOT_BLOCKED:
                 accounts.onFailed(userId, null);
                 break;
             case FAILED:
+                // It may still have arrived
+                oldKeys.setAside(userId, registration.deviceId);
                 accounts.onFailed(userId, AetherFailure.NOT_DELIVERED);
                 break;
         }
     }
 
-    private void waitForTheBot(long userId, Server server, long expiresAt) {
+    private void waitForTheBot(long userId, Server server, String deviceId, long expiresAt) {
+        boolean answered = false;
         for (int asked = 0; clock.now() < expiresAt; asked++) {
             clock.sleep(asked < QUICK_QUESTIONS ? QUICK_PAUSE : PAUSE);
             // The account may have logged out
@@ -119,7 +124,8 @@ final class AetherPairing {
                 return;
             }
             AetherApi.Result<AetherApi.Self> answer = server.self();
-            if (answer.isSuccessful()) {
+            answered = answer.isSuccessful();
+            if (answered) {
                 accounts.onSelf(userId, answer.value);
                 if (!accounts.isConnecting(userId)) {
                     return;
@@ -133,6 +139,10 @@ final class AetherPairing {
                 return;
             }
             // After any other error the code is still good
+        }
+        if (!answered) {
+            // The bot may have connected this phone, and it would take one of the places for a month
+            oldKeys.setAside(userId, deviceId);
         }
         accounts.onFailed(userId, AetherFailure.EXPIRED);
     }
@@ -156,6 +166,9 @@ final class AetherPairing {
             accounts.onSelf(userId, answer.value);
         } else {
             accounts.report(userId, answer.error);
+            if (answer.error.kind != AetherError.Kind.UNKNOWN_DEVICE) {
+                oldKeys.setAside(userId, deviceId);
+            }
         }
         accounts.dropOpenAttempt(userId, deviceId);
     }
