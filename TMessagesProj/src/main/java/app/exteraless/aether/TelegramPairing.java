@@ -85,8 +85,23 @@ final class TelegramPairing implements AetherPairing.Telegram {
                 sent.complete(AetherPairing.Sent.FAILED);
                 return;
             }
-            checkChat(user.id, exists -> send(user, startParam, exists));
+            checkBlocked(user, blocked -> {
+                if (blocked) {
+                    sent.complete(AetherPairing.Sent.BOT_BLOCKED);
+                } else {
+                    checkChat(user.id, exists -> send(user, startParam, exists));
+                }
+            });
         });
+    }
+
+    /** Telegram takes the message to a blocked bot without an error, but the person didn't want to write to it. */
+    private void checkBlocked(TLRPC.User bot, Utilities.Callback<Boolean> callback) {
+        TLRPC.TL_users_getFullUser req = new TLRPC.TL_users_getFullUser();
+        req.id = controller().getInputUser(bot);
+        connections().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() ->
+                callback.run(response instanceof TLRPC.TL_users_userFull && ((TLRPC.TL_users_userFull) response).full_user.blocked)),
+                ConnectionsManager.RequestFlagFailOnServerErrors);
     }
 
     /** A chat that isn't on this phone yet may still be on Telegram's side, and its history must not be lost. */
