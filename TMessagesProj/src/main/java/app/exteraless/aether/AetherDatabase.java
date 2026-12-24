@@ -49,10 +49,11 @@ abstract class AetherDatabase extends RoomDatabase {
         public String groupedId = "";
         public boolean hasHistory;
 
-        static MessageRow of(long userId, AetherMessage message) {
+        /** @param peer the chat it was asked for, the same one its range is covered in */
+        static MessageRow of(long userId, long peer, AetherMessage message) {
             MessageRow row = new MessageRow();
             row.userId = userId;
-            row.peer = message.peer;
+            row.peer = peer;
             row.messageId = message.messageId;
             row.fromId = message.from;
             row.out = message.out;

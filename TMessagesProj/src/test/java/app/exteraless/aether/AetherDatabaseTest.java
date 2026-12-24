@@ -16,9 +16,10 @@ public class AetherDatabaseTest {
 
     private static AetherMessage throughTheRow(String json) {
         AetherMessage message = AetherMessage.parse(JsonParser.parseString(json).getAsJsonObject());
-        AetherDatabase.MessageRow row = AetherDatabase.MessageRow.of(99, message);
+        AetherDatabase.MessageRow row = AetherDatabase.MessageRow.of(99, 12, message);
         assertEquals(99, row.userId);
-        assertEquals(message.peer, row.peer);
+        // The chat it was asked for, the same one its range is covered in
+        assertEquals(12, row.peer);
         assertEquals(message.messageId, row.messageId);
         return row.toMessage();
     }
@@ -30,7 +31,7 @@ public class AetherDatabaseTest {
                 + "\"entities\":[{\"type\":\"pre\",\"offset\":5,\"length\":4,\"language\":\"java\"}],\"reply_to_message_id\":4500,"
                 + "\"forward\":{\"from_id\":77,\"from_name\":\"Ann\",\"date\":1731500000},\"media\":{\"type\":\"photo\"},"
                 + "\"grouped_id\":\"g1\",\"has_history\":true}");
-        assertEquals(7, message.peer);
+        assertEquals(12, message.peer);
         assertEquals(4521, message.messageId);
         assertEquals(8, message.from);
         assertTrue(message.out);

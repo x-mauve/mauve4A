@@ -66,7 +66,7 @@ final class RoomAetherCache implements AetherCache {
     public void saveWindow(long userId, long peer, AetherRanges.Range answered, List<AetherMessage> messages, int epoch) {
         List<AetherDatabase.MessageRow> rows = new ArrayList<>(messages.size());
         for (AetherMessage message : messages) {
-            rows.add(AetherDatabase.MessageRow.of(userId, message));
+            rows.add(AetherDatabase.MessageRow.of(userId, peer, message));
         }
         dao.saveWindow(userId, peer, answered, rows, epoch);
     }
