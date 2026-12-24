@@ -238,6 +238,7 @@ public final class AetherAccounts {
             forget(userId);
             AetherChats.onLogout(userId);
             Aether.overviews().forget(userId);
+            AetherSessions.onLogout(userId);
         }
     }
 
