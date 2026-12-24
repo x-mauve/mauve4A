@@ -63,6 +63,7 @@
     <string name="OEAetherDisconnectTitle">Отключить Aether</string>
     <string name="OEAetherDisconnectText">Новые удалённые сообщения перестанут приходить. Те, что уже здесь, останутся в чатах.</string>
     <string name="OEAetherDisconnectButton">Отключить</string>
+    <string name="OEAetherAttachment">Вложение</string>
     <string name="OEServicesOrbitInfo">Бэкап, бейджи и метка mauve</string>
     <string name="OEServicesAetherInfo">Удаления и история правок</string>
 </resources>

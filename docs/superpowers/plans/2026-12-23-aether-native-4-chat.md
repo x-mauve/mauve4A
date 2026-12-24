@@ -76,13 +76,14 @@ final class AetherRanges {
     static List<Range> add(List<Range> covered, Range range);
     /**
      * What a loaded portion of history stands for. Zero ids mean "none".
+     * The screen is what stood there before the portion, without the portion itself.
      * @return null when the portion says nothing about any range
      */
     static Range portion(int batchMin, int batchMax, int screenMin, int screenMax, boolean reachedStart, boolean reachedEnd);
 }
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```java
 @Test
@@ -130,10 +131,10 @@ public void nothingIsKnownFromAnEmptyPortion() {
 }
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** Mind `OPEN + 1`.
-- [ ] **Step 4: Run them.** Expected: PASS.
-- [ ] **Step 5: Commit** `Work out which deleted messages are still to be asked for`
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement.** Mind `OPEN + 1`.
+- [x] **Step 4: Run them.** Expected: PASS.
+- [x] **Step 5: Commit** `Work out which deleted messages are still to be asked for`
 
 ---
 
@@ -153,10 +154,11 @@ final class AetherMessageMapper {
     static TLRPC.TL_message map(AetherMessage message, Function<String, String> label);
     static ArrayList<TLRPC.MessageEntity> entities(List<AetherMessage.Entity> entities, int shift);
     static String label(String mediaType);      // from strings
+    static int labelResource(String mediaType); // the string of label, for tests
 }
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```java
 @Test
@@ -196,8 +198,8 @@ public void readsAForwardFromAUserAChannelAGroupAndAHiddenOne() {
 public void ignoresTheAlbum()                   // grouped_id "123": m.grouped_id == 0
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** Flags: 2 out, 4 forward, 8 reply, 128 entities, 256 from, 32768 edited.
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement.** Flags: 2 out, 4 forward, 8 reply, 128 entities, 256 from, 32768 edited.
 
 | Contract | `TLRPC` |
 |---|---|
@@ -207,8 +209,8 @@ public void ignoresTheAlbum()                   // grouped_id "123": m.grouped_i
 | `pre`, `text_link`, `text_mention`, `custom_emoji` | `Pre` (`language`), `TextUrl` (`url`), `MentionName` (`user_id`), `CustomEmoji` (`document_id`) |
 
 Labels: `AttachPhoto`, `AttachVideo`, `AttachMusic` (audio), `AttachGif` (animation), `AttachDocument`, `AttachAudio` (voice), `AttachRound` (video_note), `AttachSticker`; for `other` and unknown types a new string "Attachment" / «Вложение».
-- [ ] **Step 4: Run them.** Expected: PASS.
-- [ ] **Step 5: Commit** `Turn messages from Aether into Telegram messages`
+- [x] **Step 4: Run them.** Expected: PASS.
+- [x] **Step 5: Commit** `Turn messages from Aether into Telegram messages`
 
 ---
 
@@ -236,6 +238,7 @@ final class AetherRemoved {
     }
 
     AetherRemoved(Store store, LongSupplier clockSeconds);
+    AetherRemoved(Store store, LongSupplier clockSeconds, Executor writer);  // for tests: one by one, in order
     static AetherRemoved get();
     void remove(long userId, long peer, Collection<Integer> ids);
     void removeDates(long userId, long peer, int from, int to);
@@ -248,7 +251,7 @@ final class AetherRemoved {
 
   - Restoring rewrites records with `removed = false` and a new `changedAt`, it never erases them. Stage 6 adds the screen, export and import on top.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```java
 @Test
@@ -280,10 +283,10 @@ public void survivesARestart()                      // a new AetherRemoved over 
 public void loggingOutForgetsTheAccount()
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** The records of an account are kept in memory after the first use; writes go to the store in the background in order.
-- [ ] **Step 4: Run them.** Expected: PASS.
-- [ ] **Step 5: Commit** `Remember messages removed from mauve`
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement.** The records of an account are kept in memory after the first use; writes go to the store in the background in order.
+- [x] **Step 4: Run them.** Expected: PASS.
+- [x] **Step 5: Commit** `Remember messages removed from mauve`
 
 ---
 
@@ -310,6 +313,10 @@ interface AetherCache {
     void deleteAccount(long userId);
 }
 
+final class RoomAetherCache implements AetherCache {
+    static AetherCache get();                                                          // one for the whole app
+}
+
 final class AetherChatWindow {
     interface Source { AetherApi.Result<AetherApi.Window> ask(long peer, int minId, int maxId); }
     interface Sink { void show(long peer, List<AetherMessage> messages); }
@@ -318,7 +325,7 @@ final class AetherChatWindow {
     /**
      * Blocking. Shows what is cached, then asks for the rest and shows that.
      * @param source null to show the cache only
-     * @return what stopped it, null when everything was asked
+     * @return what stopped it; null when nothing did, also after ten cut answers in a row: the rest stays not covered
      */
     AetherError load(long userId, long peer, AetherRanges.Range range, boolean emptyChat, Source source, Sink sink);
 }
@@ -326,7 +333,7 @@ final class AetherChatWindow {
 
   - Tables: `deleted_message` (key `userId, peer, messageId`; the fields of `AetherMessage`, entities as JSON text), `covered_range` (key `userId, peer, minId`; `maxId`, `epoch`), `sync_state` (key `userId`; `deviceId`, `cursor`, `epoch`, `lastSuccessAt`, `firstPassDone`). The last one is used from stage 5 and is created now to avoid a migration.
 
-- [ ] **Step 1: Write the failing tests.** `source` records its calls and answers from a queue.
+- [x] **Step 1: Write the failing tests.** `source` records its calls and answers from a queue.
 
 ```java
 @Test
@@ -375,10 +382,10 @@ public void aNewEpochAsksAgain()              // covered under epoch 0, the cach
 public void anAnswerFromAnOldEpochCoversNothing()   // the epoch changes inside ask(): messages saved, the range isn't covered
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** `RoomAetherCache` allows main thread queries, like `AyuData`: reply quotes read one message on the UI thread. Coverage is rewritten as the merged list of `AetherRanges.add`.
-- [ ] **Step 4: Run them.** Expected: PASS. Check that `TMessagesProj/schemas/app.exteraless.aether.AetherDatabase/1.json` and the one of `RemovedDatabase` are generated and add them to the commit.
-- [ ] **Step 5: Commit** `Cache deleted messages from Aether`
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement.** `RoomAetherCache` allows main thread queries, like `AyuData`: reply quotes read one message on the UI thread. Coverage is rewritten as the merged list of `AetherRanges.add`.
+- [x] **Step 4: Run them.** Expected: PASS. Check that `TMessagesProj/schemas/app.exteraless.aether.AetherDatabase/1.json` and the one of `RemovedDatabase` are generated and add them to the commit.
+- [x] **Step 5: Commit** `Cache deleted messages from Aether`
 
 ---
 
@@ -408,6 +415,16 @@ public final class AetherChats {
 ```
 
   - `NotificationCenter.aetherMessagesDidLoad`, per account: `long dialogId, ArrayList<MessageObject> messages`, newest first
+
+**From Tasks 1–4, mind here:**
+
+- `screenMin` and `screenMax` are the ids before the portion was added. With the portion counted in, a hole between it and the old messages is never asked for.
+- `isRemoved` is checked when `Sink.show` is called. Check it once more on the UI thread: the person may have removed the message on the way there.
+- `AetherCache.saveWindow` can't tell that the account has logged out. A `Source` whose account is gone returns a failure even if an answer came, and `deleteAccount` runs after the running requests of the account.
+- `Sink.show` gets the messages in ascending order, at most 200 at a time and as many times as needed. `aetherMessagesDidLoad` posts them newest first.
+- An empty portion with both ends reached gives the whole chat, because its direction is unknown. Nothing covered is asked again, but the cached messages come again: drop the ids the chat has before building `MessageObject`s.
+- A message without a text and an attachment is mapped to an empty one. The old hook skipped such messages.
+- In a chat with live messages, more than 2,000 deletions in one portion fill it from the oldest, 2,000 per opening. In an emptied chat the latest 200 are found at once.
 
 - [ ] **Step 1: Write the failing test for `isSupported`:** a person and a bot yes; a group, a channel, a secret chat, oneself, 777000, 42777, the replies chat (`UserObject.isReplyUser`) and `UserObject.VERIFY` no. Run it: compilation fails.
 - [ ] **Step 2: Implement `AetherChats`.** Requests of one chat run one after another, different chats don't wait for each other. After `AetherChatWindow.show`, build `MessageObject`s as `AyuHistoryHook.doHookAsync` did (`git show bf086a959:TMessagesProj/src/main/java/com/radolyn/ayugram/proprietary/AyuHistoryHook.java`): load missing users and chats from storage, `setIsRead`, `setContentIsRead`, link replies among the loaded ones and, new here, to cached deleted messages, then post. What `load` returns goes to `AetherAccounts.report`, null when it worked. When the account isn't connected, the source is null.
