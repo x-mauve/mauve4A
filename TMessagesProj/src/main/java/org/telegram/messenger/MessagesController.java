@@ -12730,6 +12730,9 @@ public class MessagesController extends BaseController implements NotificationCe
                             FileLog.d("processDialogsUpdate oldMsgs (count = " + (oldMsgs == null ? "null" : oldMsgs.size()) + ") old top_message = " + currentDialog.top_message + " new top_message = " + value.top_message + "  unread_count =" + currentDialog.unread_count + " fromCache=" + fromCache);
                             FileLog.d("processDialogsUpdate oldMsgDeleted " + oldMsgsDeleted);
                         }
+                        if (oldMsgsDeleted && newMsgs == null) {
+                            AetherEmptiedDialogs.onLastDeleted(currentAccount, key, oldMsgs);
+                        }
                         if (oldMsgs == null || currentDialog.top_message > 0) {
                             if (oldMsgsDeleted || value.top_message > currentDialog.top_message || (oldMsgs == null) != (newMsgs == null) || oldMsgs != null && newMsgs != null && oldMsgs.size() != newMsgs.size()) {
                                 dialogs_dict.put(key, value);

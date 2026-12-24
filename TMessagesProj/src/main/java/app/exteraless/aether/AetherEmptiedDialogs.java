@@ -29,19 +29,36 @@ public final class AetherEmptiedDialogs {
 
     /** Accounts whose chats are back since the start of the app. */
     private static final Set<Long> restored = new HashSet<>();
+    /** Chats with nothing to wait for: their last message was removed from mauve or can't be kept. */
+    private static final Set<String> finished = new HashSet<>();
 
     private AetherEmptiedDialogs() {
     }
 
+    /** Call when the last messages of a chat are deleted and it has no others, before the chat list drops them. */
+    public static void onLastDeleted(int account, long dialogId, List<MessageObject> last) {
+        finished.remove(key(account, dialogId));
+        if (!AetherChats.isLive(account, dialogId)) {
+            return;
+        }
+        for (MessageObject message : last) {
+            if (AetherChats.keepsInPlace(account, message)) {
+                return;
+            }
+        }
+        finished.add(key(account, dialogId));
+    }
+
     /** @return true when the chat stays in the list */
     public static boolean onEmptied(int account, long dialogId) {
+        boolean isFinished = finished.remove(key(account, dialogId));
         if (!AetherChats.isLive(account, dialogId)) {
             return false;
         }
         long userId = userId(account);
         TLRPC.Dialog dialog = MessagesController.getInstance(account).dialogs_dict.get(dialogId);
-        AetherMessage newest = AetherChats.newest(userId, dialogId);
-        if (dialog == null && newest == null) {
+        AetherMessage newest = AetherChats.leftovers(userId, dialogId).newest;
+        if (newest == null && (dialog == null || isFinished)) {
             return false;
         }
         DeletedDialog emptied = new DeletedDialog();
@@ -98,11 +115,17 @@ public final class AetherEmptiedDialogs {
             ArrayList<DeletedDialog> found = new ArrayList<>();
             ArrayList<AetherMessage> messages = new ArrayList<>();
             ArrayList<Long> userIds = new ArrayList<>();
+            ArrayList<Long> over = new ArrayList<>();
             for (DeletedDialog emptied : AyuData.getDeletedDialogDao().getAll(userId)) {
                 if (peers != null && !peers.contains(emptied.dialogId)) {
                     continue;
                 }
-                AetherMessage newest = AetherChats.newest(userId, emptied.dialogId);
+                AetherLeftovers leftovers = AetherChats.leftovers(userId, emptied.dialogId);
+                AetherMessage newest = leftovers.newest;
+                if (leftovers.allRemoved && peers != null) {
+                    over.add(emptied.dialogId);
+                    continue;
+                }
                 // A chat with nothing to show is worth a place only as long as something may come
                 if (newest != null || AetherChats.isLive(account, emptied.dialogId)) {
                     found.add(emptied);
@@ -110,10 +133,17 @@ public final class AetherEmptiedDialogs {
                     userIds.add(emptied.dialogId);
                 }
             }
+            MessagesStorage storage = MessagesStorage.getInstance(account);
+            if (!over.isEmpty()) {
+                AyuData.getDeletedDialogDao().deleteAll(userId, over);
+                storage.getStorageQueue().postRunnable(() -> {
+                    over.removeIf(dialogId -> hasMessages(storage, dialogId));
+                    AndroidUtilities.runOnUIThread(() -> drop(account, userId, over));
+                });
+            }
             if (found.isEmpty()) {
                 return;
             }
-            MessagesStorage storage = MessagesStorage.getInstance(account);
             storage.getStorageQueue().postRunnable(() -> {
                 // Who has got a message since isn't emptied anymore, and an old deleted one isn't its last
                 for (int i = found.size() - 1; i >= 0; i--) {
@@ -150,6 +180,29 @@ public final class AetherEmptiedDialogs {
         });
     }
 
+    /** Lets Telegram take away chats that have nothing to show anymore. */
+    private static void drop(int account, long userId, List<Long> dialogIds) {
+        if (userId(account) != userId) {
+            return;
+        }
+        MessagesController controller = MessagesController.getInstance(account);
+        for (long dialogId : dialogIds) {
+            if (controller.dialogs_dict.get(dialogId) != null && !hasLiveMessage(controller, dialogId)) {
+                finished.add(key(account, dialogId));
+                controller.deleteDialog(dialogId, 3);
+            }
+        }
+    }
+
+    private static boolean hasLiveMessage(MessagesController controller, long dialogId) {
+        ArrayList<MessageObject> last = controller.dialogMessage.get(dialogId);
+        return last != null && !last.isEmpty() && last.get(0) != null && !last.get(0).deleted && !last.get(0).isAyuDeleted();
+    }
+
+    private static String key(int account, long dialogId) {
+        return account + ":" + dialogId;
+    }
+
     /** On the storage thread. */
     private static boolean hasMessages(MessagesStorage storage, long dialogId) {
         SQLiteCursor cursor = null;
@@ -171,8 +224,7 @@ public final class AetherEmptiedDialogs {
         MessagesController controller = MessagesController.getInstance(account);
         long dialogId = emptied.dialogId;
         TLRPC.Dialog dialog = controller.dialogs_dict.get(dialogId);
-        ArrayList<MessageObject> last = controller.dialogMessage.get(dialogId);
-        if (dialog != null && last != null && !last.isEmpty() && last.get(0) != null && !last.get(0).deleted && !last.get(0).isAyuDeleted()) {
+        if (dialog != null && hasLiveMessage(controller, dialogId)) {
             // Somebody has written since
             return false;
         }

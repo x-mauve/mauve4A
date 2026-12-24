@@ -32,7 +32,6 @@ public final class AetherChats {
 
     /** How many deleted messages back a quote is looked up. */
     private static final int MAX_QUOTE_DISTANCE = 300;
-    private static final int PAGE = 50;
 
     private static final AetherChatQueue queue = new AetherChatQueue(Aether::execute);
     /** How many screens show a chat. Also read from the storage thread. */
@@ -185,28 +184,16 @@ public final class AetherChats {
         return 0;
     }
 
-    /** The newest deleted message that the chat shows, null for none. Reads the disk. */
-    static AetherMessage newest(long userId, long dialogId) {
+    /** What a chat without live messages shows. Reads the disk. */
+    static AetherLeftovers leftovers(long userId, long dialogId) {
         if (!RoomAetherCache.exists()) {
-            return null;
+            return AetherLeftovers.UNKNOWN;
         }
         try {
-            int beforeId = AetherRanges.OPEN;
-            while (true) {
-                List<AetherMessage> page = RoomAetherCache.get().older(userId, dialogId, beforeId, PAGE);
-                for (AetherMessage message : page) {
-                    if (!message.isEmpty() && !isRemoved(userId, dialogId, message)) {
-                        return message;
-                    }
-                }
-                if (page.size() < PAGE) {
-                    return null;
-                }
-                beforeId = page.get(page.size() - 1).messageId;
-            }
+            return AetherLeftovers.of(RoomAetherCache.get(), AetherRemoved.get(), userId, dialogId);
         } catch (RuntimeException e) {
             logFailure("the newest deleted message wasn't read", e);
-            return null;
+            return AetherLeftovers.UNKNOWN;
         }
     }
 
