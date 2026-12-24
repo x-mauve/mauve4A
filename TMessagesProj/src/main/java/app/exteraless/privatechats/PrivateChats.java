@@ -58,7 +58,10 @@ public final class PrivateChats {
 
     // Left out of the cloud backup and of the settings export on purpose
     private static final String PREFS_NAME = "mauve_private_chats";
+    // A file of its own: a damaged file is read as an empty one
+    private static final String COPY_PREFS_NAME = "mauve_private_chats_copy";
     private static final String KEY_FOLDERS = "folders_";
+    private static final String KEY_DAMAGED = "damaged_";
     private static final String KEY_SECRET_CHATS = "secret_chats_";
     private static final String KEY_SHOWN_IN_SAVED = "shown_in_saved_";
 
@@ -119,9 +122,11 @@ public final class PrivateChats {
 
     private static final class PrefsStorage implements PrivateFolderStore.Storage {
         private final String key;
+        private final String damagedKey;
 
         PrefsStorage(long userId) {
             key = KEY_FOLDERS + userId;
+            damagedKey = KEY_DAMAGED + userId;
         }
 
         @Override
@@ -133,6 +138,21 @@ public final class PrivateChats {
         public void write(String json) {
             prefs().edit().putString(key, json).apply();
         }
+
+        @Override
+        public String readCopy() {
+            return copyPrefs().getString(key, null);
+        }
+
+        @Override
+        public void writeCopy(String json) {
+            copyPrefs().edit().putString(key, json).apply();
+        }
+
+        @Override
+        public void keepDamaged(String text) {
+            prefs().edit().putString(damagedKey, text).apply();
+        }
     }
 
     private static final Data EMPTY = new Data(0, new PrivateFolderStore(new PrivateFolderStore.Storage() {
@@ -143,6 +163,19 @@ public final class PrivateChats {
 
         @Override
         public void write(String json) {
+        }
+
+        @Override
+        public String readCopy() {
+            return null;
+        }
+
+        @Override
+        public void writeCopy(String json) {
+        }
+
+        @Override
+        public void keepDamaged(String text) {
         }
     }, () -> {}), Collections.emptyMap());
 
@@ -156,6 +189,10 @@ public final class PrivateChats {
 
     private static SharedPreferences prefs() {
         return ApplicationLoader.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+    }
+
+    private static SharedPreferences copyPrefs() {
+        return ApplicationLoader.applicationContext.getSharedPreferences(COPY_PREFS_NAME, Context.MODE_PRIVATE);
     }
 
     /** Loads on first use and synchronously: in a cold process that is the first push. */
@@ -175,6 +212,10 @@ public final class PrivateChats {
                         readSecretChats(userId));
                 loaded.shownInSaved = prefs().getBoolean(KEY_SHOWN_IN_SAVED + userId, false);
                 data = loaded;
+                if (loaded.store.wasRestored()) {
+                    // The list of secret chats was in the same file
+                    onHiddenChatsChanged();
+                }
             }
             return data;
         }

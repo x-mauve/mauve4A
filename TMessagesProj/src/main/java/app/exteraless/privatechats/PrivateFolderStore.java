@@ -26,6 +26,14 @@ public final class PrivateFolderStore {
 
         /** Null deletes what is stored. */
         void write(String json);
+
+        /** The last good data, kept in another file in case the first one is damaged. */
+        String readCopy();
+
+        void writeCopy(String json);
+
+        /** Text that can't be read, so that nothing overwrites it. Null deletes it. */
+        void keepDamaged(String text);
     }
 
     private static final int SCHEMA_VERSION = 1;
@@ -35,11 +43,39 @@ public final class PrivateFolderStore {
 
     // Replaced as a whole, so any thread can read it without a lock
     private volatile State state;
+    private boolean restored;
 
     PrivateFolderStore(Storage storage, Runnable onChanged) {
         this.storage = storage;
         this.onChanged = onChanged;
-        state = parse(storage.read());
+        state = load();
+    }
+
+    private State load() {
+        final String json = storage.read();
+        final String copy = storage.readCopy();
+        final State current = parse(json);
+        if (current != null) {
+            if (!json.equals(copy)) {
+                storage.writeCopy(json);
+            }
+            return current;
+        }
+        if (json != null) {
+            storage.keepDamaged(json);
+        }
+        final State previous = parse(copy);
+        if (previous == null) {
+            return State.empty();
+        }
+        storage.write(copy);
+        restored = true;
+        return previous;
+    }
+
+    /** The data was damaged or lost, and the copy replaced it. */
+    boolean wasRestored() {
+        return restored;
     }
 
     boolean isEmpty() {
@@ -256,8 +292,10 @@ public final class PrivateFolderStore {
 
     void clear() {
         synchronized (this) {
+            storage.writeCopy(null);
+            storage.keepDamaged(null);
             storage.write(null);
-            state = parse(null);
+            state = State.empty();
         }
         onChanged.run();
     }
@@ -275,32 +313,35 @@ public final class PrivateFolderStore {
 
     private void save(List<PrivateFolder> folders) {
         final State updated = new State(state.document, state.unreadable, folders);
-        storage.write(updated.toJson().toString());
+        final String json = updated.toJson().toString();
+        storage.write(json);
+        storage.writeCopy(json);
         state = updated;
     }
 
+    /** Null when there is nothing to read or it's damaged. */
     private static State parse(String json) {
+        if (json == null) {
+            return null;
+        }
         final List<PrivateFolder> folders = new ArrayList<>();
         final List<JsonElement> unreadable = new ArrayList<>();
-        JsonObject document = new JsonObject();
-        if (json != null) {
-            try {
-                document = JsonParser.parseString(json).getAsJsonObject();
-                final JsonElement array = document.remove("folders");
-                if (array != null && array.isJsonArray()) {
-                    for (JsonElement item : array.getAsJsonArray()) {
-                        final PrivateFolder folder = item.isJsonObject() ? PrivateFolder.fromJson(item.getAsJsonObject()) : null;
-                        if (folder != null) {
-                            folders.add(folder);
-                        } else {
-                            unreadable.add(item);
-                        }
+        final JsonObject document;
+        try {
+            document = JsonParser.parseString(json).getAsJsonObject();
+            final JsonElement array = document.remove("folders");
+            if (array != null) {
+                for (JsonElement item : array.getAsJsonArray()) {
+                    final PrivateFolder folder = item.isJsonObject() ? PrivateFolder.fromJson(item.getAsJsonObject()) : null;
+                    if (folder != null) {
+                        folders.add(folder);
+                    } else {
+                        unreadable.add(item);
                     }
                 }
-            } catch (RuntimeException e) {
-                // The stored text stays as it is until the user changes something
-                document = new JsonObject();
             }
+        } catch (RuntimeException e) {
+            return null;
         }
         if (!document.has("schema_version")) {
             document.addProperty("schema_version", SCHEMA_VERSION);
@@ -325,6 +366,12 @@ public final class PrivateFolderStore {
                 peers.addAll(folder.peers);
             }
             hiddenPeers = Collections.unmodifiableSet(peers);
+        }
+
+        static State empty() {
+            final JsonObject document = new JsonObject();
+            document.addProperty("schema_version", SCHEMA_VERSION);
+            return new State(document, new ArrayList<>(), new ArrayList<>());
         }
 
         PrivateFolder find(String folderId) {

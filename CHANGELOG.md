@@ -34,6 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   instead of covering the message below, and goes away when you scroll.
 - **Compact mode:** the admin label and the time no longer overlap the badge next
   to a name.
+- **Private chats:** chats stay hidden if the file with your private folders gets
+  damaged. mauve keeps a copy and restores the folders from it.
 
 ## [1.0.0-preview.1] - 2026-12-23
 

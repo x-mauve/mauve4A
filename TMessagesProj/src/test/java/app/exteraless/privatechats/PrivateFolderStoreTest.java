@@ -286,6 +286,52 @@ public class PrivateFolderStoreTest {
         assertEquals(setOf(1), newer.hiddenPeers());
     }
 
+    @Test
+    public void damagedOrLostDataComesBackFromTheCopy() {
+        final String a = store.add("work");
+        store.addPeers(a, peers(5));
+        final String good = storage.json;
+        for (String damaged : new String[]{"{oops", "", "[]", "{\"folders\": 5}", null}) {
+            storage.json = damaged;
+            final PrivateFolderStore restored = open();
+            assertEquals(damaged, setOf(5), restored.hiddenPeers());
+            assertEquals(damaged, a, restored.findByHandle("work").id);
+            assertTrue(restored.wasRestored());
+            assertEquals("the next start doesn't need the copy", good, storage.json);
+        }
+        assertFalse(open().wasRestored());
+    }
+
+    @Test
+    public void damagedTextIsKeptAside() {
+        storage.json = "{oops";
+        storage.copy = "{oops too";
+        final PrivateFolderStore damaged = open();
+        assertFalse(damaged.wasRestored());
+        damaged.add("work");
+        assertEquals("{oops", storage.damaged);
+        assertEquals("the copy follows the new data", storage.json, storage.copy);
+    }
+
+    @Test
+    public void dataWrittenBeforeThereWasACopyGetsOne() {
+        old(FIRST);
+        assertEquals(storage.json, storage.copy);
+        assertEquals("reading isn't a change", 0, changes);
+    }
+
+    @Test
+    public void clearLeavesNothingBehind() {
+        storage.json = "{oops";
+        store = open();
+        store.add("work");
+        store.clear();
+        assertNull(storage.json);
+        assertNull(storage.copy);
+        assertNull(storage.damaged);
+        assertTrue(open().isEmpty());
+    }
+
     /** Adds a folder made before IDs and opens the store again. Returns the id of the folder. */
     private String old(String phrase) {
         final PrivateFolder folder = PrivateFolder.create(null).withLock(PrivateFolder.Lock.of(phrase));
@@ -325,6 +371,8 @@ public class PrivateFolderStoreTest {
 
     private static final class MemoryStorage implements PrivateFolderStore.Storage {
         String json;
+        String copy;
+        String damaged;
         int writes;
 
         @Override
@@ -336,6 +384,21 @@ public class PrivateFolderStoreTest {
         public void write(String value) {
             json = value;
             writes++;
+        }
+
+        @Override
+        public String readCopy() {
+            return copy;
+        }
+
+        @Override
+        public void writeCopy(String value) {
+            copy = value;
+        }
+
+        @Override
+        public void keepDamaged(String value) {
+            damaged = value;
         }
     }
 }
