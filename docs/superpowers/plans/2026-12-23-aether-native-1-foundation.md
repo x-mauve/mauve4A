@@ -61,7 +61,7 @@ final class AetherConfig {
   - `BuildConfig.AETHER_NATIVE_URL` (default `https://aether.xchunk.org`), `AETHER_BOT` (default `aetherSaverBot`), `AETHER_NATIVE_SERVER_KEYS` (default empty: the owner creates the key for stage 2). Read like `MAUVE_ORBIT_URL`: `local.properties`, then the environment, then the default.
   - The key list is `kid:base64,kid:base64`, base64 of a SubjectPublicKeyInfo. Two entries are how the server's key is rotated.
 
-- [ ] **Step 1: Write the failing test.** `SPKI` is `key.public_spki` from the vectors in Task 2.
+- [x] **Step 1: Write the failing test.** `SPKI` is `key.public_spki` from the vectors in Task 2.
 
 ```java
 @Test
@@ -92,10 +92,10 @@ public void refusesAnAddressWithoutEncryption() {
 }
 ```
 
-- [ ] **Step 2: Run it.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** The manifest allows cleartext traffic for the whole app, so the `https` check belongs here. Until Task 2 adds the shared parser, parse the key with `KeyFactory.getInstance("EC")` and `X509EncodedKeySpec`.
-- [ ] **Step 4: Run it.** Expected: PASS.
-- [ ] **Step 5: Commit** `Add the build values of Aether Native`
+- [x] **Step 2: Run it.** Expected: compilation fails.
+- [x] **Step 3: Implement.** The manifest allows cleartext traffic for the whole app, so the `https` check belongs here. Until Task 2 adds the shared parser, parse the key with `KeyFactory.getInstance("EC")` and `X509EncodedKeySpec`.
+- [x] **Step 4: Run it.** Expected: PASS.
+- [x] **Step 5: Commit** `Add the build values of Aether Native`
 
 ---
 
@@ -118,8 +118,8 @@ static PublicKey parsePublicKey(String base64) throws GeneralSecurityException; 
 static String newNonce();                                                          // 16 random bytes, Base64 URL, no padding
 ```
 
-- [ ] **Step 1: Copy the vectors** byte for byte from `~/dev/go/aether/internal/native/sign/testdata/vectors.json` (`git -C ~/dev/go/aether show master:internal/native/sign/testdata/vectors.json`). They are frozen: a test that fails means the client is wrong.
-- [ ] **Step 2: Write the failing tests**, reading the file with `getResourceAsStream` and Gson:
+- [x] **Step 1: Copy the vectors** byte for byte from `~/dev/go/aether/internal/native/sign/testdata/vectors.json` (`git -C ~/dev/go/aether show master:internal/native/sign/testdata/vectors.json`). They are frozen: a test that fails means the client is wrong.
+- [x] **Step 2: Write the failing tests**, reading the file with `getResourceAsStream` and Gson:
 
 ```java
 @Test
@@ -153,10 +153,10 @@ public void refusesAKeyOnAnotherCurve()        // parsePublicKey throws for a ge
 public void noncesLookRightAndDiffer()         // 22 characters of [A-Za-z0-9_-], 1000 different ones
 ```
 
-- [ ] **Step 3: Run them.** Expected: compilation fails.
-- [ ] **Step 4: Implement** with `SHA256withECDSA` and `ByteString` (`sha256().hex()`, `base64()`, `decodeBase64`). Okio's `base64Url()` pads: strip the `=`. Text is UTF-8. P-256 means a field size of 256 bits and the order of `secp256r1`.
-- [ ] **Step 5: Run them.** Expected: PASS.
-- [ ] **Step 6: Commit** `Sign and verify Aether requests`
+- [x] **Step 3: Run them.** Expected: compilation fails.
+- [x] **Step 4: Implement** with `SHA256withECDSA` and `ByteString` (`sha256().hex()`, `base64()`, `decodeBase64`). Okio's `base64Url()` pads: strip the `=`. Text is UTF-8. P-256 means a field size of 256 bits and the order of `secp256r1`.
+- [x] **Step 5: Run them.** Expected: PASS.
+- [x] **Step 6: Commit** `Sign and verify Aether requests`
 
 ---
 
@@ -194,7 +194,7 @@ final class AetherHttp {
 
   - `FakeAether`: an OkHttp interceptor like `orbit/FakeServer`, signing its answers with the key of the vectors: `answer(int status, String body)`, `answerUnsigned(int status, String body)`, `answerSignedBy(String kid, int status, String body)`, `fail(IOException)`, `List<Request> requests`, `AetherHttp http(LongSupplier clock)`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```java
 @Test
@@ -256,10 +256,10 @@ public void doesNotFollowRedirects()                 // signed 302 to another ho
 public void survivesAnAnswerThatIsNotJson()          // signed "<html>": "network"
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** The client passed in gets `followRedirects(false)` and `retryOnConnectionFailure(false)`: OkHttp would repeat a request with the same nonce, so the layer repeats it itself. Verify the raw body bytes before parsing, and refuse a body over 4 MiB. The clock correction is an offset kept in memory for the life of the object. `Date` is never used: the signature doesn't cover it.
-- [ ] **Step 4: Run them.** Expected: PASS.
-- [ ] **Step 5: Commit** `Add the HTTP layer of Aether Native`
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement.** The client passed in gets `followRedirects(false)` and `retryOnConnectionFailure(false)`: OkHttp would repeat a request with the same nonce, so the layer repeats it itself. Verify the raw body bytes before parsing, and refuse a body over 4 MiB. The clock correction is an offset kept in memory for the life of the object. `Date` is never used: the signature doesn't cover it.
+- [x] **Step 4: Run them.** Expected: PASS.
+- [x] **Step 5: Commit** `Add the HTTP layer of Aether Native`
 
 ---
 
@@ -285,11 +285,11 @@ final class AetherKeyStore implements AetherKeys { }
 
   - `FakeKeys implements AetherKeys`: in memory, P-256, for tests here and in later stages
 
-- [ ] **Step 1: Implement `AetherKeyStore`.** Alias `mauve_aether_native_<userId>`, `AndroidKeyStore`, EC on `secp256r1`, `PURPOSE_SIGN`, `DIGEST_SHA256`. No user authentication, because the feed signs in the background, and no StrongBox. Every call catches `Exception`, logs it without the alias and returns null. Precedent: `java/app/exteraless/plugins/SignedGrantPreferences.java`.
-- [ ] **Step 2: Implement `FakeKeys`** and add one test to `AetherSignerTest`: a key from `FakeKeys.create` parses with `parsePublicKey` and verifies a signature made with `get`.
-- [ ] **Step 3: Run it.** Expected: PASS.
+- [x] **Step 1: Implement `AetherKeyStore`.** Alias `mauve_aether_native_<userId>`, `AndroidKeyStore`, EC on `secp256r1`, `PURPOSE_SIGN`, `DIGEST_SHA256`. No user authentication, because the feed signs in the background, and no StrongBox. Every call catches `Exception`, logs it without the alias and returns null. Precedent: `java/app/exteraless/plugins/SignedGrantPreferences.java`.
+- [x] **Step 2: Implement `FakeKeys`** and add one test to `AetherSignerTest`: a key from `FakeKeys.create` parses with `parsePublicKey` and verifies a signature made with `get`.
+- [x] **Step 3: Run it.** Expected: PASS.
 - [ ] **Step 4: Check the real store on Waydroid** in Task 6, because unit tests have no Keystore.
-- [ ] **Step 5: Commit** `Keep the Aether key of an account in Keystore`
+- [x] **Step 5: Commit** `Keep the Aether key of an account in Keystore`
 
 ---
 
@@ -349,7 +349,7 @@ final class AetherDevice { String id, name, clientVersion, sessionRef; long crea
 
   - `AetherOverview` and `AetherSettings` mirror the contract's fields in camelCase. A setting is `Setting<T> { T value; List<T> options; String lockedTier }`, `options` empty and `lockedTier` null when absent. A limit is `{ String key; long limit; Long used }`, `-1` for no ceiling.
 
-- [ ] **Step 1: Write the failing tests** with `FakeAether`. The bodies are the examples of `docs/modules/native.md`.
+- [x] **Step 1: Write the failing tests** with `FakeAether`. The bodies are the examples of `docs/modules/native.md`.
 
 ```java
 @Test
@@ -392,10 +392,10 @@ public void changesOneSetting()                 // change(signer, "retention_in_
 public void aBrokenAnswerIsTheServersFault()    // ok:true without data, a string where a number belongs: SERVER, no exception
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** `unsigned`, `bad_signature`, `replayed` and a repeated `clock_skew` are `BAD_SIGNATURE`. GET and DELETE send no body, POST and PATCH always do. The server refuses unknown fields, so send only the contract's.
-- [ ] **Step 4: Run them.** Expected: PASS.
-- [ ] **Step 5: Commit** `Add the Aether Native API`
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement.** `unsigned`, `bad_signature`, `replayed` and a repeated `clock_skew` are `BAD_SIGNATURE`. GET and DELETE send no body, POST and PATCH always do. The server refuses unknown fields, so send only the contract's.
+- [x] **Step 4: Run them.** Expected: PASS.
+- [x] **Step 5: Commit** `Add the Aether Native API`
 
 ---
 
@@ -417,8 +417,8 @@ public final class Aether {
 }
 ```
 
-- [ ] **Step 1: Implement** after `Orbit.http()` and `Orbit.execute`: timeouts 10 s to connect, 20 s to read and write, 30 s for a call; the same User-Agent format; thread name `aether`.
+- [x] **Step 1: Implement** after `Orbit.http()` and `Orbit.execute`: timeouts 10 s to connect, 20 s to read and write, 30 s for a call; the same User-Agent format; thread name `aether`.
 - [ ] **Step 2: Check on Waydroid with a temporary call, not committed.** In `LaunchActivity.onCreate`: create a key for a test user ID, call `self` with it and a made-up device ID, log the error's kind, delete the key. Build with `AETHER_NATIVE_SERVER_KEYS` set to any valid entry in `local.properties`. Expected while production has no Native: `NETWORK`, because nginx answers without a signature. With Native on and the real key: `UNKNOWN_DEVICE`, which proves the whole path. Remove the call and check that `git diff` is empty.
-- [ ] **Step 3: Run every test of the package:** `--tests 'app.exteraless.aether.*'`. Expected: PASS, five classes in the results folder.
+- [x] **Step 3: Run every test of the package:** `--tests 'app.exteraless.aether.*'`. Expected: PASS, five classes in the results folder.
 - [ ] **Step 4: Build and install** `NATIVE_TARGET=x86_64 ./gradlew :TMessagesProj:assembleDebug`, then `adb -s 192.168.240.112:5555 install -r TMessagesProj/build/outputs/apk/debug/mauve-v*-debug.apk`. Expected: mauve starts and looks as before.
-- [ ] **Step 5: Commit** `Add the entry point of Aether Native`
+- [x] **Step 5: Commit** `Add the entry point of Aether Native`

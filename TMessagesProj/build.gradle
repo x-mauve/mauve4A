@@ -190,6 +190,10 @@ android {
         // Mauve Orbit server and the bot that signs Mini App init data for it
         buildConfigField 'String', 'MAUVE_ORBIT_URL', '"' + (properties?.getProperty('MAUVE_ORBIT_URL') ?: System.getenv('MAUVE_ORBIT_URL') ?: 'https://orbit.mauve.xchunk.org') + '"'
         buildConfigField 'String', 'MAUVE_ORBIT_BOT', '"' + (properties?.getProperty('MAUVE_ORBIT_BOT') ?: System.getenv('MAUVE_ORBIT_BOT') ?: 'MauveOrbitBot') + '"'
+        // Aether Native server, its bot, and the public keys its answers are checked against (kid:base64,kid:base64)
+        buildConfigField 'String', 'AETHER_NATIVE_URL', '"' + (properties?.getProperty('AETHER_NATIVE_URL') ?: System.getenv('AETHER_NATIVE_URL') ?: 'https://aether.xchunk.org') + '"'
+        buildConfigField 'String', 'AETHER_BOT', '"' + (properties?.getProperty('AETHER_BOT') ?: System.getenv('AETHER_BOT') ?: 'aetherSaverBot') + '"'
+        buildConfigField 'String', 'AETHER_NATIVE_SERVER_KEYS', '"' + (properties?.getProperty('AETHER_NATIVE_SERVER_KEYS') ?: System.getenv('AETHER_NATIVE_SERVER_KEYS') ?: '') + '"'
         buildConfigField 'boolean', 'DEBUG_TOOLS', String.valueOf(project.findProperty('debugTools') == 'true')
         buildConfigField 'boolean', 'DEBUG_PRIVATE_VERSION', 'false'
 
