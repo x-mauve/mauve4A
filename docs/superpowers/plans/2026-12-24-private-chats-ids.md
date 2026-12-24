@@ -477,9 +477,9 @@ public ArrayList<TLRPC.Dialog> getDialogsForPrivateFolder();   // allDialogs tha
 protected boolean showsHidden();                               // false
 ```
 
-- [ ] **Step 1: Implement.** With `TYPE_PRIVATE_FOLDER`, `UsersSelectActivity` takes its chats from `getDialogsForPrivateFolder()`, its `SearchAdapterHelper` returns true from `showsHidden()`, and its `filter` is `canAdd`. All other types stay as they are.
-- [ ] **Step 2: Check who else overrides `SearchAdapterHelper`.** Expected: nobody else returns true from `showsHidden()`, so hidden chats show up in no other search.
-- [ ] **Step 3: Run the unit tests and the build check.** Add to `CHANGELOG.md` under Added, and **commit** `Add chats from other private folders`:
+- [x] **Step 1: Implement.** With `TYPE_PRIVATE_FOLDER`, `UsersSelectActivity` takes its chats from `getDialogsForPrivateFolder()`, its `SearchAdapterHelper` returns true from `showsHidden()`, and its `filter` is `canAdd`. All other types stay as they are.
+- [x] **Step 2: Check who else overrides `SearchAdapterHelper`.** Expected: nobody else returns true from `showsHidden()`, so hidden chats show up in no other search.
+- [x] **Step 3: Run the unit tests and the build check.** Add to `CHANGELOG.md` under Added, and **commit** `Add chats from other private folders`:
 
 ```
 - **Private chats:** a chat can be in several private folders. "Add chats" also shows
@@ -530,3 +530,11 @@ Needs a build on the owner's Waydroid or phone: `NATIVE_TARGET=x86_64 ./gradlew 
 
 - `DialogsActivity.findPrivateFolder` holds the condition that Steps 1 and 2 share.
 - The number pad's Enter counts as Enter too.
+
+### Task 5, 2026-12-24
+
+- `SearchAdapterHelper` has three overriding classes. Only the one in
+  `UsersSelectActivity` returns true from `showsHidden()`, and only for private folders.
+
+Tasks 1–5 are built, and all 382 unit tests of the project pass. No device was attached,
+so task 6 stays open.
