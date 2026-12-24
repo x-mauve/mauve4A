@@ -420,7 +420,10 @@ public final class AetherChats {
 - `screenMin` and `screenMax` are the ids before the portion was added. With the portion counted in, a hole between it and the old messages is never asked for.
 - `isRemoved` is checked when `Sink.show` is called. Check it once more on the UI thread: the person may have removed the message on the way there.
 - `AetherCache.saveWindow` can't tell that the account has logged out. A `Source` whose account is gone returns a failure even if an answer came, and `deleteAccount` runs after the running requests of the account.
-- `Sink.show` gets the messages in ascending order, `aetherMessagesDidLoad` posts them newest first.
+- `Sink.show` gets the messages in ascending order, at most 200 at a time and as many times as needed. `aetherMessagesDidLoad` posts them newest first.
+- An empty portion with both ends reached gives the whole chat, because its direction is unknown. Nothing covered is asked again, but the cached messages come again: drop the ids the chat has before building `MessageObject`s.
+- A message without a text and an attachment is mapped to an empty one. The old hook skipped such messages.
+- In a chat with live messages, more than 2,000 deletions in one portion fill it from the oldest, 2,000 per opening. In an emptied chat the latest 200 are found at once.
 
 - [ ] **Step 1: Write the failing test for `isSupported`:** a person and a bot yes; a group, a channel, a secret chat, oneself, 777000, 42777, the replies chat (`UserObject.isReplyUser`) and `UserObject.VERIFY` no. Run it: compilation fails.
 - [ ] **Step 2: Implement `AetherChats`.** Requests of one chat run one after another, different chats don't wait for each other. After `AetherChatWindow.show`, build `MessageObject`s as `AyuHistoryHook.doHookAsync` did (`git show bf086a959:TMessagesProj/src/main/java/com/radolyn/ayugram/proprietary/AyuHistoryHook.java`): load missing users and chats from storage, `setIsRead`, `setContentIsRead`, link replies among the loaded ones and, new here, to cached deleted messages, then post. An error that `load` returns goes to `AetherAccounts.report`. When the account isn't connected, the source is null.
