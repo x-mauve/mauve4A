@@ -380,21 +380,21 @@ public void setPhrase(String phrase, Consumer<Boolean> done);
 public boolean removePhrase();
 ```
 
-- [ ] **Step 1: Turn `PhraseDialog` into `PrivateInputDialog`** and move its two callers over without changing what they do. The field keeps its no-suggestions, no-learning and no-autofill flags for every use. Build check, **commit** `Let the private folder dialog ask for any text`.
-- [ ] **Step 2: Add the `PrivateChats` methods and `FolderEntrance`.** `enter` calls `open` for a folder without a phrase. Otherwise it asks for the phrase, with `OEPrivateChatsWrongPhrase` as the error, and does nothing if the dialog was dismissed while the phrase was checked.
-- [ ] **Step 3: Rebuild `OpenExteraPrivateChatsActivity`.** Rows: one `TextSettingsCell` for each of `listedFolders()`, a shadow row, "New folder", "Open by ID", the explanation. Without listed folders the list and its shadow row are absent.
+- [x] **Step 1: Turn `PhraseDialog` into `PrivateInputDialog`** and move its two callers over without changing what they do. The field keeps its no-suggestions, no-learning and no-autofill flags for every use. Build check, **commit** `Let the private folder dialog ask for any text`.
+- [x] **Step 2: Add the `PrivateChats` methods and `FolderEntrance`.** `enter` calls `open` for a folder without a phrase. Otherwise it asks for the phrase, with `OEPrivateChatsWrongPhrase` as the error, and does nothing if the dialog was dismissed while the phrase was checked.
+- [x] **Step 3: Rebuild `OpenExteraPrivateChatsActivity`.** Rows: one `TextSettingsCell` for each of `listedFolders()`, a shadow row, "New folder", "Open by ID", the explanation. Without listed folders the list and its shadow row are absent.
   - A folder's label is its name, else its ID, else `OEPrivateChatsFolder`.
   - A tap calls `enter` and then presents `PrivateFolderActivity`.
   - Call `updateRows()` in `onResume` before `super.onResume()`: a folder may have been renamed, taken off the list or deleted.
   - **New folder:** the dialog with title `OEPrivateChatsCreateTitle`, text `OEPrivateChatsIdText` and hint `OEPrivateChatsIdHint`. Text that isn't an ID fails with the hint; `add` returning false fails with `OEPrivateChatsIdTaken`. Then present `PrivateFolderActivity`.
   - **Open by ID:** `findFolder`; found → dismiss and `enter`. Otherwise, with `hasOldFolders()` and `canBeOldPhrase`, `unlockOld`. Nothing found → `OEPrivateChatsIdUnknown`.
-- [ ] **Step 4: Rebuild the rows of `PrivateFolderActivity`:** open, ID, name, phrase, show in list, delete, explanation, then the present Saved Messages switch and its text. The screen's title is the folder's name, else `OEPrivateChatsFolder`, and follows a rename.
+- [x] **Step 4: Rebuild the rows of `PrivateFolderActivity`:** open, ID, name, phrase, show in list, delete, explanation, then the present Saved Messages switch and its text. The screen's title is the folder's name, else `OEPrivateChatsFolder`, and follows a rename.
   - Values: the ID or `OEPrivateChatsNotSet`, the name or `OEPrivateChatsNotSet`, `PasswordOn` / `PasswordOff`.
   - ID: the dialog with the current value and the errors from Step 3; its text is `OEPrivateChatsOldIdText` for a folder without an ID and `OEPrivateChatsIdText` for others. Name: the hint `OEPrivateChatsNameHint` is also the error for a longer name.
   - Phrase, folder without an ID: a bulletin with `OEPrivateChatsIdFirst`. Phrase off: `askNewPhrase` with title `OEPrivateChatsSetPhrase`. Phrase on: an `AlertDialog` with the items `OEPrivateChatsChangePhrase` and `OEPrivateChatsRemovePhrase`.
   - Explanation: `OEPrivateChatsOldInfo` for a folder without an ID, else `OEPrivateChatsListedInfo`.
-- [ ] **Step 5: Show the name in the open folder.** In `DialogsActivity`, next to the present `R.string.OEPrivateChatsFolder` title, use the name from `openFolder()` when there is one.
-- [ ] **Step 6: Strings.** Remove `OEPrivateChatsOpenOrCreate`, `OEPrivateChatsCreateText` and `OEPrivateChatsPhraseTaken`. Change and add:
+- [x] **Step 5: Show the name in the open folder.** In `DialogsActivity`, next to the present `R.string.OEPrivateChatsFolder` title, use the name from `openFolder()` when there is one.
+- [x] **Step 6: Strings.** Remove `OEPrivateChatsOpenOrCreate`, `OEPrivateChatsCreateText` and `OEPrivateChatsPhraseTaken`. Change and add:
 
 | Name, after `OEPrivateChats` | English | Russian |
 | --- | --- | --- |
@@ -420,8 +420,8 @@ public boolean removePhrase();
 | `ListedInfo` | A folder outside the list opens only by its ID, and nothing on the Private Chats screen shows that it exists. | Папка вне списка открывается только по ID, и на экране «Приватные чаты» ничто не выдаёт, что она есть. |
 | `OldInfo` | This folder was made before IDs. Until you set one, it opens when you type its phrase in the chat search. | Эта папка создана до появления ID. Пока он не задан, папка открывается, если ввести её фразу в поиске по чатам. |
 
-- [ ] **Step 7: Remove what nothing uses now:** `create`, `unlock` and `changePhrase` in the store, `create`, `unlock(String, …)` and `changePhrase` in `PrivateChats`. `DialogsActivity` calls `unlockOld`, `hasOldFolders` and `canBeOldPhrase` where it called `unlock`, `hasFolders` and `isLongEnough`. The store tests of the removed methods go too; the others make old folders by writing them to `storage.json`.
-- [ ] **Step 8: Run the unit tests and the build check.** Then add to `CHANGELOG.md` under Added, and **commit** `Add a list of private folders with IDs and names`:
+- [x] **Step 7: Remove what nothing uses now:** `create`, `unlock` and `changePhrase` in the store, `create`, `unlock(String, …)` and `changePhrase` in `PrivateChats`. `DialogsActivity` calls `unlockOld`, `hasOldFolders` and `canBeOldPhrase` where it called `unlock`, `hasFolders` and `isLongEnough`. The store tests of the removed methods go too; the others make old folders by writing them to `storage.json`.
+- [x] **Step 8: Run the unit tests and the build check.** Then add to `CHANGELOG.md` under Added, and **commit** `Add a list of private folders with IDs and names`:
 
 ```
 - **Private chats:** Preferences → Privacy → Private Chats now lists your folders.
@@ -430,7 +430,7 @@ public boolean removePhrase();
   stay out of the list and open by their phrase until you give them an ID.
 ```
 
-- [ ] **Step 9: Make the phrase harder to guess.** Test first, then `ITERATIONS = 200_000`, then **commit** `Hash private folder phrases with more iterations`:
+- [x] **Step 9: Make the phrase harder to guess.** Test first, then `ITERATIONS = 200_000`, then **commit** `Hash private folder phrases with more iterations`:
 
 ```java
 @Test public void newPhrasesAreHashedLongerThanOldOnes() {
@@ -511,3 +511,17 @@ Needs a build on the owner's Waydroid or phone: `NATIVE_TARGET=x86_64 ./gradlew 
 - The store itself refuses an ID or a phrase of the wrong length, though the dialogs
   check it first. A folder without an ID, or locked with a phrase too short to match,
   couldn't be opened again.
+
+### Task 3, 2026-12-24
+
+- `PrivateInputDialog.askId` checks the length of an ID for both screens that ask for
+  one. `PrivateChats.openFolderTitle()` is the name or "Private folder", also for both.
+- `add`, `unlock` and `unlockOld` answer true for a right ID or phrase even when they
+  don't open the folder. That happens when the account changed or the screen went off
+  while the phrase was hashed: with the screen off nothing would close the folder. The
+  screens then find no open folder and don't show up.
+- A change that was confirmed with Done before the folder closed is still saved.
+- The phrase dialog of `FolderEntrance` doesn't show the folder's name or a hint about
+  the length: whoever knows only the ID would learn the name.
+- In the commit that turned `PhraseDialog` into `PrivateInputDialog`, a taken phrase was
+  reported in the dialog that repeats it, not in a new one. The next commit removed both.
