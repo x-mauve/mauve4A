@@ -538,3 +538,22 @@ Needs a build on the owner's Waydroid or phone: `NATIVE_TARGET=x86_64 ./gradlew 
 
 Tasks 1–5 are built, and all 382 unit tests of the project pass. No device was attached,
 so task 6 stays open.
+
+### Review, 2026-12-24
+
+A fresh reviewer read the whole branch and found nothing critical or important. Left as
+they are:
+
+- The ID stays in the search field when the phrase dialog is canceled or the screen goes
+  off. Pressing Search then shows that a locked folder exists.
+- After an old folder gets an ID, its phrase typed in the chat search out of habit is an
+  ordinary search and reaches Telegram.
+- Cancel doesn't stop a phrase or an ID that is already being saved, and the dialog shows
+  no progress meanwhile.
+- "Open by ID" takes a little longer to refuse a text of 8 or more characters when there
+  is a folder without an ID.
+- The Polish "po ID" is colloquial, and only tests use `PrivateFolderStore.isEmpty()`.
+
+From before this branch: when the stored document can't be parsed, nothing is hidden, and
+the next change overwrites it. Worth fixing before sync writes there. Touches inside
+dialogs don't extend the 5 minutes after which a folder closes.
