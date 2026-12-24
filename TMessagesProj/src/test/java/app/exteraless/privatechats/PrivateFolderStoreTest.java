@@ -52,15 +52,30 @@ public class PrivateFolderStoreTest {
     }
 
     @Test
-    public void aPeerStaysInOneFolder() {
+    public void aPeerCanBeInSeveralFolders() {
         final String a = store.create(FIRST);
         final String b = store.create(SECOND);
         store.addPeers(a, peers(5));
-        store.addPeers(b, peers(5));
-        assertEquals(setOf(5), store.peers(a));
-        assertTrue(store.peers(b).isEmpty());
         store.addPeers(b, peers(5, 6));
-        assertEquals(setOf(6), store.peers(b));
+        assertEquals(setOf(5, 6), store.peers(b));
+        store.removePeers(a, peers(5));
+        assertEquals("still in the other folder", setOf(5, 6), store.hiddenPeers());
+        store.addPeers(a, peers(5));
+        store.delete(b);
+        assertEquals(setOf(5), store.hiddenPeers());
+    }
+
+    @Test
+    public void upgradedGroupIsReplacedInEveryFolder() {
+        final String a = store.create(FIRST);
+        final String b = store.create(SECOND);
+        store.addPeers(a, peers(-10));
+        store.addPeers(b, peers(-10, -20));
+        final int before = changes;
+        store.replacePeer(-10, -20);
+        assertEquals(setOf(-20), store.peers(a));
+        assertEquals(setOf(-20), store.peers(b));
+        assertEquals("one change, not one per folder", before + 1, changes);
     }
 
     @Test

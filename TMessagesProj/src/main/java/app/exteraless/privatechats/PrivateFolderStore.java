@@ -111,7 +111,7 @@ public final class PrivateFolderStore {
         onChanged.run();
     }
 
-    /** Skips peers of other folders. */
+    /** A peer can be in several folders. */
     void addPeers(String folderId, Collection<Long> peers) {
         synchronized (this) {
             final PrivateFolder folder = state.find(folderId);
@@ -119,12 +119,7 @@ public final class PrivateFolderStore {
                 return;
             }
             final Set<Long> updated = new LinkedHashSet<>(folder.peers);
-            for (Long peer : peers) {
-                if (!state.hiddenPeers.contains(peer)) {
-                    updated.add(peer);
-                }
-            }
-            if (updated.equals(folder.peers)) {
+            if (!updated.addAll(peers)) {
                 return;
             }
             replace(folder, folder.withPeers(updated));
@@ -150,22 +145,20 @@ public final class PrivateFolderStore {
     /** A group became a supergroup. */
     void replacePeer(long from, long to) {
         synchronized (this) {
-            PrivateFolder folder = null;
-            for (PrivateFolder item : state.folders) {
-                if (item.peers.contains(from)) {
-                    folder = item;
-                    break;
-                }
-            }
-            if (folder == null || from == to) {
+            if (from == to || !state.hiddenPeers.contains(from)) {
                 return;
             }
-            final Set<Long> updated = new LinkedHashSet<>(folder.peers);
-            updated.remove(from);
-            if (!state.hiddenPeers.contains(to)) {
-                updated.add(to);
+            final List<PrivateFolder> folders = new ArrayList<>(state.folders);
+            for (int i = 0; i < folders.size(); i++) {
+                final PrivateFolder folder = folders.get(i);
+                if (folder.peers.contains(from)) {
+                    final Set<Long> updated = new LinkedHashSet<>(folder.peers);
+                    updated.remove(from);
+                    updated.add(to);
+                    folders.set(i, folder.withPeers(updated));
+                }
             }
-            replace(folder, folder.withPeers(updated));
+            save(folders);
         }
         onChanged.run();
     }
