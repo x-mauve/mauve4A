@@ -86,8 +86,7 @@ final class AetherHistory {
                 synchronized (this) {
                     running.remove(request);
                     silent = request.loggedOut || request.cancelled;
-                    // A cut one isn't kept: with a higher plan there is more of it
-                    if (!request.loggedOut && result.isSuccessful() && !result.value.truncated) {
+                    if (!request.loggedOut && result.isSuccessful() && isFinal(result.value, editDate)) {
                         keep(key, new Kept(editDate, result.value));
                     }
                 }
@@ -101,6 +100,21 @@ final class AetherHistory {
                 request.cancelled = true;
             }
         };
+    }
+
+    /** Whether asking again would bring the same. */
+    private static boolean isFinal(AetherApi.History history, int editDate) {
+        if (history.truncated) {
+            // With a higher plan there is more of it
+            return false;
+        }
+        for (AetherMessage.Version version : history.versions) {
+            if (!version.current) {
+                // The newest earlier one ended with the last edit, or Aether hasn't heard of that edit yet
+                return version.editedAt >= editDate;
+            }
+        }
+        return false;
     }
 
     private void keep(String key, Kept copy) {

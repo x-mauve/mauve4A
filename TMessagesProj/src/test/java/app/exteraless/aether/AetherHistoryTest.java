@@ -39,8 +39,18 @@ public class AetherHistoryTest {
     }, background::add, ui::add);
 
     private void answer(String text, boolean truncated) {
-        server.answer(200, "{\"ok\":true,\"data\":{\"versions\":[{\"text\":\"" + text + "\",\"entities\":[],\"media\":null,"
-                + "\"edited_at\":0,\"current\":true}],\"depth\":50,\"truncated\":" + truncated + "}}");
+        answer(text, EDITED + 1, truncated);
+    }
+
+    /** @param editedAt when the server saw the last edit, 0 for a message it knows no edits of */
+    private void answer(String text, int editedAt, boolean truncated) {
+        server.answer(200, "{\"ok\":true,\"data\":{\"versions\":[" + version(text, 0, true)
+                + (editedAt != 0 ? "," + version("before", editedAt, false) + "," + version("first", 1, false) : "")
+                + "],\"depth\":50,\"truncated\":" + truncated + "}}");
+    }
+
+    private static String version(String text, int editedAt, boolean current) {
+        return "{\"text\":\"" + text + "\",\"entities\":[],\"media\":null,\"edited_at\":" + editedAt + ",\"current\":" + current + "}";
     }
 
     private void refuse(int status, String code) {
@@ -94,6 +104,22 @@ public class AetherHistoryTest {
         answer("b", false);
         loadNow(ME, 5, EDITED);
         assertEquals("b", last().value.versions.get(0).text);
+    }
+
+    /** Aether hears about an edit a moment later than this phone. */
+    @Test
+    public void asksAgainUntilTheLastEditIsThere() {
+        answer("a", 0, false);
+        loadNow(ME, 5, EDITED);
+        answer("a", EDITED - 100, false);
+        loadNow(ME, 5, EDITED);
+        assertEquals("a", last().value.versions.get(0).text);
+        answer("b", EDITED, false);
+        loadNow(ME, 5, EDITED);
+        assertEquals("b", last().value.versions.get(0).text);
+        load(ME, 5, EDITED);
+        assertEquals("b", last().value.versions.get(0).text);
+        assertEquals(3, asked.size());
     }
 
     @Test
