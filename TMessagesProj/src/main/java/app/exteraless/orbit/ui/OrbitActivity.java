@@ -9,13 +9,11 @@ import android.os.SystemClock;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
-import android.view.MotionEvent;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
-import androidx.core.view.ViewCompat;
 
 import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.api.dto.BadgeDTO;
@@ -39,14 +37,11 @@ import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
-import org.telegram.ui.MainTabsActivity;
-import org.telegram.utils.glass.source.GlassSourceRenderNode;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
 
 import app.exteraless.OpenExteraConfig;
-import app.exteraless.appearance.MainTabsUiHelper;
 import app.exteraless.appearance.SecondTab;
 import app.exteraless.backup.BackupActions;
 import app.exteraless.backup.CloudBackup;
@@ -66,7 +61,7 @@ import app.exteraless.settings.OpenExteraSettingsActivity;
 import app.exteraless.updater.SupportedVersions;
 
 /** The Mauve Orbit page: a bottom tab with {@code hasMainTabs} in the arguments, a pushed screen without it. */
-public class OrbitActivity extends OrbitListActivity implements MainTabsActivity.TabFragmentDelegate {
+public class OrbitActivity extends OrbitListActivity {
 
     private static final int MENU_OTHER = 0;
     private static final int MENU_REFRESH = 1;
@@ -152,10 +147,6 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
     };
     private long badgeCheckedAt = -CHECK_INTERVAL;
 
-    private boolean hasMainTabs;
-    private int tabsHeight;
-    private int miniPlayerPadding;
-
     public OrbitActivity() {
         this(null);
     }
@@ -178,12 +169,6 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
             }
         }
         return new OrbitActivity();
-    }
-
-    @Override
-    public boolean onFragmentCreate() {
-        hasMainTabs = arguments != null && arguments.getBoolean("hasMainTabs", false);
-        return super.onFragmentCreate();
     }
 
     @Override
@@ -218,15 +203,9 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
 
     @Override
     public View createView(Context context) {
-        // The bar style may change while the page is alive, and the view is rebuilt then
-        tabsHeight = hasMainTabs ? dp(MainTabsUiHelper.getTabsViewHeightDp()) : 0;
         super.createView(context);
         createMenu();
         updateState(false);
-        if (hasMainTabs) {
-            // Inside the tabs nobody but the page itself listens to the insets
-            ViewCompat.setOnApplyWindowInsetsListener(fragmentView, this::onInsetsInternal);
-        }
         return fragmentView;
     }
 
@@ -863,50 +842,5 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
         checkCloud(false);
         checkBadge();
         OrbitTabHint.onOpened();
-    }
-
-    @Override
-    public boolean drawEdgeNavigationBar() {
-        return !hasMainTabs;
-    }
-
-    @Override
-    protected boolean hasBackButton() {
-        return !hasMainTabs;
-    }
-
-    @Override
-    protected int bottomOverlay() {
-        return tabsHeight + miniPlayerPadding;
-    }
-
-    @Override
-    public void setMiniPlayerInset(float inset, int padding) {
-        if (miniPlayerPadding != padding) {
-            miniPlayerPadding = padding;
-            updateListPadding();
-        }
-    }
-
-    @Override
-    public void onParentScrollToTop() {
-        if (listView != null) {
-            listView.smoothScrollToPosition(0);
-        }
-    }
-
-    @Override
-    public boolean canParentTabsSlide(MotionEvent ev, boolean forward) {
-        return true;
-    }
-
-    @Override
-    public GlassSourceRenderNode getGlassSource() {
-        return getBaseSimpleGlass().getGlassSource();
-    }
-
-    @Override
-    public GlassSourceRenderNode getFrostedGlassSource() {
-        return getBaseSimpleGlass().getFrostedGlassSource();
     }
 }

@@ -1,11 +1,15 @@
 package app.exteraless.services.ui;
 
+import static org.telegram.messenger.AndroidUtilities.dp;
+
 import android.content.Context;
 import android.os.Bundle;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.FrameLayout;
 
 import androidx.annotation.Nullable;
+import androidx.core.view.ViewCompat;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
@@ -19,14 +23,24 @@ import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalRecyclerView;
+import org.telegram.ui.MainTabsActivity;
 import org.telegram.utils.glass.BaseFragmentSimpleGlass;
+import org.telegram.utils.glass.source.GlassSourceRenderNode;
 
 import java.util.ArrayList;
 
-/** A screen of a mauve service: a list of rounded sections. */
-public abstract class ServiceListActivity extends BaseFragment {
+import app.exteraless.appearance.MainTabsUiHelper;
+
+/**
+ * A screen of a mauve service: a list of rounded sections. It can be a bottom tab, with {@code hasMainTabs}
+ * in the arguments, or a pushed screen without it.
+ */
+public abstract class ServiceListActivity extends BaseFragment implements MainTabsActivity.TabFragmentDelegate {
 
     protected UniversalRecyclerView listView;
+    protected boolean hasMainTabs;
+    private int tabsHeight;
+    private int miniPlayerPadding;
 
     protected ServiceListActivity() {
         this(null);
@@ -34,6 +48,12 @@ public abstract class ServiceListActivity extends BaseFragment {
 
     protected ServiceListActivity(Bundle args) {
         super(args);
+    }
+
+    @Override
+    public boolean onFragmentCreate() {
+        hasMainTabs = arguments != null && arguments.getBoolean("hasMainTabs", false);
+        return super.onFragmentCreate();
     }
 
     protected abstract CharSequence title();
@@ -55,12 +75,12 @@ public abstract class ServiceListActivity extends BaseFragment {
     }
 
     protected boolean hasBackButton() {
-        return true;
+        return !hasMainTabs;
     }
 
     /** What covers the end of the list besides the system bars. */
     protected int bottomOverlay() {
-        return 0;
+        return tabsHeight + miniPlayerPadding;
     }
 
     @Override
@@ -70,6 +90,8 @@ public abstract class ServiceListActivity extends BaseFragment {
 
     @Override
     public View createView(Context context) {
+        // The bar style may change while the page is alive, and the view is rebuilt then
+        tabsHeight = hasMainTabs ? dp(MainTabsUiHelper.getTabsViewHeightDp()) : 0;
         setHasOwnBackground(true);
         if (hasBackButton()) {
             simpleActionBar.setBackButtonImage(R.drawable.ic_ab_back);
@@ -92,6 +114,10 @@ public abstract class ServiceListActivity extends BaseFragment {
         listView.setSectionsDrawBackground(true);
         listView.adapter.setApplyBackground(false);
         contentView.addView(listView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+        if (hasMainTabs) {
+            // Inside the tabs nobody but the page itself listens to the insets
+            ViewCompat.setOnApplyWindowInsetsListener(contentView, this::onInsetsInternal);
+        }
         return fragmentView = contentView;
     }
 
@@ -147,5 +173,40 @@ public abstract class ServiceListActivity extends BaseFragment {
     @Override
     protected RecyclerListView getListViewForSimpleGlass() {
         return listView;
+    }
+
+    @Override
+    public boolean drawEdgeNavigationBar() {
+        return !hasMainTabs;
+    }
+
+    @Override
+    public void setMiniPlayerInset(float inset, int padding) {
+        if (miniPlayerPadding != padding) {
+            miniPlayerPadding = padding;
+            updateListPadding();
+        }
+    }
+
+    @Override
+    public void onParentScrollToTop() {
+        if (listView != null) {
+            listView.smoothScrollToPosition(0);
+        }
+    }
+
+    @Override
+    public boolean canParentTabsSlide(MotionEvent ev, boolean forward) {
+        return true;
+    }
+
+    @Override
+    public GlassSourceRenderNode getGlassSource() {
+        return getBaseSimpleGlass().getGlassSource();
+    }
+
+    @Override
+    public GlassSourceRenderNode getFrostedGlassSource() {
+        return getBaseSimpleGlass().getFrostedGlassSource();
     }
 }
