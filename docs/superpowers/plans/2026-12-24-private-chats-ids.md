@@ -554,6 +554,13 @@ they are:
   is a folder without an ID.
 - The Polish "po ID" is colloquial, and only tests use `PrivateFolderStore.isEmpty()`.
 
-From before this branch: when the stored document can't be parsed, nothing is hidden, and
-the next change overwrites it. Worth fixing before sync writes there. Touches inside
-dialogs don't extend the 5 minutes after which a folder closes.
+Two defects from before this branch were fixed at the owner's request:
+
+- When the stored document couldn't be parsed, nothing was hidden, and the next change
+  overwrote it. The store now keeps a copy in a preferences file of its own and restores
+  the folders from it, also when the main file is gone. The damaged text is kept under
+  `damaged_<user id>`. If both are damaged, the chats still can't be hidden. Logging out
+  deletes everything.
+- Touches and keys in an `AlertDialog` or a `BottomSheet`, and typing in
+  `PrivateInputDialog`, now extend the 5 minutes after which a folder closes. Popup menus
+  and dialogs of other classes still don't.
