@@ -75,6 +75,7 @@ final class AetherRanges {
     static List<Range> add(List<Range> covered, Range range);
     /**
      * What a loaded portion of history stands for. Zero ids mean "none".
+     * The screen is what stood there before the portion, without the portion itself.
      * @return null when the portion says nothing about any range
      */
     static Range portion(int batchMin, int batchMax, int screenMin, int screenMax, boolean reachedStart, boolean reachedEnd);
@@ -152,6 +153,7 @@ final class AetherMessageMapper {
     static TLRPC.TL_message map(AetherMessage message, Function<String, String> label);
     static ArrayList<TLRPC.MessageEntity> entities(List<AetherMessage.Entity> entities, int shift);
     static String label(String mediaType);      // from strings
+    static int labelResource(String mediaType); // the string of label, for tests
 }
 ```
 
@@ -235,6 +237,7 @@ final class AetherRemoved {
     }
 
     AetherRemoved(Store store, LongSupplier clockSeconds);
+    AetherRemoved(Store store, LongSupplier clockSeconds, Executor writer);  // for tests: one by one, in order
     static AetherRemoved get();
     void remove(long userId, long peer, Collection<Integer> ids);
     void removeDates(long userId, long peer, int from, int to);
@@ -309,6 +312,10 @@ interface AetherCache {
     void deleteAccount(long userId);
 }
 
+final class RoomAetherCache implements AetherCache {
+    static AetherCache get();                                                          // one for the whole app
+}
+
 final class AetherChatWindow {
     interface Source { AetherApi.Result<AetherApi.Window> ask(long peer, int minId, int maxId); }
     interface Sink { void show(long peer, List<AetherMessage> messages); }
@@ -317,7 +324,7 @@ final class AetherChatWindow {
     /**
      * Blocking. Shows what is cached, then asks for the rest and shows that.
      * @param source null to show the cache only
-     * @return what stopped it, null when everything was asked
+     * @return what stopped it; null when nothing did, also after ten cut answers in a row: the rest stays not covered
      */
     AetherError load(long userId, long peer, AetherRanges.Range range, boolean emptyChat, Source source, Sink sink);
 }
@@ -407,6 +414,13 @@ public final class AetherChats {
 ```
 
   - `NotificationCenter.aetherMessagesDidLoad`, per account: `long dialogId, ArrayList<MessageObject> messages`, newest first
+
+**From Tasks 1–4, mind here:**
+
+- `screenMin` and `screenMax` are the ids before the portion was added. With the portion counted in, a hole between it and the old messages is never asked for.
+- `isRemoved` is checked when `Sink.show` is called. Check it once more on the UI thread: the person may have removed the message on the way there.
+- `AetherCache.saveWindow` can't tell that the account has logged out. A `Source` whose account is gone returns a failure even if an answer came, and `deleteAccount` runs after the running requests of the account.
+- `Sink.show` gets the messages in ascending order, `aetherMessagesDidLoad` posts them newest first.
 
 - [ ] **Step 1: Write the failing test for `isSupported`:** a person and a bot yes; a group, a channel, a secret chat, oneself, 777000, 42777, the replies chat (`UserObject.isReplyUser`) and `UserObject.VERIFY` no. Run it: compilation fails.
 - [ ] **Step 2: Implement `AetherChats`.** Requests of one chat run one after another, different chats don't wait for each other. After `AetherChatWindow.show`, build `MessageObject`s as `AyuHistoryHook.doHookAsync` did (`git show bf086a959:TMessagesProj/src/main/java/com/radolyn/ayugram/proprietary/AyuHistoryHook.java`): load missing users and chats from storage, `setIsRead`, `setContentIsRead`, link replies among the loaded ones and, new here, to cached deleted messages, then post. An error that `load` returns goes to `AetherAccounts.report`. When the account isn't connected, the source is null.
