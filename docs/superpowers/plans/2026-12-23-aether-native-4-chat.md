@@ -155,7 +155,7 @@ final class AetherMessageMapper {
 }
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```java
 @Test
@@ -195,8 +195,8 @@ public void readsAForwardFromAUserAChannelAGroupAndAHiddenOne() {
 public void ignoresTheAlbum()                   // grouped_id "123": m.grouped_id == 0
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** Flags: 2 out, 4 forward, 8 reply, 128 entities, 256 from, 32768 edited.
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement.** Flags: 2 out, 4 forward, 8 reply, 128 entities, 256 from, 32768 edited.
 
 | Contract | `TLRPC` |
 |---|---|
@@ -206,8 +206,8 @@ public void ignoresTheAlbum()                   // grouped_id "123": m.grouped_i
 | `pre`, `text_link`, `text_mention`, `custom_emoji` | `Pre` (`language`), `TextUrl` (`url`), `MentionName` (`user_id`), `CustomEmoji` (`document_id`) |
 
 Labels: `AttachPhoto`, `AttachVideo`, `AttachMusic` (audio), `AttachGif` (animation), `AttachDocument`, `AttachAudio` (voice), `AttachRound` (video_note), `AttachSticker`; for `other` and unknown types a new string "Attachment" / «Вложение».
-- [ ] **Step 4: Run them.** Expected: PASS.
-- [ ] **Step 5: Commit** `Turn messages from Aether into Telegram messages`
+- [x] **Step 4: Run them.** Expected: PASS.
+- [x] **Step 5: Commit** `Turn messages from Aether into Telegram messages`
 
 ---
 

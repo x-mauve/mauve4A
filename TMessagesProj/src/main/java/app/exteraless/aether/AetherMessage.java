@@ -95,6 +95,31 @@ public final class AetherMessage {
         return json != null ? AetherJson.list(json, entity -> parseEntity(entity.getAsJsonObject())) : new ArrayList<>();
     }
 
+    /** Fields without a value are left out, so that the result reads back the same. */
+    static JsonArray toJson(List<Entity> entities) {
+        JsonArray result = new JsonArray();
+        for (Entity entity : entities) {
+            JsonObject json = new JsonObject();
+            json.addProperty("type", entity.type);
+            json.addProperty("offset", entity.offset);
+            json.addProperty("length", entity.length);
+            if (entity.language != null) {
+                json.addProperty("language", entity.language);
+            }
+            if (entity.url != null) {
+                json.addProperty("url", entity.url);
+            }
+            if (entity.customEmojiId != null) {
+                json.addProperty("custom_emoji_id", entity.customEmojiId);
+            }
+            if (entity.userId != 0) {
+                json.addProperty("user_id", entity.userId);
+            }
+            result.add(json);
+        }
+        return result;
+    }
+
     private static Entity parseEntity(JsonObject json) {
         Entity entity = new Entity();
         entity.type = AetherJson.text(json, "type");
