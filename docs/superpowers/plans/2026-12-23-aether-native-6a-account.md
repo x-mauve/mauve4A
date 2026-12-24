@@ -130,9 +130,9 @@ public void writesMoney()                         // 420 "$4.20", 0 "$0.00", 5 "
 **Files:**
 - Create: `aether/ui/AetherLimitsActivity.java`
 
-- [ ] **Step 1: Implement** from `AetherLimits.sections`: four sections, the two notes, "See other plans". An empty section isn't shown. "At once" has no bars; `history:versions` says "50 versions".
+- [x] **Step 1: Implement** from `AetherLimits.sections`: four sections, the two notes, "See other plans". An empty section isn't shown. "At once" has no bars; `history:versions` says "50 versions".
 - [ ] **Step 2: Device check** against `Limits`. "All limits" on the page shows the number of rows here.
-- [ ] **Step 3: Commit** `Add the screen with all Aether limits`
+- [x] **Step 3: Commit** `Add the screen with all Aether limits`
 
 ---
 

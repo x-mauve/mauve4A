@@ -54,6 +54,7 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
     private static final int ITEM_PITCH = 1;
     private static final int ITEM_DISCONNECT = 10;
     private static final int ITEM_DEVICES_FAILED = 11;
+    private static final int ITEM_ALL_LIMITS = 12;
     private static final int ITEM_TOP_UP = 13;
     private static final int ITEM_FRIENDS = 14;
     private static final int ITEM_NUMBERS_FAILED = 16;
@@ -327,11 +328,14 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
         if (overview == null) {
             return;
         }
-        if (AetherLimits.count(overview) > 0) {
+        int limits = AetherLimits.count(overview);
+        if (limits > 0) {
             items.add(UItem.asHeader(getString(R.string.OEAetherLimits)));
             addLimit(items, AetherLimits.VAULT_ENTRIES, R.string.OEAetherLimitVault);
             addLimit(items, AetherLimits.CHATS, R.string.OEAetherChats);
             addLimit(items, AetherLimits.SEARCHES, R.string.OEAetherSearchesToday);
+            items.add(ServiceRowCell.Factory.roomy(ServiceRowCell.Factory.asLink(ITEM_ALL_LIMITS, 0,
+                    getString(R.string.OEAetherAllLimits), null, AetherText.number(limits))));
             items.add(UItem.asShadow(null));
         }
         items.add(UItem.asHeader(getString(R.string.OEAetherReferrals)));
@@ -397,6 +401,8 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
             bindOverview(false);
             update();
             loadOverview();
+        } else if (item.id == ITEM_ALL_LIMITS) {
+            presentFragment(new AetherLimitsActivity());
         } else if (item.id == ITEM_TOP_UP && overview != null) {
             openLink(overview.links.topup);
         } else if (item.id >= ITEM_DEVICE && ((ServiceRowCell) view).isOnButton(x)) {

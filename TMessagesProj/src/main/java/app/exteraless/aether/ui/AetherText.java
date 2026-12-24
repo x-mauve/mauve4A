@@ -1,5 +1,6 @@
 package app.exteraless.aether.ui;
 
+import static org.telegram.messenger.LocaleController.formatPluralString;
 import static org.telegram.messenger.LocaleController.formatString;
 import static org.telegram.messenger.LocaleController.getString;
 
@@ -50,6 +51,49 @@ final class AetherText {
         return formatString(R.string.OEAetherPlanUntil, (far ? locale.getChatFullDate() : locale.getChatDate()).format(until * 1000));
     }
 
+    /** Null for a key without a name. */
+    static String limit(String key) {
+        switch (key) {
+            case AetherLimits.MESSAGES:
+                return getString(R.string.OEAetherLimitMessages);
+            case AetherLimits.CHATS:
+                return getString(R.string.OEAetherLimitChats);
+            case AetherLimits.VAULT_ENTRIES:
+                return getString(R.string.OEAetherLimitVault);
+            case AetherLimits.ACTIONS:
+                return getString(R.string.OEAetherLimitActions);
+            case AetherLimits.SEARCHES:
+                return getString(R.string.OEAetherLimitSearches);
+            case AetherLimits.EXPORTS:
+                return getString(R.string.OEAetherLimitExports);
+            case AetherLimits.PORTRAITS:
+                return getString(R.string.OEAetherLimitPortraits);
+            case AetherLimits.SEARCH_FILTERS:
+                return getString(R.string.OEAetherLimitFilters);
+            case AetherLimits.EXPORT_MESSAGES:
+                return getString(R.string.OEAetherLimitExportMessages);
+            case AetherLimits.HISTORY_VERSIONS:
+                return getString(R.string.OEAetherLimitHistory);
+            case AetherLimits.APPLICATIONS:
+                return getString(R.string.OEAetherLimitApps);
+            default:
+                return null;
+        }
+    }
+
+    static String section(AetherLimits.Section section) {
+        switch (section) {
+            case ARCHIVE:
+                return getString(R.string.OEAetherLimitsArchive);
+            case DAY:
+                return getString(R.string.OEAetherLimitsDay);
+            case WEEK:
+                return getString(R.string.OEAetherLimitsWeek);
+            default:
+                return getString(R.string.OEAetherLimitsAtOnce);
+        }
+    }
+
     /** What is used stands out from the limit, or the limit alone does. */
     static CharSequence value(AetherLimits.Row row, boolean bold, Theme.ResourcesProvider resourcesProvider) {
         String main;
@@ -58,7 +102,9 @@ final class AetherText {
             main = number(row.used);
             text = row.isUnlimited() ? main : formatString(R.string.OEAetherUsedOf, main, number(row.limit));
         } else {
-            main = text = row.isUnlimited() ? getString(R.string.OEAetherUnlimited) : number(row.limit);
+            main = text = row.isUnlimited() ? getString(R.string.OEAetherUnlimited)
+                    : AetherLimits.HISTORY_VERSIONS.equals(row.key)
+                    ? formatPluralString("OEAetherVersions", (int) Math.min(Integer.MAX_VALUE, row.limit)) : number(row.limit);
         }
         SpannableStringBuilder value = new SpannableStringBuilder(text);
         int start = text.indexOf(main);
