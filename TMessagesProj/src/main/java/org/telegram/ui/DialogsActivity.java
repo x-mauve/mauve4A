@@ -7220,6 +7220,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         return isMainFolderList() && searchString == null ? PrivateChats.getInstance(currentAccount).findFolder(id) : null;
     }
 
+    /** Whoever sees the ID of a private folder in the search field can tell that there is one. */
+    private void clearPrivateFolderId() {
+        if (actionBar != null && fragmentSearchField != null && findPrivateFolder(fragmentSearchField.editText.getText().toString()) != null) {
+            actionBar.closeSearchField();
+        }
+    }
+
     private boolean isMainFolderList() {
         return initialDialogsType == DIALOGS_TYPE_DEFAULT && !onlySelect && folderId == 0 && communityId == 0;
     }
@@ -7753,6 +7760,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onPause() {
         super.onPause();
+        clearPrivateFolderId();
         if (isArchiveWithFolders()) {
             // Hand the filter slots back to the main list.
             getMessagesController().setArchiveFilterMode(false);
@@ -11211,6 +11219,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Override
     protected void onDialogDismiss(Dialog dialog) {
         super.onDialogDismiss(dialog);
+        clearPrivateFolderId();
         if (folderId == 0 && communityId == 0 && permissionDialog != null && dialog == permissionDialog && getParentActivity() != null) {
             askForPermissons(false);
         }
