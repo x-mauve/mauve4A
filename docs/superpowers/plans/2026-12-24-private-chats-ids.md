@@ -100,7 +100,7 @@ public final class PrivateFolder {
 }
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```java
 // FolderTextTest
@@ -180,11 +180,11 @@ assertFalse(PhraseKey.canBeOldPhrase("  1234567  "));
 assertTrue(PhraseKey.canBeOldPhrase("12345678"));
 ```
 
-- [ ] **Step 2: Run the unit tests.** Expected: compilation fails on `FolderText`.
-- [ ] **Step 3: Implement** the interfaces above. `clean` shares the trimming loop of `PhraseKey.normalize`. The JSON fields are `handle`, `name` and `listed`; one of a wrong type reads as missing and stays in the JSON until it's replaced.
-- [ ] **Step 4: Keep the app as it was for now.** `PrivateFolderStore.create(phrase)` and `changePhrase` use `PrivateFolder.create(null)` and `withLock(Lock.of(phrase))`, with `Lock.of` called before `synchronized`. `PrivateChats.isLongEnough` calls `canBeOldPhrase`. Both go away in Tasks 3 and 4.
-- [ ] **Step 5: Run the unit tests.** Expected: all pass. Run the build check.
-- [ ] **Step 6: Commit** `Let a private folder have an ID, a name and no phrase`.
+- [x] **Step 2: Run the unit tests.** Expected: compilation fails on `FolderText`.
+- [x] **Step 3: Implement** the interfaces above. `clean` shares the trimming loop of `PhraseKey.normalize`. The JSON fields are `handle`, `name` and `listed`; one of a wrong type reads as missing and stays in the JSON until it's replaced.
+- [x] **Step 4: Keep the app as it was for now.** `PrivateFolderStore.create(phrase)` and `changePhrase` use `PrivateFolder.create(null)` and `withLock(Lock.of(phrase))`, with `Lock.of` called before `synchronized`. `PrivateChats.isLongEnough` calls `canBeOldPhrase`. Both go away in Tasks 3 and 4.
+- [x] **Step 5: Run the unit tests.** Expected: all pass. Run the build check.
+- [x] **Step 6: Commit** `Let a private folder have an ID, a name and no phrase`.
 
 ### Task 2: Folder store
 
@@ -500,3 +500,8 @@ Needs a build on the owner's Waydroid or phone: `NATIVE_TARGET=x86_64 ./gradlew 
 - [ ] Fix each defect in its own commit, with a test when the cause is in plain Java.
 
 ## Notes
+
+### Task 1, 2026-12-24
+
+- A blank `handle` or `name` in the JSON reads as missing, like one of a wrong type.
+- `PhraseKey.trim` holds the loop that `clean` and `normalize` share.
