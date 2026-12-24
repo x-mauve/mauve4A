@@ -40,10 +40,13 @@ public class PhraseKeyTest {
 
     @Test
     public void countsCharactersAfterTrimming() {
-        assertFalse(PhraseKey.isLongEnough("  1234567  "));
-        assertTrue(PhraseKey.isLongEnough("12345678"));
-        assertFalse(PhraseKey.isLongEnough("😀😀😀😀"));
+        assertFalse(PhraseKey.isLongEnough("  123  "));
+        assertTrue(PhraseKey.isLongEnough("1234"));
+        assertFalse(PhraseKey.isLongEnough("😀😀"));
         assertFalse(PhraseKey.isLongEnough(null));
+        assertFalse(PhraseKey.canBeOldPhrase("  1234567  "));
+        assertTrue(PhraseKey.canBeOldPhrase("12345678"));
+        assertFalse(PhraseKey.canBeOldPhrase(null));
     }
 
     @Test

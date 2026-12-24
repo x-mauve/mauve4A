@@ -72,7 +72,7 @@ public final class PrivateFolderStore {
         if (existing != null) {
             return existing;
         }
-        final PrivateFolder folder = PrivateFolder.create(phrase);
+        final PrivateFolder folder = PrivateFolder.create(null).withLock(PrivateFolder.Lock.of(phrase));
         synchronized (this) {
             final List<PrivateFolder> folders = new ArrayList<>(state.folders);
             folders.add(folder);
@@ -88,12 +88,13 @@ public final class PrivateFolderStore {
         if (owner != null && !owner.equals(folderId)) {
             return false;
         }
+        final PrivateFolder.Lock lock = PrivateFolder.Lock.of(phrase);
         synchronized (this) {
             final PrivateFolder folder = state.find(folderId);
             if (folder == null) {
                 return false;
             }
-            replace(folder, folder.withPhrase(phrase));
+            replace(folder, folder.withLock(lock));
         }
         onChanged.run();
         return true;

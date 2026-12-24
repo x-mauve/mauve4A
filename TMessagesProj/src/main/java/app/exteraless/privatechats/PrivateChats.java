@@ -275,7 +275,7 @@ public final class PrivateChats {
     }
 
     public static boolean isLongEnough(String phrase) {
-        return PhraseKey.isLongEnough(phrase);
+        return PhraseKey.canBeOldPhrase(phrase);
     }
 
     /** The same list when nothing in it is hidden, a filtered copy otherwise. */
