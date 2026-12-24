@@ -95,6 +95,12 @@ final class AetherLimitCell extends LinearLayout implements Theme.Colorable {
     }
 
     @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        // The list lets a row be as narrow as its text, and without a bar nothing else fills it
+        super.onMeasure(MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY), heightMeasureSpec);
+    }
+
+    @Override
     protected void onDraw(Canvas canvas) {
         if (divider) {
             int y = getHeight() - 1;
