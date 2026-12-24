@@ -76,6 +76,7 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Calendar;
 
+import app.exteraless.aether.ui.RemoveFromMauveCheck;
 import tw.nekomimi.nekogram.NekoConfig;
 
 public class CalendarActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate {
@@ -438,7 +439,7 @@ public class CalendarActivity extends BaseFragment implements NotificationCenter
                     selectDaysHint.showForView(bottomBar, true);
                     return;
                 }
-                AlertsCreator.createClearDaysDialogAlert(this, lastDaysSelected, getMessagesController().getUser(dialogId), null, false, new MessagesStorage.BooleanCallback() {
+                AlertsCreator.createClearDaysDialogAlert(this, lastDaysSelected, getMessagesController().getUser(dialogId), null, false, removeFromMauveCheck(), new MessagesStorage.BooleanCallback() {
                     @Override
                     public void run(boolean forAll) {
                         finishFragment();
@@ -1072,7 +1073,7 @@ public class CalendarActivity extends BaseFragment implements NotificationCenter
                                 if (parentLayout.getFragmentStack().size() >= 3) {
                                     BaseFragment fragment = parentLayout.getFragmentStack().get(parentLayout.getFragmentStack().size() - 3);
                                     if (fragment instanceof ChatActivity) {
-                                        AlertsCreator.createClearDaysDialogAlert(CalendarActivity.this, 1, getMessagesController().getUser(dialogId), null, false, new MessagesStorage.BooleanCallback() {
+                                        AlertsCreator.createClearDaysDialogAlert(CalendarActivity.this, 1, getMessagesController().getUser(dialogId), null, false, removeFromMauveCheck(), new MessagesStorage.BooleanCallback() {
                                             @Override
                                             public void run(boolean forAll) {
                                                 finishFragment();
@@ -1819,5 +1820,10 @@ public class CalendarActivity extends BaseFragment implements NotificationCenter
         themedColor2 = c2;
         themedColor3 = c3;
         updateColors();
+    }
+
+    private RemoveFromMauveCheck removeFromMauveCheck() {
+        final RemoveFromMauveCheck check = RemoveFromMauveCheck.forChats(currentAccount, dialogId);
+        return check != null ? check.dates(dateSelectedStart, dateSelectedEnd + 86400) : null;
     }
 }

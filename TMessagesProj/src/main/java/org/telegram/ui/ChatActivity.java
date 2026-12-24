@@ -1599,6 +1599,7 @@ public class ChatActivity extends BaseFragment implements
 
         undoView.showWithAction(dialog_id, UndoView.ACTION_CLEAR_DATES, () -> {
             getMessagesController().deleteMessagesRange(dialog_id, ChatObject.isChannel(currentChat) ? dialog_id : 0, dateSelectedStart, dateSelectedEnd, forAll, () -> {
+                dropRemovedMessages();
                 chatAdapter.frozenMessages.clear();
                 chatAdapter.isFrozen = false;
                 chatAdapter.notifyDataSetChanged(true);
@@ -4535,7 +4536,7 @@ public class ChatActivity extends BaseFragment implements
                                 if (revoke && (currentUser != null || canDeleteHistory)) {
                                     getMessagesStorage().getMessagesCount(dialog_id, (count) -> {
                                         if (count >= 50) {
-                                            AlertsCreator.createClearOrDeleteDialogAlert(ChatActivity.this, true, currentChat, currentUser, false, false, false, canDeleteHistory, (param) -> performHistoryClear(true, canDeleteHistory));
+                                            AlertsCreator.createClearOrDeleteDialogAlert(ChatActivity.this, true, false, currentChat, currentUser, false, false, false, canDeleteHistory, null, (param) -> performHistoryClear(true, canDeleteHistory), getResourceProvider());
                                         } else {
                                             performHistoryClear(true, canDeleteHistory);
                                         }
@@ -28531,6 +28532,20 @@ public class ChatActivity extends BaseFragment implements
             final int messageId = deletedMessageToScrollTo;
             deletedMessageToScrollTo = 0;
             AndroidUtilities.runOnUIThread(() -> scrollToMessageId(messageId, 0, true, 0, true, 0));
+        }
+    }
+
+    /** Takes away the deleted messages that were removed from mauve together with their days. */
+    private void dropRemovedMessages() {
+        final ArrayList<Integer> removedIds = new ArrayList<>();
+        for (int a = 0, N = messages.size(); a < N; a++) {
+            final MessageObject messageObject = messages.get(a);
+            if (messageObject.isAyuDeleted() && AetherChats.isRemoved(currentAccount, messageObject)) {
+                removedIds.add(messageObject.getId());
+            }
+        }
+        if (!removedIds.isEmpty()) {
+            processDeletedMessages(removedIds, 0, false, false);
         }
     }
 

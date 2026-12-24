@@ -144,6 +144,7 @@ import java.util.stream.Collectors;
 
 import me.vkryl.core.BitwiseUtils;
 
+import app.exteraless.aether.AetherChats;
 import app.exteraless.aether.AetherEmptiedDialogs;
 import app.exteraless.privatechats.PrivateChats;
 import tw.nekomimi.nekogram.NekoConfig;
@@ -8361,6 +8362,7 @@ public class MessagesController extends BaseController implements NotificationCe
         }
         if (first == 1 && (onlyHistory == 0 || onlyHistory == 1)) {
             AetherEmptiedDialogs.forget(currentAccount, did);
+            AetherChats.onClearing(currentAccount, did);
         }
         if (onlyHistory == 2) {
             if (did == getUserConfig().getClientUserId()) {
@@ -22131,6 +22133,7 @@ public class MessagesController extends BaseController implements NotificationCe
         getConnectionsManager().sendRequest(req, (response, error) -> {
             if (error == null) {
                 TLRPC.TL_messages_affectedHistory res = (TLRPC.TL_messages_affectedHistory) response;
+                AetherChats.onClearing(currentAccount, dialogId);
                 processNewDifferenceParams(-1, res.pts, -1, res.pts_count);
                 getMessagesStorage().getStorageQueue().postRunnable(() -> {
                     ArrayList<Integer> dbMessages = getMessagesStorage().getCachedMessagesInRange(dialogId, minDate, maxDate);

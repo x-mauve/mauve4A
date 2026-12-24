@@ -13,9 +13,11 @@ import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
+import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -35,6 +37,8 @@ public final class AetherChats {
     private static final AetherChatQueue queue = new AetherChatQueue(Aether::execute);
     /** How many screens show a chat. Also read from the storage thread. */
     private static final Map<String, Integer> open = new ConcurrentHashMap<>();
+
+    private static final AetherClearings clearings = new AetherClearings(AetherRemoved::get);
 
     private AetherChats() {
     }
@@ -86,6 +90,40 @@ public final class AetherChats {
     public static boolean keepsInPlace(int account, MessageObject message) {
         return message != null && !message.scheduled && !message.isSponsored() && !message.isEphemeral()
                 && holds(account, message.getDialogId(), message.messageOwner);
+    }
+
+    /** Takes messages out of sight on this phone. Call before Telegram deletes them. */
+    public static void remove(int account, long dialogId, Collection<Integer> ids) {
+        AetherRemoved.get().remove(userId(account), dialogId, ids);
+    }
+
+    /** The same for messages that are deleted already: they leave the screen at once. */
+    public static void removeDeleted(int account, long dialogId, ArrayList<Integer> ids) {
+        remove(account, dialogId, ids);
+        NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.messagesDeleted, ids, 0L, false);
+        AetherEmptiedDialogs.refresh(account, Collections.singleton(dialogId));
+    }
+
+    public static boolean isRemoved(int account, MessageObject message) {
+        return AetherRemoved.get().isRemoved(userId(account), message.getDialogId(), message.getId(), message.messageOwner.date);
+    }
+
+    /**
+     * Plans to remove what a chat has as soon as it is really cleared: the person can undo that for a few seconds.
+     *
+     * @param to with from: the dates that Telegram clears, without both ends. Zeros for the whole chat
+     */
+    public static void removeWhenCleared(int account, long dialogId, int from, int to) {
+        clearings.plan(userId(account), dialogId, from, to);
+    }
+
+    public static void forgetRemoval(int account, long dialogId) {
+        clearings.forget(userId(account), dialogId);
+    }
+
+    /** Call when a chat or some days of it are being cleared, before its messages go. */
+    public static void onClearing(int account, long dialogId) {
+        clearings.apply(userId(account), dialogId, ConnectionsManager.getInstance(account).getCurrentTime());
     }
 
     /** Call when a chat is opened, and once again when it is closed. */
