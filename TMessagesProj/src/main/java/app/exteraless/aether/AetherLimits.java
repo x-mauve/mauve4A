@@ -59,10 +59,11 @@ public final class AetherLimits {
 
         /** How full it is, from 0 to 1. */
         public float part() {
-            if (used == null || used <= 0 || limit <= 0) {
+            if (used == null || used <= 0 || isUnlimited()) {
                 return 0;
             }
-            return (float) Math.min(1, (double) used / limit);
+            // A smaller plan may allow none of what a bigger one left behind
+            return limit == 0 ? 1 : (float) Math.min(1, (double) used / limit);
         }
     }
 

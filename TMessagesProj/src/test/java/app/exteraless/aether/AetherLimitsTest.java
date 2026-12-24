@@ -71,6 +71,8 @@ public class AetherLimitsTest {
         assertEquals(1f, row(TestOverview.limit("vault:entries", 250, 300)).part(), 0f);
         assertEquals(0f, row(TestOverview.limit("vault:entries", 0, 0)).part(), 0f);
         assertEquals(0f, row(TestOverview.limit("vault:entries", 250)).part(), 0f);
+        // What a bigger plan left behind
+        assertEquals(1f, row(TestOverview.limit("vault:entries", 0, 5)).part(), 0f);
         assertFalse(row(TestOverview.limit("vault:entries", 0, 0)).isUnlimited());
         AetherLimits.Row unlimited = row(TestOverview.limit("vault:entries", -1, 12));
         assertTrue(unlimited.isUnlimited());
