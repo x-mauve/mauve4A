@@ -189,17 +189,17 @@ public void aRefusalByThePlanReloads()            // PLAN_REQUIRED: onError, the
 
 - [x] **Step 2: Run them.** Expected: compilation fails.
 - [x] **Step 3: Implement.** Run them. Expected: PASS. **Commit** `Change Aether settings one at a time`
-- [ ] **Step 4: The screen** of the board `Settings`:
+- [x] **Step 4: The screen** of the board `Settings`:
   - Language and Delete from the archive open the app's list of choices; language names are written in their own language, `auto` is Automatic; seconds become days or "Never"
   - the two archive modes are radio rows; a mode the app doesn't know is a third one with its name as received
   - Actions prefix: `AetherChipsCell`, eight in a row, the chosen one filled
   - Decrypted secret stays: the app's slider with a stop per option; it sends when the finger leaves it
   - while a field is changing, its control shows the old value at half opacity and can't be tapped
-- [ ] **Step 5: Locked,** by the board `SettingsLocked`: lock and plan name instead of the control, the slider becomes a row. A tap shows `AetherPlanBulletin` with the store link of the overview.
-- [ ] **Step 6: Loading and errors.** Nothing yet: loading rows. No answer: a line and Try again in the middle. A failed change: a bulletin, "Couldn't change it. Try again." / «Не удалось изменить. Попробуйте ещё раз.»
-- [ ] **Step 7: Search and links:** `aether_settings` opens the screen when connected, the page otherwise, like `OrbitActivity.forLink`.
+- [x] **Step 5: Locked,** by the board `SettingsLocked`: lock and plan name instead of the control, the slider becomes a row. A tap shows `AetherPlanBulletin` with the store link of the overview.
+- [x] **Step 6: Loading and errors.** Nothing yet: loading rows. No answer: a line and Try again in the middle. A failed change: a bulletin, "Couldn't change it. Try again." / «Не удалось изменить. Попробуйте ещё раз.»
+- [x] **Step 7: Search and links:** `aether_settings` opens the screen when connected, the page otherwise, like `OrbitActivity.forLink`.
 - [ ] **Step 8: Device check** against both boards: every setting changes in the bot too, and the other way round after reopening; the language changes the bot's; airplane mode in the middle of a change; an account whose plan locks something.
-- [ ] **Step 9: Changelog,** in the Aether entry: its settings can be changed from mauve. **Commit** `Add the Aether settings screen`
+- [x] **Step 9: Changelog,** in the Aether entry: its settings can be changed from mauve. **Commit** `Add the Aether settings screen`
 
 ---
 

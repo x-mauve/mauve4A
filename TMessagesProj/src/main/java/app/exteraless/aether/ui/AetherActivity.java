@@ -22,6 +22,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.ui.ActionBar.AlertDialog;
+import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.FlickerLoadingView;
@@ -57,6 +58,7 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
     private static final int ITEM_ALL_LIMITS = 12;
     private static final int ITEM_TOP_UP = 13;
     private static final int ITEM_FRIENDS = 14;
+    private static final int ITEM_SETTINGS = 15;
     private static final int ITEM_NUMBERS_FAILED = 16;
     private static final int ITEM_DEVICES_LOADING = 20;
     /** The lower bits are of the device ID. */
@@ -101,6 +103,15 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
 
     public AetherActivity(Bundle args) {
         super(args);
+    }
+
+    /** Opens a part of Aether by its name in links; what needs a connection falls back to this page. */
+    public static BaseFragment forLink(String screen) {
+        if ("aether_settings".equals(screen)
+                && AetherAccounts.get().state(UserConfig.getInstance(account()).getClientUserId()) == AetherState.CONNECTED) {
+            return new AetherSettingsActivity();
+        }
+        return new AetherActivity();
     }
 
     @Override
@@ -308,6 +319,9 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
             case CONNECTED:
                 addView(items, headerView);
                 addOverview(items);
+                items.add(ServiceRowCell.Factory.roomy(ServiceRowCell.Factory.asLink(ITEM_SETTINGS, R.drawable.aether_settings_24,
+                        getString(R.string.OEAetherSettings), getString(R.string.OEAetherSettingsInfo), null)));
+                items.add(UItem.asShadow(null));
                 items.add(ServiceRowCell.Factory.asDanger(ITEM_DISCONNECT, R.drawable.aether_unlink_24,
                         getString(R.string.OEAetherDisconnect), null));
                 break;
@@ -403,6 +417,8 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
             loadOverview();
         } else if (item.id == ITEM_ALL_LIMITS) {
             presentFragment(new AetherLimitsActivity());
+        } else if (item.id == ITEM_SETTINGS) {
+            presentFragment(new AetherSettingsActivity());
         } else if (item.id == ITEM_TOP_UP && overview != null) {
             openLink(overview.links.topup);
         } else if (item.id >= ITEM_DEVICE && ((ServiceRowCell) view).isOnButton(x)) {

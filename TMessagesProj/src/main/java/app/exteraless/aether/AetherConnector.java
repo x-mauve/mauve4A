@@ -278,19 +278,39 @@ public final class AetherConnector {
         });
     }
 
+    /** What the settings screen works with, for one account and as long as the screen lives. */
+    public static AetherSettingsEditor settingsEditor(int account, AetherSettingsEditor.Listener listener) {
+        long userId = userId(account);
+        return new AetherSettingsEditor(new AetherSettingsEditor.Server() {
+            @Override
+            public AetherApi.Result<AetherSettings> load() {
+                return request(userId, signer -> Aether.api().settings(signer));
+            }
+
+            @Override
+            public AetherApi.Result<AetherSettings> change(String field, Object value) {
+                return request(userId, signer -> Aether.api().change(signer, field, value));
+            }
+        }, Aether::execute, AndroidUtilities::runOnUIThread, listener);
+    }
+
     /** @param done gets null when it didn't work */
     private static <T> void ask(long userId, Function<AetherHttp.Signer, AetherApi.Result<T>> request, Utilities.Callback<T> done) {
         Aether.execute(() -> {
-            AetherHttp.Signer signer = AetherAccounts.get().signer(userId);
-            T value = null;
-            if (signer != null) {
-                AetherApi.Result<T> answer = request.apply(signer);
-                AetherAccounts.get().report(userId, signer.deviceId, answer.error);
-                value = answer.value;
-            }
-            T result = value;
-            AndroidUtilities.runOnUIThread(() -> done.run(result));
+            T value = request(userId, request).value;
+            AndroidUtilities.runOnUIThread(() -> done.run(value));
         });
+    }
+
+    /** Signs with the key of the account and tells its state how it went. Blocks. */
+    private static <T> AetherApi.Result<T> request(long userId, Function<AetherHttp.Signer, AetherApi.Result<T>> request) {
+        AetherHttp.Signer signer = AetherAccounts.get().signer(userId);
+        if (signer == null) {
+            return AetherApi.Result.failure(AetherError.broken());
+        }
+        AetherApi.Result<T> answer = request.apply(signer);
+        AetherAccounts.get().report(userId, signer.deviceId, answer.error);
+        return answer;
     }
 
     /** Opens the bot where the state of the account leads. */

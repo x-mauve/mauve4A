@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Aether:** connect your Aether account in mauve Preferences → Mauve Services →
   Aether. It takes one tap; mauve sends the bot a code and removes it from the
   chat. The page then shows your plan, balance, limits and invited friends, also
-  without a connection.
+  without a connection. The settings of the bot can be changed from mauve too.
 - **Navigation:** the second tab can show Aether.
 
 ### Changed

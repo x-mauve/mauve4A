@@ -22,8 +22,38 @@ import app.exteraless.aether.AetherLimits;
 /** Numbers, dates and names of an account in words. */
 final class AetherText {
 
-    /** In seconds. From here on a day and a month could also be of the next year. */
-    private static final long FAR = 300 * 24 * 60 * 60;
+    private static final long MINUTE = 60;
+    private static final long HOUR = 60 * MINUTE;
+    private static final long DAY = 24 * HOUR;
+    /** From here on a day and a month could also be of the next year. */
+    private static final long FAR = 300 * DAY;
+
+    /** How a time is told: the number and the plural string of its unit. */
+    static final class Duration {
+        final int number;
+        final String unit;
+
+        private Duration(long number, String unit) {
+            this.number = (int) Math.min(Integer.MAX_VALUE, number);
+            this.unit = unit;
+        }
+
+        /** In the largest unit that needs no remainder. */
+        static Duration of(long seconds) {
+            if (seconds != 0) {
+                if (seconds % DAY == 0) {
+                    return new Duration(seconds / DAY, "Days");
+                }
+                if (seconds % HOUR == 0) {
+                    return new Duration(seconds / HOUR, "Hours");
+                }
+                if (seconds % MINUTE == 0) {
+                    return new Duration(seconds / MINUTE, "Minutes");
+                }
+            }
+            return new Duration(seconds, "Seconds");
+        }
+    }
 
     private AetherText() {
     }
@@ -34,6 +64,11 @@ final class AetherText {
 
     static String number(long number, Locale locale) {
         return NumberFormat.getIntegerInstance(locale != null ? locale : Locale.getDefault()).format(number);
+    }
+
+    static String duration(long seconds) {
+        Duration duration = Duration.of(seconds);
+        return formatPluralString(duration.unit, duration.number);
     }
 
     /** @param time in seconds */
@@ -49,6 +84,20 @@ final class AetherText {
         LocaleController locale = LocaleController.getInstance();
         boolean far = until - System.currentTimeMillis() / 1000 > FAR;
         return formatString(R.string.OEAetherPlanUntil, (far ? locale.getChatFullDate() : locale.getChatDate()).format(until * 1000));
+    }
+
+    /** In the language itself. A code nobody knows stays as it is. */
+    static String language(String code) {
+        if ("auto".equals(code)) {
+            return getString(R.string.OEAetherLanguageAuto);
+        }
+        return languageName(code);
+    }
+
+    static String languageName(String code) {
+        Locale locale = Locale.forLanguageTag(code.replace('_', '-'));
+        String name = locale.getDisplayName(locale);
+        return name.isEmpty() || name.equalsIgnoreCase(code) ? code : name.substring(0, 1).toUpperCase(locale) + name.substring(1);
     }
 
     /** Null for a key without a name. */
