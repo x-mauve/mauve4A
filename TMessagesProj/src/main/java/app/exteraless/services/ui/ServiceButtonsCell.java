@@ -1,4 +1,4 @@
-package app.exteraless.orbit.ui;
+package app.exteraless.services.ui;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
 
@@ -27,17 +27,17 @@ import org.telegram.ui.Components.ColoredImageSpan;
 import java.util.HashSet;
 
 /** One or two buttons under the card, side by side while their labels fit. */
-public final class OrbitButtonsCell extends ViewGroup implements Theme.Colorable {
+public final class ServiceButtonsCell extends ViewGroup implements Theme.Colorable {
 
-    static final int HEIGHT = 48;
-    static final int GAP = 10;
+    public static final int HEIGHT = 48;
+    public static final int GAP = 10;
 
     private final Theme.ResourcesProvider resourcesProvider;
     private final PrimaryButton primary;
     private final TextView secondary;
     private boolean stacked;
 
-    public OrbitButtonsCell(Context context, Theme.ResourcesProvider resourcesProvider) {
+    public ServiceButtonsCell(Context context, Theme.ResourcesProvider resourcesProvider) {
         super(context);
         this.resourcesProvider = resourcesProvider;
         setPadding(dp(18), dp(14), dp(18), dp(14));
@@ -51,7 +51,7 @@ public final class OrbitButtonsCell extends ViewGroup implements Theme.Colorable
         updateColors();
     }
 
-    static TextView createButton(Context context) {
+    public static TextView createButton(Context context) {
         TextView button = new TextView(context);
         setUpButton(button);
         return button;
@@ -109,7 +109,7 @@ public final class OrbitButtonsCell extends ViewGroup implements Theme.Colorable
         }
     }
 
-    static void setEnabled(View button, boolean enabled) {
+    public static void setEnabled(View button, boolean enabled) {
         button.setEnabled(enabled);
         button.setAlpha(enabled ? 1f : 0.5f);
     }
@@ -124,7 +124,7 @@ public final class OrbitButtonsCell extends ViewGroup implements Theme.Colorable
     }
 
     /** The look of a button that isn't the main one. */
-    static void setSoftColors(TextView button, Theme.ResourcesProvider resourcesProvider) {
+    public static void setSoftColors(TextView button, Theme.ResourcesProvider resourcesProvider) {
         int accent = Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider);
         int soft = ColorUtils.blendARGB(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider), accent, 0.12f);
         button.setTextColor(accent);

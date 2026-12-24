@@ -52,10 +52,10 @@
 - Produces: `ServiceListActivity extends BaseFragment` with everything of `OrbitListActivity` that doesn't know Orbit: `title()`, `fillItems`, `onItemClick`, `createViews`, `update()`, `hasBackButton()`, `bottomOverlay()`, `updateListPadding()`. `OrbitListActivity` extends it and keeps its observers, `isConnected()` and `backupUserId()`.
 - `ServiceRowCell.Factory.asButton(int id, int icon, CharSequence title, CharSequence subtitle, CharSequence button, boolean red)`: a row with a small pill button; `isOnButton(float x)` next to `isOnSwitch`. `asDanger(int id, int icon, CharSequence title, CharSequence subtitle)`: red icon and title.
 
-- [ ] **Step 1: Move and rename** with `git mv`, no other change. Build.
-- [ ] **Step 2: Split the list screen.** Build, run `--tests 'app.exteraless.orbit.*'`. Expected: PASS.
-- [ ] **Step 3: Device check:** every Orbit screen looks as before.
-- [ ] **Step 4: Commit** `Share the list screen of Orbit with other services`
+- [x] **Step 1: Move and rename** with `git mv`, no other change. Build.
+- [x] **Step 2: Split the list screen.** Build, run `--tests 'app.exteraless.orbit.*'`. Expected: PASS.
+- [x] **Step 3: Device check:** every Orbit screen looks as before.
+- [x] **Step 4: Commit** `Share the list screen of Orbit with other services`
 - [ ] **Step 5: Add `asButton` and `asDanger`** with the sizes of the visual design. **Commit** `Add rows with a button to service screens`
 
 ---

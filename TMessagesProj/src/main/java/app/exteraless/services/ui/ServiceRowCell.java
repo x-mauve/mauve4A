@@ -1,4 +1,4 @@
-package app.exteraless.orbit.ui;
+package app.exteraless.services.ui;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
 
@@ -26,7 +26,7 @@ import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalRecyclerView;
 
 /** A title with a switch or a short value at the end. The icon and the subtitle, which wraps, are optional. */
-public final class OrbitRowCell extends FrameLayout {
+public final class ServiceRowCell extends FrameLayout {
 
     private static final int TEXT_LEFT = 71;
     private static final int TEXT_LEFT_NO_ICON = 21;
@@ -47,7 +47,7 @@ public final class OrbitRowCell extends FrameLayout {
     private boolean muted;
     private int itemId;
 
-    public OrbitRowCell(Context context, Theme.ResourcesProvider resourcesProvider) {
+    public ServiceRowCell(Context context, Theme.ResourcesProvider resourcesProvider) {
         super(context);
         this.resourcesProvider = resourcesProvider;
         setWillNotDraw(false);
@@ -128,7 +128,7 @@ public final class OrbitRowCell extends FrameLayout {
     }
 
     /** Whether a tap at this point is meant for the switch and not for the row. */
-    boolean isOnSwitch(float x) {
+    public boolean isOnSwitch(float x) {
         // Zero comes from a screen reader, which taps the row as a whole
         return LocaleController.isRTL ? x > 0 && x < dp(SWITCH_AREA) : x > getWidth() - dp(SWITCH_AREA);
     }
@@ -203,7 +203,7 @@ public final class OrbitRowCell extends FrameLayout {
         OFF
     }
 
-    public static final class Factory extends UItem.UItemFactory<OrbitRowCell> {
+    public static final class Factory extends UItem.UItemFactory<ServiceRowCell> {
 
         static {
             setup(new Factory());
@@ -256,13 +256,13 @@ public final class OrbitRowCell extends FrameLayout {
         }
 
         @Override
-        public OrbitRowCell createView(Context context, RecyclerListView listView, int currentAccount, int classGuid, Theme.ResourcesProvider resourcesProvider) {
-            return new OrbitRowCell(context, resourcesProvider);
+        public ServiceRowCell createView(Context context, RecyclerListView listView, int currentAccount, int classGuid, Theme.ResourcesProvider resourcesProvider) {
+            return new ServiceRowCell(context, resourcesProvider);
         }
 
         @Override
         public void bindView(View view, UItem item, boolean divider, UniversalAdapter adapter, UniversalRecyclerView listView) {
-            ((OrbitRowCell) view).bind(item, divider);
+            ((ServiceRowCell) view).bind(item, divider);
         }
 
         // The row stays the same one when its texts change

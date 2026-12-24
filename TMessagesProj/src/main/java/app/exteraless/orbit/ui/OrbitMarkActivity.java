@@ -22,6 +22,7 @@ import app.exteraless.badges.ClientMarkSync;
 import app.exteraless.badges.ExtraBadgesController;
 import app.exteraless.badges.OwnBadge;
 import app.exteraless.orbit.Orbit;
+import app.exteraless.services.ui.ServiceRowCell;
 
 /** How others see this account, and whose marks and badges are shown here. The latter works without connecting. */
 public class OrbitMarkActivity extends OrbitListActivity {
@@ -91,11 +92,11 @@ public class OrbitMarkActivity extends OrbitListActivity {
         }
         items.add(UItem.asHeader(getString(R.string.OEOrbitOthers)));
         if (marks) {
-            items.add(OrbitRowCell.Factory.asSwitch(ITEM_MARKS, 0, getString(R.string.OEOrbitShowMarks),
+            items.add(ServiceRowCell.Factory.asSwitch(ITEM_MARKS, 0, getString(R.string.OEOrbitShowMarks),
                     getString(R.string.OEOrbitShowMarksInfo), OpenExteraConfig.showOthersMarks.Bool()));
         }
         if (badges) {
-            items.add(OrbitRowCell.Factory.asSwitch(ITEM_BADGES, 0, getString(R.string.OEOrbitShowBadges),
+            items.add(ServiceRowCell.Factory.asSwitch(ITEM_BADGES, 0, getString(R.string.OEOrbitShowBadges),
                     getString(R.string.OEOrbitShowBadgesInfo), OpenExteraConfig.showExtraBadges.Bool()));
         }
         items.add(UItem.asShadow(getString(R.string.OEGeneralShowExtraBadgesInfo)));
@@ -111,11 +112,11 @@ public class OrbitMarkActivity extends OrbitListActivity {
         items.add(UItem.asHeader(getString(R.string.OEOrbitYou)));
         if (marks) {
             boolean several = CloudBackup.accounts().size() > 1;
-            items.add(OrbitRowCell.Factory.asSwitch(ITEM_OWN_MARK, R.drawable.msg_exteraless_seal, getString(R.string.OEOrbitShowOwnMark),
+            items.add(ServiceRowCell.Factory.asSwitch(ITEM_OWN_MARK, R.drawable.msg_exteraless_seal, getString(R.string.OEOrbitShowOwnMark),
                     getString(several ? R.string.OEOrbitMarkInfoAll : R.string.OEOrbitShowOwnMarkInfo), OpenExteraConfig.showClientMark.Bool()));
         }
         if (badge != null) {
-            items.add(OrbitRowCell.Factory.asValue(ITEM_BADGE, R.drawable.msg_fave, getString(R.string.OEOrbitBadge),
+            items.add(ServiceRowCell.Factory.asValue(ITEM_BADGE, R.drawable.msg_fave, getString(R.string.OEOrbitBadge),
                     getString(R.string.OEOrbitBadgeGiven), badge.getText()));
         }
         items.add(UItem.asShadow(null));

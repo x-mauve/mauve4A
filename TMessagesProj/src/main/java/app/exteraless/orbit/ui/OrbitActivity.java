@@ -60,6 +60,8 @@ import app.exteraless.orbit.OrbitConnections;
 import app.exteraless.orbit.OrbitConnector;
 import app.exteraless.orbit.OrbitDevice;
 import app.exteraless.orbit.ui.OrbitPageRows.Row;
+import app.exteraless.services.ui.ServiceButtonsCell;
+import app.exteraless.services.ui.ServiceRowCell;
 import app.exteraless.settings.OpenExteraSettingsActivity;
 import app.exteraless.updater.SupportedVersions;
 
@@ -88,7 +90,7 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
 
     private ActionBarMenuItem otherItem;
     private OrbitHeroView heroView;
-    private OrbitButtonsCell buttonsView;
+    private ServiceButtonsCell buttonsView;
     private OrbitChoiceCell choiceView;
     private TextView choiceNoteView;
     private TextView outdatedNoteView;
@@ -281,9 +283,9 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
             items.add(UItem.asCustom(outdatedNoteView, LayoutHelper.WRAP_CONTENT));
             items.add(UItem.asShadow(null));
             items.add(UItem.asHeader(getString(R.string.OEOrbitOffUntilUpdate)));
-            items.add(OrbitRowCell.Factory.asOff(ITEM_BACKUP_OFF, R.drawable.orbit_cloud_24, getString(R.string.OEOrbitBackup)));
-            items.add(OrbitRowCell.Factory.asOff(ITEM_MARK_OFF, R.drawable.msg_exteraless_seal, getString(R.string.OEOrbitMark)));
-            items.add(OrbitRowCell.Factory.asOff(ITEM_BADGES_OFF, R.drawable.msg_fave, getString(R.string.OEOrbitBadges)));
+            items.add(ServiceRowCell.Factory.asOff(ITEM_BACKUP_OFF, R.drawable.orbit_cloud_24, getString(R.string.OEOrbitBackup)));
+            items.add(ServiceRowCell.Factory.asOff(ITEM_MARK_OFF, R.drawable.msg_exteraless_seal, getString(R.string.OEOrbitMark)));
+            items.add(ServiceRowCell.Factory.asOff(ITEM_BADGES_OFF, R.drawable.msg_fave, getString(R.string.OEOrbitBadges)));
         }
         fillHowOthersSeeYou(items, rows, badge);
         if (rows.contains(Row.COMING_SOON)) {
@@ -293,7 +295,7 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
         }
         if (rows.contains(Row.MY_DATA) || rows.contains(Row.MY_DATA_DISABLED)) {
             items.add(UItem.asShadow(null));
-            items.add(OrbitRowCell.Factory.asLink(ITEM_DATA, R.drawable.msg_info, getString(R.string.OEOrbitData),
+            items.add(ServiceRowCell.Factory.asLink(ITEM_DATA, R.drawable.msg_info, getString(R.string.OEOrbitData),
                     getString(rows.contains(Row.MY_DATA) ? R.string.OEOrbitDataInfo : R.string.OEOrbitDataNeeds), null)
                     .setEnabled(rows.contains(Row.MY_DATA)));
         }
@@ -317,7 +319,7 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
             items.add(UItem.asCustom(markPitchView, LayoutHelper.WRAP_CONTENT));
         }
         if (badges) {
-            items.add(OrbitRowCell.Factory.asLink(ITEM_BADGE, R.drawable.msg_fave, getString(R.string.OEOrbitBadges),
+            items.add(ServiceRowCell.Factory.asLink(ITEM_BADGE, R.drawable.msg_fave, getString(R.string.OEOrbitBadges),
                     getString(R.string.OEOrbitBadgesPitch), null));
         }
     }
@@ -337,7 +339,7 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
             boolean on = CloudBackup.isAutoSync();
             int info = state == OrbitPageState.SAVED_ELSEWHERE && !on ? R.string.OEOrbitAutoSaveHere
                     : state == OrbitPageState.NO_CONNECTION && on ? R.string.OEOrbitAutoSaveWaits : R.string.OEOrbitAutoSaveInfo;
-            items.add(OrbitRowCell.Factory.asSwitch(ITEM_AUTO_SAVE, R.drawable.orbit_auto_save_24, getString(R.string.OEOrbitAutoSave),
+            items.add(ServiceRowCell.Factory.asSwitch(ITEM_AUTO_SAVE, R.drawable.orbit_auto_save_24, getString(R.string.OEOrbitAutoSave),
                     getString(info), on));
         }
     }
@@ -352,20 +354,20 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
         items.add(UItem.asHeader(getString(R.string.OEOrbitHowOthers)));
         if (markSwitch) {
             boolean several = CloudBackup.accounts().size() > 1;
-            items.add(OrbitRowCell.Factory.asSwitchAndLink(ITEM_MARK, R.drawable.msg_exteraless_seal, getString(R.string.OEOrbitMark),
+            items.add(ServiceRowCell.Factory.asSwitchAndLink(ITEM_MARK, R.drawable.msg_exteraless_seal, getString(R.string.OEOrbitMark),
                     getString(several ? R.string.OEOrbitMarkInfoAll : R.string.OEOrbitMarkInfo), OpenExteraConfig.showClientMark.Bool()));
         } else if (markValue) {
             // What the server shows, which the switch may be ahead of
             boolean shown = ClientMarkSync.isShown(getUserConfig().getClientUserId());
-            items.add(OrbitRowCell.Factory.asValue(ITEM_MARK, R.drawable.msg_exteraless_seal, getString(R.string.OEOrbitMark),
+            items.add(ServiceRowCell.Factory.asValue(ITEM_MARK, R.drawable.msg_exteraless_seal, getString(R.string.OEOrbitMark),
                     getString(shown ? R.string.OEOrbitMarkStill : R.string.OEOrbitMarkHidden),
                     getString(shown ? R.string.NotificationsOn : R.string.NotificationsOff)));
         }
         if (rows.contains(Row.BADGE) && state == OrbitPageState.NO_CONNECTION) {
-            items.add(OrbitRowCell.Factory.asValue(ITEM_BADGE, R.drawable.msg_fave, getString(R.string.OEOrbitBadge),
+            items.add(ServiceRowCell.Factory.asValue(ITEM_BADGE, R.drawable.msg_fave, getString(R.string.OEOrbitBadge),
                     getString(R.string.OEOrbitBadgeLast), badge.getText()));
         } else if (rows.contains(Row.BADGE)) {
-            items.add(OrbitRowCell.Factory.asLink(ITEM_BADGE, R.drawable.msg_fave, getString(R.string.OEOrbitBadge),
+            items.add(ServiceRowCell.Factory.asLink(ITEM_BADGE, R.drawable.msg_fave, getString(R.string.OEOrbitBadge),
                     getString(R.string.OEOrbitBadgeInfo), badge.getText()));
         }
     }
@@ -385,7 +387,7 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
             }
         } else if (item.id == ITEM_DATA) {
             presentFragment(new OrbitDataActivity());
-        } else if (item.id == ITEM_BADGE || item.id == ITEM_MARK && !((OrbitRowCell) view).isOnSwitch(x)) {
+        } else if (item.id == ITEM_BADGE || item.id == ITEM_MARK && !((ServiceRowCell) view).isOnSwitch(x)) {
             presentFragment(new OrbitMarkActivity());
         } else if (item.id == ITEM_MARK) {
             OpenExteraConfig.showClientMark.toggleConfigBool();
@@ -401,7 +403,7 @@ public class OrbitActivity extends OrbitListActivity implements MainTabsActivity
     @Override
     protected void createViews(Context context) {
         heroView = new OrbitHeroView(context, getResourceProvider());
-        buttonsView = new OrbitButtonsCell(context, getResourceProvider());
+        buttonsView = new ServiceButtonsCell(context, getResourceProvider());
         choiceView = new OrbitChoiceCell(context, getResourceProvider());
         choiceView.setListeners(() -> {
             if (isIdle()) {
