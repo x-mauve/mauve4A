@@ -184,6 +184,6 @@ final class AetherPageContent {
 
 ### Task 6: The whole stage
 
-- [ ] **Step 1: Run** `--tests 'app.exteraless.aether.*'`, `--tests 'app.exteraless.orbit.*'` and `--tests 'app.exteraless.appearance.*'` in one Gradle call. Expected: PASS.
-- [ ] **Step 2: Check the border:** `grep -rn "app.exteraless.orbit" TMessagesProj/src/main/java/app/exteraless/aether TMessagesProj/src/main/java/app/exteraless/services` and the other way round for `aether` in `orbit`. Expected: no output.
-- [ ] **Step 3: Go through Review Focus** and write the result into the report.
+- [x] **Step 1: Run** `--tests 'app.exteraless.aether.*'`, `--tests 'app.exteraless.orbit.*'` and `--tests 'app.exteraless.appearance.*'` in one Gradle call. Expected: PASS.
+- [x] **Step 2: Check the border:** `grep -rn "app.exteraless.orbit" TMessagesProj/src/main/java/app/exteraless/aether TMessagesProj/src/main/java/app/exteraless/services` and the other way round for `aether` in `orbit`. Expected: no output.
+- [x] **Step 3: Go through Review Focus** and write the result into the report.
