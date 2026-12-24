@@ -57,6 +57,9 @@ public final class AetherConnector {
                         SystemClock.sleep(millis);
                     }
                 });
+        static final AetherHistory history = new AetherHistory(
+                (userId, peer, messageId) -> request(userId, signer -> Aether.api().history(signer, peer, messageId)),
+                Aether::execute, AndroidUtilities::runOnUIThread);
     }
 
     private static final class Server implements AetherPairing.Server {
@@ -199,8 +202,11 @@ public final class AetherConnector {
         }
     }
 
-    /** Revokes the key without holding the logout up. Call before the account is forgotten. */
+    /** Drops what is in memory, and revokes the key without holding the logout up. Call before the account is forgotten. */
     static void onLogout(long userId) {
+        if (Aether.isConfigured()) {
+            Parts.history.onLogout(userId);
+        }
         String handle = Aether.isConfigured() ? Parts.oldKeys.setAside(userId) : null;
         if (handle != null) {
             Aether.execute(() -> Parts.oldKeys.sendOnce(handle));
@@ -281,6 +287,18 @@ public final class AetherConnector {
                 }
             }
         });
+    }
+
+    /**
+     * What a message said before it was edited. Offer it only for messages of {@link AetherChats#withHistory}.
+     *
+     * @param editDate of the message, 0 for none
+     * @param done     called at once when the history is in memory
+     * @return cancels it: done isn't called then
+     */
+    public static Runnable loadHistory(int account, long peer, int messageId, int editDate,
+                                       Utilities.Callback<AetherApi.Result<AetherApi.History>> done) {
+        return Parts.history.load(userId(account), peer, messageId, editDate, done);
     }
 
     /** What the settings screen works with, for one account and as long as the screen lives. */

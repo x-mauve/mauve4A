@@ -12,13 +12,13 @@ import java.util.function.Function;
  * One method per route of Aether Native v1, and no generic call on purpose.
  * Blocks: never call it from the UI thread.
  */
-final class AetherApi {
+public final class AetherApi {
 
-    static final class Result<T> {
+    public static final class Result<T> {
         /** Null on failure. */
-        final T value;
+        public final T value;
         /** Null on success. */
-        final AetherError error;
+        public final AetherError error;
 
         private Result(T value, AetherError error) {
             this.value = value;
@@ -33,7 +33,7 @@ final class AetherApi {
             return new Result<>(null, error);
         }
 
-        boolean isSuccessful() {
+        public boolean isSuccessful() {
             return error == null;
         }
     }
@@ -106,16 +106,22 @@ final class AetherApi {
         }
     }
 
-    static final class History {
-        final List<AetherMessage.Version> versions;
+    public static final class History {
+        /** Newest first. */
+        public final List<AetherMessage.Version> versions;
         /** How many versions the plan shows. */
-        final int depth;
-        final boolean truncated;
+        public final int depth;
+        public final boolean truncated;
 
         private History(JsonObject json) {
             versions = AetherJson.list(json, "versions", version -> AetherMessage.parseVersion(version.getAsJsonObject()));
             depth = AetherJson.integer(json, "depth");
             truncated = AetherJson.flag(json, "truncated");
+        }
+
+        /** Whether there is anything besides what the message says now. */
+        public boolean hasEarlier() {
+            return versions.stream().anyMatch(version -> !version.current);
         }
     }
 

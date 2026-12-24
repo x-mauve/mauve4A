@@ -114,4 +114,16 @@ public class AetherChatsTest {
         message.text = "hi";
         assertFalse(message.isEmpty());
     }
+
+    /** A message held on the screen may not have come from the server yet. */
+    @Test
+    public void aDeletedMessageHasTheHistoryTheServerKnows() {
+        AetherMessage known = new AetherMessage();
+        assertFalse(AetherChats.hasHistory(known, 1764633600, false));
+        known.hasHistory = true;
+        assertTrue(AetherChats.hasHistory(known, 0, false));
+        assertTrue(AetherChats.hasHistory(null, 1764633600, false));
+        assertFalse(AetherChats.hasHistory(null, 1764633600, true));
+        assertFalse(AetherChats.hasHistory(null, 0, false));
+    }
 }

@@ -16,8 +16,12 @@ import org.telegram.ui.Components.TypefaceSpan;
 
 import java.text.NumberFormat;
 import java.util.Locale;
+import java.util.TimeZone;
 
+import app.exteraless.aether.AetherApi;
+import app.exteraless.aether.AetherFormat;
 import app.exteraless.aether.AetherLimits;
+import app.exteraless.aether.AetherOverview;
 
 /** Numbers, dates and names of an account in words. */
 final class AetherText {
@@ -84,6 +88,28 @@ final class AetherText {
         LocaleController locale = LocaleController.getInstance();
         boolean far = until - System.currentTimeMillis() / 1000 > FAR;
         return formatString(R.string.OEAetherPlanUntil, (far ? locale.getChatFullDate() : locale.getChatDate()).format(until * 1000));
+    }
+
+    /**
+     * Until when a version stood in a message.
+     *
+     * @param time in seconds
+     */
+    static String until(long time) {
+        boolean today = isSameDay(time, System.currentTimeMillis() / 1000, TimeZone.getDefault());
+        return formatString(R.string.OEAetherHistoryUntil, today ? LocaleController.getInstance().getFormatterDay().format(time * 1000)
+                : LocaleController.formatDateTime(time, false));
+    }
+
+    static boolean isSameDay(long time, long otherTime, TimeZone zone) {
+        return Math.floorDiv(time + zone.getOffset(time * 1000) / 1000, DAY)
+                == Math.floorDiv(otherTime + zone.getOffset(otherTime * 1000) / 1000, DAY);
+    }
+
+    /** @param overview the last known one, null for none: it names the plan */
+    static String cutHistory(AetherApi.History history, AetherOverview overview) {
+        return overview == null || overview.plan.tier.isEmpty() ? formatPluralString("OEAetherHistoryCutAnyPlan", history.depth)
+                : formatPluralString("OEAetherHistoryCut", history.depth, AetherFormat.planName(overview.plan.tier));
     }
 
     /** In the language itself. A code nobody knows stays as it is. */
