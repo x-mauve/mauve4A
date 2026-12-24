@@ -18,6 +18,7 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
+import org.telegram.ui.ActionBar.TextViewWithLoading;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.EditTextBoldCursor;
 import org.telegram.ui.Components.LayoutHelper;
@@ -32,7 +33,7 @@ public final class PrivateInputDialog {
     private final TextView errorView;
     private boolean waiting;
 
-    /** The callback gets the text and has to call dismiss() or fail(). A second tap on Done does nothing until then. */
+    /** The callback gets the text and has to call dismiss() or fail(). Until then the dialog can't be closed by the user. */
     public static void show(BaseFragment fragment, String title, String text, String hint, String value,
                             BiConsumer<PrivateInputDialog, String> done) {
         if (fragment.getParentActivity() != null) {
@@ -158,12 +159,32 @@ public final class PrivateInputDialog {
             waiting = true;
             errorView.setVisibility(View.INVISIBLE);
             done.accept(this, field.getText().toString());
+            if (waiting && dialog.isShowing()) {
+                showProgress(true);
+            }
+        }
+    }
+
+    /** The answer can't be taken back once it's being saved, so nothing but its result closes the dialog. */
+    private void showProgress(boolean show) {
+        // Cancelable comes last: allowing touches outside turns it on
+        dialog.setCanceledOnTouchOutside(!show);
+        dialog.setCancelable(!show);
+        final View doneButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        if (doneButton instanceof TextViewWithLoading) {
+            ((TextViewWithLoading) doneButton).setLoading(show, true);
+            doneButton.setEnabled(!show);
+        }
+        final View cancelButton = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+        if (cancelButton != null) {
+            cancelButton.setEnabled(!show);
         }
     }
 
     /** Shows the error and lets the user try again. */
     public void fail(String error) {
         waiting = false;
+        showProgress(false);
         errorView.setText(error);
         errorView.setVisibility(View.VISIBLE);
         AndroidUtilities.shakeViewSpring(field, 5);
