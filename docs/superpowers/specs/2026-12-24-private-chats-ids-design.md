@@ -55,6 +55,9 @@ folder can still be kept out of sight.
   The previous results stay on the screen. The beginning of an ID can still be sent, as
   the beginning of a phrase can now.
 - Without a matching ID, Search does what it did before.
+- The ID leaves the search field when the phrase dialog closes without opening the
+  folder, and when the chat list goes to the background, with the screen off or not.
+  Other text stays.
 
 ## Private Chats screen
 
@@ -114,7 +117,8 @@ turned into IDs.
   search. It is not in the list until the user turns that on, since it was created with
   the promise that nothing shows it.
 - Its settings show "Not set" for the ID. Setting one switches the folder to the new
-  way: the ID opens it, then it asks for the phrase. The dialog says so.
+  way: the ID opens it, then it asks for the phrase. The dialog says so, and warns that
+  the phrase typed in the search would now go to Telegram as an ordinary search.
 - Its phrase can't be changed or removed before it has an ID. The phrase is what opens
   it, so it would need rules of its own; asking for an ID first is simpler.
 
@@ -153,6 +157,8 @@ stays 1.
   stays hidden and doesn't open. It never counts as a folder without a phrase.
 - 1.0.0-preview.1 can't open a folder without a phrase, but still hides its chats.
 - All of it stays in the private chats' own file, outside the settings backup.
+- A copy lies in a second file. When the first is damaged or gone, the folders come back
+  from the copy, and the damaged text is kept aside. Logging out deletes everything.
 
 ## Ready for sync
 
@@ -204,6 +210,8 @@ folders with the same ID: the first one opens, and the chats of both stay hidden
 - Edits in Telegram's files stay small: the search listener and the title in
   `DialogsActivity`, and the list and search filter in `UsersSelectActivity`.
 - Phrase checks run off the UI thread. ID checks are instant and run on it.
+- While a dialog waits for a check or a save, it shows progress, and the user can't close
+  it. The timer and the screen still can.
 - IDs, names and phrases never reach logs or crash reports.
 - The store, the ID rules and the folder format are plain Java, tested on the JVM. The
   screens are checked on a device.

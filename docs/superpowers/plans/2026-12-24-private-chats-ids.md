@@ -541,15 +541,19 @@ so task 6 stays open.
 
 ### Review, 2026-12-24
 
-A fresh reviewer read the whole branch and found nothing critical or important. Left as
-they are:
+A fresh reviewer read the whole branch and found nothing critical or important. Three of
+the minor findings were fixed at the owner's request:
 
-- The ID stays in the search field when the phrase dialog is canceled or the screen goes
-  off. Pressing Search then shows that a locked folder exists.
-- After an old folder gets an ID, its phrase typed in the chat search out of habit is an
-  ordinary search and reaches Telegram.
-- Cancel doesn't stop a phrase or an ID that is already being saved, and the dialog shows
-  no progress meanwhile.
+- The ID no longer stays in the search field after the phrase dialog is canceled or the
+  screen goes off. `DialogsActivity.clearPrivateFolderId` runs when a dialog closes and
+  when the screen pauses, so leaving the app or the tab clears it too.
+- The dialog that gives an old folder an ID warns not to type the phrase in the search
+  anymore. `OEPrivateChatsOldIdText` differs from the table in task 3.
+- While `PrivateInputDialog` waits for an answer, Done shows progress, both buttons are
+  off, and Back and a tap outside don't close it.
+
+Left as they are:
+
 - "Open by ID" takes a little longer to refuse a text of 8 or more characters when there
   is a folder without an ID.
 - The Polish "po ID" is colloquial, and only tests use `PrivateFolderStore.isEmpty()`.
