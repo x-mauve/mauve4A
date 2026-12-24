@@ -205,6 +205,6 @@ public void aRefusalByThePlanReloads()            // PLAN_REQUIRED: onError, the
 
 ### Task 5: The whole stage
 
-- [ ] **Step 1: Run** `--tests 'app.exteraless.aether.*'`. Expected: PASS.
+- [x] **Step 1: Run** `--tests 'app.exteraless.aether.*'`. Expected: PASS.
 - [ ] **Step 2: Compare** all four boards with screenshots, light and dark, English and Russian, with a large font.
-- [ ] **Step 3: Go through Review Focus** and write the result into the report.
+- [x] **Step 3: Go through Review Focus** and write the result into the report.
