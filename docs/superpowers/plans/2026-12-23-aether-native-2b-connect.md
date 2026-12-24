@@ -96,7 +96,7 @@ public void aMissingKeyIsRevoked()                // CONNECTED is stored, FakeKe
 public void aFailureComesBackToWhatWas()          // REVOKED, onStarted, onFailed(UNREACHABLE): FAILED now, REVOKED after a restart
 @Test
 public void errorsMoveTheState() {
-    // DEVICE_STATE takes the state and the link of the error, UNKNOWN_DEVICE is REVOKED, UPDATE_REQUIRED is UPDATE_NEEDED,
+    // DEVICE_STATE takes the state and the link of the error, UNKNOWN_DEVICE and KEY are REVOKED, UPDATE_REQUIRED is UPDATE_NEEDED,
     // NETWORK, RATE_LIMITED, SERVER, NOT_FOUND, PLAN_REQUIRED and BAD_REQUEST change nothing
 }
 @Test
@@ -111,7 +111,7 @@ public void tellsAboutChangesOnly()               // onChange runs once for a ne
 ```
 
 - [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** `BAD_SIGNATURE` counts as `UNKNOWN_DEVICE` only when it comes twice in a row: once may be a clock that is being corrected.
+- [ ] **Step 3: Implement.** `BAD_SIGNATURE` counts as `UNKNOWN_DEVICE` only when it comes twice in a row: once may be a clock that is being corrected. `KEY` is a key that is there but can't sign: it counts as a missing one, because connecting again makes a new key.
 - [ ] **Step 4: Run them.** Expected: PASS.
 - [ ] **Step 5: Commit** `Keep the Aether state of every account`
 
