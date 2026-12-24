@@ -40,7 +40,8 @@ public final class AetherAccounts {
     static AetherAccounts get();
     boolean isActive(long userId);                       // the state is "Connected"
     AetherHttp.Signer signer(long userId);               // null without a key
-    void report(long userId, AetherError error);         // after every request, null when it worked; moves the state when the server says so
+    // After every request, with the deviceId of its signer; error is null when it worked. Moves the state when the server says so
+    void report(long userId, String deviceId, AetherError error);
     void onLogout(int account);                          // stage 4 adds its own data to it
 }
 ```
