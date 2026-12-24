@@ -1,13 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="XChannel">Nagram X 频道</string>
-    <string name="EnableSaveDeletedMessages">保存已删除消息</string>
     <string name="DeletedMessage">已删除</string>
-    <string name="EnableSaveEditsHistory">保存编辑历史</string>
     <string name="EditsHistoryMenuText">编辑历史</string>
-    <string name="DeleteKeepLocally">本地保留</string>
-    <string name="ClearMessageDatabase">清除消息数据库</string>
-    <string name="ClearMessageDatabaseNotification">消息数据库已清除</string>
     <string name="CustomDeletedMark">自定义已删除消息标记</string>
     <string name="HidePremiumSection">在设置中隐藏 Telegram Premium</string>
     <string name="HideHelpSection">在设置中隐藏帮助</string>
@@ -54,8 +49,6 @@
     <string name="PreferredTranslateTargetLang">自定义首选语言列表</string>
     <string name="PreferredTranslateTargetLangExample">例如：ja, zh_cn, zh_tw</string>
     <string name="PreferredTranslateTargetLangName">首选语言</string>
-    <string name="ClearDeleted">清除已删除消息</string>
-    <string name="ClearDeletedAlertMessage">您确定要清除此聊天中的所有已删除消息吗？</string>
     <string name="ForwardsRestrictedInfoAyuDeleted">不允许转发。</string>
     <string name="RegexFiltersNotice">点击以编辑。</string>
     <string name="RegexFiltersImport">导入</string>
@@ -75,13 +68,6 @@
     <string name="ShadowBanChannelRemoved">已从**频道过滤器**中移除。</string>
     <string name="botCommandConfirmTitle">确认发送</string>
     <string name="botCommandConfirmText">您确定要发送此指令吗？\n\n%s</string>
-    <string name="MessageSavingSaveMedia">保存媒体</string>
-    <string name="MessageSavingSaveMediaHint">点击查看更多选项。</string>
-    <string name="MessageSavingSaveMediaInPrivateChats">私聊</string>
-    <string name="MessageSavingSaveMediaInPublicChannels">公开频道</string>
-    <string name="MessageSavingSaveMediaInPrivateChannels">私有频道</string>
-    <string name="MessageSavingSaveMediaInPublicGroups">公开群组</string>
-    <string name="MessageSavingSaveMediaInPrivateGroups">私有群组</string>
     <string name="TelegramUIAutoTranslate">自动翻译</string>
     <string name="Translated">已翻译</string>
     <string name="ProviderRealMicrosoftTranslator">微软翻译</string>
@@ -89,7 +75,6 @@
     <string name="SettingsOnly">仅设置</string>
     <string name="ChatsOnly">仅聊天</string>
     <string name="InstantViewTranslation">即时预览</string>
-    <string name="SaveDeletedMessageForBot">在机器人聊天中保存</string>
     <string name="HideArchive">移除聊天列表中的\"已归档聊天\"</string>
     <string name="ConfirmAllLinks">打开内联链接前确认</string>
     <string name="ConfirmAllLinksDescription">启用后，打开所有内联链接（包括 Telegram 内部链接，例如机器人内联按钮中的 t.me 链接）前，都会询问是否确认。</string>
@@ -100,7 +85,6 @@
     <string name="UseEditedIcon">使用图标代替“已编辑”标记</string>
     <string name="SilentMessageByDefault">默认发送无声消息</string>
     <string name="FolderNameAsTitle">使用文件夹名称作为标题</string>
-    <string name="SaveDeletedMessageForBotUser">保存机器人消息</string>
     <string name="TranslatorKeepMarkdown">保留格式</string>
     <string name="TranslatorOptions">选项</string>
     <string name="GoogleTranslateExp">使用新版谷歌翻译</string>
@@ -197,7 +181,6 @@
     <string name="OpenAiCredentialsNotSet">API 凭据未配置。</string>
     <string name="ApiNotSupportedOnAndroidVersion">此 API 提供商不支持您的 Android 版本 (需要 Android 8.0+)。</string>
     <string name="AppIconTelegramOriginal">官方默认</string>
-    <string name="BurnTtlMessage">销毁</string>
     <string name="StreamMkvNax">MKV 显示为视频</string>
     <string name="StreamAllVideoNax">流式播放所有视频</string>
     <string name="MonoCode">代码</string>
@@ -229,14 +212,7 @@
     <string name="SwitchStyle">开关样式</string>
     <string name="SliderStyle">滑块样式</string>
     <string name="StyleModern">现代</string>
-    <string name="SaveDeletedExclusionMenu">保存已删除</string>
     <string name="SaveDeletedExcluded">排除</string>
-    <string name="SaveDeletedExceptionsMode">已删除消息例外</string>
-    <string name="SaveEditedExceptionsMode">编辑历史例外</string>
-    <string name="SaveExceptionsAllExceptSelected">除所选外全部</string>
-    <string name="SaveExceptionsOnlySelected">仅所选</string>
-    <string name="SaveExceptionsIncluded">保存</string>
-    <string name="SaveEditedExclusionMenu">保存编辑记录</string>
     <string name="MarkdownParser">Markdown 解析器</string>
     <string name="KeepTranslatorPreferences">保留翻译偏好</string>
     <string name="KeepTranslatorPreferencesNotice">更改应用语言时保留当前翻译器设置。</string>
@@ -276,7 +252,6 @@
     <string name="BlockChannelsUnavailable">某些频道暂时无法显示。</string>
     <string name="FixLinkPreview">修复链接预览</string>
     <string name="NoQuoteForwardShort">无引用</string>
-    <string name="ViewDeleted">查看已删除消息</string>
     <string name="PasskeyLogin">Passkey 登录</string>
     <string name="PasskeyInfo2">此功能仅适用于允许用户管理特权应用的信任设置的密码管理器，例如 **Bitwarden** 和 **KeePassDX**。</string>
     <string name="PasskeyUnsupportedTitle">不支持的密码管理器</string>
@@ -341,8 +316,5 @@
     <string name="DeepLTranslateKey">DeepL API 密钥</string>
     <string name="DeepLTranslateKeyNotice">输入 DeepL API 密钥，留空以使用内置凭据。</string>
     <string name="DefaultScheduleDelay">默认延迟</string>
-    <string name="ExportAyuDB">导出数据库</string>
-    <string name="ImportAyuDB">导入数据库</string>
-    <string name="ImportAyuDBAlert">当前消息数据库将被替换。导入后应用将重启。</string>
     <string name="DisableSwipeToNext">禁用滑动切到下一个</string>
 </resources>

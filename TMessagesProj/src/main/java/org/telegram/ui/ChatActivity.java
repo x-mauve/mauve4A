@@ -159,18 +159,9 @@ import androidx.viewpager.widget.ViewPager;
 import com.google.zxing.common.detector.MathUtils;
 
 import com.radolyn.ayugram.AyuConstants;
-import com.radolyn.ayugram.AyuUtils;
-import com.radolyn.ayugram.database.AyuData;
-import com.radolyn.ayugram.messages.AyuMessagesController;
-import com.radolyn.ayugram.messages.AyuSavePreferences;
-import com.radolyn.ayugram.proprietary.AyuHistoryHook;
-import com.radolyn.ayugram.proprietary.AyuMessageUtils;
-import com.radolyn.ayugram.ui.AyuMessageHistory;
-import com.radolyn.ayugram.ui.AyuViewDeleted;
 import com.radolyn.ayugram.ui.DummyView;
 import com.radolyn.ayugram.utils.AyuGhostPreferences;
 import com.radolyn.ayugram.utils.AyuGhostUtils;
-import com.radolyn.ayugram.utils.AyuState;
 import com.radolyn.ayugram.utils.LastSeenHelper;
 
 import org.telegram.PhoneFormat.PhoneFormat;
@@ -555,8 +546,6 @@ public class ChatActivity extends BaseFragment implements
     private final static int nkbtn_bookmark = 2039;
     private final static int nkbtn_bookmarks_manager = 2040;
     private final static int nkbtn_report = 2041;
-    private final static int nkbtn_clearDeleted = 2100;
-    private final static int nkbtn_viewDeleted = 2101;
     private final static int nkbtn_removeDeletedQuote = 2102;
     private final static int nkbtn_playNext = 2103;
     private final static int nkbtn_addToQueue = 2104;
@@ -1497,8 +1486,6 @@ public class ChatActivity extends BaseFragment implements
     private final static int OPTION_COPY_FRAME = 152;
 
     private final static int[] allowedNotificationsDuringChatListAnimations = new int[]{
-            AyuConstants.MESSAGES_DELETED_NOTIFICATION,
-            AyuConstants.DELETED_MEDIA_LOADED_NOTIFICATION,
             NotificationCenter.messagesRead,
             NotificationCenter.threadMessagesRead,
             NotificationCenter.monoForumMessagesRead,
@@ -3467,8 +3454,6 @@ public class ChatActivity extends BaseFragment implements
             .add(NotificationCenter.botForumDraftUpdate)
             .add(NotificationCenter.botForumDraftDelete)
             .add(NotificationCenter.joinedGroup)
-            .add(AyuConstants.MESSAGES_DELETED_NOTIFICATION)
-            .add(AyuConstants.DELETED_MEDIA_LOADED_NOTIFICATION)
             .addGlobal(NotificationCenter.emojiLoaded)
             .addGlobal(NotificationCenter.invalidateMotionBackground)
             .addGlobal(NotificationCenter.didSetNewWallpapper)
@@ -5219,8 +5204,6 @@ public class ChatActivity extends BaseFragment implements
                 headerItem.setSubItemShown(nkbtn_bookmarks_manager, BookmarksHelper.getBookmarkedMessageIds(currentAccount, dialog_id).length > 0);
             }
             hideTitleItem = NaConfig.INSTANCE.getChatMenuItemHideTitle().Bool() ? headerItem.lazilyAddSubItem(nkheaderbtn_hide_title, R.drawable.hide_title, getString(R.string.HideTitle)) : null;
-            if (NaConfig.INSTANCE.getChatMenuItemViewDeleted().Bool() && NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool()) headerItem.lazilyAddSubItem(nkbtn_viewDeleted, R.drawable.msg_view_file, getString(R.string.ViewDeleted));
-            if (NaConfig.INSTANCE.getChatMenuItemClearDeleted().Bool() && NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool()) headerItem.lazilyAddSubItem(nkbtn_clearDeleted, R.drawable.msg_clear, getString(R.string.ClearDeleted));
             if (NaConfig.INSTANCE.getChatMenuItemDeleteOwnMessages().Bool() && (ChatObject.isMegagroup(currentChat) || currentChat != null && !ChatObject.isChannel(currentChat))) {
                 headerItem.lazilyAddSubItem(nkheaderbtn_zibi, R.drawable.msg_delete, LocaleController.getString(R.string.DeleteAllFromSelf));
             }
@@ -5899,8 +5882,7 @@ public class ChatActivity extends BaseFragment implements
                         MessageObject message = getSlidingMessageObject();
                         boolean allowReplyOnOpenTopic = canSendMessageToTopic(message);
                         if (message != null && message.isAyuDeleted()
-                                && !(NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool()
-                                    && NaConfig.INSTANCE.getReplyToDeletedAsQuote().Bool())) {
+                                && !NaConfig.INSTANCE.getReplyToDeletedAsQuote().Bool()) {
                             slidingViewSetOffset(0);
                             slidingView = null;
                             return;
@@ -14125,19 +14107,17 @@ public class ChatActivity extends BaseFragment implements
         final int shortcutId = sameDialog ? getQuickReplyId() : 0;
         final long monoForumPeerId = sameDialog ? getSendMonoForumPeerId() : 0;
         final MessageSuggestionParams suggestionParams = sameDialog ? getSendMessageSuggestionParams() : null;
-        final ArrayList<MessageObject> missing = com.radolyn.ayugram.messages.AyuForwardLoader.getMissingMedia(currentAccount, arrayList);
-        if (!missing.isEmpty()) {
-            final ArrayList<MessageObject> messages = new ArrayList<>(arrayList);
-            com.radolyn.ayugram.messages.AyuForwardLoader.load(this, missing, () -> {
-                if (!getMessageHelper().sendMessagesAsCopy(messages, target, null, threadMessage, null, notify, scheduleDate,
-                        mode, shortcut, shortcutId, payStars, monoForumPeerId, suggestionParams)) {
-                    BulletinFactory.of(this).createErrorBulletin(getString(R.string.OEAyuForwardLoadFailed)).show();
-                }
-            });
-            return true;
-        }
         return getMessageHelper().sendMessagesAsCopy(arrayList, target, null, threadMessage, null, notify, scheduleDate,
                 mode, shortcut, shortcutId, payStars, monoForumPeerId, suggestionParams);
+    }
+
+    /** False when protected media has to be downloaded first. Telegram would refuse a plain forward of it. */
+    private boolean checkForwardAsCopy(BaseFragment fragment, ArrayList<MessageObject> messages) {
+        if (!hasNoforwardsMessage(messages) || !canForwardAsCopy(messages) || !getMessageHelper().hasMissingMedia(messages)) {
+            return true;
+        }
+        BulletinFactory.of(fragment).createErrorBulletin(getString(R.string.PleaseDownload)).show();
+        return false;
     }
 
     private boolean hasNoforwardsMessage(ArrayList<MessageObject> messages) {
@@ -16511,7 +16491,7 @@ public class ChatActivity extends BaseFragment implements
         if (arrayList == null || arrayList.isEmpty()) {
             return;
         }
-        if (!checkSlowModeAlert()) {
+        if (!checkSlowModeAlert() || !checkForwardAsCopy(this, arrayList)) {
             return;
         }
         if ((scheduleDate != 0) == (chatMode == MODE_SCHEDULED)) {
@@ -17849,14 +17829,7 @@ public class ChatActivity extends BaseFragment implements
     }
 
     private Runnable sendSecretMessageRead(MessageObject messageObject, boolean readNow) {
-        return sendSecretMessageRead(messageObject, readNow, false);
-    }
-
-    private Runnable sendSecretMessageRead(MessageObject messageObject, boolean readNow, boolean force) {
         if (messageObject == null || messageObject.isOut() || !messageObject.isSecretMedia() || messageObject.messageOwner.destroyTime != 0 || messageObject.messageOwner.ttl <= 0) {
-            return null;
-        }
-        if (NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool() && !force) {
             return null;
         }
         if (readNow) {
@@ -17885,14 +17858,7 @@ public class ChatActivity extends BaseFragment implements
     }
 
     private Runnable sendSecretMediaDelete(MessageObject messageObject) {
-        return sendSecretMediaDelete(messageObject, false);
-    }
-
-    private Runnable sendSecretMediaDelete(MessageObject messageObject, boolean force) {
         if (messageObject == null || messageObject.isOut() || !messageObject.isSecretMedia() || messageObject.messageOwner.ttl != 0x7FFFFFFF) {
-            return null;
-        }
-        if (NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool() && !force) {
             return null;
         }
         final long taskId = getMessagesController().createDeleteShowOnceTask(dialog_id, messageObject.getId());
@@ -23448,17 +23414,6 @@ public class ChatActivity extends BaseFragment implements
         }
     }
 
-    private static void hookDeletedHistory(int account, long startId, long endId, int minVal, long dialogId, long topicId, int loadType, long threadId, boolean topic) {
-        if (startId > endId) {
-            long t = startId;
-            startId = endId;
-            endId = t;
-        }
-        if (startId != minVal || endId != minVal) {
-            AyuHistoryHook.doHookAsync(account, startId, endId, dialogId, 200, topicId, loadType, false, threadId, topic);
-        }
-    }
-
     private void didReceivedNotification_messagesDidLoad(int id, int account, final Object... args) {
         int guid = (Integer) args[10];
         if (guid != classGuid) {
@@ -23980,132 +23935,6 @@ public class ChatActivity extends BaseFragment implements
                 }
             }
 
-            // --- AyuGram history hook start
-            if (NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool()) {
-                long dialogId = getDialogId();
-                long topicId = getTopicId();
-
-                boolean isReplyChatComment = isReplyChatComment();
-                boolean isThreadChat = isThreadChat();
-                boolean isChannelComment = (isReplyChatComment || (isThreadChat && !isTopic));
-
-                if (!isChannelComment && !isInScheduleMode() && chatMode != MODE_PINNED) {
-                    int minVal = isSecretChat() ? Integer.MAX_VALUE : 0;
-                    int maxVal = isSecretChat() ? Integer.MIN_VALUE : Integer.MAX_VALUE;
-                    int loadType = load_type;
-                    long threadId = threadMessageId;
-                    boolean topicChat = isTopic;
-                    boolean deferred = false;
-
-                    long startId = minVal; // top message (startId < endId)
-                    // ...deleted messages
-                    long endId = minVal; // bottom message
-
-                    Pair<Integer, Integer> msgIds = AyuHistoryHook.getMinAndMaxIds(messArr);
-
-                    if (!DialogObject.isEncryptedDialog(dialogId)) {
-                        if (!messArr.isEmpty()) {
-                            int msg1 = msgIds.first; // smaller
-                            int msg2 = msgIds.second; // bigger
-
-                            startId = Math.min(msg1, msg2);
-                            endId = Math.max(msg1, msg2);
-
-                            TLRPC.Dialog dialog = getMessagesController().getDialog(dialogId);
-
-                            TLRPC.TL_forumTopic topic = null;
-                            if (isTopic) {
-                                TLRPC.ChatFull chatFull = getCurrentChatInfo();
-                                if (chatFull != null) {
-                                    topic = getMessagesController().getTopicsController().findTopic(chatFull.id, getTopicId());
-                                } else if (currentChat != null) {
-                                    topic = getMessagesController().getTopicsController().findTopic(currentChat.id, getTopicId());
-                                }
-                            }
-
-                            long fallbackStartId = startId;
-                            long fallbackEndId = endId;
-                            if (messArr.size() == 1 && messArr.get(0).messageOwner instanceof TLRPC.TL_messageService) { // TL_messageService
-                                fallbackStartId = minVal;
-                                fallbackEndId = AyuUtils.getMinRealId(messages);
-                            } else if (messArr.size() < count && !isCache && (load_type == 2 || load_type == 1)) { // allows loading messages that are uppermore than the dialog
-                                fallbackStartId = minVal;
-                                fallbackEndId = Math.min(msg1, msg2);
-                            }
-
-                            if (dialog != null && DialogObject.isUserDialog(dialogId) && (startId == endId && endId == dialog.top_message) && messArr.size() <= 1) { // empty user dialog, so load as much as we can
-                                startId = minVal;
-                                endId = maxVal;
-                            } else if (dialog != null && dialog.top_message == endId || topic != null && topic.top_message == endId) { // allows loading messages that are under bottom messages
-                                endId = maxVal; // startId is the smallest in the current batch
-                            } else if (dialog != null) {
-                                deferred = true;
-                                final long batchStartId = startId;
-                                final long batchEndId = endId;
-                                final long otherStartId = fallbackStartId;
-                                final long otherEndId = fallbackEndId;
-                                final int topMessage = dialog.top_message;
-                                getMessagesStorage().getStorageQueue().postRunnable(() -> {
-                                    Pair<Integer, Integer> minMaxRes = getMessagesStorage().getMinAndMaxForDialog(dialogId);
-                                    if (minMaxRes.second == batchEndId && topMessage <= minMaxRes.second) {
-                                        hookDeletedHistory(currentAccount, batchStartId, maxVal, minVal, dialogId, topicId, loadType, threadId, topicChat);
-                                    } else {
-                                        hookDeletedHistory(currentAccount, otherStartId, otherEndId, minVal, dialogId, topicId, loadType, threadId, topicChat);
-                                    }
-                                });
-                            } else {
-                                startId = fallbackStartId;
-                                endId = fallbackEndId;
-                            }
-                        } else {
-                            if (!messages.isEmpty() && load_type != 1) { // for loading uppermore
-                                startId = minVal;
-                                endId = AyuUtils.getMinRealId(messages);
-                            } else if (DialogObject.isUserDialog(dialogId)) { // empty(new) user dialog, so load as much as we can
-                                startId = minVal;
-                                endId = maxVal;
-                            }
-                            if (isCache) {
-                                startId = minVal;
-                                endId = minVal;
-                            }
-                        }
-                    } else { // works for secret chats only, because they're all cached
-                        deferred = true;
-                        getMessagesStorage().getStorageQueue().postRunnable(() -> {
-                            Pair<Integer, Integer> secretRes = getMessagesStorage().getMinAndMaxForDialog(dialogId);
-                            int secretStartId = secretRes.second; // bigger
-                            int secretEndId = secretRes.first; // smaller
-
-                            int msg1 = msgIds.second; // bigger
-                            int msg2 = msgIds.first; // smaller
-
-                            long secretStart;
-                            long secretEnd;
-                            if (Math.abs(secretStartId - secretEndId) == 1 || (secretStartId == msg1 && secretEndId == msg2)) { // empty dialog, so load as much as we can
-                                secretStart = minVal;
-                                secretEnd = maxVal;
-                            } else if (secretStartId == msg1) { // loaded up to top
-                                secretStart = minVal;
-                                secretEnd = msg2;
-                            } else if (secretEndId == msg2) { // loaded up to bottom
-                                secretStart = msg1;
-                                secretEnd = maxVal;
-                            } else { // just between some messages
-                                secretStart = msg1;
-                                secretEnd = msg2;
-                            }
-                            hookDeletedHistory(currentAccount, secretStart, secretEnd, minVal, dialogId, topicId, loadType, threadId, topicChat);
-                        });
-                    }
-
-                    if (!deferred) {
-                        hookDeletedHistory(currentAccount, startId, endId, minVal, dialogId, topicId, loadType, threadId, topicChat);
-                    }
-                }
-            }
-            // --- AyuGram history hook end
-
             for (int a = 0; a < messArr.size(); a++) {
                 MessageObject obj = messArr.get(a);
                 if (obj.replyMessageObject != null) {
@@ -24446,9 +24275,7 @@ public class ChatActivity extends BaseFragment implements
                     highlightPollOptionId = pollOptionId;
                 }
                 if (showScrollToMessageError && messageId != startLoadFromMessageId) {
-                    if (!AyuMessagesController.getInstance().isAyuDeletedMessageId(currentUserId, dialog_id, startLoadFromMessageId)) {
-                            BulletinFactory.of(this).createErrorBulletin(LocaleController.getString(R.string.MessageNotFound), themeDelegate).show();
-                        }
+                    BulletinFactory.of(this).createErrorBulletin(LocaleController.getString(R.string.MessageNotFound), themeDelegate).show();
                 }
                 scrollToMessage = obj;
                 if (postponedScroll) {
@@ -25916,7 +25743,6 @@ public class ChatActivity extends BaseFragment implements
                 builder.setTopAnimationIsNew(true);
                 if (reason == 0) {
                     if (currentChat instanceof TLRPC.TL_channelForbidden) {
-                        if (NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool()) return;
                         builder.setTitle(LocaleController.getString(R.string.ChannelCantOpenBannedByAdminTitle));
                         builder.setMessage(LocaleController.getString(R.string.ChannelCantOpenBannedByAdmin));
                     } else {
@@ -26612,11 +26438,13 @@ public class ChatActivity extends BaseFragment implements
             if (did == dialog_id) {
                 ArrayList<MessageObject> loadedMessages = (ArrayList<MessageObject>) args[1];
                 LongSparseArray<SparseArray<ArrayList<MessageObject>>> replyMessageOwners = (LongSparseArray<SparseArray<ArrayList<MessageObject>>>) args[2];
-                SparseArray<MessageObject> loadedMessagesMap = new SparseArray<>(); // AyuHistoryHook
+                SparseArray<MessageObject> loadedMessagesMap = new SparseArray<>();
+                boolean hasDeletedMessage = false;
                 for (int a = 0, N = loadedMessages.size(); a < N; a++) {
                     MessageObject obj = loadedMessages.get(a);
                     repliesMessagesDict.put(obj.getId(), obj);
                     loadedMessagesMap.put(obj.getId(), obj);
+                    hasDeletedMessage |= obj.isAyuDeleted();
                 }
                 if (replyMessageOwners != null) {
                     for (int a = 0, N = replyMessageOwners.size(); a < N; a++) {
@@ -26629,8 +26457,8 @@ public class ChatActivity extends BaseFragment implements
                         }
                     }
                 }
-                // AyuHistoryHook: fix replyMessage
-                if (NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool()) {
+                // For a deleted message Telegram itself has only an empty stub
+                if (hasDeletedMessage) {
                     for (int a = 0, N = messages.size(); a < N; a++) {
                         MessageObject messageObject = messages.get(a);
                         if (messageObject.getReplyMsgId() != 0 && (messageObject.replyMessageObject == null || messageObject.replyMessageObject.messageOwner instanceof TLRPC.TL_messageEmpty)) {
@@ -27861,43 +27689,7 @@ public class ChatActivity extends BaseFragment implements
                     .createSimpleBulletin(R.raw.contact_check, getString(R.string.JoinedGroup))
                     .show(true);
             }
-        } else if (id == AyuConstants.DELETED_MEDIA_LOADED_NOTIFICATION) {
-            try {
-                Utilities.globalQueue.postRunnable(() -> {
-                    File file = (File) args[1];
-                    AyuMessageUtils.saveDownloadedMedia(file);
-                });
-            } catch (Exception e) {
-                FileLog.e(e);
-            }
         }
-        // --- AyuGram hook (ayuDeleted)
-        else if (id == AyuConstants.MESSAGES_DELETED_NOTIFICATION) {
-            long dialogId = (Long) args[0];
-            if (getDialogId() != dialogId && (ChatObject.isChannel(currentChat) || dialogId != 0)) {
-                return;
-            }
-            if (chatAdapter == null) {
-                return;
-            }
-            ArrayList<Integer> messageIds = (ArrayList<Integer>) args[1];
-            for (int a = 0, N = messageIds.size(); a < N; a++) {
-                int mid = messageIds.get(a);
-                MessageObject currentMessage = messagesDict[0].get(mid);
-                if (currentMessage != null) {
-                    currentMessage.messageOwner.ayuDeleted = true;
-                    chatAdapter.updateRowWithMessageObject(currentMessage, false, false);
-                }
-            }
-
-            if (AyuState.getHideSelection()) {
-                // thanks to the som fucking tg bug & poor design,
-                // I can't deselect messages rn
-                // neither they can deselect themselves
-                startMessageUnselect();
-            }
-        }
-        // --- AyuGram hook (ayuDeleted)
     }
 
     private int calculateFirstMessageGroupHeight(int startRow) {
@@ -29804,12 +29596,6 @@ public class ChatActivity extends BaseFragment implements
         for (int a = 0; a < size; a++) {
             Integer mid = markAsDeletedMessages.get(a);
             MessageObject obj = chatAdapter != null && chatAdapter.isFiltered ? filteredMessagesDict.get(mid) :  messagesDict[loadIndex].get(mid);
-
-            if (!AyuSavePreferences.saveDeletedMessageFor(currentAccount, getDialogId(), obj) || AyuState.isDeletePermitted(getDialogId(), mid)) {
-                AyuState.messageDeleted(getDialogId(), mid);
-            } else {
-                continue;
-            }
 
             if (selectedObject != null && obj == selectedObject || obj != null && selectedObjectGroup != null && selectedObjectGroup == groupedMessagesMap.get(obj.getGroupId())) {
                 closeMenu();
@@ -34845,39 +34631,6 @@ public class ChatActivity extends BaseFragment implements
             }
 
             // AyuMoments menu start
-            if (NaConfig.INSTANCE.getEnableSaveEditsHistory().Bool()
-                    && message.messageOwner.from_id != null
-                    && message.messageOwner.from_id.user_id != getAccountInstance().getUserConfig().getClientUserId()
-                    && !(AyuMessageUtils.isExpiredDocument(message) && (message.messageOwner.media.voice || message.messageOwner.media.round))
-                    && AyuMessagesController.getInstance().hasAnyRevisions(getAccountInstance().getUserConfig().getClientUserId(), dialog_id, message.messageOwner.id)
-            ) {
-                int idx = options.isEmpty() ? 0 : options.size() - 1;
-                items.add(idx, getString(R.string.EditsHistoryMenuText));
-                options.add(idx, AyuConstants.OPTION_HISTORY);
-                icons.add(idx, R.drawable.msg_log);
-            }
-
-            if (!isAyuDeleted && NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool()) {
-                if (message.messageOwner.ttl > 0 || message.isVoiceOnce() || message.isRoundOnce()) {
-                    boolean isExpiredVideo = AyuMessageUtils.isExpiredDocument(message);
-                    boolean isExpiredPhoto = AyuMessageUtils.isExpiredPhoto(message);
-                    if (!isExpiredPhoto && message.isPhoto()) {
-                        items.add(0, getString(R.string.SaveToGallery));
-                        options.add(0, AyuConstants.OPTION_TTL_SAVE);
-                        icons.add(0, R.drawable.msg_gallery);
-                    } else if (message.isVideo() || message.isRoundOnce() || message.isVoiceOnce()) {
-                        items.add(0, getString(R.string.SaveToDownloads));
-                        options.add(0, AyuConstants.OPTION_TTL_SAVE);
-                        icons.add(0, R.drawable.msg_download);
-                    }
-                    if (!isExpiredVideo && !isExpiredPhoto) {
-                        int idx = options.isEmpty() ? 0 : options.size() - 1;
-                        items.add(idx, getString(R.string.BurnTtlMessage));
-                        options.add(idx, AyuConstants.OPTION_TTL);
-                        icons.add(idx, R.drawable.burn_solar);
-                    }
-                }
-            }
             if (!isAyuDeleted) {
                 if (!NekoConfig.sendReadMessagePackets.Bool()
                         && message.messageOwner.from_id != null
@@ -37393,128 +37146,6 @@ public class ChatActivity extends BaseFragment implements
         }
         boolean preserveDim = false;
         switch (option) {
-            case AyuConstants.OPTION_HISTORY:
-                presentFragment(new AyuMessageHistory(selectedObject));
-                break;
-            case AyuConstants.OPTION_TTL:
-                AyuState.setAllowReadPacket(true, 1);
-                if (selectedObject.messageOwner.ttl == 0x7FFFFFFF) {
-                    selectedObject.messageOwner.ttl = 1;
-                }
-                sendSecretMessageRead(selectedObject, true, true);
-
-                var prefs = new AyuSavePreferences(selectedObject.messageOwner, currentAccount);
-                prefs.setDialogId(selectedObject.getDialogId());
-                AyuMessagesController.getInstance().onMessageDeleted(prefs);
-
-                Utilities.globalQueue.postRunnable(() -> sendSecretMediaDelete(selectedObject, true), 1000);
-                BotWebViewVibrationEffect.SELECTION_CHANGE.vibrate();
-                break;
-            case AyuConstants.OPTION_TTL_SAVE:
-                if ((Build.VERSION.SDK_INT <= 28 || BuildVars.NO_SCOPED_STORAGE) && getParentActivity().checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-                    getParentActivity().requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 4);
-                    selectedObject = null;
-                    selectedObjectGroup = null;
-                    selectedObjectToEditCaption = null;
-                    return;
-                }
-                final MessageObject ttlMessage = selectedObject;
-                Utilities.globalQueue.postRunnable(() -> {
-                    File fileToSave = null;
-                    TLRPC.Document document = ttlMessage.getDocument();
-                    // save voiceOnce and roundOnce, see SecretVoicePlayer.setCell
-                    if (ttlMessage.isVoiceOnce() || ttlMessage.isRoundOnce()) {
-                        if (document != null) {
-                            fileToSave = FileLoader.getInstance(currentAccount).getPathToAttach(document);
-                            if (fileToSave != null && !fileToSave.exists()) {
-                                fileToSave = new File(fileToSave.getPath() + ".enc");
-                            }
-                            if (fileToSave == null || !fileToSave.exists()) {
-                                fileToSave = FileLoader.getInstance(currentAccount).getPathToMessage(ttlMessage.messageOwner);
-                                if (fileToSave != null && !fileToSave.exists()) {
-                                    fileToSave = new File(fileToSave.getPath() + ".enc");
-                                }
-                            }
-                            if ((fileToSave == null || !fileToSave.exists()) && ttlMessage.messageOwner.attachPath != null) {
-                                fileToSave = new File(ttlMessage.messageOwner.attachPath);
-                            }
-                            if (fileToSave != null && fileToSave.exists() && fileToSave.getName().endsWith(".enc")) {
-                                File decryptedFile = AyuMessageUtils.decryptAndSaveMedia(fileToSave.getName().replace(".enc", ""), fileToSave, ttlMessage);
-                                if (decryptedFile != null && decryptedFile.exists() && decryptedFile.length() > 0) {
-                                    fileToSave = decryptedFile;
-                                }
-                            }
-                            if (fileToSave != null && fileToSave.exists()) {
-                                MediaController.saveFile(fileToSave.getAbsolutePath(), getParentActivity(), 2, null, null);
-                                AndroidUtilities.runOnUIThread(() -> {
-                                    if (getParentActivity() != null) {
-                                        BulletinFactory.FileType fileType = BulletinFactory.FileType.VIDEO_TO_DOWNLOADS;
-                                        BulletinFactory.of(ChatActivity.this).createDownloadBulletin(fileType, themeDelegate).show();
-                                    }
-                                });
-                            } else {
-                                AndroidUtilities.runOnUIThread(() -> {
-                                    if (getParentActivity() != null) {
-                                        BulletinFactory.of(ChatActivity.this).createErrorBulletin(getString(R.string.UnsupportedAttachment), themeDelegate).show();
-                                    }
-                                });
-                            }
-                        }
-                        return;
-                    }
-                    // TTL media with encryption, see SecretMediaViewer.openMedia
-                    if (document != null) {
-                        if (ttlMessage.messageOwner.attachPath != null) {
-                            fileToSave = new File(ttlMessage.messageOwner.attachPath);
-                            if (!fileToSave.exists()) {
-                                fileToSave = null;
-                            }
-                        }
-                        if (fileToSave == null) {
-                            fileToSave = FileLoader.getInstance(currentAccount).getPathToMessage(ttlMessage.messageOwner);
-                            File encryptedFile = new File(fileToSave.getAbsolutePath() + ".enc");
-                            if (encryptedFile.exists()) {
-                                File decryptedFile = AyuMessageUtils.decryptAndSaveMedia(fileToSave.getName(), encryptedFile, ttlMessage);
-                                if (decryptedFile != null && decryptedFile.exists() && decryptedFile.length() > 0) {
-                                    fileToSave = decryptedFile;
-                                }
-                            }
-                        }
-                    } else {
-                        TLRPC.PhotoSize sizeFull = FileLoader.getClosestPhotoSizeWithSize(ttlMessage.photoThumbs, AndroidUtilities.getPhotoSize());
-                        if (sizeFull != null) {
-                            fileToSave = FileLoader.getInstance(currentAccount).getPathToAttach(sizeFull, true);
-                            if (fileToSave == null || !fileToSave.exists()) {
-                                File encryptedPhotoFile = new File(fileToSave.getAbsolutePath() + ".enc");
-                                if (encryptedPhotoFile.exists()) {
-                                    File decryptedFile = AyuMessageUtils.decryptAndSaveMedia(fileToSave.getName(), encryptedPhotoFile, ttlMessage);
-                                    if (decryptedFile != null && decryptedFile.exists() && decryptedFile.length() > 0) {
-                                        fileToSave = decryptedFile;
-                                    } else {
-                                        fileToSave = null;
-                                    }
-                                } else {
-                                    fileToSave = null;
-                                }
-                            }
-                        }
-                    }
-                    if (fileToSave != null && fileToSave.exists()) {
-                        MediaController.saveFile(fileToSave.getAbsolutePath(), getParentActivity(), ttlMessage.isVideo() ? 2 : 0, null, null);
-                        AndroidUtilities.runOnUIThread(() -> {
-                            if (getParentActivity() != null) {
-                                BulletinFactory.of(ChatActivity.this).createDownloadBulletin(ttlMessage.isVideo() ? BulletinFactory.FileType.VIDEO_TO_DOWNLOADS : BulletinFactory.FileType.PHOTO, themeDelegate).show();
-                            }
-                        });
-                    } else {
-                        AndroidUtilities.runOnUIThread(() -> {
-                            if (getParentActivity() != null) {
-                                BulletinFactory.of(ChatActivity.this).createErrorBulletin(getString(R.string.UnsupportedAttachment), themeDelegate).show();
-                            }
-                        });
-                    }
-                });
-                break;
             case AyuConstants.OPTION_READ_MESSAGE:
                 AyuGhostUtils.markReadOnServer(selectedObject, false);
                 BotWebViewVibrationEffect.SELECTION_CHANGE.vibrate();
@@ -38531,9 +38162,6 @@ public class ChatActivity extends BaseFragment implements
                             if (error == null) {
                                 TLRPC.Updates updates = (TLRPC.Updates) response;
                                 getMessagesController().processUpdates(updates, false);
-                                for (int i = 0; i < req.id.size(); i++) {
-                                    AyuState.permitDeleteMessage(dialog_id, req.id.get(i));
-                                }
                                 AndroidUtilities.runOnUIThread(() -> NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.messagesDeleted, req.id, getUserConfig().getClientUserId() == dialog_id ? 0 : -dialog_id, true, true));
                             } else if (error.text != null) {
                                 AndroidUtilities.runOnUIThread(() -> {
@@ -38822,6 +38450,9 @@ public class ChatActivity extends BaseFragment implements
             }
         }
         final boolean crossAccount = fragment.getCurrentAccount() != currentAccount;
+        if (!crossAccount && !fragment.isQuote && !checkForwardAsCopy(fragment, fmessages)) {
+            return false;
+        }
         for (int j = 0; j < dids.size(); j++) {
             TLRPC.Chat chat = MessagesController.getInstance(fragment.getCurrentAccount()).getChat(-dids.get(j).dialogId);
             if (chat != null) {
@@ -46976,16 +46607,7 @@ public class ChatActivity extends BaseFragment implements
                     AlertUtil.showToast("FILE_NOT_FOUND");
                     return;
                 }
-                if (AyuConstants.AYU_DATABASE_EXPORT.equals(message.getDocumentName())) {
-                    File finalLocFile = locFile;
-                    AlertUtil.showConfirm(getParentActivity(),
-                            getString(R.string.ImportAyuDB),
-                            getString(R.string.ImportAyuDBAlert),
-                            R.drawable.msg_photo_settings_solar, getString(R.string.Import), true,
-                            () -> AyuData.importAyuDatabase(ChatActivity.this, finalLocFile));
-                } else if (app.exteraless.backup.AyuDatabaseImport.isAyuGramExport(message.getDocumentName())) {
-                    app.exteraless.backup.AyuDatabaseImport.confirm(ChatActivity.this, locFile);
-                } else if (app.exteraless.icons.IconPackManager.isIconPack(message)) {
+                if (app.exteraless.icons.IconPackManager.isIconPack(message)) {
                     // openExtera: иконпак, присланный файлом в чат
                     app.exteraless.icons.IconPackManager.getInstance()
                             .handleIconPack(ChatActivity.this, locFile);
@@ -49589,6 +49211,9 @@ public class ChatActivity extends BaseFragment implements
             queueTracks(tracks, id == nkbtn_playNext);
         } else if (id == nkbtn_savemessage) {
             ArrayList<MessageObject> messages = getSelectedMessages();
+            if (!checkForwardAsCopy(this, messages)) {
+                return;
+            }
             forwardMessages(messages, false, false, true, 0, UserConfig.getInstance(currentAccount).getClientUserId(), 0);
             undoView.showWithAction(getUserConfig().getClientUserId(), UndoView.ACTION_FWD_MESSAGES, messages.size());
         } else if (id == nkbtn_hide) {
@@ -49602,29 +49227,6 @@ public class ChatActivity extends BaseFragment implements
             performSelectBetweenMessages();
         } else if (id == nkheaderbtn_zibi) {
             getMessageHelper().createDeleteHistoryAlert(ChatActivity.this, currentChat, forumTopic, mergeDialogId, themeDelegate);
-        } else if (id == nkbtn_clearDeleted) {
-            AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
-            builder.setTitle(LocaleController.getString(R.string.ClearDeleted));
-            builder.setMessage(LocaleController.getString(R.string.ClearDeletedAlertMessage));
-            builder.setPositiveButton(LocaleController.getString(R.string.Clear), (dialogInterface, i) -> {
-                AyuMessagesController.getInstance().deleteCurrent(dialog_id, mergeDialogId, () -> {
-                    AndroidUtilities.runOnUIThread(() -> {
-                        getNotificationCenter().removeObserver(ChatActivity.this, NotificationCenter.closeChats);
-                        getNotificationCenter().postNotificationName(NotificationCenter.closeChats);
-                        finishFragment();
-                    });
-                    if (!NekoConfig.disableVibration.Bool()) LaunchActivity.getLastFragment().getFragmentView().performHapticFeedback(HapticFeedbackConstants.LONG_PRESS, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
-                });
-            });
-            builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
-            AlertDialog alertDialog = builder.create();
-            showDialog(alertDialog);
-            TextView button = (TextView) alertDialog.getButton(DialogInterface.BUTTON_POSITIVE);
-            if (button != null) {
-                button.setTextColor(Theme.getColor(Theme.key_dialogTextRed));
-            }
-        } else if (id == nkbtn_viewDeleted) {
-            presentFragment(new AyuViewDeleted(dialog_id));
         } else if (id == nkbtn_bookmarks_manager) {
             presentFragment(new BookmarksActivity(dialog_id));
         } else if (id == nkheaderbtn_upgrade) {
@@ -49796,6 +49398,9 @@ public class ChatActivity extends BaseFragment implements
                     messages.addAll(selectedObjectGroup.messages);
                 } else {
                     messages.add(selectedObject);
+                }
+                if (!checkForwardAsCopy(this, messages)) {
+                    break;
                 }
                 forwardMessages(messages, false, false, true, 0, getUserConfig().getClientUserId(), 0);
                 undoView.showWithAction(getUserConfig().getClientUserId(), UndoView.ACTION_FWD_MESSAGES, messages.size());
@@ -49978,6 +49583,9 @@ public class ChatActivity extends BaseFragment implements
                     messages.addAll(selectedObjectGroup.messages);
                 } else {
                     messages.add(selectedObject);
+                }
+                if (!checkForwardAsCopy(this, messages)) {
+                    break;
                 }
                 AlertsCreator.createScheduleDatePickerDialog(getParentActivity(), getUserConfig().getClientUserId(), (notify, scheduleDate, scheduleRepeatPeriod) -> {
                     forwardMessages(messages, false, false, notify, scheduleDate, getUserConfig().getClientUserId(), 0);
@@ -51666,7 +51274,6 @@ public class ChatActivity extends BaseFragment implements
 
         boolean isAyuDeleted = message.isAyuDeleted();
         boolean allowReplyToDeleted = isAyuDeleted
-                && NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool()
                 && NaConfig.INSTANCE.getReplyToDeletedAsQuote().Bool();
 
         if (isAyuDeleted) {

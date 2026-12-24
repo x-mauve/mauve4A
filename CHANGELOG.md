@@ -17,6 +17,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Mauve Orbit:** a backup now shows the device name from the system settings
   instead of a model code like 2311DRK48G. The name is saved in the backup, and
   older copies keep the code until the next save.
+- **AyuMoments:** gone from Preferences → Other. Ghost Mode, local last seen, read
+  dates and regex filters are now in Preferences → Privacy, together with asking
+  before opening a story and forwarding from protected chats. Your choices stay.
+- **Forward from protected chats:** media that isn't on the phone yet is no longer
+  downloaded by itself. mauve asks you to download it first.
+
+### Removed
+
+- **Saving messages on the phone:** mauve no longer keeps deleted messages and
+  the earlier versions of edited ones. In every chat, secret chats included, they
+  disappear and change as in Telegram, also while you are watching or listening
+  to them. The option to keep your own deleted messages and the exceptions for
+  single chats are gone too.
+- **Everything saved before:** the update erases the messages mauve kept and the
+  "Saved Attachments" folder in Downloads. It can't be undone, and there is no
+  export. Files you saved yourself stay. If you changed the save folder before,
+  delete "Saved Attachments" in the old one yourself.
+- **AyuGram database:** exporting, importing and clearing it.
+- **AyuMoments:** the button that turned all of its features off. Every option has
+  its own switch.
+- **Saved messages:** the "View Deleted" and "Clear Deleted" items of the chat
+  menu, the list of deleted messages and the edit history screen.
+- **Self-destructing media:** mauve no longer saves it, and opening a view-once
+  photo, video or voice message uses it up, as in Telegram. "Save to Gallery",
+  "Save to Downloads" and "Burn" are gone from its menu.
+- **Bookmarks:** a bookmark no longer brings back the text of a deleted message.
 
 ### Fixed
 

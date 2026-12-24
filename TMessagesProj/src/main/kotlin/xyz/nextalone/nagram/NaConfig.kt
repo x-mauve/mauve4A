@@ -555,30 +555,6 @@ object NaConfig {
         )
 
     // NagramX
-    val enableSaveDeletedMessages =
-        addConfig(
-            "EnableSaveDeletedMessages",
-            ConfigItem.configTypeBool,
-            false
-        )
-    val enableSaveEditsHistory =
-        addConfig(
-            "EnableSaveEditsHistory",
-            ConfigItem.configTypeBool,
-            false
-        )
-    val saveDeletedExceptionsMode =
-        addConfig(
-            "SaveDeletedExceptionsMode",
-            ConfigItem.configTypeInt,
-            0
-        )
-    val saveEditedExceptionsMode =
-        addConfig(
-            "SaveEditedExceptionsMode",
-            ConfigItem.configTypeInt,
-            0
-        )
     val saveLocalLastSeen =
         addConfig(
             "SaveLocalLastSeen",
@@ -594,54 +570,6 @@ object NaConfig {
     val enablePlayerApi =
         addConfig(
             "OEEnablePlayerApi",
-            ConfigItem.configTypeBool,
-            false
-        )
-    val messageSavingSaveMedia =
-        addConfig(
-            "MessageSavingSaveMedia",
-            ConfigItem.configTypeBool,
-            true
-        )
-    val saveMediaInPrivateChats =
-        addConfig(
-            "SaveMediaInPrivateChats",
-            ConfigItem.configTypeBool,
-            true
-        )
-    val saveMediaInPublicChannels =
-        addConfig(
-            "SaveMediaInPublicChannels",
-            ConfigItem.configTypeBool,
-            true
-        )
-    val saveMediaInPrivateChannels =
-        addConfig(
-            "SaveMediaInPrivateChannels",
-            ConfigItem.configTypeBool,
-            true
-        )
-    val saveMediaInPublicGroups =
-        addConfig(
-            "SaveMediaInPublicGroups",
-            ConfigItem.configTypeBool,
-            true
-        )
-    val saveMediaInPrivateGroups =
-        addConfig(
-            "SaveMediaInPrivateGroups",
-            ConfigItem.configTypeBool,
-            true
-        )
-    val saveDeletedMessageForBot =
-        addConfig(
-            "SaveDeletedMessageForBot", // save in bot chats
-            ConfigItem.configTypeBool,
-            false
-        )
-    val saveDeletedMessageForBotUser =
-        addConfig(
-            "SaveDeletedMessageForBotUser", // all messages from bot
             ConfigItem.configTypeBool,
             false
         )
@@ -1026,18 +954,6 @@ object NaConfig {
     val chatMenuItemHideTitle =
         addConfig(
             "ChatMenuItemHideTitle",
-            ConfigItem.configTypeBool,
-            true
-        )
-    val chatMenuItemViewDeleted =
-        addConfig(
-            "ChatMenuItemViewDeleted",
-            ConfigItem.configTypeBool,
-            true
-        )
-    val chatMenuItemClearDeleted =
-        addConfig(
-            "ChatMenuItemClearDeleted",
             ConfigItem.configTypeBool,
             true
         )
@@ -1479,30 +1395,6 @@ object NaConfig {
             "UnlimitedSavedGifs",
             ConfigItem.configTypeBool,
             false
-        )
-    val saveDeletedInPrivateChats =
-        addConfig(
-            "SaveDeletedInPrivateChats",
-            ConfigItem.configTypeBool,
-            true
-        )
-    val saveDeletedInGroups =
-        addConfig(
-            "SaveDeletedInGroups",
-            ConfigItem.configTypeBool,
-            true
-        )
-    val saveDeletedInChannels =
-        addConfig(
-            "SaveDeletedInChannels",
-            ConfigItem.configTypeBool,
-            true
-        )
-    val saveInArchivedChats =
-        addConfig(
-            "SaveInArchivedChats",
-            ConfigItem.configTypeBool,
-            true
         )
     val mainTabsHideCallsSettings =
         addConfig(

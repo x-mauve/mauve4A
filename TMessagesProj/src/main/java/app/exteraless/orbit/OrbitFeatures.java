@@ -29,7 +29,6 @@ public final class OrbitFeatures {
     public static final String APP_ICONS = "app_icons";
     public static final String ICON_PACKS = "icon_packs";
     public static final String BACKUP_LOCAL = "backup.local";
-    public static final String BACKUP_AYU_IMPORT = "backup.ayu_import";
     public static final String CHATS_CROSS_ACCOUNT_FORWARD = "chats.cross_account_forward";
     public static final String CHATS_TRANSLATE_BEFORE_SEND = "chats.translate_before_send";
     public static final String CHATS_USER_LOOKUP = "chats.user_lookup";

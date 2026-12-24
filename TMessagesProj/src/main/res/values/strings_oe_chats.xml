@@ -120,10 +120,6 @@
     <string name="OEDetailsDuration">Duration</string>
     <string name="OEDetailsDatacenter">Datacenter</string>
     <string name="ReplyToDeletedAsQuote">Reply to deleted as a quote</string>
-    <string name="ReplyToDeletedAsQuoteInfo">When the message you reply to is already deleted, its text goes into your message as a quote — the server would drop the reply.</string>
-    <string name="SaveDeletedInPrivateChats">Save deleted in private chats</string>
-    <string name="SaveDeletedInGroups">Save deleted in groups</string>
-    <string name="SaveDeletedInChannels">Save deleted in channels</string>
     <string name="ForwardProtectedAsCopy">Forward from protected chats</string>
     <string name="ForwardProtectedAsCopyInfo">Sends a copy instead of a forward. Media must already be downloaded, and the copy carries no author.</string>
     <string name="OEChatsLeftButtonActionHint">You can also change this by holding the left button in a chat.</string>

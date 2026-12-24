@@ -46,18 +46,18 @@
 - Delete: `ayu/ui/AyuViewDeleted.java`, `ayu/ui/AyuMessageHistory.java`, `ayu/ui/DummyView.java`, `ayu/messages/AyuForwardLoader.java`, `java/tw/nekomimi/nekogram/menu/saveDeleted/SaveExclusionPopupWrapper.java`
 - Modify: `tg/ui/ChatActivity.java`, `tg/ui/ProfileActivity.java`, `java/tw/nekomimi/nekogram/ui/BookmarksActivity.java`, `java/tw/nekomimi/nekogram/settings/NekoChatSettingsActivity.java`, `java/app/exteraless/settings/OpenExteraChatsActivity.java`, `CHANGELOG.md`
 
-- [ ] **Step 1: Write down** what `git show HEAD:<ayu/ui/AyuMessageHistory.java>` line 739 (`createMessageObject`) does. Stage 6 rebuilds it for the history popup from git; nothing has to be kept here.
-- [ ] **Step 2: `ChatActivity`.**
+- [x] **Step 1: Write down** what `git show HEAD:<ayu/ui/AyuMessageHistory.java>` line 739 (`createMessageObject`) does. Stage 6 rebuilds it for the history popup from git; nothing has to be kept here.
+- [x] **Step 2: `ChatActivity`.**
   - Menu: `nkbtn_viewDeleted` and `nkbtn_clearDeleted` (5222–5223, 49607–49627) with their ids
   - Message menu: the edit history block (34848–34858) and the TTL block (34860–34879); handlers `OPTION_HISTORY`, `OPTION_TTL`, `OPTION_TTL_SAVE` (37396–37517). `OPTION_READ_MESSAGE` stays. Keep the constant `OPTION_HISTORY`, stage 6 uses it
   - Forwarding as a copy (14128–14139): only the plain `sendMessagesAsCopy` call remains
   - Opening a database file from a chat (46979–46987)
-- [ ] **Step 3: `ProfileActivity`:** `createSaveExclusionItem` (13411–13420) and its calls. The Ghost Mode exclusion next to it stays.
-- [ ] **Step 4: `BookmarksActivity`:** `hasAyuDeletedContent` and the branch at 219–230. A bookmark without a local message gets the placeholder it already has.
-- [ ] **Step 5: Settings:** the switches for both chat menu items in `NekoChatSettingsActivity` and `OpenExteraChatsActivity`; `chatMenuItemViewDeleted` and `chatMenuItemClearDeleted` in `NaConfig.kt` (1032–1042).
-- [ ] **Step 6: Strings** that lost their last use, in both languages: among them `ViewDeleted`, `ClearDeleted`, `ClearDeletedAlertMessage`, `BurnTtlMessage`, `SaveDeletedExclusionMenu`, `SaveEditedExclusionMenu`, `SaveDeletedExcluded`, `SaveExceptionsIncluded`, `OEAyuForwardLoading*`, `OEAyuForwardLoadFailed`. `EditsHistoryMenuText` stays for stage 6.
+- [x] **Step 3: `ProfileActivity`:** `createSaveExclusionItem` (13411–13420) and its calls. The Ghost Mode exclusion next to it stays.
+- [x] **Step 4: `BookmarksActivity`:** `hasAyuDeletedContent` and the branch at 219–230. A bookmark without a local message gets the placeholder it already has.
+- [x] **Step 5: Settings:** the switches for both chat menu items in `NekoChatSettingsActivity` and `OpenExteraChatsActivity`; `chatMenuItemViewDeleted` and `chatMenuItemClearDeleted` in `NaConfig.kt` (1032–1042).
+- [x] **Step 6: Strings** that lost their last use, in both languages: among them `ViewDeleted`, `ClearDeleted`, `ClearDeletedAlertMessage`, `BurnTtlMessage`, `SaveDeletedExclusionMenu`, `SaveEditedExclusionMenu`, `SaveDeletedExcluded`, `SaveExceptionsIncluded`, `OEAyuForwardLoading*`, `OEAyuForwardLoadFailed`. `EditsHistoryMenuText` stays for stage 6.
 - [ ] **Step 7: Build, device check.** Expected: the chat menu has no "View Deleted" and "Clear Deleted"; the message menu of a deleted message opens; forwarding a photo from a protected chat as a copy works; Bookmarks open.
-- [ ] **Step 8: Commit** `Remove the screens of locally saved messages`
+- [x] **Step 8: Commit** `Remove the screens of locally saved messages`
 
 ---
 
@@ -70,17 +70,17 @@
 **Interfaces:**
 - Produces for stage 4: `ChatActivity` without a history hook, `processDeletedMessages` that removes every message as in Telegram, `DeletedReplyQuote.findOriginal` that answers 0.
 
-- [ ] **Step 1: `MessagesController`.**
+- [x] **Step 1: `MessagesController`.**
   - `deleteMessages`: the hook at 7588–7661 and `ayuDeletedMessagesCount` where it is used below (7717–7720)
   - `deleteDialog` 8442–8450: both `AyuDeletedDialogs` branches, so `onlyHistory == 3` goes on as in Telegram; `restore` at 12378; `addRestoredDialog` (8004) loses its last caller and goes too. Stage 4 brings this feature back from git on the new cache
   - `processUpdateArray` 18652–18695: the whole block. The `AyuSpyController` call at 20201 stays
-- [ ] **Step 2: `MessagesStorage`:** 5663–5669, 15838–15850, 15858–15862, 17723–17727 (`AyuFilter.onMessageEdited` right below stays), and `shouldSaveMedia` at 16723: the parameter becomes `deleteFiles` again.
-- [ ] **Step 3: `SecretChatHelper`:** 259 (the discarded chat is always deleted), 1153–1161 (flush right away), `saveAllMessagesFromEncryptedChat` (2075–2106).
-- [ ] **Step 4: `AlertsCreator`:** 7728–7743, 8113–8136 (the "Keep locally" checkbox), every `keepLocally` branch in `deleteAction` and the notifications after it (8138–8260). `DeleteMessagesBottomSheet` 1276–1284, `SendMessagesHelper` 1721, `MessageHelper` 642, `ChatActivity` 38535: the `permitDeleteMessage` calls. The string `DeleteKeepLocally` goes; stage 4 adds its own.
-- [ ] **Step 5: `ChatActivity`:** `hookDeletedHistory` (23451–23460), the history hook (23983–24107), both observers of the two AyuGram notifications (1500–1501, 3470–3471) and their handlers (27864–27900), the check at 29808–29812 with only its "deleted" path left, `isAyuDeletedMessageId` at 24449 (the bulletin shows again). The branch at 25140 for `ayuDeleted` messages stays until stage 4, which replaces it. The reply fix at 26632–26645 loses its condition and runs when `loadedMessages` has an `isAyuDeleted()` message.
-- [ ] **Step 6: `DeletedReplyQuote`:** `rewrite` relies on `source.isAyuDeleted()` alone; `findOriginal` returns 0 after its first checks. In `ChatActivity` 5902 and 51668 only `getReplyToDeletedAsQuote()` decides.
+- [x] **Step 2: `MessagesStorage`:** 5663–5669, 15838–15850, 15858–15862, 17723–17727 (`AyuFilter.onMessageEdited` right below stays), and `shouldSaveMedia` at 16723: the parameter becomes `deleteFiles` again.
+- [x] **Step 3: `SecretChatHelper`:** 259 (the discarded chat is always deleted), 1153–1161 (flush right away), `saveAllMessagesFromEncryptedChat` (2075–2106).
+- [x] **Step 4: `AlertsCreator`:** 7728–7743, 8113–8136 (the "Keep locally" checkbox), every `keepLocally` branch in `deleteAction` and the notifications after it (8138–8260). `DeleteMessagesBottomSheet` 1276–1284, `SendMessagesHelper` 1721, `MessageHelper` 642, `ChatActivity` 38535: the `permitDeleteMessage` calls. The string `DeleteKeepLocally` goes; stage 4 adds its own.
+- [x] **Step 5: `ChatActivity`:** `hookDeletedHistory` (23451–23460), the history hook (23983–24107), both observers of the two AyuGram notifications (1500–1501, 3470–3471) and their handlers (27864–27900), the check at 29808–29812 with only its "deleted" path left, `isAyuDeletedMessageId` at 24449 (the bulletin shows again). The branch at 25140 for `ayuDeleted` messages stays until stage 4, which replaces it. The reply fix at 26632–26645 loses its condition and runs when `loadedMessages` has an `isAyuDeleted()` message.
+- [x] **Step 6: `DeletedReplyQuote`:** `rewrite` relies on `source.isAyuDeleted()` alone; `findOriginal` returns 0 after its first checks. In `ChatActivity` 5902 and 51668 only `getReplyToDeletedAsQuote()` decides.
 - [ ] **Step 7: Build, device check** with a second account. Expected: a message deleted by the other side disappears at once; deleting one's own works with and without "for both"; clearing a chat works; a secret chat ended by the other side leaves the list; editing changes the text in place.
-- [ ] **Step 8: Commit** `Stop intercepting deleted and edited messages`
+- [x] **Step 8: Commit** `Stop intercepting deleted and edited messages`
 
 ---
 
@@ -90,11 +90,11 @@
 - Modify in `tg/messenger/`: `FileLoader.java`, `ImageLoader.java`, `ImageLocation.java`, `MediaController.java`, `DownloadController.java`; `tg/ui/SecretMediaViewer.java`, `java/tw/nekomimi/nekogram/helpers/MessageHelper.java`
 - Delete: `ayu/utils/AyuFileLocation.java`
 
-- [ ] **Step 1: Remove** `AyuFileLocation` handling (`FileLoader` 1468–1480, `ImageLocation` 142 and 363), the `DELETED_MEDIA_LOADED_NOTIFICATION` posts with the `ayuDeleted` variable that feeds them (`ImageLoader` 1769–1777, 2307, 2315, 2333–2335; `MediaController` 4120–4123, 4220–4223), the lookup in `Saved Attachments` (`MessageHelper` 137–147).
-- [ ] **Step 2: `SecretMediaViewer`** 1526–1533 and 1551–1558: play and show the `.enc` file directly, as Telegram does; no decrypted copy is written.
-- [ ] **Step 3: `DownloadController`** 1593: `isAyuDeleted()` stays, because a deleted message has no file to download.
+- [x] **Step 1: Remove** `AyuFileLocation` handling (`FileLoader` 1468–1480, `ImageLocation` 142 and 363), the `DELETED_MEDIA_LOADED_NOTIFICATION` posts with the `ayuDeleted` variable that feeds them (`ImageLoader` 1769–1777, 2307, 2315, 2333–2335; `MediaController` 4120–4123, 4220–4223), the lookup in `Saved Attachments` (`MessageHelper` 137–147).
+- [x] **Step 2: `SecretMediaViewer`** 1526–1533 and 1551–1558: play and show the `.enc` file directly, as Telegram does; no decrypted copy is written.
+- [x] **Step 3: `DownloadController`** 1593: `isAyuDeleted()` stays, because a deleted message has no file to download.
 - [ ] **Step 4: Build, device check.** Expected: photos, videos and voice messages load and play; a view-once photo and video open; "Save to gallery" works.
-- [ ] **Step 5: Commit** `Stop keeping files of deleted messages`
+- [x] **Step 5: Commit** `Stop keeping files of deleted messages`
 
 ---
 
@@ -105,8 +105,8 @@
 
 Each of these returned early while saving was on. The condition goes, the original Telegram path stays:
 
-- [ ] **Step 1:** `PhotoViewer` 4727 (closes a deleted photo); `ChatObject.isNotInChat` 1971–1977 (forbidden, kicked and deactivated chats count again); `MediaController` 1960–1968 (the queue and the player drop a deleted track); `ChatActivity` 17859 and 17895 (view-once media is spent on opening; the `force` parameters lose their purpose, remove them if nothing else passes one); `ChatActivity` 25919 (the "banned" alert shows).
-- [ ] **Step 2: Check nothing is left:**
+- [x] **Step 1:** `PhotoViewer` 4727 (closes a deleted photo); `ChatObject.isNotInChat` 1971–1977 (forbidden, kicked and deactivated chats count again); `MediaController` 1960–1968 (the queue and the player drop a deleted track); `ChatActivity` 17859 and 17895 (view-once media is spent on opening; the `force` parameters lose their purpose, remove them if nothing else passes one); `ChatActivity` 25919 (the "banned" alert shows).
+- [x] **Step 2: Check nothing is left:**
 
 ```bash
 grep -rnE "getEnableSaveDeletedMessages|getEnableSaveEditsHistory" TMessagesProj/src/main --include=*.java | grep -v "settings/\|com/radolyn"
@@ -115,7 +115,7 @@ grep -rnE "getEnableSaveDeletedMessages|getEnableSaveEditsHistory" TMessagesProj
 Expected: no output.
 
 - [ ] **Step 3: Device check.** Expected: a view-once voice message from another account plays once and is gone; a deleted photo open in the viewer closes; a playing voice message stops when deleted.
-- [ ] **Step 4: Commit** `Treat deleted and view-once messages as Telegram does`
+- [x] **Step 4: Commit** `Treat deleted and view-once messages as Telegram does`
 
 ---
 
@@ -138,7 +138,7 @@ public final class OldAttachments {
 }
 ```
 
-- [ ] **Step 1: Write the failing test** with `TemporaryFolder`:
+- [x] **Step 1: Write the failing test** with `TemporaryFolder`:
 
 ```java
 @Test
@@ -162,14 +162,14 @@ public void doesNotFollowASymbolicLink()          // a link inside pointing to a
 public void nothingToEraseCountsAsDone()          // a folder that doesn't exist: true
 ```
 
-- [ ] **Step 2: Run it.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** `eraseOnce` takes `Downloads/<NekoConfig.customSavePath>/Saved Attachments`, the folder `AyuMessagesController` used, and remembers success in the preference file `mauve_old_attachments`. Without storage access nothing is erased and the next start tries again. Call it from `LaunchActivity.onResume` next to `OrbitFeatures`' neighbors (~7575).
-- [ ] **Step 4: Run it.** Expected: PASS.
+- [x] **Step 2: Run it.** Expected: compilation fails.
+- [x] **Step 3: Implement.** `eraseOnce` takes `Downloads/<NekoConfig.customSavePath>/Saved Attachments`, the folder `AyuMessagesController` used, and remembers success in the preference file `mauve_old_attachments`. Without storage access nothing is erased and the next start tries again. Call it from `LaunchActivity.onResume` next to `OrbitFeatures`' neighbors (~7575).
+- [x] **Step 4: Run it.** Expected: PASS.
 - [ ] **Step 5: Before deleting the classes,** install the last commit of `mauve-1.0` on Waydroid, let it save a few deleted and edited messages with a photo, note a local last seen, and put a file of your own into `Downloads/mauve`.
-- [ ] **Step 6: Delete the classes, version 28.** `AyuDatabase` keeps `LastSeenEntity`, `SpyMessageRead`, `SpyMessageContentsRead`, `DeletedDialog`. `MIGRATION_27_28` runs `DROP TABLE IF EXISTS` for `DeletedMessageReaction`, `DeletedMessage`, `EditedMessage`, in this order because of the foreign key. `DROP TABLE` leaves the pages in the file: after the first opening at version 28 run `VACUUM` once, outside a transaction. `AyuData` loses export, import, sizes and both DAOs.
-- [ ] **Step 7: Trim the rest.** `AyuState` keeps `allowReadPacket` only. `AyuConstants` keeps `OPTION_HISTORY`, `OPTION_READ_MESSAGE`, `AYU_DATABASE`, and `APP_NAME` if something still uses it. `SettingsBackupHelper` 236 loses the exclusion prefix; an old backup that has those keys must still restore. `OrbitFeatures.BACKUP_AYU_IMPORT` goes.
+- [x] **Step 6: Delete the classes, version 28.** `AyuDatabase` keeps `LastSeenEntity`, `SpyMessageRead`, `SpyMessageContentsRead`, `DeletedDialog`. `MIGRATION_27_28` runs `DROP TABLE IF EXISTS` for `DeletedMessageReaction`, `DeletedMessage`, `EditedMessage`, in this order because of the foreign key. `DROP TABLE` leaves the pages in the file: after the first opening at version 28 run `VACUUM` once, outside a transaction. `AyuData` loses export, import, sizes and both DAOs.
+- [x] **Step 7: Trim the rest.** `AyuState` keeps `allowReadPacket` only. `AyuConstants` keeps `OPTION_HISTORY`, `OPTION_READ_MESSAGE`, `AYU_DATABASE`, and `APP_NAME` if something still uses it. `SettingsBackupHelper` 236 loses the exclusion prefix; an old backup that has those keys must still restore. `OrbitFeatures.BACKUP_AYU_IMPORT` goes.
 - [ ] **Step 8: Update the device from the build of Step 5.** Expected: no crash; `adb shell run-as org.xchunk.mauve` shows no deleted tables in `ayu-data` and a smaller file; the last seen is still there; `Saved Attachments` is gone and your file isn't.
-- [ ] **Step 9: Commit** `Erase locally saved messages`
+- [x] **Step 9: Commit** `Erase locally saved messages`
 
 ---
 
@@ -182,14 +182,14 @@ public void nothingToEraseCountsAsDone()          // a folder that doesn't exist
 **Interfaces:**
 - Produces: rows of `OpenExteraPrivacyActivity` with the keys they had in AyuMoments: `ayuGhost`, `AskBeforeOpeningStory`, `SaveLocalLastSeen`, `OEAyuSaveReadDate`, `RegexFilters`, `ForwardProtectedAsCopy`
 
-- [ ] **Step 1: Rows in Privacy** after Saved Messages and before "Protect Privacy settings", in three groups with dividers: Ghost Mode, Ask before opening story; local last seen, read date; regex filters, forward protected as copy. Titles, subtitles and behavior are those of `OpenExteraAyuMomentsActivity` (`onItemClick` 238–255 and the binding at 706–757), including the tap zones of the regex row: the switch toggles, the text opens the list.
-- [ ] **Step 2: Remove the AyuMoments row** from Other (81, 134, 216, 539–541, 587) and the screen with "Disable all" and its helpers.
-- [ ] **Step 3: Links and search in `SettingsHelper`.** `ayumoments` (315) and `exteraless_ayumoments` (391) open Privacy; the search list (527) loses the screen; the `OEAyu:` title aliases (59–61) become `OEPrivacy:ayuGhost`. A link to a row that is gone opens Privacy without an error.
-- [ ] **Step 4: `NekoExperimentalSettingsActivity`:** the whole Ayu section (143–173 and its header), `exportAyuDB`, `refreshAyuDataSize`, `checkSaveDeletedRows`, `checkSaveBotMsgRows`, `checkUseDeletedIconRows`, the media dialog, the selector color, and their entries in the `removeAll` list.
-- [ ] **Step 5: `NaConfig`:** remove `enableSaveDeletedMessages`, `enableSaveEditsHistory`, `saveDeletedExceptionsMode`, `saveEditedExceptionsMode`, `saveInArchivedChats`, `messageSavingSaveMedia`, the five `saveMediaIn…`, `saveDeletedMessageForBot`, `saveDeletedMessageForBotUser`, the three `saveDeletedIn…`. **Keep** `translucentDeletedMessages`, `useDeletedIcon`, `customDeletedMark`, `deletedMarkColor`, `replyToDeletedAsQuote`: stage 5 gives them the Deleted messages screen of Aether, until then they keep their values.
-- [ ] **Step 6: Strings** without a use, in both languages, and `CHANGELOG.md`. Under Removed, one entry per point of the spec's list "What goes away with AyuGram" that a person would notice; under Changed: "AyuMoments is gone from Preferences → Other. Ghost Mode, local last seen, read dates and regex filters are now in Preferences → Privacy."
+- [x] **Step 1: Rows in Privacy** after Saved Messages and before "Protect Privacy settings", in three groups with dividers: Ghost Mode, Ask before opening story; local last seen, read date; regex filters, forward protected as copy. Titles, subtitles and behavior are those of `OpenExteraAyuMomentsActivity` (`onItemClick` 238–255 and the binding at 706–757), including the tap zones of the regex row: the switch toggles, the text opens the list.
+- [x] **Step 2: Remove the AyuMoments row** from Other (81, 134, 216, 539–541, 587) and the screen with "Disable all" and its helpers.
+- [x] **Step 3: Links and search in `SettingsHelper`.** `ayumoments` (315) and `exteraless_ayumoments` (391) open Privacy; the search list (527) loses the screen; the `OEAyu:` title aliases (59–61) become `OEPrivacy:ayuGhost`. A link to a row that is gone opens Privacy without an error.
+- [x] **Step 4: `NekoExperimentalSettingsActivity`:** the whole Ayu section (143–173 and its header), `exportAyuDB`, `refreshAyuDataSize`, `checkSaveDeletedRows`, `checkSaveBotMsgRows`, `checkUseDeletedIconRows`, the media dialog, the selector color, and their entries in the `removeAll` list.
+- [x] **Step 5: `NaConfig`:** remove `enableSaveDeletedMessages`, `enableSaveEditsHistory`, `saveDeletedExceptionsMode`, `saveEditedExceptionsMode`, `saveInArchivedChats`, `messageSavingSaveMedia`, the five `saveMediaIn…`, `saveDeletedMessageForBot`, `saveDeletedMessageForBotUser`, the three `saveDeletedIn…`. **Keep** `translucentDeletedMessages`, `useDeletedIcon`, `customDeletedMark`, `deletedMarkColor`, `replyToDeletedAsQuote`: stage 5 gives them the Deleted messages screen of Aether, until then they keep their values.
+- [x] **Step 6: Strings** without a use, in both languages, and `CHANGELOG.md`. Under Removed, one entry per point of the spec's list "What goes away with AyuGram" that a person would notice; under Changed: "AyuMoments is gone from Preferences → Other. Ghost Mode, local last seen, read dates and regex filters are now in Preferences → Privacy."
 - [ ] **Step 7: Device check.** Expected: each moved switch keeps the value it had before the update; Ghost Mode's exclusions work; a link to an AyuMoments row, copied before the update, opens Privacy, and asks for the screen lock when it is protected; the settings search for "ghost" leads to the row; restoring a settings backup made before this stage works.
-- [ ] **Step 8: Commit** `Move the remaining AyuMoments settings to Privacy`
+- [x] **Step 8: Commit** `Move the remaining AyuMoments settings to Privacy`
 
 ---
 
@@ -198,9 +198,9 @@ public void nothingToEraseCountsAsDone()          // a folder that doesn't exist
 **Files:**
 - Modify: `TMessagesProj/src/main/python/extera_utils/plugin_loader.py` (444–445), `tests/test_reflection_gate.py` (249–276) if a listed class is gone, `tests/baselines/*.json` only for a class that really disappeared
 
-- [ ] **Step 1: Keep the rules.** `com.radolyn.ayugram.database.` and `com.radolyn.ayugram.messages.` still hold last seen and read dates, so both stay behind `messages.read`. The test checks names, not classes: it passes unchanged unless it imports something.
-- [ ] **Step 2: Run** `python3 -m pytest tests/ -q`. Expected: the result written down before the stage. If plugins of the corpus use a deleted class, list them in the report and leave the decision to the owner; don't add an empty stand-in.
-- [ ] **Step 3: Check nothing is left:**
+- [x] **Step 1: Keep the rules.** `com.radolyn.ayugram.database.` and `com.radolyn.ayugram.messages.` still hold last seen and read dates, so both stay behind `messages.read`. The test checks names, not classes: it passes unchanged unless it imports something.
+- [x] **Step 2: Run** `python3 -m pytest tests/ -q`. Expected: the result written down before the stage. If plugins of the corpus use a deleted class, list them in the report and leave the decision to the owner; don't add an empty stand-in.
+- [x] **Step 3: Check nothing is left:**
 
 ```bash
 grep -rnE "AyuMessagesController|AyuSavePreferences|AyuHistoryHook|AyuMessageUtils|AyuFileLocation|AyuForwardLoader|AyuMessageHistory|AyuViewDeleted|AyuDatabaseImport|MESSAGES_DELETED_NOTIFICATION|DELETED_MEDIA_LOADED|permitDeleteMessage" TMessagesProj/src/main --include=*.java --include=*.kt
@@ -208,6 +208,6 @@ grep -rnE "AyuMessagesController|AyuSavePreferences|AyuHistoryHook|AyuMessageUti
 
 Expected: no output.
 
-- [ ] **Step 4: Release build with R8,** without sending its mapping anywhere: `./gradlew :TMessagesProj:minifyReleaseWithR8 -x :TMessagesProj:uploadCrashlyticsMappingFileRelease`. Expected: SUCCESSFUL.
+- [x] **Step 4: Release build with R8,** without sending its mapping anywhere: `./gradlew :TMessagesProj:minifyReleaseWithR8 -x :TMessagesProj:uploadCrashlyticsMappingFileRelease`. Expected: SUCCESSFUL.
 - [ ] **Step 5: Device check** of the whole list in the spec's "Stay" line: Ghost Mode, last seen, read dates, regex filters.
-- [ ] **Step 6: Commit** if anything changed: `Update plugin checks after removing local saving`
+- [x] **Step 6: Commit** if anything changed: `Update plugin checks after removing local saving`

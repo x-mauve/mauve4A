@@ -2,16 +2,10 @@
 <resources>
     <string name="NagramX" translatable="false">mauve</string>
     <string name="XChannel">Nagram X Channel</string>
-    <string name="EnableSaveDeletedMessages">Save Deleted Messages</string>
     <string name="DeletedMessage">deleted</string>
-    <string name="EnableSaveEditsHistory">Save Edits History</string>
     <string name="EditsHistoryMenuText">Edits History</string>
-    <string name="DeleteKeepLocally">Keep locally</string>
-    <string name="ClearMessageDatabase">Clear Message Database</string>
-    <string name="ClearMessageDatabaseNotification">Message database cleared.</string>
     <string name="CustomDeletedMark">Custom Deleted Mark</string>
     <string name="DeletedMarkColor">Deleted Mark Color</string>
-    <string name="DeletedMarkColorDefault">Default</string>
     <string name="HidePremiumSection">Hide Premium in Settings</string>
     <string name="HideHelpSection">Hide Help in Settings</string>
     <string name="ProviderLLMTranslator">AI Translator</string>
@@ -69,8 +63,6 @@
     <string name="PreferredTranslateTargetLang">Custom preferred language list</string>
     <string name="PreferredTranslateTargetLangExample">e.g. ja, zh_cn, zh_tw</string>
     <string name="PreferredTranslateTargetLangName">Preferred Languages</string>
-    <string name="ClearDeleted">Clear Deleted</string>
-    <string name="ClearDeletedAlertMessage">Are you sure you want to clear all deleted messages in this chat?</string>
     <string name="ForwardsRestrictedInfoAyuDeleted">Forwarding is not allowed.</string>
     <string name="RegexFiltersNotice">Tap to edit.</string>
     <string name="RegexFiltersImport">Import</string>
@@ -99,13 +91,6 @@
     <string name="RegexFiltersExclusionsPopupInfo">Message filters and shadow bans won\'t apply in excluded chats.</string>
     <string name="botCommandConfirmTitle">Send Command</string>
     <string name="botCommandConfirmText">Do you want to send this command?\n\n%s</string>
-    <string name="MessageSavingSaveMedia">Save Media</string>
-    <string name="MessageSavingSaveMediaHint">Click for More.</string>
-    <string name="MessageSavingSaveMediaInPrivateChats">… in Private Chats</string>
-    <string name="MessageSavingSaveMediaInPublicChannels">… in Public Channels</string>
-    <string name="MessageSavingSaveMediaInPrivateChannels">… in Private Channels</string>
-    <string name="MessageSavingSaveMediaInPublicGroups">… in Public Groups</string>
-    <string name="MessageSavingSaveMediaInPrivateGroups">… in Private Groups</string>
     <string name="TelegramUIAutoTranslate">Translate Entire Chats</string>
     <string name="Translated">translated</string>
     <string name="ProviderRealMicrosoftTranslator">Microsoft Translator</string>
@@ -113,7 +98,6 @@
     <string name="SettingsOnly">Just in settings</string>
     <string name="ChatsOnly">Just in chats</string>
     <string name="InstantViewTranslation">Instant View</string>
-    <string name="SaveDeletedMessageForBot">Save in Bot Chats</string>
     <string name="HideArchive">Remove \"Archived Chats\" from Chat List</string>
     <string name="ConfirmAllLinks">Ask Before Opening Inline Links</string>
     <string name="ConfirmAllLinksDescription">Including Telegram internal links such as t.me links in bot inline buttons.</string>
@@ -124,7 +108,6 @@
     <string name="UseEditedIcon">Show Icon Instead of \"edited\"</string>
     <string name="SilentMessageByDefault">Send without Sound</string>
     <string name="FolderNameAsTitle">Use Folder Name as Title</string>
-    <string name="SaveDeletedMessageForBotUser">Save Bot Messages</string>
     <string name="TranslatorKeepMarkdown">Keep Markdown</string>
     <string name="TranslatorOptions">Options</string>
     <string name="GoogleTranslateExp">Use New Google Translate</string>
@@ -222,7 +205,6 @@
     <string name="OpenAiCredentialsNotSet">API credentials are not configured.</string>
     <string name="ApiNotSupportedOnAndroidVersion">This API provider is not supported on your Android version (requires Android 8.0+).</string>
     <string name="AppIconTelegramOriginal">Original</string>
-    <string name="BurnTtlMessage">Burn</string>
     <string name="StreamMkvNax">Show MKV as Video</string>
     <string name="StreamAllVideoNax">Stream All Videos</string>
     <string name="MonoCode">Code</string>
@@ -255,14 +237,7 @@
     <string name="SliderStyle">Slider Style</string>
     <string name="StyleModern">Modern</string>
     <string name="StyleMaterialDesign3" translatable="false">Material Design 3</string>
-    <string name="SaveDeletedExclusionMenu">Save Deleted</string>
     <string name="SaveDeletedExcluded">Exclude</string>
-    <string name="SaveDeletedExceptionsMode">Deleted Messages Exceptions</string>
-    <string name="SaveEditedExceptionsMode">Edit History Exceptions</string>
-    <string name="SaveExceptionsAllExceptSelected">All except selected</string>
-    <string name="SaveExceptionsOnlySelected">Only selected</string>
-    <string name="SaveExceptionsIncluded">Save</string>
-    <string name="SaveEditedExclusionMenu">Save Edits</string>
     <string name="MarkdownParser">Markdown Parser</string>
     <string name="KeepTranslatorPreferences">Keep Translator Preferences</string>
     <string name="KeepTranslatorPreferencesNotice">Preserve the current translator settings when changing App language.</string>
@@ -302,7 +277,6 @@
     <string name="BlockChannelsUnavailable">Some channels are temporarily unavailable.</string>
     <string name="FixLinkPreview">Fix Link Preview</string>
     <string name="NoQuoteForwardShort">NoQuote</string>
-    <string name="ViewDeleted">View Deleted</string>
     <string name="PasskeyLogin">Passkey Login</string>
     <string name="PasskeyInfo2">This feature only works with password managers that allow the user to manage trust settings for privileged apps, such as **Bitwarden** and **KeePassDX**.</string>
     <string name="PasskeyUnsupportedTitle">Unsupported password manager</string>
@@ -367,9 +341,6 @@
     <string name="DeepLTranslateKey">DeepL API Key</string>
     <string name="DeepLTranslateKeyNotice">Configure DeepL API Key, leave blank to use built-in credentials.</string>
     <string name="DefaultScheduleDelay">Default delay</string>
-    <string name="ExportAyuDB">Export Database</string>
-    <string name="ImportAyuDB">Import Database</string>
-    <string name="ImportAyuDBAlert">The current message database will be replaced. The app will restart after the import.</string>
     <string name="DisableSwipeToNext">Disable Swipe to Next</string>
     <string name="ForceFontWeightFallback">Force Font Weight Fallback</string>
 </resources>

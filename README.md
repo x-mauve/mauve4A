@@ -47,7 +47,7 @@ notice something missing, open an issue or write to the [channel](https://t.me/m
   settings search
 * A Material 3 music player with a customizable cover, mini player, queue
   and synced lyrics
-* Ghost mode and saving deleted and edited messages (with per-chat exceptions)
+* Ghost mode, local last seen and read dates, message filters
 * A custom AI service instead of Telegram's built-in editor and summaries
 * Monet themes, including the Inugram style
 * QR login for other devices from the side menu

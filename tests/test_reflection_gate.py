@@ -249,8 +249,7 @@ def test_android_system_os_import_needs_hooks(loader, monkeypatch, audit):
 def test_ayugram_message_archive_needs_messages_read(loader, monkeypatch, audit):
     archive = ["com.radolyn.ayugram.database.AyuData",
                "com.radolyn.ayugram.database.AyuDatabase",
-               "com.radolyn.ayugram.database.dao.DeletedMessageDao",
-               "com.radolyn.ayugram.messages.AyuMessagesController",
+               "com.radolyn.ayugram.database.dao.LastSeenDao",
                "com.radolyn.ayugram.messages.AyuSpyController"]
     gate = owner_gate(loader, monkeypatch, perms={'ui', 'hooks', 'files'})
     for name in archive:

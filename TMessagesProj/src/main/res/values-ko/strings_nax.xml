@@ -1,13 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="XChannel">Nagram X 채널</string>
-    <string name="EnableSaveDeletedMessages">삭제된 메시지 저장</string>
     <string name="DeletedMessage">삭제됨</string>
-    <string name="EnableSaveEditsHistory">수정 기록 저장</string>
     <string name="EditsHistoryMenuText">수정 기록</string>
-    <string name="DeleteKeepLocally">로컬에 유지</string>
-    <string name="ClearMessageDatabase">메시지 데이터베이스 지우기</string>
-    <string name="ClearMessageDatabaseNotification">메시지 데이터베이스가 지워졌습니다.</string>
     <string name="CustomDeletedMark">사용자 지정 삭제 표시</string>
     <string name="HidePremiumSection">설정에서 Premium 숨기기</string>
     <string name="HideHelpSection">설정에서 도움말 숨기기</string>
@@ -54,8 +49,6 @@
     <string name="PreferredTranslateTargetLang">사용자 지정 선호 언어 목록</string>
     <string name="PreferredTranslateTargetLangExample">예: ja, zh_cn, zh_tw</string>
     <string name="PreferredTranslateTargetLangName">선호 언어</string>
-    <string name="ClearDeleted">삭제된 메시지 지우기</string>
-    <string name="ClearDeletedAlertMessage">이 채팅의 삭제된 메시지를 모두 지우시겠습니까?</string>
     <string name="ForwardsRestrictedInfoAyuDeleted">전달이 허용되지 않습니다.</string>
     <string name="RegexFiltersNotice">탭하여 편집하세요.</string>
     <string name="RegexFiltersImport">가져오기</string>
@@ -75,13 +68,6 @@
     <string name="ShadowBanChannelRemoved">**채널 필터**에서 제거했습니다.</string>
     <string name="botCommandConfirmTitle">명령 보내기</string>
     <string name="botCommandConfirmText">이 명령을 보내시겠습니까?\n\n%s</string>
-    <string name="MessageSavingSaveMedia">미디어 저장</string>
-    <string name="MessageSavingSaveMediaHint">더 보려면 탭하세요.</string>
-    <string name="MessageSavingSaveMediaInPrivateChats">… 개인 채팅에서</string>
-    <string name="MessageSavingSaveMediaInPublicChannels">… 공개 채널에서</string>
-    <string name="MessageSavingSaveMediaInPrivateChannels">… 비공개 채널에서</string>
-    <string name="MessageSavingSaveMediaInPublicGroups">… 공개 그룹에서</string>
-    <string name="MessageSavingSaveMediaInPrivateGroups">… 비공개 그룹에서</string>
     <string name="TelegramUIAutoTranslate">전체 채팅 번역</string>
     <string name="Translated">번역됨</string>
     <string name="ProviderRealMicrosoftTranslator">Microsoft 번역기</string>
@@ -89,7 +75,6 @@
     <string name="SettingsOnly">설정에서만</string>
     <string name="ChatsOnly">채팅에서만</string>
     <string name="InstantViewTranslation">인스턴트</string>
-    <string name="SaveDeletedMessageForBot">봇 채팅에 저장</string>
     <string name="HideArchive">채팅 목록에서 \"보관된 채팅\" 제거</string>
     <string name="ConfirmAllLinks">인라인 링크 열기 전 확인</string>
     <string name="ConfirmAllLinksDescription">봇 인라인 버튼의 t.me 링크 같은 Telegram 내부 링크를 포함합니다.</string>
@@ -100,7 +85,6 @@
     <string name="UseEditedIcon">\"수정됨\" 대신 아이콘 표시</string>
     <string name="SilentMessageByDefault">소리 없이 보내기</string>
     <string name="FolderNameAsTitle">폴더 이름을 제목으로 사용</string>
-    <string name="SaveDeletedMessageForBotUser">봇 메시지 저장</string>
     <string name="TranslatorKeepMarkdown">Markdown 유지</string>
     <string name="TranslatorOptions">옵션</string>
     <string name="GoogleTranslateExp">새 Google 번역 사용</string>
@@ -197,7 +181,6 @@
     <string name="OpenAiCredentialsNotSet">API 자격 증명이 구성되지 않았습니다.</string>
     <string name="ApiNotSupportedOnAndroidVersion">이 API 제공자는 현재 Android 버전에서 지원되지 않습니다(Android 8.0+ 필요).</string>
     <string name="AppIconTelegramOriginal">원본</string>
-    <string name="BurnTtlMessage">태우기</string>
     <string name="StreamMkvNax">MKV를 동영상으로 표시</string>
     <string name="StreamAllVideoNax">모든 동영상 스트리밍</string>
     <string name="MonoCode">코드</string>
@@ -229,7 +212,6 @@
     <string name="SwitchStyle">스위치 스타일</string>
     <string name="SliderStyle">슬라이더 스타일</string>
     <string name="StyleModern">모던</string>
-    <string name="SaveDeletedExclusionMenu">삭제된 메시지 저장</string>
     <string name="SaveDeletedExcluded">제외</string>
     <string name="MarkdownParser">Markdown 파서</string>
     <string name="KeepTranslatorPreferences">번역기 환경설정 유지</string>
@@ -270,7 +252,6 @@
     <string name="BlockChannelsUnavailable">일부 채널을 일시적으로 사용할 수 없습니다.</string>
     <string name="FixLinkPreview">링크 미리보기 수정</string>
     <string name="NoQuoteForwardShort">인용 없음</string>
-    <string name="ViewDeleted">삭제된 메시지 보기</string>
     <string name="PasskeyLogin">패스키 로그인</string>
     <string name="PasskeyInfo2">이 기능은 **Bitwarden** 및 **KeePassDX**처럼 권한 있는 앱의 신뢰 설정을 사용자가 관리할 수 있는 비밀번호 관리자에서만 작동합니다.</string>
     <string name="PasskeyUnsupportedTitle">지원되지 않는 비밀번호 관리자</string>

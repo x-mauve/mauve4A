@@ -1,13 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="XChannel">Canal de Nagram X</string>
-    <string name="EnableSaveDeletedMessages">Guardar Mensajes Borrados</string>
     <string name="DeletedMessage">eliminado</string>
-    <string name="EnableSaveEditsHistory">Guardar Historial de Edición</string>
     <string name="EditsHistoryMenuText">Historial de ediciones</string>
-    <string name="DeleteKeepLocally">Mantener localmente</string>
-    <string name="ClearMessageDatabase">Limpiar la base de datos de mensajes</string>
-    <string name="ClearMessageDatabaseNotification">Base de datos de mensajes limpiada.</string>
     <string name="CustomDeletedMark">Marca personalizada eliminada</string>
     <string name="HidePremiumSection">Ocultar Premium en Ajustes</string>
     <string name="HideHelpSection">Ocultar Ayuda en Ajustes</string>
@@ -54,8 +49,6 @@
     <string name="PreferredTranslateTargetLang">Lista de idiomas personalizada preferida</string>
     <string name="PreferredTranslateTargetLangExample">e.j. ja, zh_cn, zh_tw</string>
     <string name="PreferredTranslateTargetLangName">Idiomas preferidos</string>
-    <string name="ClearDeleted">Limpiar eliminados</string>
-    <string name="ClearDeletedAlertMessage">¿Estás seguro de que quieres borrar todos los mensajes eliminados de este chat?</string>
     <string name="ForwardsRestrictedInfoAyuDeleted">El reenvío no está permitido.</string>
     <string name="RegexFiltersNotice">Toca para editar.</string>
     <string name="RegexFiltersImport">Importar</string>
@@ -75,13 +68,6 @@
     <string name="ShadowBanChannelRemoved">Eliminado de **filtros de canales**.</string>
     <string name="botCommandConfirmTitle">Enviar comando</string>
     <string name="botCommandConfirmText">¿Quieres enviar este comando?\n\n%s</string>
-    <string name="MessageSavingSaveMedia">Guardar Multimedia</string>
-    <string name="MessageSavingSaveMediaHint">Haga clic para más información.</string>
-    <string name="MessageSavingSaveMediaInPrivateChats">… en chats privados</string>
-    <string name="MessageSavingSaveMediaInPublicChannels">… en canales públicos</string>
-    <string name="MessageSavingSaveMediaInPrivateChannels">… en canales privados</string>
-    <string name="MessageSavingSaveMediaInPublicGroups">… en Grupos Públicos</string>
-    <string name="MessageSavingSaveMediaInPrivateGroups">… en grupos privados</string>
     <string name="TelegramUIAutoTranslate">Traducir Chats completos</string>
     <string name="Translated">traducido</string>
     <string name="ProviderRealMicrosoftTranslator">Traductor de Microsoft</string>
@@ -89,7 +75,6 @@
     <string name="SettingsOnly">Solo en los ajustes</string>
     <string name="ChatsOnly">Solo en los chats</string>
     <string name="InstantViewTranslation">Vista instantánea</string>
-    <string name="SaveDeletedMessageForBot">Guardar en chats de bot</string>
     <string name="HideArchive">Eliminar \"Chats Archivados\" de la lista de chat</string>
     <string name="ConfirmAllLinks">Preguntar antes de abrir enlaces en línea</string>
     <string name="ConfirmAllLinksDescription">Incluye enlaces internos de Telegram como enlaces t.me en los botones de línea del bot.</string>
@@ -100,7 +85,6 @@
     <string name="UseEditedIcon">Mostrar icono en lugar de \"editado\"</string>
     <string name="SilentMessageByDefault">Enviar sin sonido</string>
     <string name="FolderNameAsTitle">Usar nombre de carpeta como título</string>
-    <string name="SaveDeletedMessageForBotUser">Guardar mensajes de bot</string>
     <string name="TranslatorKeepMarkdown">Guardar Markdown</string>
     <string name="TranslatorOptions">Opciones</string>
     <string name="GoogleTranslateExp">Usar nuevo traductor de Google</string>
@@ -197,7 +181,6 @@
     <string name="OpenAiCredentialsNotSet">Las credenciales de la API no están configuradas.</string>
     <string name="ApiNotSupportedOnAndroidVersion">Este proveedor de API no es compatible con tu versión de Android (requiere Android 8.0+).</string>
     <string name="AppIconTelegramOriginal">Original</string>
-    <string name="BurnTtlMessage">Quemado</string>
     <string name="StreamMkvNax">Mostrar MKV como Vídeo</string>
     <string name="StreamAllVideoNax">Transmitir todos los vídeos</string>
     <string name="MonoCode">Código</string>
@@ -229,14 +212,7 @@
     <string name="SwitchStyle">Cambiar estilo</string>
     <string name="SliderStyle">Estilo del control deslizante</string>
     <string name="StyleModern">Moderno</string>
-    <string name="SaveDeletedExclusionMenu">Guardar eliminados</string>
     <string name="SaveDeletedExcluded">Excluir</string>
-    <string name="SaveDeletedExceptionsMode">Excepciones de eliminados</string>
-    <string name="SaveEditedExceptionsMode">Excepciones del historial de ediciones</string>
-    <string name="SaveExceptionsAllExceptSelected">Todos excepto los seleccionados</string>
-    <string name="SaveExceptionsOnlySelected">Solo los seleccionados</string>
-    <string name="SaveExceptionsIncluded">Guardar</string>
-    <string name="SaveEditedExclusionMenu">Guardar ediciones</string>
     <string name="MarkdownParser">Analizador Markdown</string>
     <string name="KeepTranslatorPreferences">Mantener Preferencias del Traductor</string>
     <string name="KeepTranslatorPreferencesNotice">Conservar la configuración actual del traductor al cambiar el idioma de la aplicación.</string>
@@ -276,7 +252,6 @@
     <string name="BlockChannelsUnavailable">Algunos canales no están disponibles temporalmente.</string>
     <string name="FixLinkPreview">Corregir vista previa de enlaces</string>
     <string name="NoQuoteForwardShort">Sin citar</string>
-    <string name="ViewDeleted">Ver eliminados</string>
     <string name="PasskeyLogin">Passkey Login</string>
     <string name="PasskeyInfo2">Esta función solo funciona con administradores de contraseñas que permiten al usuario gestionar la configuración de confianza para aplicaciones privilegiadas, como **Bitwarden** y **KeePassDX**.</string>
     <string name="PasskeyUnsupportedTitle">Gestor de contraseñas no compatible</string>
