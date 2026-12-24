@@ -1,0 +1,169 @@
+package app.exteraless.aether.ui;
+
+import static org.telegram.messenger.LocaleController.formatPluralString;
+import static org.telegram.messenger.LocaleController.formatString;
+import static org.telegram.messenger.LocaleController.getString;
+
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.R;
+import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.Components.TypefaceSpan;
+
+import java.text.NumberFormat;
+import java.util.Locale;
+
+import app.exteraless.aether.AetherLimits;
+
+/** Numbers, dates and names of an account in words. */
+final class AetherText {
+
+    private static final long MINUTE = 60;
+    private static final long HOUR = 60 * MINUTE;
+    private static final long DAY = 24 * HOUR;
+    /** From here on a day and a month could also be of the next year. */
+    private static final long FAR = 300 * DAY;
+
+    /** How a time is told: the number and the plural string of its unit. */
+    static final class Duration {
+        final int number;
+        final String unit;
+
+        private Duration(long number, String unit) {
+            this.number = (int) Math.min(Integer.MAX_VALUE, number);
+            this.unit = unit;
+        }
+
+        /** In the largest unit that needs no remainder. */
+        static Duration of(long seconds) {
+            if (seconds != 0) {
+                if (seconds % DAY == 0) {
+                    return new Duration(seconds / DAY, "Days");
+                }
+                if (seconds % HOUR == 0) {
+                    return new Duration(seconds / HOUR, "Hours");
+                }
+                if (seconds % MINUTE == 0) {
+                    return new Duration(seconds / MINUTE, "Minutes");
+                }
+            }
+            return new Duration(seconds, "Seconds");
+        }
+    }
+
+    private AetherText() {
+    }
+
+    static String number(long number) {
+        return number(number, LocaleController.getInstance().getCurrentLocale());
+    }
+
+    static String number(long number, Locale locale) {
+        return NumberFormat.getIntegerInstance(locale != null ? locale : Locale.getDefault()).format(number);
+    }
+
+    static String duration(long seconds) {
+        Duration duration = Duration.of(seconds);
+        return formatPluralString(duration.unit, duration.number);
+    }
+
+    /** @param time in seconds */
+    static String memberSince(long time) {
+        return formatString(R.string.OEAetherMemberSince, LocaleController.getInstance().getChatFullDate().format(time * 1000));
+    }
+
+    /** @param until in seconds, 0 for a plan without an end */
+    static String planEnd(long until) {
+        if (until == 0) {
+            return getString(R.string.OEAetherPlan);
+        }
+        LocaleController locale = LocaleController.getInstance();
+        boolean far = until - System.currentTimeMillis() / 1000 > FAR;
+        return formatString(R.string.OEAetherPlanUntil, (far ? locale.getChatFullDate() : locale.getChatDate()).format(until * 1000));
+    }
+
+    /** In the language itself. A code nobody knows stays as it is. */
+    static String language(String code) {
+        if ("auto".equals(code)) {
+            return getString(R.string.OEAetherLanguageAuto);
+        }
+        return languageName(code);
+    }
+
+    static String languageName(String code) {
+        Locale locale = Locale.forLanguageTag(code.replace('_', '-'));
+        String name = locale.getDisplayName(locale);
+        return name.isEmpty() || name.equalsIgnoreCase(code) ? code : name.substring(0, 1).toUpperCase(locale) + name.substring(1);
+    }
+
+    /** Null for a key without a name. */
+    static String limit(String key) {
+        switch (key) {
+            case AetherLimits.MESSAGES:
+                return getString(R.string.OEAetherLimitMessages);
+            case AetherLimits.CHATS:
+                return getString(R.string.OEAetherLimitChats);
+            case AetherLimits.VAULT_ENTRIES:
+                return getString(R.string.OEAetherLimitVault);
+            case AetherLimits.ACTIONS:
+                return getString(R.string.OEAetherLimitActions);
+            case AetherLimits.SEARCHES:
+                return getString(R.string.OEAetherLimitSearches);
+            case AetherLimits.EXPORTS:
+                return getString(R.string.OEAetherLimitExports);
+            case AetherLimits.PORTRAITS:
+                return getString(R.string.OEAetherLimitPortraits);
+            case AetherLimits.SEARCH_FILTERS:
+                return getString(R.string.OEAetherLimitFilters);
+            case AetherLimits.EXPORT_MESSAGES:
+                return getString(R.string.OEAetherLimitExportMessages);
+            case AetherLimits.HISTORY_VERSIONS:
+                return getString(R.string.OEAetherLimitHistory);
+            case AetherLimits.APPLICATIONS:
+                return getString(R.string.OEAetherLimitApps);
+            default:
+                return null;
+        }
+    }
+
+    static String section(AetherLimits.Section section) {
+        switch (section) {
+            case ARCHIVE:
+                return getString(R.string.OEAetherLimitsArchive);
+            case DAY:
+                return getString(R.string.OEAetherLimitsDay);
+            case WEEK:
+                return getString(R.string.OEAetherLimitsWeek);
+            default:
+                return getString(R.string.OEAetherLimitsAtOnce);
+        }
+    }
+
+    /** What is used stands out from the limit, or the limit alone does. */
+    static CharSequence value(AetherLimits.Row row, boolean bold, Theme.ResourcesProvider resourcesProvider) {
+        String main;
+        String text;
+        if (row.isCounted()) {
+            main = number(row.used);
+            text = row.isUnlimited() ? main : formatString(R.string.OEAetherUsedOf, main, number(row.limit));
+        } else {
+            main = text = row.isUnlimited() ? getString(R.string.OEAetherUnlimited)
+                    : AetherLimits.HISTORY_VERSIONS.equals(row.key)
+                    ? formatPluralString("OEAetherVersions", (int) Math.min(Integer.MAX_VALUE, row.limit)) : number(row.limit);
+        }
+        SpannableStringBuilder value = new SpannableStringBuilder(text);
+        int start = text.indexOf(main);
+        if (start >= 0) {
+            value.setSpan(new ForegroundColorSpan(Theme.getColor(Theme.key_windowBackgroundWhiteValueText, resourcesProvider)),
+                    start, start + main.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            if (bold) {
+                value.setSpan(new TypefaceSpan(AndroidUtilities.bold()), start, start + main.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+        }
+        return value;
+    }
+}

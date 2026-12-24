@@ -7,21 +7,29 @@ import java.util.List;
 import java.util.function.Function;
 
 /** The bot's settings that can be changed from mauve. */
-final class AetherSettings {
+public final class AetherSettings {
 
-    final Setting<String> language;
-    final Setting<String> retentionMode;
-    final Setting<Long> retentionTtlSeconds;
-    final Setting<Boolean> retentionInChat;
-    final Setting<String> actionsPrefix;
-    final Setting<Long> vaultRevealTtlSeconds;
+    /** Names of the fields, for {@link AetherSettingsEditor#change}. */
+    public static final String LANGUAGE = "language";
+    public static final String RETENTION_MODE = "retention_mode";
+    public static final String RETENTION_TTL_SECONDS = "retention_ttl_seconds";
+    public static final String RETENTION_IN_CHAT = "retention_in_chat";
+    public static final String ACTIONS_PREFIX = "actions_prefix";
+    public static final String VAULT_REVEAL_TTL_SECONDS = "vault_reveal_ttl_seconds";
 
-    static final class Setting<T> {
-        final T value;
+    public final Setting<String> language;
+    public final Setting<String> retentionMode;
+    public final Setting<Long> retentionTtlSeconds;
+    public final Setting<Boolean> retentionInChat;
+    public final Setting<String> actionsPrefix;
+    public final Setting<Long> vaultRevealTtlSeconds;
+
+    public static final class Setting<T> {
+        public final T value;
         /** Empty when the server names none. */
-        final List<T> options;
+        public final List<T> options;
         /** The plan that includes this setting; null when the current one does. */
-        final String lockedTier;
+        public final String lockedTier;
 
         private Setting(JsonObject json, Function<JsonElement, T> parse) {
             value = parse.apply(AetherJson.required(json, "value"));
@@ -32,12 +40,12 @@ final class AetherSettings {
     }
 
     private AetherSettings(JsonObject json) {
-        language = setting(json, "language", AetherJson::string);
-        retentionMode = setting(json, "retention_mode", AetherJson::string);
-        retentionTtlSeconds = setting(json, "retention_ttl_seconds", AetherJson::number);
-        retentionInChat = setting(json, "retention_in_chat", AetherJson::flag);
-        actionsPrefix = setting(json, "actions_prefix", AetherJson::string);
-        vaultRevealTtlSeconds = setting(json, "vault_reveal_ttl_seconds", AetherJson::number);
+        language = setting(json, LANGUAGE, AetherJson::string);
+        retentionMode = setting(json, RETENTION_MODE, AetherJson::string);
+        retentionTtlSeconds = setting(json, RETENTION_TTL_SECONDS, AetherJson::number);
+        retentionInChat = setting(json, RETENTION_IN_CHAT, AetherJson::flag);
+        actionsPrefix = setting(json, ACTIONS_PREFIX, AetherJson::string);
+        vaultRevealTtlSeconds = setting(json, VAULT_REVEAL_TTL_SECONDS, AetherJson::number);
     }
 
     private static <T> Setting<T> setting(JsonObject json, String name, Function<JsonElement, T> parse) {

@@ -17,7 +17,10 @@ import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.BulletinFactory;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -33,6 +36,8 @@ public final class AetherConnector {
     /** By user ID, in the time of {@link SystemClock#elapsedRealtime}. */
     private static final Map<Long, Long> refreshedAt = new HashMap<>();
     private static Runnable delayedRefresh;
+    /** Who waits for the numbers that are on their way, by user and device ID. */
+    private static final Map<String, List<Runnable>> overviewWaiting = new HashMap<>();
     private static final Runnable sendPendingRunnable = AetherConnector::sendPending;
     private static long pendingSentAt;
     private static int pendingFailures;
@@ -188,6 +193,8 @@ public final class AetherConnector {
         long userId = userId(account);
         if (userId != 0 && Aether.isConfigured()) {
             Parts.oldKeys.disconnect(userId);
+            // They belong to a connected account
+            Aether.overviews().forget(userId);
             sendPending();
         }
     }
@@ -230,28 +237,104 @@ public final class AetherConnector {
         });
     }
 
-    /** @param done gets null when it didn't work */
-    private static <T> void ask(long userId, Function<AetherHttp.Signer, AetherApi.Result<T>> request, Utilities.Callback<T> done) {
-        Aether.execute(() -> {
-            AetherHttp.Signer signer = AetherAccounts.get().signer(userId);
-            T value = null;
-            if (signer != null) {
-                AetherApi.Result<T> answer = request.apply(signer);
-                AetherAccounts.get().report(userId, signer.deviceId, answer.error);
-                value = answer.value;
+    /** The last numbers of the account, null when there were none. They may be old. */
+    public static AetherOverview overview(int account) {
+        return Aether.overviews().last(userId(account));
+    }
+
+    /**
+     * Asks for the numbers, unless the last ones are fresh. They are in {@link #overview} then.
+     *
+     * @param done called after the answer, whether it worked or not. Never when nobody had to ask or the connection ended
+     */
+    public static void loadOverview(int account, Runnable done) {
+        long userId = userId(account);
+        if (!Aether.isConfigured() || !AetherAccounts.get().isActive(userId) || !Aether.overviews().isStale(userId)) {
+            return;
+        }
+        // An answer to a key that is gone tells the next connection nothing
+        String asked = userId + "_" + AetherAccounts.get().deviceId(userId);
+        // The tab and a pushed page may both wait for the same answer
+        List<Runnable> waiting = overviewWaiting.get(asked);
+        if (waiting != null) {
+            waiting.add(done);
+            return;
+        }
+        overviewWaiting.put(asked, new ArrayList<>(Collections.singletonList(done)));
+        ask(userId, signer -> {
+            AetherApi.Result<AetherOverview> answer = Aether.api().overview(signer);
+            if (answer.isSuccessful()) {
+                AetherAccounts accounts = AetherAccounts.get();
+                synchronized (accounts) {
+                    // The account may have been disconnected or logged out meanwhile, and its numbers are forgotten
+                    if (signer.deviceId.equals(accounts.deviceId(userId))) {
+                        Aether.overviews().save(userId, answer.value);
+                    }
+                }
             }
-            T result = value;
-            AndroidUtilities.runOnUIThread(() -> done.run(result));
+            return answer;
+        }, overview -> {
+            List<Runnable> callbacks = overviewWaiting.remove(asked);
+            if (asked.equals(userId + "_" + AetherAccounts.get().deviceId(userId))) {
+                for (Runnable callback : callbacks) {
+                    callback.run();
+                }
+            }
         });
     }
 
-    /** Opens the bot where the state of the account leads. In this account, whatever is set for other bots. */
+    /** What the settings screen works with, for one account and as long as the screen lives. */
+    public static AetherSettingsEditor settingsEditor(int account, AetherSettingsEditor.Listener listener) {
+        long userId = userId(account);
+        return new AetherSettingsEditor(new AetherSettingsEditor.Server() {
+            @Override
+            public AetherApi.Result<AetherSettings> load() {
+                return request(userId, signer -> Aether.api().settings(signer));
+            }
+
+            @Override
+            public AetherApi.Result<AetherSettings> change(String field, Object value) {
+                return request(userId, signer -> Aether.api().change(signer, field, value));
+            }
+        }, Aether::execute, AndroidUtilities::runOnUIThread, listener);
+    }
+
+    /** @param done gets null when it didn't work */
+    private static <T> void ask(long userId, Function<AetherHttp.Signer, AetherApi.Result<T>> request, Utilities.Callback<T> done) {
+        Aether.execute(() -> {
+            T value = request(userId, request).value;
+            AndroidUtilities.runOnUIThread(() -> done.run(value));
+        });
+    }
+
+    /** Signs with the key of the account and tells its state how it went. Blocks. */
+    private static <T> AetherApi.Result<T> request(long userId, Function<AetherHttp.Signer, AetherApi.Result<T>> request) {
+        AetherHttp.Signer signer = AetherAccounts.get().signer(userId);
+        if (signer == null) {
+            return AetherApi.Result.failure(AetherError.broken());
+        }
+        AetherApi.Result<T> answer = request.apply(signer);
+        AetherAccounts.get().report(userId, signer.deviceId, answer.error);
+        return answer;
+    }
+
+    /** Opens the bot where the state of the account leads. */
     public static void openBot(BaseFragment fragment, int account) {
+        openLink(fragment, account, AetherAccounts.get().link(userId(account)));
+    }
+
+    /**
+     * Opens the bot in this account, whatever is set for other bots.
+     *
+     * @param link of the server. One that leads anywhere else opens the bot alone
+     */
+    public static void openLink(BaseFragment fragment, int account, String link) {
         AetherConfig config = Aether.config();
         if (config == null) {
             return;
         }
-        String link = AetherAccounts.get().link(userId(account));
+        // The person may buy a plan or top up there, and has to see it when they are back
+        Aether.overviews().expire(userId(account));
         int start = AetherLinks.isAllowed(link, config.bot) ? link.indexOf('=') : -1;
         MessagesController controller = MessagesController.getInstance(account);
         controller.getUserNameResolver().resolve(config.bot, peerId -> {

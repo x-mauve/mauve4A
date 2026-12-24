@@ -161,7 +161,8 @@ public class SettingsHelper {
 
     private static final Set<String> EXTERALESS_SCREENS = new HashSet<>(Arrays.asList(
             "settings", "general", "appearance", "chats", "plugins", "pillstack", "other",
-            "ayumoments", "navigation", "menus", "media", "hiding", "orbit", "aether", "privacy"));
+            "ayumoments", "navigation", "menus", "media", "hiding", "orbit", "aether", "aether_settings",
+            "privacy"));
 
     public static boolean isDeepLink(String path) {
         if (path == null) {
@@ -218,6 +219,7 @@ public class SettingsHelper {
             case "orbit_data":
                 return !app.exteraless.orbit.Orbit.isConfigured();
             case "aether":
+            case "aether_settings":
                 return !app.exteraless.aether.Aether.isConfigured();
             case "exteraless_ai":
                 return !app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.AI);
@@ -334,7 +336,8 @@ public class SettingsHelper {
                     fragment = new OrbitActivity();
                     break;
                 case "aether":
-                    fragment = new AetherActivity();
+                case "aether_settings":
+                    fragment = AetherActivity.forLink(screen);
                     break;
                 case "orbit_backup":
                 case "orbit_mark":
@@ -592,6 +595,11 @@ public class SettingsHelper {
             addOrbitResult(items, 29012, R.string.OEOrbitShowMarks, R.drawable.msg_exteraless_seal, "orbit_mark", callback);
             addOrbitResult(items, 29013, R.string.OEOrbitShowBadges, R.drawable.msg_fave, "orbit_mark", callback);
             addOrbitResult(items, 29014, R.string.OEOrbitDeleteAll, R.drawable.msg_delete, "orbit_data", callback);
+        }
+
+        if (app.exteraless.aether.Aether.isConfigured()) {
+            items.add(new SettingsSearchResult(29020, getString(R.string.OEAetherSettings), e_title, getString(R.string.OEAether),
+                    R.drawable.aether_settings_24, () -> callback.presentFragment(AetherActivity.forLink("aether_settings"))));
         }
 
         String n_title = getString(R.string.Language);

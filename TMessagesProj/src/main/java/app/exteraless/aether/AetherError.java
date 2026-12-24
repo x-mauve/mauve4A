@@ -4,9 +4,9 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 /** Why Aether didn't do what it was asked. */
-final class AetherError {
+public final class AetherError {
 
-    enum Kind {
+    public enum Kind {
         /** Nothing arrived, or it can't be trusted. */
         NETWORK,
         /** The key of this phone is there but can't sign. Connecting again makes a new one. */
@@ -23,13 +23,13 @@ final class AetherError {
         SERVER
     }
 
-    final Kind kind;
+    public final Kind kind;
     /** Null when the error has none, like the next two. */
-    final String state;
-    final String link;
-    final String tier;
+    public final String state;
+    public final String link;
+    public final String tier;
     /** 0 when the error has none. */
-    final int retryAfterSeconds;
+    public final int retryAfterSeconds;
 
     private AetherError(Kind kind, JsonObject details) {
         this.kind = kind;

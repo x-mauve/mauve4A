@@ -1,6 +1,7 @@
 package app.exteraless.aether.ui;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
+import static org.telegram.messenger.LocaleController.formatString;
 import static org.telegram.messenger.LocaleController.getString;
 
 import android.animation.Animator;
@@ -21,6 +22,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.ui.ActionBar.AlertDialog;
+import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.FlickerLoadingView;
@@ -37,8 +39,12 @@ import app.exteraless.aether.AetherAccounts;
 import app.exteraless.aether.AetherConnector;
 import app.exteraless.aether.AetherDevice;
 import app.exteraless.aether.AetherFailure;
+import app.exteraless.aether.AetherFormat;
+import app.exteraless.aether.AetherLimits;
+import app.exteraless.aether.AetherOverview;
 import app.exteraless.aether.AetherState;
 import app.exteraless.aether.ui.AetherPageContent.Action;
+import app.exteraless.services.ui.ServiceButtonsCell;
 import app.exteraless.services.ui.ServiceListActivity;
 import app.exteraless.services.ui.ServiceRowCell;
 import app.exteraless.updater.SupportedVersions;
@@ -49,6 +55,11 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
     private static final int ITEM_PITCH = 1;
     private static final int ITEM_DISCONNECT = 10;
     private static final int ITEM_DEVICES_FAILED = 11;
+    private static final int ITEM_ALL_LIMITS = 12;
+    private static final int ITEM_TOP_UP = 13;
+    private static final int ITEM_FRIENDS = 14;
+    private static final int ITEM_SETTINGS = 15;
+    private static final int ITEM_NUMBERS_FAILED = 16;
     private static final int ITEM_DEVICES_LOADING = 20;
     /** The lower bits are of the device ID. */
     private static final int ITEM_DEVICE = 1 << 30;
@@ -60,6 +71,8 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
     private static final int CROSSFADE = 200;
 
     private AetherHeaderView headerView;
+    private AetherNumbersView numbersView;
+    private ServiceButtonsCell storeView;
     private FrameLayout oldDeletionsView;
     private AetherActionsView connectView;
     private TextView revokeNoteView;
@@ -70,6 +83,10 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
     private long userId;
     private AetherState state;
     private AetherFailure failure;
+    /** The last numbers of a connected account, null until there are some. */
+    private AetherOverview overview;
+    /** There are no numbers, and asking for them didn't work. */
+    private boolean overviewFailed;
     /** The other phones of the account, for {@link AetherState#DEVICE_LIMIT}. Null until they come. */
     private List<AetherDevice> devices;
     private boolean devicesFailed;
@@ -86,6 +103,15 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
 
     public AetherActivity(Bundle args) {
         super(args);
+    }
+
+    /** Opens a part of Aether by its name in links; what needs a connection falls back to this page. */
+    public static BaseFragment forLink(String screen) {
+        if ("aether_settings".equals(screen)
+                && AetherAccounts.get().state(UserConfig.getInstance(account()).getClientUserId()) == AetherState.CONNECTED) {
+            return new AetherSettingsActivity();
+        }
+        return new AetherActivity();
     }
 
     @Override
@@ -105,7 +131,7 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
         updateState(!isPaused);
-        if (!isPaused && (id == NotificationCenter.activeAccountChanged || needsDevices())) {
+        if (!isPaused && (id == NotificationCenter.activeAccountChanged || needsDevices() || needsOverview())) {
             refresh();
         }
     }
@@ -123,7 +149,26 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
             loadDevices();
         } else {
             AetherConnector.refresh(account());
+            loadOverview();
         }
+    }
+
+    private boolean needsOverview() {
+        return state == AetherState.CONNECTED && overview == null && !overviewFailed;
+    }
+
+    private void loadOverview() {
+        long asked = userId;
+        AetherConnector.loadOverview(account(), () -> {
+            if (userId != asked || state != AetherState.CONNECTED || listView == null) {
+                return;
+            }
+            // Old numbers are better than none, and without them the page has to say why
+            overview = AetherConnector.overview(account());
+            overviewFailed = overview == null;
+            bindOverview(true);
+            update();
+        });
     }
 
     private boolean needsDevices() {
@@ -150,10 +195,11 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
     protected void createViews(Context context) {
         Theme.ResourcesProvider resourcesProvider = getResourceProvider();
         headerView = new AetherHeaderView(context, resourcesProvider);
-        headerView.setDistances(40, 18, 28);
         oldDeletionsView = new FrameLayout(context);
         oldDeletionsView.addView(new AetherTintedView(context, resourcesProvider, R.drawable.aether_info_24, getString(R.string.OEAetherOldDeletions)),
                 LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP, 12, 12, 12, 0));
+        numbersView = new AetherNumbersView(context, resourcesProvider);
+        storeView = new ServiceButtonsCell(context, resourcesProvider);
         connectView = new AetherActionsView(context, resourcesProvider, 12, this::onAction);
         revokeNoteView = AetherNote.create(context, resourcesProvider);
         revokeNoteView.setPadding(dp(24), dp(10), dp(24), 0);
@@ -175,6 +221,10 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
         userId = UserConfig.getInstance(account()).getClientUserId();
         state = AetherAccounts.get().state(userId);
         failure = AetherAccounts.get().failure(userId);
+        overview = state == AetherState.CONNECTED ? AetherConnector.overview(account()) : null;
+        if (overview != null) {
+            overviewFailed = false;
+        }
     }
 
     private void updateState(boolean animated) {
@@ -186,6 +236,7 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
         AetherFailure oldFailure = failure;
         readState();
         if (userId == oldUserId && state == oldState && failure == oldFailure) {
+            bindOverview(animated);
             listView.adapter.update(animated);
             return;
         }
@@ -194,6 +245,7 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
         }
         devices = null;
         devicesFailed = false;
+        overviewFailed = false;
         deviceLimit = DEVICE_LIMIT;
         revoking.clear();
         bindState();
@@ -205,22 +257,47 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
         AetherPageContent content = AetherPageContent.of(state, failure);
         switch (state) {
             case NOT_CONNECTED:
+                bindOverview(false);
                 headerView.setTexts(getString(content.title), getString(content.text));
                 headerView.setBadge(0, false);
                 connectView.bind(content);
                 break;
             case DEVICE_LIMIT:
+                bindOverview(false);
                 headerView.setTexts(AetherDevicesText.title(deviceLimit), getString(R.string.OEAetherDevicesText));
                 headerView.setBadge(R.drawable.aether_phone_24, false);
                 break;
             case CONNECTED:
-                headerView.setTexts(getString(R.string.OEAether), null);
                 headerView.setBadge(0, false);
+                bindOverview(false);
                 break;
             default:
                 stateView.bind(content);
                 break;
         }
+    }
+
+    private void bindOverview(boolean animated) {
+        headerView.setDistances(40, 18, state == AetherState.CONNECTED && !overviewFailed ? 0 : 28);
+        if (state != AetherState.CONNECTED) {
+            return;
+        }
+        headerView.setTexts(getString(R.string.OEAether), overview != null ? AetherText.memberSince(overview.memberSince) : null);
+        if (overview == null && !overviewFailed) {
+            headerView.setTextLoading();
+        }
+        // Counted once the background sync brings the messages
+        numbersView.bind(overview, 0, animated);
+        if (overview != null) {
+            String store = overview.links.store;
+            String invite = overview.links.invite;
+            storeView.setPrimary(store != null ? getString(R.string.OEAetherStore) : null, 0, () -> openLink(store));
+            storeView.setSecondary(invite != null ? getString(R.string.OEAetherInvite) : null, 0, () -> openLink(invite));
+        }
+    }
+
+    private void openLink(String link) {
+        AetherConnector.openLink(this, account(), link);
     }
 
     @Override
@@ -241,12 +318,57 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
                 break;
             case CONNECTED:
                 addView(items, headerView);
+                addOverview(items);
+                items.add(ServiceRowCell.Factory.roomy(ServiceRowCell.Factory.asLink(ITEM_SETTINGS, R.drawable.aether_settings_24,
+                        getString(R.string.OEAetherSettings), getString(R.string.OEAetherSettingsInfo), null)));
+                items.add(UItem.asShadow(null));
                 items.add(ServiceRowCell.Factory.asDanger(ITEM_DISCONNECT, R.drawable.aether_unlink_24,
                         getString(R.string.OEAetherDisconnect), null));
                 break;
             default:
                 addView(items, stateView);
                 break;
+        }
+    }
+
+    private void addOverview(ArrayList<UItem> items) {
+        if (overviewFailed) {
+            items.add(ServiceRowCell.Factory.asButton(ITEM_NUMBERS_FAILED, R.drawable.aether_warning_24,
+                    getString(R.string.OEAetherNoAnswer), null, getString(R.string.OEAetherTryAgain), false));
+            items.add(UItem.asShadow(null));
+            return;
+        }
+        addView(items, numbersView);
+        if (overview == null) {
+            return;
+        }
+        int limits = AetherLimits.count(overview);
+        if (limits > 0) {
+            items.add(UItem.asHeader(getString(R.string.OEAetherLimits)));
+            addLimit(items, AetherLimits.VAULT_ENTRIES, R.string.OEAetherLimitVault);
+            addLimit(items, AetherLimits.CHATS, R.string.OEAetherChats);
+            addLimit(items, AetherLimits.SEARCHES, R.string.OEAetherSearchesToday);
+            items.add(ServiceRowCell.Factory.roomy(ServiceRowCell.Factory.asLink(ITEM_ALL_LIMITS, 0,
+                    getString(R.string.OEAetherAllLimits), null, AetherText.number(limits))));
+            items.add(UItem.asShadow(null));
+        }
+        items.add(UItem.asHeader(getString(R.string.OEAetherReferrals)));
+        if (overview.links.topup != null) {
+            items.add(ServiceRowCell.Factory.roomy(ServiceRowCell.Factory.asLink(ITEM_TOP_UP, 0, getString(R.string.OEAetherTopUp), null, null)));
+        }
+        items.add(ServiceRowCell.Factory.roomy(ServiceRowCell.Factory.asValue(ITEM_FRIENDS, 0, getString(R.string.OEAetherFriends),
+                formatString(R.string.OEAetherFriendsInfo, AetherText.number(overview.referral.percent), AetherFormat.money(overview.referral.earnedCents)),
+                AetherText.number(overview.referral.invited))));
+        if (overview.links.store != null || overview.links.invite != null) {
+            items.add(UItem.asCustom(storeView, LayoutHelper.WRAP_CONTENT));
+        }
+        items.add(UItem.asShadow(null));
+    }
+
+    private void addLimit(ArrayList<UItem> items, String key, int title) {
+        AetherLimits.Row row = AetherLimits.row(overview, key);
+        if (row != null) {
+            items.add(AetherLimitCell.Factory.of(getString(title), row));
         }
     }
 
@@ -288,6 +410,17 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
             askAndDisconnect();
         } else if (item.id == ITEM_DEVICES_FAILED) {
             loadDevices();
+        } else if (item.id == ITEM_NUMBERS_FAILED) {
+            overviewFailed = false;
+            bindOverview(false);
+            update();
+            loadOverview();
+        } else if (item.id == ITEM_ALL_LIMITS) {
+            presentFragment(new AetherLimitsActivity());
+        } else if (item.id == ITEM_SETTINGS) {
+            presentFragment(new AetherSettingsActivity());
+        } else if (item.id == ITEM_TOP_UP && overview != null) {
+            openLink(overview.links.topup);
         } else if (item.id >= ITEM_DEVICE && ((ServiceRowCell) view).isOnButton(x)) {
             for (AetherDevice device : devices) {
                 if (itemId(device) == item.id) {
