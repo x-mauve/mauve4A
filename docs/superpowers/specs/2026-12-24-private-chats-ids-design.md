@@ -115,7 +115,8 @@ turned into IDs.
   the promise that nothing shows it.
 - Its settings show "Not set" for the ID. Setting one switches the folder to the new
   way: the ID opens it, then it asks for the phrase. The dialog says so.
-- Its phrase can't be removed before it has an ID, or nothing would open it.
+- Its phrase can't be changed or removed before it has an ID. The phrase is what opens
+  it, so it would need rules of its own; asking for an ID first is simpler.
 
 ## Chats in several folders
 
