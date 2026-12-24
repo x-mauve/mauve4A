@@ -38,22 +38,33 @@ public final class PrivateInputDialog {
         }
     }
 
+    /** Asks for the ID of a folder, new or not. The callback gets one of the right length. */
+    public static void askId(BaseFragment fragment, String title, String text, String value,
+                             BiConsumer<PrivateInputDialog, String> done) {
+        show(fragment, title, text, getString(R.string.OEPrivateChatsIdHint), value, (dialog, id) -> {
+            if (FolderText.isId(id)) {
+                done.accept(dialog, id);
+            } else {
+                dialog.fail(getString(R.string.OEPrivateChatsIdHint));
+            }
+        });
+    }
+
     /** Asks for a new phrase and then to repeat it. The callback has to dismiss the dialog. */
     public static void askNewPhrase(BaseFragment fragment, String title, BiConsumer<PrivateInputDialog, String> done) {
         show(fragment, title, null, getString(R.string.OEPrivateChatsPhraseHint), null, (dialog, phrase) -> {
-            if (PrivateChats.isLongEnough(phrase)) {
+            if (PhraseKey.isLongEnough(phrase)) {
                 dialog.dismiss();
-                repeat(fragment, title, null, phrase, done);
+                repeat(fragment, title, phrase, done);
             } else {
                 dialog.fail(getString(R.string.OEPrivateChatsPhraseHint));
             }
         });
     }
 
-    /** Asks for the same phrase again. The callback has to dismiss the dialog. */
-    public static void repeat(BaseFragment fragment, String title, String text, String phrase,
-                              BiConsumer<PrivateInputDialog, String> done) {
-        show(fragment, title, text, getString(R.string.OEPrivateChatsRepeatPhrase), null, (dialog, repeated) -> {
+    private static void repeat(BaseFragment fragment, String title, String phrase,
+                               BiConsumer<PrivateInputDialog, String> done) {
+        show(fragment, title, null, getString(R.string.OEPrivateChatsRepeatPhrase), null, (dialog, repeated) -> {
             if (PhraseKey.normalize(phrase).equals(PhraseKey.normalize(repeated))) {
                 done.accept(dialog, phrase);
             } else {
@@ -63,7 +74,7 @@ public final class PrivateInputDialog {
     }
 
     private PrivateInputDialog(BaseFragment fragment, String title, String text, String hint, String value,
-                         BiConsumer<PrivateInputDialog, String> done) {
+                               BiConsumer<PrivateInputDialog, String> done) {
         final Context context = fragment.getParentActivity();
         final Theme.ResourcesProvider resourcesProvider = fragment.getResourceProvider();
 

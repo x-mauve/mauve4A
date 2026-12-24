@@ -21,8 +21,12 @@ import tw.nekomimi.nekogram.settings.BaseNekoSettingsActivity;
 public class PrivateFolderActivity extends BaseNekoSettingsActivity implements PrivateScreen {
 
     private int openRow;
-    private int changePhraseRow;
+    private int idRow;
+    private int nameRow;
+    private int phraseRow;
+    private int listedRow;
     private int deleteRow;
+    private int infoRow;
     private int hideInSavedRow;
     private int hideInSavedInfoRow;
 
@@ -57,16 +61,19 @@ public class PrivateFolderActivity extends BaseNekoSettingsActivity implements P
         super.updateRows();
 
         openRow = addRow();
-        changePhraseRow = addRow();
+        idRow = addRow();
+        nameRow = addRow();
+        phraseRow = addRow();
+        listedRow = addRow();
         deleteRow = addRow();
-        addRow();
+        infoRow = addRow();
         hideInSavedRow = addRow();
         hideInSavedInfoRow = addRow();
     }
 
     @Override
     protected String getActionBarTitle() {
-        return getString(R.string.OEPrivateChatsFolder);
+        return PrivateChats.getInstance(currentAccount).openFolderTitle();
     }
 
     @Override
@@ -76,30 +83,95 @@ public class PrivateFolderActivity extends BaseNekoSettingsActivity implements P
 
     @Override
     protected void onItemClick(View view, int position, float x, float y) {
+        final PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
+        final PrivateFolder folder = privateChats.openFolder();
+        if (folder == null) {
+            return;
+        }
         if (position == openRow) {
             PrivateScreens.openFolder(this);
-        } else if (position == changePhraseRow) {
-            changePhrase();
+        } else if (position == idRow) {
+            askId(folder);
+        } else if (position == nameRow) {
+            askName(folder);
+        } else if (position == phraseRow) {
+            if (folder.handle == null) {
+                BulletinFactory.of(this).createErrorBulletin(getString(R.string.OEPrivateChatsIdFirst)).show();
+            } else if (folder.hasPhrase()) {
+                showPhraseOptions();
+            } else {
+                askPhrase(getString(R.string.OEPrivateChatsSetPhrase), null);
+            }
+        } else if (position == listedRow) {
+            privateChats.setListed(!folder.listed);
+            ((TextCheckCell) view).setChecked(!folder.listed);
         } else if (position == deleteRow) {
             confirmDelete();
         } else if (position == hideInSavedRow) {
-            final PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
             privateChats.setHidesInSaved(!privateChats.hidesInSaved());
             ((TextCheckCell) view).setChecked(privateChats.hidesInSaved());
         }
     }
 
-    private void changePhrase() {
-        PrivateInputDialog.askNewPhrase(this, getString(R.string.OEPrivateChatsChangePhrase), (dialog, phrase) ->
-                PrivateChats.getInstance(currentAccount).changePhrase(phrase, changed -> {
+    private void askId(PrivateFolder folder) {
+        final String text = getString(folder.handle == null ? R.string.OEPrivateChatsOldIdText : R.string.OEPrivateChatsIdText);
+        PrivateInputDialog.askId(this, getString(R.string.OEPrivateChatsId), text, folder.handle, (dialog, id) ->
+                PrivateChats.getInstance(currentAccount).setId(id, changed -> {
                     if (changed) {
                         dialog.dismiss();
-                        BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check,
-                                getString(R.string.OEPrivateChatsPhraseChanged)).show();
+                        update();
                     } else {
-                        dialog.fail(getString(R.string.OEPrivateChatsPhraseTaken));
+                        dialog.fail(getString(R.string.OEPrivateChatsIdTaken));
                     }
                 }));
+    }
+
+    private void askName(PrivateFolder folder) {
+        final String hint = getString(R.string.OEPrivateChatsNameHint);
+        PrivateInputDialog.show(this, getString(R.string.OEPrivateChatsName), null, hint, folder.name, (dialog, name) -> {
+            if (FolderText.isName(name)) {
+                PrivateChats.getInstance(currentAccount).setName(name);
+                dialog.dismiss();
+                update();
+            } else {
+                dialog.fail(hint);
+            }
+        });
+    }
+
+    private void showPhraseOptions() {
+        final CharSequence[] items = {
+                getString(R.string.OEPrivateChatsChangePhrase),
+                getString(R.string.OEPrivateChatsRemovePhrase)
+        };
+        showDialog(new AlertDialog.Builder(getParentActivity(), getResourceProvider())
+                .setTitle(getString(R.string.OEPrivateChatsPhrase))
+                .setItems(items, (d, which) -> {
+                    if (which == 0) {
+                        askPhrase(getString(R.string.OEPrivateChatsChangePhrase), getString(R.string.OEPrivateChatsPhraseChanged));
+                    } else {
+                        PrivateChats.getInstance(currentAccount).removePhrase();
+                        update();
+                    }
+                })
+                .create());
+    }
+
+    private void askPhrase(String title, String success) {
+        PrivateInputDialog.askNewPhrase(this, title, (dialog, phrase) ->
+                PrivateChats.getInstance(currentAccount).setPhrase(phrase, changed -> {
+                    final boolean showing = dialog.isShowing();
+                    dialog.dismiss();
+                    update();
+                    if (changed && showing && success != null) {
+                        BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, success).show();
+                    }
+                }));
+    }
+
+    private void update() {
+        actionBar.setTitle(getActionBarTitle());
+        listAdapter.notifyDataSetChanged();
     }
 
     private void confirmDelete() {
@@ -122,31 +194,51 @@ public class PrivateFolderActivity extends BaseNekoSettingsActivity implements P
 
         @Override
         public void onBindViewHolder(RecyclerView.ViewHolder holder, int position, boolean partial) {
-            if (holder.getItemViewType() == TYPE_CHECK) {
+            final PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
+            // Null while the screen of a closed folder is going away
+            final PrivateFolder folder = privateChats.openFolder();
+            if (position == listedRow) {
+                ((TextCheckCell) holder.itemView).setTextAndCheck(getString(R.string.OEPrivateChatsListed),
+                        folder != null && folder.listed, true);
+            } else if (position == hideInSavedRow) {
                 ((TextCheckCell) holder.itemView).setTextAndCheck(getString(R.string.OEPrivateChatsHideInSaved),
-                        PrivateChats.getInstance(currentAccount).hidesInSaved(), false);
+                        privateChats.hidesInSaved(), false);
             } else if (holder.getItemViewType() == TYPE_SETTINGS) {
                 TextSettingsCell cell = (TextSettingsCell) holder.itemView;
                 cell.setTextColor(Theme.getColor(position == deleteRow
                         ? Theme.key_text_RedRegular : Theme.key_windowBackgroundWhiteBlackText, resourcesProvider));
                 if (position == openRow) {
                     cell.setText(getString(R.string.OEPrivateChatsOpen), true);
-                } else if (position == changePhraseRow) {
-                    cell.setText(getString(R.string.OEPrivateChatsChangePhrase), true);
+                } else if (position == idRow) {
+                    cell.setTextAndValue(getString(R.string.OEPrivateChatsId), valueOf(folder == null ? null : folder.handle), true);
+                } else if (position == nameRow) {
+                    cell.setTextAndValue(getString(R.string.OEPrivateChatsName), valueOf(folder == null ? null : folder.name), true);
+                } else if (position == phraseRow) {
+                    cell.setTextAndValue(getString(R.string.OEPrivateChatsPhrase),
+                            getString(folder != null && folder.hasPhrase() ? R.string.PasswordOn : R.string.PasswordOff), true);
                 } else {
                     cell.setText(getString(R.string.OEPrivateChatsDelete), false);
                 }
             } else {
                 TextInfoPrivacyCell cell = (TextInfoPrivacyCell) holder.itemView;
-                cell.setText(position == hideInSavedInfoRow ? getString(R.string.OEPrivateChatsHideInSavedInfo) : null);
+                if (position == infoRow) {
+                    cell.setText(getString(folder != null && folder.handle == null
+                            ? R.string.OEPrivateChatsOldInfo : R.string.OEPrivateChatsListedInfo));
+                } else {
+                    cell.setText(getString(R.string.OEPrivateChatsHideInSavedInfo));
+                }
                 cell.setBackground(Theme.getThemedDrawable(mContext,
                         R.drawable.greydivider_bottom, Theme.key_windowBackgroundGrayShadow));
             }
         }
 
+        private String valueOf(String text) {
+            return text == null ? getString(R.string.OEPrivateChatsNotSet) : text;
+        }
+
         @Override
         public int getItemViewType(int position) {
-            if (position == hideInSavedRow) {
+            if (position == listedRow || position == hideInSavedRow) {
                 return TYPE_CHECK;
             }
             return position <= deleteRow ? TYPE_SETTINGS : TYPE_INFO_PRIVACY;

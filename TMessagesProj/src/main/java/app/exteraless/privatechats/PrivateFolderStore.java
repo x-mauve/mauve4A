@@ -57,50 +57,6 @@ public final class PrivateFolderStore {
         return folder == null ? Collections.emptySet() : folder.peers;
     }
 
-    /** Folder id, or null if no folder has this phrase. Slow, not for the UI thread. */
-    String unlock(String phrase) {
-        for (PrivateFolder folder : state.folders) {
-            if (folder.matches(phrase)) {
-                return folder.id;
-            }
-        }
-        return null;
-    }
-
-    /** Folder id. Slow, not for the UI thread. */
-    String create(String phrase) {
-        final String existing = unlock(phrase);
-        if (existing != null) {
-            return existing;
-        }
-        final PrivateFolder folder = PrivateFolder.create(null).withLock(PrivateFolder.Lock.of(phrase));
-        synchronized (this) {
-            final List<PrivateFolder> folders = new ArrayList<>(state.folders);
-            folders.add(folder);
-            save(folders);
-        }
-        onChanged.run();
-        return folder.id;
-    }
-
-    /** False if another folder has this phrase. Slow, not for the UI thread. */
-    boolean changePhrase(String folderId, String phrase) {
-        final String owner = unlock(phrase);
-        if (owner != null && !owner.equals(folderId)) {
-            return false;
-        }
-        final PrivateFolder.Lock lock = PrivateFolder.Lock.of(phrase);
-        synchronized (this) {
-            final PrivateFolder folder = state.find(folderId);
-            if (folder == null) {
-                return false;
-            }
-            replace(folder, folder.withLock(lock));
-        }
-        onChanged.run();
-        return true;
-    }
-
     /** Folders that the user keeps in the list, in the order they were created. */
     List<PrivateFolder> listed() {
         final List<PrivateFolder> listed = new ArrayList<>();

@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
@@ -25,37 +26,38 @@ public class PrivateFolderStoreTest {
 
     private final MemoryStorage storage = new MemoryStorage();
     private int changes;
-    private final PrivateFolderStore store = open();
+    private PrivateFolderStore store = open();
 
     @Test
     public void startsEmpty() {
         assertTrue(store.isEmpty());
         assertTrue(store.hiddenPeers().isEmpty());
-        assertNull(store.unlock(FIRST));
+        assertNull(store.unlockOld(FIRST));
         assertNull(storage.json);
     }
 
     @Test
     public void hiddenPeersAreReadyAfterConstruction() {
-        store.addPeers(store.create(FIRST), peers(1, -2));
+        final String a = store.add("work");
+        store.addPeers(a, peers(1, -2));
         assertEquals(setOf(1, -2), open().hiddenPeers());
         assertFalse(open().isEmpty());
     }
 
     @Test
-    public void eachPhraseOpensItsOwnFolder() {
-        final String a = store.create(FIRST);
-        final String b = store.create(SECOND);
+    public void eachOldPhraseOpensItsOwnFolder() {
+        final String a = old(FIRST);
+        final String b = old(SECOND);
         assertNotEquals(a, b);
-        assertEquals(a, store.unlock(FIRST));
-        assertEquals(b, store.unlock("Battery Staple "));
-        assertNull(store.unlock("something else"));
+        assertEquals(a, store.unlockOld(FIRST));
+        assertEquals(b, store.unlockOld("Battery Staple "));
+        assertNull(store.unlockOld("something else"));
     }
 
     @Test
     public void aPeerCanBeInSeveralFolders() {
-        final String a = store.create(FIRST);
-        final String b = store.create(SECOND);
+        final String a = old(FIRST);
+        final String b = old(SECOND);
         store.addPeers(a, peers(5));
         store.addPeers(b, peers(5, 6));
         assertEquals(setOf(5, 6), store.peers(b));
@@ -68,8 +70,8 @@ public class PrivateFolderStoreTest {
 
     @Test
     public void upgradedGroupIsReplacedInEveryFolder() {
-        final String a = store.create(FIRST);
-        final String b = store.create(SECOND);
+        final String a = old(FIRST);
+        final String b = old(SECOND);
         store.addPeers(a, peers(-10));
         store.addPeers(b, peers(-10, -20));
         final int before = changes;
@@ -80,49 +82,20 @@ public class PrivateFolderStoreTest {
     }
 
     @Test
-    public void changePhraseRefusesAnothersPhrase() {
-        final String a = store.create(FIRST);
-        final String b = store.create(SECOND);
-        assertFalse(store.changePhrase(a, "Battery staple"));
-        assertEquals(a, store.unlock(FIRST));
-        assertEquals(b, store.unlock(SECOND));
-    }
-
-    @Test
-    public void changePhraseReplacesTheOldOne() {
-        final String a = store.create(FIRST);
-        store.addPeers(a, peers(5));
-        assertTrue(store.changePhrase(a, SECOND));
-        assertNull(store.unlock(FIRST));
-        assertEquals(a, store.unlock(SECOND));
-        assertEquals(setOf(5), store.peers(a));
-        // The same phrase again is not somebody else's
-        assertTrue(store.changePhrase(a, SECOND));
-    }
-
-    @Test
-    public void createWithAKnownPhraseReturnsItsFolder() {
-        final String a = store.create(FIRST);
-        assertEquals(a, store.create("Correct horse"));
-        store.delete(a);
-        assertTrue(store.isEmpty());
-    }
-
-    @Test
     public void deleteReturnsItsPeers() {
-        final String a = store.create(FIRST);
-        final String b = store.create(SECOND);
+        final String a = old(FIRST);
+        final String b = old(SECOND);
         store.addPeers(a, peers(1, 2));
         store.addPeers(b, peers(3));
         store.delete(a);
         assertEquals(setOf(3), store.hiddenPeers());
-        assertNull(store.unlock(FIRST));
+        assertNull(store.unlockOld(FIRST));
         assertTrue(store.peers(a).isEmpty());
     }
 
     @Test
     public void removedPeersAreNoLongerHidden() {
-        final String a = store.create(FIRST);
+        final String a = old(FIRST);
         store.addPeers(a, peers(1, 2));
         store.removePeers(a, peers(1, 9));
         assertEquals(setOf(2), store.hiddenPeers());
@@ -130,7 +103,7 @@ public class PrivateFolderStoreTest {
 
     @Test
     public void upgradedGroupStaysHidden() {
-        final String a = store.create(FIRST);
+        final String a = old(FIRST);
         store.addPeers(a, peers(-10));
         store.replacePeer(-10, -20);
         assertEquals(setOf(-20), store.hiddenPeers());
@@ -139,7 +112,7 @@ public class PrivateFolderStoreTest {
 
     @Test
     public void everyChangeIsReportedOnce() {
-        final String a = store.create(FIRST);
+        final String a = store.add("work");
         assertEquals(1, changes);
         store.addPeers(a, peers(1, 2));
         assertEquals(2, changes);
@@ -160,7 +133,7 @@ public class PrivateFolderStoreTest {
     @Test
     public void unknownDocumentFieldsSurviveAChange() {
         storage.json = "{\"schema_version\": 1, \"folders\": [], \"device\": \"phone\"}";
-        open().create(FIRST);
+        open().add("work");
         final JsonObject json = JsonParser.parseString(storage.json).getAsJsonObject();
         assertEquals("phone", json.get("device").getAsString());
         assertEquals(1, json.get("schema_version").getAsInt());
@@ -172,7 +145,7 @@ public class PrivateFolderStoreTest {
         storage.json = "{\"schema_version\": 7, \"folders\": [{\"id\": \"x\", \"kdf\": {\"name\": \"argon2id\"}, \"peers\": [4]}, \"later\"]}";
         final PrivateFolderStore newer = open();
         assertEquals(setOf(4), newer.hiddenPeers());
-        newer.create(FIRST);
+        newer.add("work");
         final JsonObject json = JsonParser.parseString(storage.json).getAsJsonObject();
         assertEquals(7, json.get("schema_version").getAsInt());
         assertEquals(3, json.getAsJsonArray("folders").size());
@@ -184,11 +157,11 @@ public class PrivateFolderStoreTest {
         storage.json = "{oops";
         final PrivateFolderStore damaged = open();
         assertTrue(damaged.isEmpty());
-        assertNull(damaged.unlock(FIRST));
+        assertNull(damaged.unlockOld(FIRST));
         damaged.addPeers("a", peers(1));
         assertEquals("{oops", storage.json);
-        final String a = damaged.create(FIRST);
-        assertEquals(a, open().unlock(FIRST));
+        final String a = damaged.add("work");
+        assertEquals(a, open().findByHandle("work").id);
     }
 
     @Test
@@ -212,14 +185,14 @@ public class PrivateFolderStoreTest {
 
     @Test
     public void thePhraseOfAnOldFolderIsNotAnId() {
-        final String old = store.create(FIRST);
+        final String old = old(FIRST);
         assertNull(store.add(FIRST));
         assertTrue("the folder itself may take it", store.setHandle(old, FIRST));
     }
 
     @Test
     public void anIdEndsTheOldWayOfOpening() {
-        final String a = store.create(FIRST);
+        final String a = old(FIRST);
         assertTrue(store.hasOldFolders());
         assertEquals(a, store.unlockOld(FIRST));
         assertTrue(store.setHandle(a, "work"));
@@ -230,7 +203,7 @@ public class PrivateFolderStoreTest {
 
     @Test
     public void anOldFolderKeepsItsPhraseUntilItHasAnId() {
-        final String a = store.create(FIRST);
+        final String a = old(FIRST);
         assertFalse(store.setPhrase(a, SECOND));
         assertFalse(store.removePhrase(a));
         assertEquals(a, store.unlockOld(FIRST));
@@ -250,7 +223,7 @@ public class PrivateFolderStoreTest {
 
     @Test
     public void listShowsOnlyListedFolders() {
-        store.create(FIRST);
+        old(FIRST);
         final String a = store.add("work");
         final String b = store.add("home");
         assertEquals(Arrays.asList(a, b), ids(store.listed()));
@@ -311,6 +284,19 @@ public class PrivateFolderStoreTest {
         assertFalse(newer.checkPhrase("a", FIRST));
         assertTrue(newer.folder("a").hasPhrase());
         assertEquals(setOf(1), newer.hiddenPeers());
+    }
+
+    /** Adds a folder made before IDs and opens the store again. Returns the id of the folder. */
+    private String old(String phrase) {
+        final PrivateFolder folder = PrivateFolder.create(null).withLock(PrivateFolder.Lock.of(phrase));
+        final JsonObject document = storage.json == null ? new JsonObject() : JsonParser.parseString(storage.json).getAsJsonObject();
+        if (!document.has("folders")) {
+            document.add("folders", new JsonArray());
+        }
+        document.getAsJsonArray("folders").add(folder.toJson());
+        storage.json = document.toString();
+        store = open();
+        return folder.id;
     }
 
     private PrivateFolderStore open() {

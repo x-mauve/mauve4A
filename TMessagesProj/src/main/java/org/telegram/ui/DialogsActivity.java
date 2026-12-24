@@ -3532,12 +3532,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     }
                 }
                 final PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
-                if (!isMainFolderList() || searchString != null || !privateChats.hasFolders() || !PrivateChats.isLongEnough(text)) {
+                if (!isMainFolderList() || searchString != null || !privateChats.hasOldFolders() || !PrivateChats.canBeOldPhrase(text)) {
                     search(text);
                     return;
                 }
-                // The phrase of a private folder must not reach the search, and with it the server
-                privateChats.unlock(text, found -> {
+                // The phrase that opens an old private folder must not reach the search, and with it the server
+                privateChats.unlockOld(text, found -> {
                     if (!TextUtils.equals(text, editText.getText())) {
                         return;
                     }
@@ -3676,7 +3676,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 actionBar.setBackButtonDrawable(backDrawable = new BackDrawable(false));
             }
             if (folderId != 0) {
-                actionBar.setTitle(actionBarTitleNax = getString(isPrivateScreen() ? R.string.OEPrivateChatsFolder : R.string.ArchivedChats));
+                actionBar.setTitle(actionBarTitleNax = isPrivateScreen() ? PrivateChats.getInstance(currentAccount).openFolderTitle() : getString(R.string.ArchivedChats));
             } else if (communityId != 0) {
                 actionBar.setTitle(DialogObject.getName(community));
                 actionBar.setAdditionalTextLeft(dp(28));
