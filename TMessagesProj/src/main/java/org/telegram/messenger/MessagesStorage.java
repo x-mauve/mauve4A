@@ -34,6 +34,7 @@ import androidx.annotation.UiThread;
 
 import androidx.collection.LongSparseArray;
 
+import app.exteraless.aether.AetherChats;
 import app.exteraless.appearance.LocalPremiumFolderIcons;
 import app.exteraless.feed.FeedController;
 import app.exteraless.privatechats.PrivateChats;
@@ -16013,7 +16014,8 @@ public class MessagesStorage extends BaseController {
                                 deletedMessages.add(message);
                             }
                             data.reuse();
-                            if (DialogObject.isEncryptedDialog(did) || deleteFiles) {
+                            message.id = mid;
+                            if (DialogObject.isEncryptedDialog(did) || deleteFiles && !AetherChats.keepsFiles(currentAccount, did, message)) {
                                 addFilesToDelete(message, filesToDelete, idsToDelete, namesToDelete, false);
                             }
 

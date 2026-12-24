@@ -1,0 +1,296 @@
+package app.exteraless.aether;
+
+import android.text.TextUtils;
+
+import androidx.collection.LongSparseArray;
+
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.DialogObject;
+import org.telegram.messenger.FileLog;
+import org.telegram.messenger.MessageObject;
+import org.telegram.messenger.MessagesController;
+import org.telegram.messenger.MessagesStorage;
+import org.telegram.messenger.NotificationCenter;
+import org.telegram.messenger.UserConfig;
+import org.telegram.messenger.UserObject;
+import org.telegram.tgnet.TLRPC;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+/** Deleted messages from Aether in Telegram's chats. Telegram's code talks to no other class about them. */
+public final class AetherChats {
+
+    private static final AetherChatQueue queue = new AetherChatQueue(Aether::execute);
+    /** How many screens show a chat. Also read from the storage thread. */
+    private static final Map<String, Integer> open = new ConcurrentHashMap<>();
+
+    private AetherChats() {
+    }
+
+    /** Aether archives chats with people and bots, and nothing else. */
+    public static boolean isSupported(long dialogId, long selfId) {
+        return selfId != 0 && DialogObject.isUserDialog(dialogId) && dialogId != selfId && !UserObject.isService(dialogId)
+                && !UserObject.isReplyUser(dialogId) && dialogId != UserObject.VERIFY;
+    }
+
+    /** Whether Aether archives the chat right now, so what gets deleted in it isn't lost. */
+    public static boolean isLive(int account, long dialogId) {
+        long userId = userId(account);
+        return isSupported(dialogId, userId) && Aether.isConfigured() && AetherAccounts.get().isActive(userId);
+    }
+
+    /**
+     * Call on the UI thread after a portion of history is on the screen. What belongs to it comes
+     * with {@link NotificationCenter#aetherMessagesDidLoad}, maybe in several parts.
+     *
+     * @param batchMin  with batchMax: the portion, zeros for an empty one
+     * @param screenMin with screenMax: the live messages that were there before the portion
+     * @param emptyChat nothing live is left in the chat
+     * @param shownIds  deleted messages that are on the screen already
+     */
+    public static void onHistoryLoaded(int account, long dialogId, int batchMin, int batchMax, int screenMin, int screenMax,
+                                       boolean reachedStart, boolean reachedEnd, boolean emptyChat, Set<Integer> shownIds) {
+        long userId = userId(account);
+        if (!isSupported(dialogId, userId) || !Aether.isConfigured()) {
+            return;
+        }
+        AetherRanges.Range range = AetherRanges.portion(batchMin, batchMax, screenMin, screenMax, reachedStart, reachedEnd);
+        if (range == null) {
+            return;
+        }
+        queue.add(userId, dialogId, () -> {
+            AetherChatSource source = AetherChatSource.of(AetherAccounts.get(), Aether.api(), userId);
+            if (source != null || RoomAetherCache.exists()) {
+                new AetherChatWindow(RoomAetherCache.get(), AetherRemoved.get()).load(userId, dialogId, range, emptyChat, source,
+                        (peer, messages) -> show(account, userId, peer, messages, shownIds));
+            }
+        });
+    }
+
+    /** Whether a message that has just been deleted stays on the screen, marked as deleted. */
+    public static boolean keepsInPlace(int account, MessageObject message) {
+        return message != null && !message.scheduled && !message.isSponsored() && !message.isEphemeral()
+                && holds(account, message.getDialogId(), message.messageOwner);
+    }
+
+    /** Call when a chat is opened, and once again when it is closed. */
+    public static void setOpen(int account, long dialogId, boolean isOpen) {
+        open.merge(account + ":" + dialogId, isOpen ? 1 : -1, (count, change) -> count + change > 0 ? count + change : null);
+    }
+
+    static boolean isOpen(int account, long dialogId) {
+        return open.containsKey(account + ":" + dialogId);
+    }
+
+    /** Whether the file of a deleted message is still needed, because the message stays on the screen. Any thread. */
+    public static boolean keepsFiles(int account, long dialogId, TLRPC.Message message) {
+        return isOpen(account, dialogId) && holds(account, dialogId, message);
+    }
+
+    /** Whether the chat shows this deleted message, or would after loading its place. Reads the disk. */
+    public static boolean isKnownDeleted(int account, long dialogId, int messageId) {
+        long userId = userId(account);
+        if (!isSupported(dialogId, userId) || !RoomAetherCache.exists()) {
+            return false;
+        }
+        return cached(userId, dialogId, messageId) != null;
+    }
+
+    static void onLogout(long userId) {
+        queue.close(userId, () -> {
+            if (!RoomAetherCache.exists()) {
+                return;
+            }
+            try {
+                RoomAetherCache.get().deleteAccount(userId);
+            } catch (RuntimeException e) {
+                logFailure("deleted messages weren't erased", e);
+            }
+        });
+        AetherRemoved.get().onLogout(userId);
+    }
+
+    private static boolean holds(int account, long dialogId, TLRPC.Message message) {
+        return canHold(message) && isLive(account, dialogId)
+                && !AetherRemoved.get().isRemoved(userId(account), dialogId, message.id, message.date);
+    }
+
+    /** Media that destroys itself has to go for good, and a service message has nothing to keep. */
+    static boolean canHold(TLRPC.Message message) {
+        return message != null && !(message instanceof TLRPC.TL_messageEmpty) && message.id > 0 && message.action == null
+                && message.ttl <= 0 && (message.media == null || message.media.ttl_seconds == 0);
+    }
+
+    /** Null also for a message that the person removed. */
+    private static AetherMessage cached(long userId, long dialogId, int messageId) {
+        try {
+            AetherMessage message = RoomAetherCache.get().message(userId, dialogId, messageId);
+            return message != null && !message.isEmpty() && !isRemoved(userId, dialogId, message) ? message : null;
+        } catch (RuntimeException e) {
+            logFailure("a deleted message wasn't read", e);
+            return null;
+        }
+    }
+
+    private static boolean isRemoved(long userId, long dialogId, AetherMessage message) {
+        return AetherRemoved.get().isRemoved(userId, dialogId, message.messageId, (int) message.date);
+    }
+
+    // Only the type: the text may name the row
+    private static void logFailure(String what, RuntimeException e) {
+        FileLog.e("aether: " + what + ": " + e.getClass().getSimpleName());
+    }
+
+    private static void show(int account, long userId, long dialogId, List<AetherMessage> messages, Set<Integer> shownIds) {
+        List<AetherMessage> fresh = new ArrayList<>(messages.size());
+        // Newest first, as the chat keeps them
+        for (int i = messages.size() - 1; i >= 0; i--) {
+            AetherMessage message = messages.get(i);
+            if (!message.isEmpty() && !shownIds.contains(message.messageId)) {
+                fresh.add(message);
+            }
+        }
+        if (fresh.isEmpty()) {
+            return;
+        }
+        List<AetherMessage> quoted = quoted(userId, dialogId, fresh);
+        MessagesStorage storage = MessagesStorage.getInstance(account);
+        storage.getStorageQueue().postRunnable(() -> {
+            Peers peers = new Peers();
+            List<TLRPC.TL_message> freshOwners = map(fresh, peers);
+            List<TLRPC.TL_message> quotedOwners = map(quoted, peers);
+            peers.load(account, storage);
+            ArrayList<MessageObject> objects = create(account, freshOwners, peers);
+            linkReplies(objects, create(account, quotedOwners, peers));
+            AndroidUtilities.runOnUIThread(() -> {
+                // The slot may have got another account, and the person may have removed something
+                if (userId(account) != userId) {
+                    return;
+                }
+                objects.removeIf(object -> AetherRemoved.get().isRemoved(userId, dialogId, object.getId(), object.messageOwner.date));
+                if (objects.isEmpty()) {
+                    return;
+                }
+                MessagesController.getInstance(account).putUsers(peers.users, true);
+                MessagesController.getInstance(account).putChats(peers.chats, true);
+                NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.aetherMessagesDidLoad, dialogId, objects);
+            });
+        });
+    }
+
+    /** Deleted messages from elsewhere in the chat that the given ones reply to. */
+    private static List<AetherMessage> quoted(long userId, long dialogId, List<AetherMessage> messages) {
+        Set<Integer> known = new HashSet<>();
+        for (AetherMessage message : messages) {
+            known.add(message.messageId);
+        }
+        List<AetherMessage> quoted = new ArrayList<>();
+        for (AetherMessage message : messages) {
+            if (message.replyToMessageId != 0 && known.add(message.replyToMessageId)) {
+                AetherMessage original = cached(userId, dialogId, message.replyToMessageId);
+                if (original != null) {
+                    quoted.add(original);
+                }
+            }
+        }
+        return quoted;
+    }
+
+    private static List<TLRPC.TL_message> map(List<AetherMessage> messages, Peers peers) {
+        List<TLRPC.TL_message> mapped = new ArrayList<>(messages.size());
+        for (AetherMessage message : messages) {
+            TLRPC.TL_message owner = AetherMessageMapper.map(message, AetherMessageMapper::label);
+            MessagesStorage.addUsersAndChatsFromMessage(owner, peers.userIds, peers.chatIds, null);
+            mapped.add(owner);
+        }
+        return mapped;
+    }
+
+    private static ArrayList<MessageObject> create(int account, List<TLRPC.TL_message> owners, Peers peers) {
+        ArrayList<MessageObject> objects = new ArrayList<>(owners.size());
+        for (TLRPC.TL_message owner : owners) {
+            MessageObject object = new MessageObject(account, owner, peers.usersById, peers.chatsById, false, true);
+            object.setIsRead();
+            object.setContentIsRead();
+            objects.add(object);
+        }
+        return objects;
+    }
+
+    private static void linkReplies(List<MessageObject> objects, List<MessageObject> quoted) {
+        Map<Integer, MessageObject> byId = new HashMap<>();
+        for (MessageObject object : objects) {
+            byId.put(object.getId(), object);
+        }
+        for (MessageObject object : quoted) {
+            byId.put(object.getId(), object);
+        }
+        for (MessageObject object : objects) {
+            MessageObject original = object.getReplyMsgId() != 0 ? byId.get(object.getReplyMsgId()) : null;
+            if (original != null) {
+                object.messageOwner.replyMessage = original.messageOwner;
+                object.replyMessageObject = original;
+            }
+        }
+    }
+
+    private static long userId(int account) {
+        return UserConfig.getInstance(account).getClientUserId();
+    }
+
+    /** Whom the messages name. */
+    private static final class Peers {
+        final ArrayList<Long> userIds = new ArrayList<>();
+        final ArrayList<Long> chatIds = new ArrayList<>();
+        final ArrayList<TLRPC.User> users = new ArrayList<>();
+        final ArrayList<TLRPC.Chat> chats = new ArrayList<>();
+        final LongSparseArray<TLRPC.User> usersById = new LongSparseArray<>();
+        final LongSparseArray<TLRPC.Chat> chatsById = new LongSparseArray<>();
+
+        /** On the storage thread. */
+        void load(int account, MessagesStorage storage) {
+            MessagesController controller = MessagesController.getInstance(account);
+            ArrayList<Long> missingUsers = new ArrayList<>();
+            for (long id : userIds) {
+                TLRPC.User user = controller.getUser(id);
+                if (user != null) {
+                    usersById.put(id, user);
+                } else {
+                    missingUsers.add(id);
+                }
+            }
+            ArrayList<Long> missingChats = new ArrayList<>();
+            for (long id : chatIds) {
+                TLRPC.Chat chat = controller.getChat(id);
+                if (chat != null) {
+                    chatsById.put(id, chat);
+                } else {
+                    missingChats.add(id);
+                }
+            }
+            try {
+                if (!missingUsers.isEmpty()) {
+                    storage.getUsersInternal(missingUsers, users);
+                }
+                if (!missingChats.isEmpty()) {
+                    storage.getChatsInternal(TextUtils.join(",", missingChats), chats);
+                }
+            } catch (Exception e) {
+                // Without a name the chat shows the one that came with the forward
+                FileLog.e(e);
+            }
+            for (TLRPC.User user : users) {
+                usersById.put(user.id, user);
+            }
+            for (TLRPC.Chat chat : chats) {
+                chatsById.put(chat.id, chat);
+            }
+        }
+    }
+}

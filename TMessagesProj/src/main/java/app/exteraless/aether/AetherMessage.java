@@ -57,6 +57,11 @@ public final class AetherMessage {
         boolean current;
     }
 
+    /** Whether there is nothing to show. */
+    boolean isEmpty() {
+        return text.isEmpty() && mediaType == null;
+    }
+
     /** Null when the peer or the number is missing: there is no place for such a message. */
     static AetherMessage parse(JsonObject json) {
         if (!AetherJson.has(json, "peer") || !AetherJson.has(json, "message_id")) {

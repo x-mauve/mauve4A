@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Aether:** connect your Aether account in mauve Preferences → Mauve Services →
   Aether. It takes one tap; mauve sends the bot a code and removes it from the
   chat.
+- **Aether:** messages deleted in private chats stay in their places, whoever
+  deleted them.
 - **Navigation:** the second tab can show Aether.
 
 ### Changed

@@ -236,6 +236,7 @@ public final class AetherAccounts {
         if (userId != 0) {
             AetherConnector.onLogout(userId);
             forget(userId);
+            AetherChats.onLogout(userId);
         }
     }
 
