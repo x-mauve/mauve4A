@@ -22,12 +22,19 @@ import app.exteraless.aether.AetherLimits;
 import app.exteraless.aether.AetherOverview;
 import app.exteraless.services.ui.ServiceButtonsCell;
 
-/** Every limit of the plan, by how often it starts over. Shows the last numbers of the Aether page. */
+/** Every limit of the plan, by how often it starts over. Shows the same numbers as the Aether page. */
 public class AetherLimitsActivity extends AetherAccountScreen {
 
     private TextView dayNoteView;
     private TextView weekNoteView;
     private FrameLayout plansView;
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        update();
+        AetherConnector.loadOverview(currentAccount, this::update);
+    }
 
     @Override
     protected CharSequence title() {

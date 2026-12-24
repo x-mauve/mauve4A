@@ -328,6 +328,8 @@ public final class AetherConnector {
         if (config == null) {
             return;
         }
+        // The person may buy a plan or top up there, and has to see it when they are back
+        Aether.overviews().expire(userId(account));
         int start = AetherLinks.isAllowed(link, config.bot) ? link.indexOf('=') : -1;
         MessagesController controller = MessagesController.getInstance(account);
         controller.getUserNameResolver().resolve(config.bot, peerId -> {

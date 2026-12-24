@@ -48,6 +48,11 @@ final class AetherOverviewStore {
                 .putLong(KEY_SAVED_AT + userId, clockMillis.getAsLong()).apply();
     }
 
+    /** Something may have changed the numbers. The old ones stay until new ones come. */
+    void expire(long userId) {
+        preferences.edit().remove(KEY_SAVED_AT + userId).apply();
+    }
+
     void forget(long userId) {
         preferences.edit().remove(KEY_OVERVIEW + userId).remove(KEY_SAVED_AT + userId).apply();
     }

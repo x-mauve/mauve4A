@@ -80,4 +80,16 @@ public class AetherOverviewStoreTest {
         assertTrue(store.isStale(USER));
         assertNotNull(store.last(OTHER));
     }
+
+    @Test
+    public void anExpiredCopyIsKeptAndStale() {
+        store.save(USER, overview);
+        store.save(OTHER, overview);
+        store.expire(USER);
+        assertTrue(store.isStale(USER));
+        assertEquals("pro", store.last(USER).plan.tier);
+        assertFalse(store.isStale(OTHER));
+        store.save(USER, overview);
+        assertFalse(store.isStale(USER));
+    }
 }
