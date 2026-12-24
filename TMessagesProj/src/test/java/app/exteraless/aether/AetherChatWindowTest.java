@@ -341,6 +341,14 @@ public class AetherChatWindowTest {
         assertEquals(List.of(), sink.shownIds);
     }
 
+    /** The screen adds them on the UI thread. */
+    @Test
+    public void bringsManyMessagesInParts() {
+        cache.saveWindow(ME, PEER, new Range(1, OPEN), ids(1, 450), 0);
+        load(1, OPEN);
+        assertEquals(List.of(numbers(1, 200), numbers(201, 400), numbers(401, 450)), sink.shownIds);
+    }
+
     @Test
     public void chatsDoNotMix() {
         cache.saveWindow(ME, OTHER_PEER, new Range(10, 20), List.of(message(15)), 0);

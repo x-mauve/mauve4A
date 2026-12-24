@@ -223,9 +223,10 @@ final class AetherChatWindow {
         return removed.isRemoved(userId, peer, message.messageId, (int) message.date);
     }
 
+    /** In parts: the screen adds each at once, and a mass deletion would freeze it. */
     private static void show(long peer, List<AetherMessage> messages, Sink sink) {
-        if (!messages.isEmpty()) {
-            sink.show(peer, messages);
+        for (int from = 0; from < messages.size(); from += LATEST) {
+            sink.show(peer, new ArrayList<>(messages.subList(from, Math.min(from + LATEST, messages.size()))));
         }
     }
 }
