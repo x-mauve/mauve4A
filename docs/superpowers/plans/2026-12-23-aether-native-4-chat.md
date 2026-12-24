@@ -81,7 +81,7 @@ final class AetherRanges {
 }
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```java
 @Test
@@ -129,10 +129,10 @@ public void nothingIsKnownFromAnEmptyPortion() {
 }
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** Mind `OPEN + 1`.
-- [ ] **Step 4: Run them.** Expected: PASS.
-- [ ] **Step 5: Commit** `Work out which deleted messages are still to be asked for`
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement.** Mind `OPEN + 1`.
+- [x] **Step 4: Run them.** Expected: PASS.
+- [x] **Step 5: Commit** `Work out which deleted messages are still to be asked for`
 
 ---
 
