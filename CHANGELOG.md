@@ -11,7 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Privacy:** Preferences → Privacy can ask for the screen lock of your device
   (a fingerprint, a face, or the PIN) every time you open it. Off by default.
-- **Aether:** a page in mauve Preferences → Mauve Services.
+- **Aether:** connect your Aether account in mauve Preferences → Mauve Services →
+  Aether. It takes one tap; mauve sends the bot a code and removes it from the
+  chat.
 - **Navigation:** the second tab can show Aether.
 
 ### Changed

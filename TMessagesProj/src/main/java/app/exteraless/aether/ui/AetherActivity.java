@@ -20,16 +20,21 @@ import org.telegram.messenger.FileLog;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
+import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.Components.BulletinFactory;
+import org.telegram.ui.Components.FlickerLoadingView;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import app.exteraless.aether.AetherAccounts;
+import app.exteraless.aether.AetherConnector;
 import app.exteraless.aether.AetherDevice;
 import app.exteraless.aether.AetherFailure;
 import app.exteraless.aether.AetherState;
@@ -43,7 +48,14 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
 
     private static final int ITEM_PITCH = 1;
     private static final int ITEM_DISCONNECT = 10;
-    private static final int ITEM_DEVICE = 100;
+    private static final int ITEM_DEVICES_FAILED = 11;
+    private static final int ITEM_DEVICES_LOADING = 20;
+    /** The lower bits are of the device ID. */
+    private static final int ITEM_DEVICE = 1 << 30;
+
+    /** What the server allows as long as it hasn't said otherwise. */
+    private static final int DEVICE_LIMIT = 5;
+    private static final int LOADING_ROWS = 3;
 
     private static final int CROSSFADE = 200;
 
@@ -54,12 +66,19 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
     private AetherStateView stateView;
     private ImageView fadingView;
 
+    /** Whose state the page shows. */
+    private long userId;
     private AetherState state;
     private AetherFailure failure;
-    /** The other phones of the account, for {@link AetherState#DEVICE_LIMIT}. */
-    private List<AetherDevice> devices = Collections.emptyList();
-    /** How many phones an account may have. */
-    private int deviceLimit = 5;
+    /** The other phones of the account, for {@link AetherState#DEVICE_LIMIT}. Null until they come. */
+    private List<AetherDevice> devices;
+    private boolean devicesFailed;
+    /** Whose list is on its way, 0 for nobody's. */
+    private long devicesAskedFor;
+    /** How many phones the account may have. */
+    private int deviceLimit = DEVICE_LIMIT;
+    /** IDs of the devices that are being revoked. */
+    private final Set<String> revoking = new HashSet<>();
 
     public AetherActivity() {
         this(null);
@@ -86,12 +105,34 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
         updateState(!isPaused);
+        if (!isPaused && (id == NotificationCenter.activeAccountChanged || needsDevices())) {
+            refresh();
+        }
     }
 
     @Override
     public void onResume() {
         super.onResume();
         updateState(false);
+        refresh();
+    }
+
+    /** The person may come back from the bot or from another phone, where something has changed. */
+    private void refresh() {
+        if (state == AetherState.DEVICE_LIMIT) {
+            loadDevices();
+        } else {
+            AetherConnector.refresh(account());
+        }
+    }
+
+    private boolean needsDevices() {
+        return state == AetherState.DEVICE_LIMIT && devices == null && !devicesFailed;
+    }
+
+    /** Not the one of the fragment: the page may outlive a switch to another account. */
+    private static int account() {
+        return UserConfig.selectedAccount;
     }
 
     // The name stands under the logo
@@ -131,8 +172,7 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
     }
 
     private void readState() {
-        // The page may outlive a switch to another account, unlike the account it was opened with
-        long userId = UserConfig.getInstance(UserConfig.selectedAccount).getClientUserId();
+        userId = UserConfig.getInstance(account()).getClientUserId();
         state = AetherAccounts.get().state(userId);
         failure = AetherAccounts.get().failure(userId);
     }
@@ -141,16 +181,21 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
         if (listView == null) {
             return;
         }
+        long oldUserId = userId;
         AetherState oldState = state;
         AetherFailure oldFailure = failure;
         readState();
-        if (state == oldState && failure == oldFailure) {
+        if (userId == oldUserId && state == oldState && failure == oldFailure) {
             listView.adapter.update(animated);
             return;
         }
         if (animated) {
             fadeOut();
         }
+        devices = null;
+        devicesFailed = false;
+        deviceLimit = DEVICE_LIMIT;
+        revoking.clear();
         bindState();
         listView.adapter.update(false);
         listView.scrollToPosition(0);
@@ -191,11 +236,7 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
                 break;
             case DEVICE_LIMIT:
                 addView(items, headerView);
-                for (int i = 0; i < devices.size(); i++) {
-                    AetherDevice device = devices.get(i);
-                    items.add(ServiceRowCell.Factory.asButton(ITEM_DEVICE + i, R.drawable.aether_phone_24, device.name,
-                            AetherDevicesText.describe(device), getString(R.string.OEAetherRevoke), true));
-                }
+                addDevices(items);
                 addView(items, revokeNoteView);
                 break;
             case CONNECTED:
@@ -207,6 +248,28 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
                 addView(items, stateView);
                 break;
         }
+    }
+
+    private void addDevices(ArrayList<UItem> items) {
+        if (devices != null) {
+            for (AetherDevice device : devices) {
+                UItem row = ServiceRowCell.Factory.asButton(itemId(device), R.drawable.aether_phone_24, device.name,
+                        AetherDevicesText.describe(device), getString(R.string.OEAetherRevoke), true);
+                items.add(revoking.contains(device.id) ? ServiceRowCell.Factory.loading(row) : row);
+            }
+        } else if (devicesFailed) {
+            items.add(ServiceRowCell.Factory.asButton(ITEM_DEVICES_FAILED, R.drawable.aether_warning_24,
+                    getString(R.string.OEAetherNoAnswer), null, getString(R.string.OEAetherTryAgain), false));
+        } else {
+            for (int i = 0; i < LOADING_ROWS; i++) {
+                items.add(UItem.asFlicker(ITEM_DEVICES_LOADING + i, FlickerLoadingView.USERS2_TYPE));
+            }
+        }
+    }
+
+    /** Stays with the device when another one goes. */
+    private static int itemId(AetherDevice device) {
+        return ITEM_DEVICE | device.id.hashCode() & ITEM_DEVICE - 1;
     }
 
     /** Outside of the sections, on the background of the page. */
@@ -221,19 +284,108 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
 
     @Override
     protected void onItemClick(UItem item, View view, int position, float x, float y) {
-        int device = item.id - ITEM_DEVICE;
-        if (device >= 0 && device < devices.size() && ((ServiceRowCell) view).isOnButton(x)) {
-            revoke(devices.get(device).id);
+        if (item.id == ITEM_DISCONNECT) {
+            askAndDisconnect();
+        } else if (item.id == ITEM_DEVICES_FAILED) {
+            loadDevices();
+        } else if (item.id >= ITEM_DEVICE && ((ServiceRowCell) view).isOnButton(x)) {
+            for (AetherDevice device : devices) {
+                if (itemId(device) == item.id) {
+                    revoke(device);
+                    return;
+                }
+            }
         }
     }
 
     private void onAction(Action action) {
-        if (action == Action.GET_UPDATE) {
-            SupportedVersions.openRelease(getContext());
+        switch (action) {
+            case CONNECT:
+                AetherConnector.connect(account());
+                break;
+            case OPEN_BOT:
+                AetherConnector.openBot(this, account());
+                break;
+            case GET_UPDATE:
+                SupportedVersions.openRelease(getContext());
+                break;
         }
     }
 
-    private void revoke(String deviceId) {
+    private void askAndDisconnect() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        long asked = userId;
+        AlertDialog dialog = new AlertDialog.Builder(getParentActivity(), getResourceProvider())
+                .setTitle(getString(R.string.OEAetherDisconnectTitle))
+                .setMessage(getString(R.string.OEAetherDisconnectText))
+                .setPositiveButton(getString(R.string.OEAetherDisconnectButton), (d, which) -> {
+                    if (userId == asked) {
+                        AetherConnector.disconnect(account());
+                    }
+                })
+                .setNegativeButton(getString(R.string.Cancel), null)
+                .create();
+        showDialog(dialog);
+        // The buttons are there only now
+        dialog.makeRed(AlertDialog.BUTTON_POSITIVE);
+    }
+
+    private void loadDevices() {
+        long asked = userId;
+        if (devicesAskedFor == asked) {
+            return;
+        }
+        devicesAskedFor = asked;
+        devicesFailed = false;
+        update();
+        AetherConnector.devices(account(), answer -> {
+            if (devicesAskedFor == asked) {
+                devicesAskedFor = 0;
+            }
+            if (userId != asked || state != AetherState.DEVICE_LIMIT || listView == null) {
+                return;
+            }
+            if (answer == null) {
+                // A list that is already there is better than none
+                devicesFailed = true;
+            } else {
+                devices = new ArrayList<>();
+                for (AetherDevice device : answer.list) {
+                    if (!device.current) {
+                        devices.add(device);
+                    }
+                }
+                deviceLimit = Math.max(answer.limit, devices.size());
+                if (devices.size() < answer.limit) {
+                    // Revoked in the bot or on another phone, which is as good
+                    AetherConnector.connect(account());
+                }
+            }
+            bindState();
+            update();
+        });
+    }
+
+    private void revoke(AetherDevice device) {
+        if (!revoking.add(device.id)) {
+            return;
+        }
+        update();
+        long asked = userId;
+        AetherConnector.revoke(account(), device.id, success -> {
+            if (userId != asked || state != AetherState.DEVICE_LIMIT || devices == null) {
+                return;
+            }
+            revoking.remove(device.id);
+            if (success) {
+                devices.remove(device);
+            } else if (BulletinFactory.canShowBulletin(this)) {
+                BulletinFactory.of(this).createErrorBulletin(getString(R.string.OEAetherFailedUnreachable)).show();
+            }
+            update();
+        });
     }
 
     /** Leaves a picture of the page over it for a moment. What the old and the new state share seems to stay in place. */

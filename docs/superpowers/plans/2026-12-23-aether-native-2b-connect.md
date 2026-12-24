@@ -79,7 +79,7 @@ final class AetherLinks { static boolean isAllowed(String link, String bot); }
 
   - Preferences file `mauve_aether_accounts`, keys by user id. Not in the settings backup.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```java
 @Test
@@ -110,10 +110,10 @@ public void tellsAboutChangesOnly()               // onChange runs once for a ne
 // AetherLinksTest: https://t.me/<bot>, with ?start=…, any case of the name: yes; another bot, host, scheme, t.me.evil.com, null: no
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** `BAD_SIGNATURE` counts as `UNKNOWN_DEVICE` only when it comes twice in a row: once may be a clock that is being corrected. `KEY` is a key that is there but can't sign: it counts as a missing one, because connecting again makes a new key.
-- [ ] **Step 4: Run them.** Expected: PASS.
-- [ ] **Step 5: Commit** `Keep the Aether state of every account`
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement.** `BAD_SIGNATURE` counts as `UNKNOWN_DEVICE` only when it comes twice in a row: once may be a clock that is being corrected. `KEY` is a key that is there but can't sign: it counts as a missing one, because connecting again makes a new key.
+- [x] **Step 4: Run them.** Expected: PASS.
+- [x] **Step 5: Commit** `Keep the Aether state of every account`
 
 ---
 
@@ -148,7 +148,7 @@ final class AetherPairing {
 }
 ```
 
-- [ ] **Step 1: Write the failing tests** with a fake clock that adds what it sleeps.
+- [x] **Step 1: Write the failing tests** with a fake clock that adds what it sleeps.
 
 ```java
 @Test
@@ -183,10 +183,10 @@ public void resumesOnce()                         // device id is stored: one se
 public void ignoresASecondTap()
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** Name and version for `register` come from the caller's `Server`: the device name of the system settings (`OrbitDevice` shows how it is read; copy the few lines, don't import it), `BuildConfig.MAUVE_VERSION_NAME`, the app language as a two-letter code.
-- [ ] **Step 4: Run them.** Expected: PASS.
-- [ ] **Step 5: Commit** `Pair the phone with Aether`
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement.** Name and version for `register` come from the caller's `Server`: the device name of the system settings (`OrbitDevice` shows how it is read; copy the few lines, don't import it), `BuildConfig.MAUVE_VERSION_NAME`, the app language as a two-letter code.
+- [x] **Step 4: Run them.** Expected: PASS.
+- [x] **Step 5: Commit** `Pair the phone with Aether`
 
 ---
 
@@ -195,11 +195,11 @@ public void ignoresASecondTap()
 **Files:**
 - Create: `aether/TelegramPairing.java`
 
-- [ ] **Step 1: `sessionRef`:** `TL_account.getAuthorizations`, the one with `flags & 1`, `AetherSessionRef.of(userId, date_created, api_id)`; null after 10 s or an error.
-- [ ] **Step 2: `start`:** resolve the bot with `getUserNameResolver()`, remember whether the chat exists (`dialogs_dict` and the message database), send `TL_messages_startBot` with `startParam` yourself. Not through `sendBotStart`: it asks which account to use and swallows the error. `YOU_BLOCKED_USER` and `USER_IS_BLOCKED` are `BOT_BLOCKED`.
-- [ ] **Step 3: Hide the message.** Take its id from the answer by `random_id`, process the updates, then delete it for both sides. If there was no chat before, delete the empty one too. The person sees neither a new chat nor a notification, and the bot still gets the code: it is delivered before the deletion.
-- [ ] **Step 4: Build.** The device check is in Task 5.
-- [ ] **Step 5: Commit** `Send the pairing code to the Aether bot`
+- [x] **Step 1: `sessionRef`:** `TL_account.getAuthorizations`, the one with `flags & 1`, `AetherSessionRef.of(userId, date_created, api_id)`; null after 10 s or an error.
+- [x] **Step 2: `start`:** resolve the bot with `getUserNameResolver()`, remember whether the chat exists (`dialogs_dict` and the message database), send `TL_messages_startBot` with `startParam` yourself. Not through `sendBotStart`: it asks which account to use and swallows the error. `YOU_BLOCKED_USER` and `USER_IS_BLOCKED` are `BOT_BLOCKED`.
+- [x] **Step 3: Hide the message.** Take its id from the answer by `random_id`, process the updates, then delete it for both sides. If there was no chat before, delete the empty one too. The person sees neither a new chat nor a notification, and the bot still gets the code: it is delivered before the deletion.
+- [x] **Step 4: Build.** The device check is in Task 5.
+- [x] **Step 5: Commit** `Send the pairing code to the Aether bot`
 
 ---
 
@@ -225,7 +225,7 @@ public final class AetherConnector {
 }
 ```
 
-- [ ] **Step 1: Write the failing tests** for the pending revocations over `FakePreferences`, `FakeKeys` and `FakeAether`:
+- [x] **Step 1: Write the failing tests** for the pending revocations over `FakePreferences`, `FakeKeys` and `FakeAether`:
 
 ```java
 @Test
@@ -238,22 +238,22 @@ public void aKeyThatIsRefusedIsDone()                  // UNKNOWN_DEVICE or DEVI
 public void connectingAgainKeepsTheOldRevocation()     // the new key has its own alias; the old one is still revoked
 ```
 
-- [ ] **Step 2: Implement.** Keeping an old key aside needs a second alias: `AetherKeys` gets `boolean setAside(long userId)` and `PrivateKey aside(long userId)`. Android Keystore can't rename, so the alias carries a counter that the preferences remember. Pending revocations are sent on the start, on Connect and when the network returns.
-- [ ] **Step 3: Actions.** Connect, Try again and Connect again call `connect`; Open the bot opens the state's link in the current account (`BotAccountRouter.allowNextOpen`), or the bot itself without one; the page asks `refresh` when it is shown, at most every 10 s, so coming back from the bot updates it.
-- [ ] **Step 4: The device limit.** The page loads the list, shows the usual loading rows meanwhile and Try again on an error. Revoke asks nothing: the button turns into a spinner, then the state goes back to Connecting by itself. This phone isn't in the list.
+- [x] **Step 2: Implement.** Keeping an old key aside needs a second alias: `AetherKeys` gets `boolean setAside(long userId)` and `PrivateKey aside(long userId)`. Android Keystore can't rename, so the alias carries a counter that the preferences remember. Pending revocations are sent on the start, on Connect and when the network returns.
+- [x] **Step 3: Actions.** Connect, Try again and Connect again call `connect`; Open the bot opens the state's link in the current account (`BotAccountRouter.allowNextOpen`), or the bot itself without one; the page asks `refresh` when it is shown, at most every 10 s, so coming back from the bot updates it.
+- [x] **Step 4: The device limit.** The page loads the list, shows the usual loading rows meanwhile and Try again on an error. Revoke asks nothing: the button turns into a spinner, then the state goes back to Connecting by itself. This phone isn't in the list.
   - Left by stage 2a in `AetherActivity`: `deviceLimit` is a constant 5, because `AetherApi.devices` drops the server's `limit`; `updateState` returns early while the state is the same, so a list that arrives later must also call `bindState`; device rows are numbered by position, so derive their ids from the device id, or a revoked row disappears as the last one.
   - The page shows the account of `UserConfig.selectedAccount`. Its actions must use the same one, not `currentAccount` of the fragment.
-- [ ] **Step 5: Disconnect** with the dialog of the canvas. At once: NOT_CONNECTED.
-- [ ] **Step 6: Logging out:** revoke if the network allows it within the time Telegram takes to log out, then forget the state and the key. Never delay the logout.
-- [ ] **Step 7: Run the tests.** Expected: PASS.
-- [ ] **Step 8: Changelog,** Added: "**Aether:** connect your Aether account in mauve Preferences → Mauve Services → Aether. It takes one tap; mauve sends the bot a code and removes it from the chat."
-- [ ] **Step 9: Commits:** `Connect Aether from its page`, `Disconnect Aether and revoke its key`
+- [x] **Step 5: Disconnect** with the dialog of the canvas. At once: NOT_CONNECTED.
+- [x] **Step 6: Logging out:** revoke if the network allows it within the time Telegram takes to log out, then forget the state and the key. Never delay the logout.
+- [x] **Step 7: Run the tests.** Expected: PASS.
+- [x] **Step 8: Changelog,** Added: "**Aether:** connect your Aether account in mauve Preferences → Mauve Services → Aether. It takes one tap; mauve sends the bot a code and removes it from the chat."
+- [x] **Step 9: Commits:** `Connect Aether from its page`, `Disconnect Aether and revoke its key`
 
 ---
 
 ### Task 5: Against production
 
-- [ ] **Step 1: Check the server first:** `curl -s -o /dev/null -w "%{http_code}" https://aether.xchunk.org/native/v1/devices/self`. Expected: 401 from Aether, not 404 from nginx. If it is 404, stop and tell the owner.
+- [x] **Step 1: Check the server first:** `curl -s -o /dev/null -w "%{http_code}" https://aether.xchunk.org/native/v1/devices/self`. Expected: 401 from Aether, not 404 from nginx. If it is 404, stop and tell the owner.
 - [ ] **Step 2: Go through the states** and compare each with its board:
   - an account with Aether: Connected within a few seconds; the bot's "Устройства Mauve" lists the phone with its name;
   - no chat with the bot before: none appears, no notification; with a chat: the code isn't in it;
@@ -264,14 +264,21 @@ public void connectingAgainKeepsTheOldRevocation()     // the new key has its ow
   - airplane mode before the tap and in the middle;
   - the app killed while connecting;
   - two accounts, one connected.
-- [ ] **Step 3: The device limit** without five phones: connect, disconnect without a connection and connect again until the server refuses. Afterwards revoke the extra devices in the bot.
-- [ ] **Step 4: Search the log** (`adb logcat -d`) for the code, the device id and the start parameter. Expected: nothing.
-- [ ] **Step 5: Fix what differs,** each fix in its own commit.
+- [x] **Step 3: The device limit** without five phones: connect, disconnect without a connection and connect again until the server refuses. Afterwards revoke the extra devices in the bot.
+- [x] **Step 4: Search the log** (`adb logcat -d`) for the code, the device id and the start parameter. Expected: nothing.
+- [x] **Step 5: Fix what differs,** each fix in its own commit.
+- Checked on 2026-12-24 on Waydroid against production. Step 2 stays open for what needs another account or the owner's phone:
+  - no chat with the bot before: both accounts had one;
+  - No Aether account: both accounts have one;
+  - Telegram Business switched on again: the second account shows Not connected to Telegram Business, coming back wasn't tried;
+  - logging out with the key revoked;
+  - a tap on Revoke that succeeds. Connecting did go on by itself when the extra devices went another way.
+- Airplane mode doesn't cut the network of Waydroid. A proxy on this machine that drops the connections to Aether did.
 
 ---
 
 ### Task 6: The whole stage
 
-- [ ] **Step 1: Run** `--tests 'app.exteraless.aether.*'`. Expected: PASS.
-- [ ] **Step 2: Compare** the signatures of `AetherAccounts` and `AetherSessionRef` with the "Consumed from stage 2" blocks of plans 4, 5 and 7. If you had to change one, change those plans in a commit of their own.
-- [ ] **Step 3: Go through Review Focus** and write the result into the report.
+- [x] **Step 1: Run** `--tests 'app.exteraless.aether.*'`. Expected: PASS.
+- [x] **Step 2: Compare** the signatures of `AetherAccounts` and `AetherSessionRef` with the "Consumed from stage 2" blocks of plans 4, 5 and 7. If you had to change one, change those plans in a commit of their own.
+- [x] **Step 3: Go through Review Focus** and write the result into the report.

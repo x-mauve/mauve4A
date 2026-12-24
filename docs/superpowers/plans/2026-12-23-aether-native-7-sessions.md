@@ -55,7 +55,7 @@ final class AetherSessionRef {
 - Test: `test/AetherSessionsTest.java`, `test/AetherRevocationsTest.java`
 
 **Interfaces:**
-- Consumes: `AetherDevice`, `AetherApi.devices`, `AetherApi.revoke`, `FakePreferences` (`TMessagesProj/src/test/java/app/exteraless/`).
+- Consumes: `AetherDevice`, `AetherDevices`, `AetherApi.devices`, `AetherApi.revoke`, `FakePreferences` (`TMessagesProj/src/test/java/app/exteraless/`).
 - Produces:
 
 ```java
@@ -72,7 +72,7 @@ public final class AetherSessions {
 
 final class AetherRevocations {
     interface Server {
-        AetherApi.Result<List<AetherDevice>> devices();
+        AetherApi.Result<AetherDevices> devices();     // the list is in it
         AetherApi.Result<Boolean> revoke(String deviceId);
     }
     AetherRevocations(SharedPreferences preferences);

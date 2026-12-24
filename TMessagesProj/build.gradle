@@ -193,7 +193,7 @@ android {
         // Aether Native server, its bot, and the public keys its answers are checked against (kid:base64,kid:base64)
         buildConfigField 'String', 'AETHER_NATIVE_URL', '"' + (properties?.getProperty('AETHER_NATIVE_URL') ?: System.getenv('AETHER_NATIVE_URL') ?: 'https://aether.xchunk.org') + '"'
         buildConfigField 'String', 'AETHER_BOT', '"' + (properties?.getProperty('AETHER_BOT') ?: System.getenv('AETHER_BOT') ?: 'aetherSaverBot') + '"'
-        buildConfigField 'String', 'AETHER_NATIVE_SERVER_KEYS', '"' + (properties?.getProperty('AETHER_NATIVE_SERVER_KEYS') ?: System.getenv('AETHER_NATIVE_SERVER_KEYS') ?: '') + '"'
+        buildConfigField 'String', 'AETHER_NATIVE_SERVER_KEYS', '"' + (properties?.getProperty('AETHER_NATIVE_SERVER_KEYS') ?: System.getenv('AETHER_NATIVE_SERVER_KEYS') ?: 'prod1:MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAER5Ej7v9T8NpJttHWXL0TZm/VQspaQCh3dhSr62GTGXlXizT1+ODIMrPpV6a3Yq87WnXruj1LGq0pNDCRPak2zQ==') + '"'
         buildConfigField 'boolean', 'DEBUG_TOOLS', String.valueOf(project.findProperty('debugTools') == 'true')
         buildConfigField 'boolean', 'DEBUG_PRIVATE_VERSION', 'false'
 

@@ -141,9 +141,8 @@ final class AetherApi {
         return result("self", http.send("GET", "/devices/self", null, signer), Self::new);
     }
 
-    Result<List<AetherDevice>> devices(AetherHttp.Signer signer) {
-        return result("devices", http.send("GET", "/devices", null, signer),
-                data -> AetherJson.list(data, "devices", device -> AetherDevice.parse(device.getAsJsonObject())));
+    Result<AetherDevices> devices(AetherHttp.Signer signer) {
+        return result("devices", http.send("GET", "/devices", null, signer), AetherDevices::parse);
     }
 
     /** A device that is already gone counts as revoked. */

@@ -14782,6 +14782,7 @@ public class MessagesController extends BaseController implements NotificationCe
             getConnectionsManager().cleanup(type == 2);
         }
         app.exteraless.orbit.OrbitAccounts.onLogout(currentAccount);
+        app.exteraless.aether.AetherAccounts.get().onLogout(currentAccount);
         PrivateChats.getInstance(currentAccount).onLogout();
         getUserConfig().clearConfig();
         FeedReports.loggedOut(currentAccount);

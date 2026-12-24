@@ -117,6 +117,11 @@ final class FakeAether {
         return this;
     }
 
+    /** Drops the answers that nobody asked for. */
+    void clearAnswers() {
+        answers.clear();
+    }
+
     static String pathOf(Request request) {
         String query = request.url().encodedQuery();
         return request.url().encodedPath() + (query != null ? "?" + query : "");

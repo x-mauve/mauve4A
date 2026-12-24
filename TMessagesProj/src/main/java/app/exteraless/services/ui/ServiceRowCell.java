@@ -23,11 +23,14 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.Components.RadialProgressView;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.Switch;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalRecyclerView;
+
+import app.exteraless.appearance.M3CircularProgress;
 
 /** A title with a switch, a small button or a short value at the end. The icon and the subtitle, which wraps, are optional. */
 public final class ServiceRowCell extends FrameLayout {
@@ -39,6 +42,8 @@ public final class ServiceRowCell extends FrameLayout {
     /** Width of the part at the end that belongs to the switch when the rest of the row opens something. */
     private static final int SWITCH_AREA = 72;
     private static final int BUTTON_HEIGHT = 44;
+    private static final int SPINNER = 24;
+    private static final float SPINNER_STROKE = 2.5f;
 
     private final Theme.ResourcesProvider resourcesProvider;
     private final ImageView iconView;
@@ -48,6 +53,8 @@ public final class ServiceRowCell extends FrameLayout {
     private final Switch switchView;
     private final TextView buttonView;
     private final LinearLayout row;
+    /** Drawn in place of the button. */
+    private RadialProgressView spinner;
     private int textLeft;
     private boolean hasSwitch;
     private boolean opens;
@@ -148,10 +155,13 @@ public final class ServiceRowCell extends FrameLayout {
         valueView.setText(hasButton ? null : item.textValue);
         valueView.setVisibility(hasButton || TextUtils.isEmpty(item.textValue) ? GONE : VISIBLE);
         buttonView.setText(hasButton ? item.textValue : null);
-        buttonView.setVisibility(hasButton ? VISIBLE : GONE);
+        boolean loading = hasButton && item.locked;
+        // Keeps its width, so the texts don't move
+        buttonView.setVisibility(loading ? INVISIBLE : hasButton ? VISIBLE : GONE);
         if (hasButton) {
             setButtonColors(item.red);
         }
+        setLoading(loading, item.red);
         switchView.setVisibility(hasSwitch ? VISIBLE : GONE);
         switchView.setChecked(item.checked, animated);
         // Room for the line that separates the switch
@@ -173,6 +183,18 @@ public final class ServiceRowCell extends FrameLayout {
         }
         // Zero comes from a screen reader, which reads the button as a part of the row
         return x == 0 || x >= row.getLeft() + buttonView.getLeft() && x <= row.getLeft() + buttonView.getRight();
+    }
+
+    private void setLoading(boolean loading, boolean red) {
+        if (!loading) {
+            spinner = null;
+        } else if (spinner == null) {
+            spinner = new RadialProgressView(getContext(), resourcesProvider);
+            spinner.setProgressColorKey(red ? Theme.key_text_RedRegular : Theme.key_featuredStickers_addButton);
+            spinner.setStyle(M3CircularProgress.STYLE_CIRCULAR);
+            spinner.setStrokeWidth(SPINNER_STROKE);
+            spinner.setSize(dp(SPINNER - SPINNER_STROKE));
+        }
     }
 
     private void setColors(int titleKey, int iconKey) {
@@ -226,6 +248,10 @@ public final class ServiceRowCell extends FrameLayout {
             int x = LocaleController.isRTL ? dp(SWITCH_AREA) : getMeasuredWidth() - dp(SWITCH_AREA) - 1;
             int middle = getMeasuredHeight() / 2;
             canvas.drawLine(x, middle - dp(11), x, middle + dp(11), Theme.dividerPaint);
+        }
+        if (spinner != null) {
+            spinner.draw(canvas, row.getLeft() + (buttonView.getLeft() + buttonView.getRight()) / 2f, getHeight() / 2f);
+            invalidate();
         }
         if (divider) {
             int y = getMeasuredHeight() - 1;
@@ -310,6 +336,12 @@ public final class ServiceRowCell extends FrameLayout {
             return roomy(item);
         }
 
+        /** The button is at work: a spinner stands in its place. */
+        public static UItem loading(UItem item) {
+            item.locked = true;
+            return item;
+        }
+
         /** A red row for something that takes a thing away. */
         public static UItem asDanger(int id, int icon, CharSequence title, CharSequence subtitle) {
             return roomy(create(id, icon, title, subtitle, Kind.DANGER));
@@ -356,7 +388,7 @@ public final class ServiceRowCell extends FrameLayout {
 
         @Override
         public boolean contentsEquals(UItem a, UItem b) {
-            return a.checked == b.checked && a.enabled == b.enabled && a.object == b.object && a.red == b.red && a.include == b.include && a.iconResId == b.iconResId && TextUtils.equals(a.text, b.text)
+            return a.checked == b.checked && a.enabled == b.enabled && a.object == b.object && a.red == b.red && a.locked == b.locked && a.include == b.include && a.iconResId == b.iconResId && TextUtils.equals(a.text, b.text)
                     && TextUtils.equals(a.subtext, b.subtext) && TextUtils.equals(a.textValue, b.textValue);
         }
     }
