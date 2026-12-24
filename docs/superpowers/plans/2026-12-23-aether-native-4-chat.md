@@ -325,7 +325,7 @@ final class AetherChatWindow {
 
   - Tables: `deleted_message` (key `userId, peer, messageId`; the fields of `AetherMessage`, entities as JSON text), `covered_range` (key `userId, peer, minId`; `maxId`, `epoch`), `sync_state` (key `userId`; `deviceId`, `cursor`, `epoch`, `lastSuccessAt`, `firstPassDone`). The last one is used from stage 5 and is created now to avoid a migration.
 
-- [ ] **Step 1: Write the failing tests.** `source` records its calls and answers from a queue.
+- [x] **Step 1: Write the failing tests.** `source` records its calls and answers from a queue.
 
 ```java
 @Test
@@ -374,10 +374,10 @@ public void aNewEpochAsksAgain()              // covered under epoch 0, the cach
 public void anAnswerFromAnOldEpochCoversNothing()   // the epoch changes inside ask(): messages saved, the range isn't covered
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** `RoomAetherCache` allows main thread queries, like `AyuData`: reply quotes read one message on the UI thread. Coverage is rewritten as the merged list of `AetherRanges.add`.
-- [ ] **Step 4: Run them.** Expected: PASS. Check that `TMessagesProj/schemas/app.exteraless.aether.AetherDatabase/1.json` and the one of `RemovedDatabase` are generated and add them to the commit.
-- [ ] **Step 5: Commit** `Cache deleted messages from Aether`
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement.** `RoomAetherCache` allows main thread queries, like `AyuData`: reply quotes read one message on the UI thread. Coverage is rewritten as the merged list of `AetherRanges.add`.
+- [x] **Step 4: Run them.** Expected: PASS. Check that `TMessagesProj/schemas/app.exteraless.aether.AetherDatabase/1.json` and the one of `RemovedDatabase` are generated and add them to the commit.
+- [x] **Step 5: Commit** `Cache deleted messages from Aether`
 
 ---
 
