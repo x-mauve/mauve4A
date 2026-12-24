@@ -204,7 +204,9 @@ final class AetherApi {
             return Result.failure(AetherError.of(answer));
         }
         try {
-            return Result.success(parse.apply(answer.data));
+            T value = parse.apply(answer.data);
+            FileLog.d("aether: " + route + " answered");
+            return Result.success(value);
         } catch (RuntimeException e) {
             FileLog.e("aether: " + route + " answered against the contract");
             return Result.failure(AetherError.broken());
