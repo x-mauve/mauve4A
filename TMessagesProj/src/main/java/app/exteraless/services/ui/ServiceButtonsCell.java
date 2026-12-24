@@ -21,6 +21,7 @@ import com.exteragram.messenger.ExteraConfig;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LocaleController;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Components.CircularProgressDrawable;
 import org.telegram.ui.Components.ColoredImageSpan;
 
@@ -54,6 +55,22 @@ public final class ServiceButtonsCell extends ViewGroup implements Theme.Colorab
     public static TextView createButton(Context context) {
         TextView button = new TextView(context);
         setUpButton(button);
+        return button;
+    }
+
+    /** The main button of a screen, outside of this cell. */
+    public static TextView createMainButton(Context context, Theme.ResourcesProvider resourcesProvider) {
+        TextView button = new TextView(context);
+        button.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
+        button.setTypeface(AndroidUtilities.bold());
+        button.setGravity(Gravity.CENTER);
+        button.setSingleLine(true);
+        button.setEllipsize(TextUtils.TruncateAt.END);
+        button.setPadding(dp(20), 0, dp(20), 0);
+        ThemeBind.textColor(button, Theme.key_featuredStickers_buttonText, resourcesProvider);
+        ThemeBind.selectorBackground(button,
+                Theme.AdaptiveRipple.filledRect(Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider), ExteraConfig.getPillRadius(HEIGHT / 2f)),
+                ThemeBind.of(Theme.key_featuredStickers_addButton), ThemeBind.adaptiveRipple(Theme.key_featuredStickers_addButton), resourcesProvider);
         return button;
     }
 

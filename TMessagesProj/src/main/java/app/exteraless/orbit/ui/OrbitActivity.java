@@ -15,7 +15,6 @@ import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 
-import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.api.dto.BadgeDTO;
 
 import org.telegram.messenger.AndroidUtilities;
@@ -403,7 +402,7 @@ public class OrbitActivity extends OrbitListActivity {
         comingSoonView.addChip(R.drawable.orbit_plugin_24, getString(R.string.OEOrbitSoonPlugins));
         comingSoonView.addChip(R.drawable.orbit_sticker_24, getString(R.string.OEOrbitSoonStickers));
 
-        connectButton = createButton(context, getResourceProvider());
+        connectButton = ServiceButtonsCell.createMainButton(context, getResourceProvider());
         connectButton.setOnClickListener(v -> connect());
         connectView = new FrameLayout(context);
         connectView.addView(connectButton, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.CENTER, 18, 14, 18, 14));
@@ -431,21 +430,6 @@ public class OrbitActivity extends OrbitListActivity {
         cell.heightDp = 64;
         cell.setTextAndIcon(getString(title), icon, true);
         return cell;
-    }
-
-    static TextView createButton(Context context, Theme.ResourcesProvider resourcesProvider) {
-        TextView button = new TextView(context);
-        button.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
-        button.setTypeface(AndroidUtilities.bold());
-        button.setGravity(Gravity.CENTER);
-        button.setSingleLine(true);
-        button.setEllipsize(TextUtils.TruncateAt.END);
-        button.setPadding(dp(20), 0, dp(20), 0);
-        ThemeBind.textColor(button, Theme.key_featuredStickers_buttonText, resourcesProvider);
-        ThemeBind.selectorBackground(button,
-                Theme.AdaptiveRipple.filledRect(Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider), ExteraConfig.getPillRadius(24)),
-                ThemeBind.of(Theme.key_featuredStickers_addButton), ThemeBind.adaptiveRipple(Theme.key_featuredStickers_addButton), resourcesProvider);
-        return button;
     }
 
     @Override

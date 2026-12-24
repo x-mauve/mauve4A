@@ -26,6 +26,7 @@ import org.telegram.ui.Components.LayoutHelper;
 
 import app.exteraless.backup.CloudBackup;
 import app.exteraless.orbit.Orbit;
+import app.exteraless.services.ui.ServiceButtonsCell;
 
 /** Asks about auto-save before the first account connects. Closing it any other way than with the button does nothing. */
 public final class OrbitConnectSheet extends BottomSheet {
@@ -71,7 +72,7 @@ public final class OrbitConnectSheet extends BottomSheet {
             content.addView(autoSave, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 12, 0, 0));
         }
 
-        TextView button = OrbitActivity.createButton(context, resourcesProvider);
+        TextView button = ServiceButtonsCell.createMainButton(context, resourcesProvider);
         button.setText(getString(R.string.OEOrbitConnect));
         button.setOnClickListener(v -> {
             // The sheet slides away for a while, and a second tap must not connect twice
