@@ -3,6 +3,7 @@ package app.exteraless.aether;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 import static app.exteraless.aether.AetherRanges.OPEN;
 
 import org.junit.Test;
@@ -50,6 +51,26 @@ public class AetherChatWindowTest {
         public void show(long peer, List<AetherMessage> messages) {
             assertEquals(PEER, peer);
             shownIds.add(messages.stream().map(message -> message.messageId).collect(Collectors.toList()));
+        }
+    }
+
+    /** Answers like the server: from the oldest, 200 messages at most. */
+    private static final class Archive implements AetherChatWindow.Source {
+        private final List<AetherMessage> messages;
+        int requests;
+
+        Archive(List<AetherMessage> messages) {
+            this.messages = messages;
+        }
+
+        @Override
+        public AetherApi.Result<AetherApi.Window> ask(long peer, int minId, int maxId) {
+            requests++;
+            List<AetherMessage> found = messages.stream()
+                    .filter(message -> message.messageId >= minId && message.messageId <= maxId)
+                    .limit(201).collect(Collectors.toList());
+            return found.size() <= 200 ? window(found, maxId, false)
+                    : window(found.subList(0, 200), found.get(199).messageId, true);
         }
     }
 
@@ -225,6 +246,48 @@ public class AetherChatWindowTest {
         source.answer(noConnection());
         assertNotNull(window.load(ME, PEER, new Range(1, OPEN), true, source, sink));
         assertEquals(List.of(List.of(1, 2, 3)), sink.shownIds);
+    }
+
+    /** The server answers from the oldest, so ten answers in a row would end years before the latest ones. */
+    @Test
+    public void findsTheLatestOfAHugeEmptyChat() {
+        Archive archive = new Archive(ids(1, 10_000));
+        assertNull(window.load(ME, PEER, new Range(1, OPEN), true, archive, sink));
+        assertEquals(List.of(numbers(9801, 10_000)), sink.shownIds);
+        assertTrue("asked " + archive.requests + " times", archive.requests <= 20);
+        int before = archive.requests;
+        window.load(ME, PEER, new Range(1, OPEN), true, archive, sink);
+        assertEquals(before, archive.requests);
+    }
+
+    /** Ids are shared by all chats, so those of one chat come in clumps. */
+    @Test
+    public void findsTheLatestWhenTheyAreFarApart() {
+        List<AetherMessage> messages = ids(1000, 1500);
+        messages.addAll(ids(2_000_000, 2_000_450));
+        messages.add(message(1_500_000_000));
+        Archive archive = new Archive(messages);
+        assertNull(window.load(ME, PEER, new Range(1, OPEN), true, archive, sink));
+        List<Integer> expected = numbers(2_000_252, 2_000_450);
+        expected.add(1_500_000_000);
+        assertEquals(List.of(expected), sink.shownIds);
+        assertTrue("asked " + archive.requests + " times", archive.requests <= 60);
+    }
+
+    @Test
+    public void goesFurtherBackForWhatWasRemoved() {
+        removed.remove(ME, PEER, numbers(2801, 3000));
+        window.load(ME, PEER, new Range(1, OPEN), true, new Archive(ids(1, 3000)), sink);
+        assertEquals(List.of(numbers(2601, 2800)), sink.shownIds);
+    }
+
+    @Test
+    public void aGapFoundInAnEmptyChatEndsTheSearch() {
+        source.answer(window(ids(1, 200), 200, true));
+        source.whileAsking = () -> cache.setEpoch(ME, 1);
+        assertNull(window.load(ME, PEER, new Range(1, OPEN), true, source, sink));
+        assertEquals(1, source.asked.size());
+        assertEquals(List.of(numbers(1, 200)), sink.shownIds);
     }
 
     /** Removing the newest ones must not empty the chat. */
