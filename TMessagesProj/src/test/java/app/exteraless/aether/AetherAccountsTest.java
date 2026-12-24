@@ -218,6 +218,9 @@ public class AetherAccountsTest {
         reach("active");
         AetherHttp.Signer broken = new AetherHttp.Signer("d1", new BrokenKey());
         accounts.report(USER, api.self(broken).error);
+        // Once may be Keystore that was busy
+        assertEquals(AetherState.CONNECTED, accounts.state(USER));
+        accounts.report(USER, api.self(broken).error);
         assertEquals(AetherState.REVOKED, accounts.state(USER));
         assertNull(accounts.signer(USER));
     }

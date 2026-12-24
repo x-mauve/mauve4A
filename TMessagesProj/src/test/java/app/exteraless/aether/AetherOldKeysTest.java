@@ -169,6 +169,22 @@ public class AetherOldKeysTest {
         assertTrue(server.requests.isEmpty());
     }
 
+    /** Keystore fails now and then, and the revocation must not be lost with it. */
+    @Test
+    public void aKeyThatCannotBeReadIsKept() {
+        reach("d1", "active");
+        oldKeys.disconnect(USER);
+        keys.unreadable = true;
+        oldKeys.send();
+        assertFalse(oldKeys.isEmpty());
+        assertEquals(1, keys.aside.size());
+        keys.unreadable = false;
+        revoked();
+        oldKeys.send();
+        assertAsked(0, "d1");
+        assertTrue(oldKeys.isEmpty());
+    }
+
     /** After a logout nothing about the account stays, whatever the server says. */
     @Test
     public void loggingOutAsksOnlyOnce() {

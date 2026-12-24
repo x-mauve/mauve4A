@@ -86,6 +86,16 @@ final class AetherKeyStore implements AetherKeys {
     }
 
     @Override
+    public boolean isLost(String alias) {
+        try {
+            return !keyStore().containsAlias(alias);
+        } catch (Exception e) {
+            log("find", e);
+            return false;
+        }
+    }
+
+    @Override
     public void deleteAside(String alias) {
         try {
             keyStore().deleteEntry(alias);

@@ -46,7 +46,7 @@ final class AetherOldKeys {
      */
     String setAside(long userId, String deviceId) {
         synchronized (accounts) {
-            if (deviceId == null || !deviceId.equals(accounts.deviceId(userId)) || !mayBeAccepted(userId)) {
+            if (deviceId == null || !deviceId.equals(accounts.deviceId(userId)) || !accounts.canBeRevoked(userId)) {
                 return null;
             }
             String handle = keys.setAside(userId);
@@ -55,11 +55,6 @@ final class AetherOldKeys {
             }
             return handle;
         }
-    }
-
-    private boolean mayBeAccepted(long userId) {
-        // An attempt that lost its connection may have worked out without this phone knowing
-        return accounts.isActive(userId) || accounts.isConnecting(userId) || accounts.hasOpenAttempt(userId);
     }
 
     boolean isEmpty() {
@@ -100,7 +95,8 @@ final class AetherOldKeys {
     private AetherError.Kind revoke(String handle, String deviceId) {
         PrivateKey key = keys.aside(handle);
         if (key == null) {
-            return AetherError.Kind.KEY;
+            // Keystore may read it next time
+            return keys.isLost(handle) ? AetherError.Kind.KEY : AetherError.Kind.SERVER;
         }
         AetherApi.Result<Boolean> result = api.revoke(new AetherHttp.Signer(deviceId, key), deviceId);
         return result.isSuccessful() ? null : result.error.kind;

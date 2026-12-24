@@ -50,7 +50,7 @@ public final class AetherAccounts {
     private final Map<Long, Attempt> attempts = new HashMap<>();
     // Android Keystore is slow, and the screens ask for the state often
     private final Map<Long, PrivateKey> loadedKeys = new HashMap<>();
-    /** Accounts whose last signature was refused. */
+    /** Accounts whose last request couldn't be signed, or its signature was refused. */
     private final Set<Long> doubted = new HashSet<>();
 
     AetherAccounts(SharedPreferences preferences, AetherKeys keys, Runnable onChange) {
@@ -118,7 +118,15 @@ public final class AetherAccounts {
 
     /** Whether the app was closed while it connected, and nobody knows how that ended. */
     synchronized boolean hasOpenAttempt(long userId) {
-        return !attempts.containsKey(userId) && deviceId(userId) != null && !hasKey(settledState(userId));
+        // Not the settled state: Keystore may be busy right after a start, and the connection is good all the same
+        return !attempts.containsKey(userId) && deviceId(userId) != null && !hasKey(storedState(userId));
+    }
+
+    /** Whether the server may accept the key of this phone, and takes its revocation then. */
+    synchronized boolean canBeRevoked(long userId) {
+        AetherState state = storedState(userId);
+        // A device that isn't settled may have been connected without this phone knowing
+        return deviceId(userId) != null && (state == AetherState.CONNECTED || !hasKey(state));
     }
 
     /** Takes the old key away, so the attempt can make a new one. */
@@ -200,13 +208,13 @@ public final class AetherAccounts {
                 settle(userId, error.state, error.link);
                 break;
             case BAD_SIGNATURE:
-                // Once may be a clock that is being corrected
+            case KEY:
+                // Once may be a clock that is being corrected, or Keystore that is busy
                 if (!doubted.add(userId)) {
                     loseAccess(userId);
                 }
                 break;
             case UNKNOWN_DEVICE:
-            case KEY:
                 loseAccess(userId);
                 break;
         }
@@ -268,15 +276,18 @@ public final class AetherAccounts {
     }
 
     private AetherState settledState(long userId) {
-        AetherState state = parse(preferences.getString(KEY_STATE + userId, null));
-        if (state == null) {
-            return AetherState.NOT_CONNECTED;
-        }
+        AetherState state = storedState(userId);
         if (hasKey(state) && key(userId) == null) {
-            // Android restores the preferences on another phone, but never the key
+            // Android restores the preferences on another phone, but never the key. Not stored: it may be there next time
             return isBound(state) ? AetherState.REVOKED : AetherState.NOT_CONNECTED;
         }
         return state;
+    }
+
+    /** What the server said last. */
+    private AetherState storedState(long userId) {
+        AetherState state = parse(preferences.getString(KEY_STATE + userId, null));
+        return state != null ? state : AetherState.NOT_CONNECTED;
     }
 
     private static boolean isBound(AetherState state) {

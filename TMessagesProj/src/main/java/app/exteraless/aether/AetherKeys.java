@@ -12,7 +12,7 @@ interface AetherKeys {
      */
     String create(long userId);
 
-    /** Null when there is none, for example after a restore on another phone. */
+    /** Null when there is none, for example after a restore on another phone, and when it can't be read right now. */
     PrivateKey get(long userId);
 
     void delete(long userId);
@@ -24,8 +24,11 @@ interface AetherKeys {
      */
     String setAside(long userId);
 
-    /** Null when there is none, like {@link #get}. */
+    /** Null when there is none, and when it can't be read right now, see {@link #isLost}. */
     PrivateKey aside(String handle);
+
+    /** Whether there is surely no such key anymore. */
+    boolean isLost(String handle);
 
     void deleteAside(String handle);
 }

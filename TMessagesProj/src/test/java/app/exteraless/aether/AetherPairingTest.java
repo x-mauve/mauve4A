@@ -368,6 +368,11 @@ public class AetherPairingTest {
             }
 
             @Override
+            public boolean isLost(String handle) {
+                return true;
+            }
+
+            @Override
             public void deleteAside(String handle) {
             }
         };
@@ -542,5 +547,21 @@ public class AetherPairingTest {
         assertEquals(AetherState.CONNECTED, accounts.state(USER));
         assertEquals("d2", accounts.deviceId(USER));
         assertNotNull(keys.get(USER));
+    }
+
+    /** Keystore may be busy when the app starts, and then a good connection must not look like a broken attempt. */
+    @Test
+    public void aKeyThatCannotBeReadIsNotAnAttempt() {
+        registered();
+        self("active");
+        run();
+        restart();
+        keys.unreadable = true;
+        pairing.resume(USER, server(USER));
+        assertEquals(2, server.requests.size());
+        assertTrue(oldKeys.isEmpty());
+        keys.unreadable = false;
+        assertEquals(AetherState.CONNECTED, accounts.state(USER));
+        assertEquals("d1", accounts.signer(USER).deviceId);
     }
 }

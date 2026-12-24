@@ -16,6 +16,8 @@ final class FakeKeys implements AetherKeys {
     /** By handle. */
     final Map<String, PrivateKey> aside = new HashMap<>();
     private int handles;
+    /** The keys are there, but Keystore fails to read them. */
+    boolean unreadable;
 
     @Override
     public String create(long userId) {
@@ -32,7 +34,7 @@ final class FakeKeys implements AetherKeys {
 
     @Override
     public PrivateKey get(long userId) {
-        return keys.get(userId);
+        return unreadable ? null : keys.get(userId);
     }
 
     @Override
@@ -53,7 +55,12 @@ final class FakeKeys implements AetherKeys {
 
     @Override
     public PrivateKey aside(String handle) {
-        return aside.get(handle);
+        return unreadable ? null : aside.get(handle);
+    }
+
+    @Override
+    public boolean isLost(String handle) {
+        return !aside.containsKey(handle);
     }
 
     @Override
