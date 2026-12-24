@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Mauve Orbit:** a backup now shows the device name from the system settings
   instead of a model code like 2311DRK48G. The name is saved in the backup, and
   older copies keep the code until the next save.
+- **Private chats:** to open a folder, type its ID in the chat search and tap Search on
+  the keyboard. If the folder has a phrase, mauve asks for it next.
 
 ### Fixed
 

@@ -184,10 +184,6 @@ public final class PrivateChats {
         return !data().store.hiddenPeers().isEmpty() || SavedMessages.isHidden();
     }
 
-    public boolean hasFolders() {
-        return !data().store.isEmpty();
-    }
-
     /** Only the folders that the user keeps in the list. */
     public List<PrivateFolder> listedFolders() {
         return data().store.listed();
