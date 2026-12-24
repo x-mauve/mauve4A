@@ -66,7 +66,7 @@ final class AetherHistory {
 }
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```java
 @Test
@@ -92,9 +92,9 @@ public void isOfferedForEditedMessages() {
 }
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** Run them. Expected: PASS.
-- [ ] **Step 4: Commit** `Load the edit history from Aether`
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement.** Run them. Expected: PASS.
+- [x] **Step 4: Commit** `Load the edit history from Aether`
 
 ---
 
@@ -108,14 +108,14 @@ public void isOfferedForEditedMessages() {
 - Consumes: `AetherHistory`, `AetherMessageMapper.entities` and `label`, `AetherPlanBulletin`, `AetherFormat.planName`, `AetherOverviewStore.last`.
 - Produces: `AetherHistoryPopup.show(ChatActivity chat, ChatMessageCell cell, MessageObject message)`
 
-- [ ] **Step 1: The menu item** "Edit history" with `aether_history_24`, in the place stage 3 left empty: before the last item. `isOffered` decides; for a deleted message `hasHistory` comes from `AetherCache.message`, for a held one from its edit date. The old string `EditsHistoryMenuText` goes.
-- [ ] **Step 2: The popup** is `ItemOptions` over the message cell, so the dimming, the blur and the position are the app's. Inside, one view 280 dp wide: the header, a gap, the content, at most 60% of the screen high. It changes its height smoothly when the content arrives.
-- [ ] **Step 3: Contents** by the boards: the spinner; versions with "Now" in the accent color and "Until {time}" below; the note after a gap when `truncated`; no versions, which is also what `NOT_FOUND` means; the error with Try again.
+- [x] **Step 1: The menu item** "Edit history" with `aether_history_24`, in the place stage 3 left empty: before the last item. `isOffered` decides; for a deleted message `hasHistory` comes from `AetherCache.message`, for a held one from its edit date. The old string `EditsHistoryMenuText` goes.
+- [x] **Step 2: The popup** is `ItemOptions` over the message cell, so the dimming, the blur and the position are the app's. Inside, one view 280 dp wide: the header, a gap, the content, at most 60% of the screen high. It changes its height smoothly when the content arrives.
+- [x] **Step 3: Contents** by the boards: the spinner; versions with "Now" in the accent color and "Until {time}" below; the note after a gap when `truncated`; no versions, which is also what `NOT_FOUND` means; the error with Try again.
   - A version is its text with its formatting, links not clickable, with the attachment line in italics before it when it has one. The time is `editedAt`: the server says when the version stopped being the current one. Another day adds the date.
   - The plan's name in the note comes from the last overview. Without one: "Only the last {50} versions are shown. Higher plans show more." / «Показаны только последние {50} версий. Тарифы выше показывают больше.»
-- [ ] **Step 4: The plan doesn't include it** (`PLAN_REQUIRED`): the popup closes, the bulletin of `HistoryPlan` shows with the tier and the link of the error.
+- [x] **Step 4: The plan doesn't include it** (`PLAN_REQUIRED`): the popup closes, the bulletin of `HistoryPlan` shows with the tier and the link of the error.
 - [ ] **Step 5: Device check:** the other side's and one's own edited message; a deleted one with edits; a photo with an edited caption; a message edited 20 times; a small screen and a large font; an account on a plan without the history; airplane mode; closing at each moment. A copied text of a version isn't needed.
-- [ ] **Step 6: Changelog,** in the Aether entry: Edit history in the menu of an edited message. **Commit** `Show the edit history from Aether`
+- [x] **Step 6: Changelog,** in the Aether entry: Edit history in the menu of an edited message. **Commit** `Show the edit history from Aether`
 
 ---
 
@@ -157,7 +157,7 @@ final class AetherRemovedChats {
 }
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```java
 @Test
@@ -186,10 +186,10 @@ public void countsWhatThisPhoneKnows()            // a removed id that isn't in 
 public void leavesOutHiddenChats()
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** A future sync through Orbit will send the same JSON, so nothing about files goes into `AetherRemovedFile`. Counting runs in the background.
-- [ ] **Step 4: Run them.** Expected: PASS.
-- [ ] **Step 5: Commit** `Export and merge the list of removed messages`
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement.** A future sync through Orbit will send the same JSON, so nothing about files goes into `AetherRemovedFile`. Counting runs in the background.
+- [x] **Step 4: Run them.** Expected: PASS.
+- [x] **Step 5: Commit** `Export and merge the list of removed messages`
 
 ---
 
