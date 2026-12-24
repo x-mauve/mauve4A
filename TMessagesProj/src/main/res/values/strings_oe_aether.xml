@@ -130,7 +130,7 @@
     <string name="OEAetherPrefix">Actions prefix</string>
     <string name="OEAetherPrefixInfo">A shortcut starts with it</string>
     <string name="OEAetherSecret">Decrypted secret stays</string>
-    <string name="OEAetherSecretLocked">%1$s, other times need %2$s</string>
+    <string name="OEAetherSecretLocked">Other times need %1$s</string>
     <string name="OEAetherConfirmNote">mauve shows a change after Aether confirms it.</string>
     <string name="OEAetherAvailableFrom">Available from %1$s</string>
     <string name="OEAetherChangeFailed">Couldn\'t change it. Try again.</string>

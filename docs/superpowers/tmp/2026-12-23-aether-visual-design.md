@@ -279,7 +279,7 @@ screen has.
 | Delete in the chat too / A message leaving the archive is deleted from Telegram as well | Удалять и в чате / Сообщение, ушедшее из архива, удаляется и в Telegram |
 | Actions prefix / A shortcut starts with it | Префикс Actions / С него начинается команда |
 | Decrypted secret stays | Открытый секрет виден |
-| {1 minute}, other times need {Pro} | {1 минута}, другое время с тарифа {Pro} |
+| Other times need {Pro} | Другое время с тарифа {Pro} |
 | mauve shows a change after Aether confirms it. | mauve покажет изменение, когда Aether его подтвердит. |
 | Available from {Pro} / Store | Доступно с тарифа {Pro} / Магазин |
 
@@ -392,6 +392,7 @@ app's name. It is there on this device too.
 | Segments, 20 dp | The person's divider style and radius | The owner's decision |
 | Mauve Services under Categories, without Privacy | Above, and with it | The screen changed after the board was drawn |
 | Devices redrawn | Only new parts | The owner's decision |
+| "1 minute, other times need Pro" | "Other times need Pro" | The server names the saved time, not the one in effect |
 | Three swatches | Four | The owner's decision |
 | "Older ones are in Max." | "Higher plans show more." | The server names no plan |
 | Times with seconds | The app's time format | It is a setting |

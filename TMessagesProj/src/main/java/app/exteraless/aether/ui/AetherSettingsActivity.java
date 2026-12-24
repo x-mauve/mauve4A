@@ -210,8 +210,9 @@ public class AetherSettingsActivity extends AetherAccountScreen implements Aethe
         String secret = AetherText.duration(settings.vaultRevealTtlSeconds.value);
         String tier = settings.vaultRevealTtlSeconds.lockedTier;
         if (tier != null) {
-            items.add(row(ITEM_SECRET, R.string.OEAetherSecret, tier.isEmpty() ? secret
-                    : formatString(R.string.OEAetherSecretLocked, secret, AetherFormat.planName(tier)),
+            // Without the time: the server names the saved one, and a smaller plan goes by another
+            items.add(row(ITEM_SECRET, R.string.OEAetherSecret, tier.isEmpty() ? null
+                    : formatString(R.string.OEAetherSecretLocked, AetherFormat.planName(tier)),
                     null, settings.vaultRevealTtlSeconds, AetherSettings.VAULT_REVEAL_TTL_SECONDS));
         } else if (stops(settings).size() > 1) {
             items.add(UItem.asCustom(secretView, LayoutHelper.WRAP_CONTENT));

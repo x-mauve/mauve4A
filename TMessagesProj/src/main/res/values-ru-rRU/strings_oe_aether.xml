@@ -129,7 +129,7 @@
     <string name="OEAetherPrefix">Префикс Actions</string>
     <string name="OEAetherPrefixInfo">С него начинается команда</string>
     <string name="OEAetherSecret">Открытый секрет виден</string>
-    <string name="OEAetherSecretLocked">%1$s, другое время с тарифа %2$s</string>
+    <string name="OEAetherSecretLocked">Другое время с тарифа %1$s</string>
     <string name="OEAetherConfirmNote">mauve покажет изменение, когда Aether его подтвердит.</string>
     <string name="OEAetherAvailableFrom">Доступно с тарифа %1$s</string>
     <string name="OEAetherChangeFailed">Не удалось изменить. Попробуйте ещё раз.</string>
