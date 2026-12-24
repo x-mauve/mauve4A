@@ -216,7 +216,7 @@ public final class AetherConnector {
             T value = null;
             if (signer != null) {
                 AetherApi.Result<T> answer = request.apply(signer);
-                AetherAccounts.get().report(userId, answer.error);
+                AetherAccounts.get().report(userId, signer.deviceId, answer.error);
                 value = answer.value;
             }
             T result = value;

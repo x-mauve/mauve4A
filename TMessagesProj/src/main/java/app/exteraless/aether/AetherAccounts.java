@@ -11,6 +11,7 @@ import java.security.PrivateKey;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -183,9 +184,14 @@ public final class AetherAccounts {
     /**
      * Call after every request of an account.
      *
-     * @param error null when the request worked
+     * @param deviceId whose key signed the request, null while registering
+     * @param error    null when the request worked
      */
-    synchronized void report(long userId, AetherError error) {
+    synchronized void report(long userId, String deviceId, AetherError error) {
+        if (!Objects.equals(deviceId, deviceId(userId))) {
+            // Late, the account has another key by now or none
+            return;
+        }
         if (error == null) {
             doubted.remove(userId);
             return;
@@ -200,7 +206,6 @@ public final class AetherAccounts {
             return;
         }
         if (!hasKey(settledState(userId))) {
-            // Late, the key it is about is gone
             return;
         }
         switch (error.kind) {

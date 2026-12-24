@@ -155,7 +155,7 @@ final class AetherPairing {
 
     private void fail(long userId, AetherError error, AetherFailure failure) {
         if (error.kind == AetherError.Kind.UPDATE_REQUIRED) {
-            accounts.report(userId, error);
+            accounts.report(userId, accounts.deviceId(userId), error);
         } else {
             accounts.onFailed(userId, failure);
         }
@@ -171,7 +171,7 @@ final class AetherPairing {
         if (answer.isSuccessful()) {
             accounts.onSelf(userId, answer.value);
         } else {
-            accounts.report(userId, answer.error);
+            accounts.report(userId, deviceId, answer.error);
             if (answer.error.kind != AetherError.Kind.UNKNOWN_DEVICE) {
                 oldKeys.setAside(userId, deviceId);
             }

@@ -50,6 +50,11 @@ public class AetherAccountsTest {
         return error(401, code, "");
     }
 
+    /** About the key in use. */
+    private void report(AetherError error) {
+        accounts.report(USER, accounts.deviceId(USER), error);
+    }
+
     private void register(long userId, String deviceId) {
         accounts.onStarted(userId);
         keys.create(userId);
@@ -200,15 +205,15 @@ public class AetherAccountsTest {
     @Test
     public void errorsMoveTheState() {
         reach("active");
-        accounts.report(USER, error(403, "device_state", ",\"state\":\"no_connection\",\"link\":\"" + LINK + "\""));
+        report(error(403, "device_state", ",\"state\":\"no_connection\",\"link\":\"" + LINK + "\""));
         assertEquals(AetherState.NO_CONNECTION, accounts.state(USER));
         assertEquals(LINK, accounts.link(USER));
         reach("active");
-        accounts.report(USER, error("unknown_device"));
+        report(error("unknown_device"));
         assertEquals(AetherState.REVOKED, accounts.state(USER));
         assertNull(keys.get(USER));
         reach("active");
-        accounts.report(USER, error(426, "update_required", ""));
+        report(error(426, "update_required", ""));
         assertEquals(AetherState.UPDATE_NEEDED, accounts.state(USER));
         assertFalse(accounts.isActive(USER));
     }
@@ -217,10 +222,10 @@ public class AetherAccountsTest {
     public void aKeyThatCannotSignIsRevoked() {
         reach("active");
         AetherHttp.Signer broken = new AetherHttp.Signer("d1", new BrokenKey());
-        accounts.report(USER, api.self(broken).error);
+        report(api.self(broken).error);
         // Once may be Keystore that was busy
         assertEquals(AetherState.CONNECTED, accounts.state(USER));
-        accounts.report(USER, api.self(broken).error);
+        report(api.self(broken).error);
         assertEquals(AetherState.REVOKED, accounts.state(USER));
         assertNull(accounts.signer(USER));
     }
@@ -229,14 +234,14 @@ public class AetherAccountsTest {
     public void otherErrorsChangeNothing() {
         reach("active");
         server.fail(new IOException()).fail(new IOException());
-        accounts.report(USER, api.self(accounts.signer(USER)).error);
-        accounts.report(USER, error(429, "rate_limited", ",\"retry_after\":5"));
-        accounts.report(USER, error(500, "internal", ""));
-        accounts.report(USER, error(404, "not_found", ""));
-        accounts.report(USER, error(403, "plan_required", ",\"tier\":\"pro\""));
-        accounts.report(USER, error(400, "bad_request", ""));
-        accounts.report(USER, error(403, "device_state", ",\"state\":\"something_new\""));
-        accounts.report(USER, error(403, "device_state", ""));
+        report(api.self(accounts.signer(USER)).error);
+        report(error(429, "rate_limited", ",\"retry_after\":5"));
+        report(error(500, "internal", ""));
+        report(error(404, "not_found", ""));
+        report(error(403, "plan_required", ",\"tier\":\"pro\""));
+        report(error(400, "bad_request", ""));
+        report(error(403, "device_state", ",\"state\":\"something_new\""));
+        report(error(403, "device_state", ""));
         assertEquals(AetherState.CONNECTED, accounts.state(USER));
     }
 
@@ -244,20 +249,20 @@ public class AetherAccountsTest {
     @Test
     public void aSignatureIsRefusedTwice() {
         reach("active");
-        accounts.report(USER, error("bad_signature"));
+        report(error("bad_signature"));
         assertEquals(AetherState.CONNECTED, accounts.state(USER));
-        accounts.report(USER, error("bad_signature"));
+        report(error("bad_signature"));
         assertEquals(AetherState.REVOKED, accounts.state(USER));
     }
 
     @Test
     public void aRequestThatWorkedClearsTheDoubt() {
         reach("active");
-        accounts.report(USER, error("bad_signature"));
-        accounts.report(USER, null);
-        accounts.report(USER, error("bad_signature"));
+        report(error("bad_signature"));
+        report(null);
+        report(error("bad_signature"));
         accounts.onSelf(USER, self("d1", "active", null));
-        accounts.report(USER, error("bad_signature"));
+        report(error("bad_signature"));
         assertEquals(AetherState.CONNECTED, accounts.state(USER));
     }
 
@@ -265,7 +270,7 @@ public class AetherAccountsTest {
     @Test
     public void aForgottenRegistrationIsNotRevoked() {
         reach("device_limit");
-        accounts.report(USER, error("unknown_device"));
+        report(error("unknown_device"));
         assertEquals(AetherState.NOT_CONNECTED, accounts.state(USER));
         assertNull(keys.get(USER));
     }
@@ -273,11 +278,11 @@ public class AetherAccountsTest {
     @Test
     public void anUpdateOfTheAppAsksAgain() {
         reach("active");
-        accounts.report(USER, error(426, "update_required", ""));
+        report(error(426, "update_required", ""));
         assertEquals(AetherState.UPDATE_NEEDED, start().state(USER));
         accounts = start(2);
         assertEquals(AetherState.CONNECTED, accounts.state(USER));
-        accounts.report(USER, error(426, "update_required", ""));
+        report(error(426, "update_required", ""));
         assertEquals(AetherState.UPDATE_NEEDED, accounts.state(USER));
         accounts.onSelf(USER, self("d1", "active", null));
         assertEquals(AetherState.CONNECTED, accounts.state(USER));
@@ -287,7 +292,7 @@ public class AetherAccountsTest {
     public void anOutdatedAppCannotConnect() {
         accounts.onStarted(USER);
         keys.create(USER);
-        accounts.report(USER, error(426, "update_required", ""));
+        report(error(426, "update_required", ""));
         assertEquals(AetherState.UPDATE_NEEDED, accounts.state(USER));
         assertNull(keys.get(USER));
         assertEquals(AetherState.NOT_CONNECTED, start(2).state(USER));
@@ -333,14 +338,21 @@ public class AetherAccountsTest {
     public void aLateAnswerDoesNotCount() {
         AetherApi.Self late = self("d1", "active", null);
         AetherError refused = error("unknown_device");
+        AetherError revoked = error(403, "device_state", ",\"state\":\"revoked\"");
         reach("active");
         accounts.onDisconnected(USER);
         accounts.onSelf(USER, late);
-        accounts.report(USER, refused);
+        accounts.report(USER, "d1", refused);
         assertEquals(AetherState.NOT_CONNECTED, accounts.state(USER));
         register(USER, "d2");
         accounts.onSelf(USER, late);
         assertEquals(AetherState.CONNECTING, accounts.state(USER));
+        accounts.onSelf(USER, self("d2", "active", null));
+        accounts.report(USER, "d1", refused);
+        accounts.report(USER, "d1", revoked);
+        accounts.report(USER, "d1", error(426, "update_required", ""));
+        assertEquals(AetherState.CONNECTED, accounts.state(USER));
+        assertEquals("d2", accounts.signer(USER).deviceId);
     }
 
     @Test
@@ -353,8 +365,8 @@ public class AetherAccountsTest {
         accounts.onSelf(USER, self("d1", "active", null));
         accounts.onSelf(USER, self("d1", "active", null));
         assertEquals(2, changes);
-        accounts.report(USER, error("unknown_device"));
-        accounts.report(USER, error("unknown_device"));
+        report(error("unknown_device"));
+        report(error("unknown_device"));
         assertEquals(3, changes);
         accounts.onDisconnected(USER);
         accounts.onDisconnected(USER);
