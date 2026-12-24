@@ -27,10 +27,14 @@ import app.exteraless.privacy.BotAccountRouter;
 public final class AetherConnector {
 
     private static final long REFRESH_INTERVAL = 10_000;
+    /** Between revocations that nobody waits for. */
+    private static final long PENDING_INTERVAL = 30_000;
 
     /** By user ID, in the time of {@link SystemClock#elapsedRealtime}. */
     private static final Map<Long, Long> refreshedAt = new HashMap<>();
     private static Runnable delayedRefresh;
+    private static final Runnable sendPendingRunnable = AetherConnector::sendPending;
+    private static volatile long pendingSentAt;
 
     /** Touch it only when Aether is configured. */
     private static final class Parts {
@@ -101,9 +105,13 @@ public final class AetherConnector {
     }
 
     private static void watchConnection() {
+        // Every account reports its own connection, and often: all of that is one reason to try again
         NotificationCenter.NotificationCenterDelegate observer = (id, account, args) -> {
-            if (ConnectionsManager.getInstance(account).getConnectionState() == ConnectionsManager.ConnectionStateConnected) {
-                sendPending();
+            if (ConnectionsManager.getInstance(account).getConnectionState() == ConnectionsManager.ConnectionStateConnected
+                    && !Parts.oldKeys.isEmpty()) {
+                AndroidUtilities.cancelRunOnUIThread(sendPendingRunnable);
+                AndroidUtilities.runOnUIThread(sendPendingRunnable,
+                        Math.max(0, pendingSentAt + PENDING_INTERVAL - SystemClock.elapsedRealtime()));
             }
         };
         for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
@@ -114,6 +122,7 @@ public final class AetherConnector {
     /** Revokes the keys that this phone gave up without a connection. Any thread. */
     static void sendPending() {
         if (!Parts.oldKeys.isEmpty()) {
+            pendingSentAt = SystemClock.elapsedRealtime();
             Aether.execute(Parts.oldKeys::send);
         }
     }
