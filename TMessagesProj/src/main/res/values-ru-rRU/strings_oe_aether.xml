@@ -59,4 +59,6 @@
     <string name="OEAetherRevoke">Отозвать</string>
     <string name="OEAetherRevokeNote">На отозванном устройстве останутся сообщения, которые оно уже получило.</string>
     <string name="OEAetherDisconnect">Отключить это устройство</string>
+    <string name="OEServicesOrbitInfo">Бэкап, бейджи и метка mauve</string>
+    <string name="OEServicesAetherInfo">Удаления и история правок</string>
 </resources>

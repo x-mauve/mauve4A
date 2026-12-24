@@ -23,6 +23,7 @@ import java.util.Set;
 
 import app.exteraless.ai.ui.AiSettingsActivity;
 import app.exteraless.icons.IconPacksActivity;
+import app.exteraless.aether.ui.AetherActivity;
 import app.exteraless.orbit.ui.OrbitActivity;
 import app.exteraless.pillstack.pills.weather.WeatherSettingsActivity;
 import app.exteraless.settings.OpenExteraGlyphActivity;
@@ -80,6 +81,7 @@ public class SettingsHelper {
         SEARCH_TITLE_ALIASES.put("OEGeneral:translateInSheet", "OEChatsTranslateInSheet");
         SEARCH_TITLE_ALIASES.put("OpenExtera:channel", "ProfileChannel");
         SEARCH_TITLE_ALIASES.put("OpenExtera:orbit", "OEOrbitFull");
+        SEARCH_TITLE_ALIASES.put("OpenExtera:aether", "OEAether");
         SEARCH_TITLE_ALIASES.put("OEGeneral:downloadSpeed", "OEGeneralSpeedHeader");
         SEARCH_TITLE_ALIASES.put("OEAppearance:md3Styles", "OEAppearanceMaterialDesign3");
         SEARCH_TITLE_ALIASES.put("OEAppearance:md3Loading", "OEAppearanceNewLoadingStyle");
@@ -159,7 +161,7 @@ public class SettingsHelper {
 
     private static final Set<String> EXTERALESS_SCREENS = new HashSet<>(Arrays.asList(
             "settings", "general", "appearance", "chats", "plugins", "pillstack", "other",
-            "ayumoments", "navigation", "menus", "media", "hiding", "orbit", "privacy"));
+            "ayumoments", "navigation", "menus", "media", "hiding", "orbit", "aether", "privacy"));
 
     public static boolean isDeepLink(String path) {
         if (path == null) {
@@ -215,6 +217,8 @@ public class SettingsHelper {
             case "orbit_mark":
             case "orbit_data":
                 return !app.exteraless.orbit.Orbit.isConfigured();
+            case "aether":
+                return !app.exteraless.aether.Aether.isConfigured();
             case "exteraless_ai":
                 return !app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.AI);
             case "pillstack":
@@ -328,6 +332,9 @@ public class SettingsHelper {
                     break;
                 case "orbit":
                     fragment = new OrbitActivity();
+                    break;
+                case "aether":
+                    fragment = new AetherActivity();
                     break;
                 case "orbit_backup":
                 case "orbit_mark":
@@ -559,6 +566,10 @@ public class SettingsHelper {
                 Runnable open = () -> {
                     if (fragment instanceof OpenExteraSettingsActivity && "orbit".equals(key)) {
                         callback.presentFragment(new OrbitActivity());
+                        return;
+                    }
+                    if (fragment instanceof OpenExteraSettingsActivity && "aether".equals(key)) {
+                        callback.presentFragment(new AetherActivity());
                         return;
                     }
                     callback.presentFragment(fragment);

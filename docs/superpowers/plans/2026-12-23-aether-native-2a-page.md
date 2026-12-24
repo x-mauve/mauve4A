@@ -115,7 +115,7 @@ public void feedAndHiddenWinOverAether()
 - [x] **Step 3: Implement,** then follow every place that names `INDEX_ORBIT` or `SecondTab.ORBIT` in `MainTabsActivity`: `INDEX_AETHER = 7`, the display order, visibility, `createBaseFragmentAt`, `addTabToIgnoreClick`, the long press. `GlassTabView.TabAnimation.AETHER` has the filled and the outlined icon. The tab has no counter and no "!".
 - [x] **Step 4: Menus of a long press.** Each tab offers the other two, then Hide tab: "Show Aether in this tab" / «Показывать здесь Aether» is new. The Second tab setting lists Orbit, Aether, Contacts, Hidden.
 - [x] **Step 5: Run the tests.** Expected: PASS.
-- [ ] **Step 6: Device check.** Expected: after the update the bar is as it was; every choice works from the menu and from the setting, at once; the open tab stays open; titles hidden, compact and iOS-style bars, tablet width.
+- [x] **Step 6: Device check.** Expected: after the update the bar is as it was; every choice works from the menu and from the setting, at once; the open tab stays open; titles hidden, compact and iOS-style bars, tablet width.
 - [x] **Step 7: Changelog,** Added: "**Navigation:** the second tab can show Aether." **Commit** `Let Aether take the second tab`
 
 ---
@@ -174,11 +174,11 @@ final class AetherPageContent {
 **Files:**
 - Modify: `java/app/exteraless/settings/OpenExteraSettingsActivity.java`, `java/tw/nekomimi/nekogram/helpers/SettingsHelper.java` (159, 205–222, 327, 558, 575), `CHANGELOG.md`
 
-- [ ] **Step 1: The rows.** The section is there when Orbit or Aether is configured. Both rows are `ServiceRowCell` with icon, title, subtitle and value; the value is Connected or Not connected for the current account and updates while the screen is open. Order: Orbit, Aether.
-- [ ] **Step 2: Links and search.** `aether` opens the page like `orbit` does and counts as switched off without a configured Aether. The search finds the row.
-- [ ] **Step 3: Device check** against the board `Services`: both rows, a tap opens the page with a back button; a build without `AETHER_NATIVE_SERVER_KEYS` has no Aether anywhere; one without an Orbit address still has Aether.
-- [ ] **Step 4: Changelog,** Added: "**Aether:** a page in mauve Preferences → Mauve Services." Stage 2b extends this entry.
-- [ ] **Step 5: Commit** `Add Aether to Mauve Services`
+- [x] **Step 1: The rows.** The section is there when Orbit or Aether is configured. Both rows are `ServiceRowCell` with icon, title, subtitle and value; the value is Connected or Not connected for the current account and updates while the screen is open. Order: Orbit, Aether.
+- [x] **Step 2: Links and search.** `aether` opens the page like `orbit` does and counts as switched off without a configured Aether. The search finds the row.
+- [x] **Step 3: Device check** against the board `Services`: both rows, a tap opens the page with a back button; a build without `AETHER_NATIVE_SERVER_KEYS` has no Aether anywhere; one without an Orbit address still has Aether.
+- [x] **Step 4: Changelog,** Added: "**Aether:** a page in mauve Preferences → Mauve Services." Stage 2b extends this entry.
+- [x] **Step 5: Commit** `Add Aether to Mauve Services`
 
 ---
 

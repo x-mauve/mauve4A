@@ -125,7 +125,7 @@ public final class ServiceRowCell extends FrameLayout {
                 rtl ? 21 : TEXT_LEFT, 11, rtl ? TEXT_LEFT : 21, 11));
     }
 
-    private void bind(UItem item, boolean divider) {
+    public void bind(UItem item, boolean divider) {
         // A switch that moves under the finger slides, one that comes with another row doesn't
         boolean animated = itemId == item.id;
         itemId = item.id;
