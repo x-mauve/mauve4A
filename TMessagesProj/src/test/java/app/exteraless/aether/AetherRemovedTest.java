@@ -207,6 +207,21 @@ public class AetherRemovedTest {
         assertEquals(1, store.messages(ME).size());
     }
 
+    /** On a full disk even opening a database fails, and the chat asks on the UI thread. */
+    @Test
+    public void aFailedReadLeavesTheListEmptyAndLosesNothing() {
+        removed.remove(ME, PEER, List.of(5));
+        store.failReads = true;
+        AetherRemoved afterRestart = new AetherRemoved(store, clock, Runnable::run);
+        assertFalse(afterRestart.isRemoved(ME, PEER, 5, 100));
+        afterRestart.remove(ME, PEER, List.of(6));
+        assertTrue(afterRestart.isRemoved(ME, PEER, 6, 100));
+        store.failReads = false;
+        AetherRemoved later = new AetherRemoved(store, clock, Runnable::run);
+        assertTrue(later.isRemoved(ME, PEER, 5, 100));
+        assertTrue(later.isRemoved(ME, PEER, 6, 100));
+    }
+
     @Test
     public void writesInTheBackgroundInOrder() throws InterruptedException {
         AetherRemoved background = new AetherRemoved(store, clock);

@@ -194,14 +194,24 @@ final class AetherRemoved {
     private Map<Long, Chat> account(long userId) {
         Map<Long, Chat> account = accounts.get(userId);
         if (account == null) {
-            account = new HashMap<>();
+            account = read(userId);
+            accounts.put(userId, account);
+        }
+        return account;
+    }
+
+    private Map<Long, Chat> read(long userId) {
+        Map<Long, Chat> account = new HashMap<>();
+        try {
             for (Message message : store.messages(userId)) {
                 account.computeIfAbsent(message.peer, peer -> new Chat()).messages.put(message.id, message);
             }
             for (Range range : store.ranges(userId)) {
                 account.computeIfAbsent(range.peer, peer -> new Chat()).ranges.add(range);
             }
-            accounts.put(userId, account);
+        } catch (RuntimeException e) {
+            // On a full disk a database may not even open. The records stay in it: writes go by key
+            FileLog.e("aether: removed messages weren't read: " + e.getClass().getSimpleName());
         }
         return account;
     }

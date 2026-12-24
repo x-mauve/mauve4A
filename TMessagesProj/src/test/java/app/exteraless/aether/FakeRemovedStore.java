@@ -12,10 +12,14 @@ final class FakeRemovedStore implements AetherRemoved.Store {
     private final Map<Long, Map<String, AetherRemoved.Range>> ranges = new HashMap<>();
     int reads;
     boolean failNext;
+    boolean failReads;
 
     @Override
     public synchronized List<AetherRemoved.Message> messages(long userId) {
         reads++;
+        if (failReads) {
+            throw new IllegalStateException("disk full");
+        }
         return new ArrayList<>(messages.getOrDefault(userId, Map.of()).values());
     }
 
