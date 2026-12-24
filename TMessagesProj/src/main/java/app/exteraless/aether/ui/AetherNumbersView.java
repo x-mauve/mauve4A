@@ -122,7 +122,7 @@ final class AetherNumbersView extends LinearLayout implements Theme.Colorable {
             return;
         }
         AetherLimits.Row messages = AetherLimits.row(overview, AetherLimits.MESSAGES);
-        archiveView.setText(messages != null ? AetherText.value(messages, true, resourcesProvider) : AetherText.number(overview.archive.messages));
+        archiveView.setText(messages != null && messages.isCounted() ? AetherText.value(messages, true, resourcesProvider) : AetherText.number(overview.archive.messages));
     }
 
     @Override
