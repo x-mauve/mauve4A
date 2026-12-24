@@ -253,7 +253,7 @@ public void connectingAgainKeepsTheOldRevocation()     // the new key has its ow
 
 ### Task 5: Against production
 
-- [ ] **Step 1: Check the server first:** `curl -s -o /dev/null -w "%{http_code}" https://aether.xchunk.org/native/v1/devices/self`. Expected: 401 from Aether, not 404 from nginx. If it is 404, stop and tell the owner.
+- [x] **Step 1: Check the server first:** `curl -s -o /dev/null -w "%{http_code}" https://aether.xchunk.org/native/v1/devices/self`. Expected: 401 from Aether, not 404 from nginx. If it is 404, stop and tell the owner.
 - [ ] **Step 2: Go through the states** and compare each with its board:
   - an account with Aether: Connected within a few seconds; the bot's "Устройства Mauve" lists the phone with its name;
   - no chat with the bot before: none appears, no notification; with a chat: the code isn't in it;
@@ -264,14 +264,21 @@ public void connectingAgainKeepsTheOldRevocation()     // the new key has its ow
   - airplane mode before the tap and in the middle;
   - the app killed while connecting;
   - two accounts, one connected.
-- [ ] **Step 3: The device limit** without five phones: connect, disconnect without a connection and connect again until the server refuses. Afterwards revoke the extra devices in the bot.
-- [ ] **Step 4: Search the log** (`adb logcat -d`) for the code, the device id and the start parameter. Expected: nothing.
-- [ ] **Step 5: Fix what differs,** each fix in its own commit.
+- [x] **Step 3: The device limit** without five phones: connect, disconnect without a connection and connect again until the server refuses. Afterwards revoke the extra devices in the bot.
+- [x] **Step 4: Search the log** (`adb logcat -d`) for the code, the device id and the start parameter. Expected: nothing.
+- [x] **Step 5: Fix what differs,** each fix in its own commit.
+- Checked on 2026-12-24 on Waydroid against production. Step 2 stays open for what needs another account or the owner's phone:
+  - no chat with the bot before: both accounts had one;
+  - No Aether account: both accounts have one;
+  - Telegram Business switched on again: the second account shows Not connected to Telegram Business, coming back wasn't tried;
+  - logging out with the key revoked;
+  - a tap on Revoke that succeeds. Connecting did go on by itself when the extra devices went another way.
+- Airplane mode doesn't cut the network of Waydroid. A proxy on this machine that drops the connections to Aether did.
 
 ---
 
 ### Task 6: The whole stage
 
-- [ ] **Step 1: Run** `--tests 'app.exteraless.aether.*'`. Expected: PASS.
-- [ ] **Step 2: Compare** the signatures of `AetherAccounts` and `AetherSessionRef` with the "Consumed from stage 2" blocks of plans 4, 5 and 7. If you had to change one, change those plans in a commit of their own.
-- [ ] **Step 3: Go through Review Focus** and write the result into the report.
+- [x] **Step 1: Run** `--tests 'app.exteraless.aether.*'`. Expected: PASS.
+- [x] **Step 2: Compare** the signatures of `AetherAccounts` and `AetherSessionRef` with the "Consumed from stage 2" blocks of plans 4, 5 and 7. If you had to change one, change those plans in a commit of their own.
+- [x] **Step 3: Go through Review Focus** and write the result into the report.
