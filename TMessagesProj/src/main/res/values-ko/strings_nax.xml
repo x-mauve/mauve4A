@@ -2,7 +2,6 @@
 <resources>
     <string name="XChannel">Nagram X 채널</string>
     <string name="DeletedMessage">삭제됨</string>
-    <string name="EditsHistoryMenuText">수정 기록</string>
     <string name="CustomDeletedMark">사용자 지정 삭제 표시</string>
     <string name="HidePremiumSection">설정에서 Premium 숨기기</string>
     <string name="HideHelpSection">설정에서 도움말 숨기기</string>

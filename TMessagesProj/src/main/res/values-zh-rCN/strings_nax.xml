@@ -2,7 +2,6 @@
 <resources>
     <string name="XChannel">Nagram X 频道</string>
     <string name="DeletedMessage">已删除</string>
-    <string name="EditsHistoryMenuText">编辑历史</string>
     <string name="CustomDeletedMark">自定义已删除消息标记</string>
     <string name="HidePremiumSection">在设置中隐藏 Telegram Premium</string>
     <string name="HideHelpSection">在设置中隐藏帮助</string>

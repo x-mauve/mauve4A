@@ -2,7 +2,6 @@
 <resources>
     <string name="XChannel">Saluran Nagram X</string>
     <string name="DeletedMessage">dihapus</string>
-    <string name="EditsHistoryMenuText">Riwayat Suntingan</string>
     <string name="CustomDeletedMark">Tanda Dihapus Khusus</string>
     <string name="HidePremiumSection">Sembunyikan Premium di Pengaturan</string>
     <string name="HideHelpSection">Sembunyikan Bantuan di Pengaturan</string>

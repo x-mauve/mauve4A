@@ -2,7 +2,6 @@
 <resources>
     <string name="XChannel">Kanał Nagram X</string>
     <string name="DeletedMessage">usunięto</string>
-    <string name="EditsHistoryMenuText">Historia edycji</string>
     <string name="CustomDeletedMark">Niestandardowy usunięty znak</string>
     <string name="HidePremiumSection">Ukryj premium w ustawieniach</string>
     <string name="HideHelpSection">Ukryj pomoc w ustawieniach</string>

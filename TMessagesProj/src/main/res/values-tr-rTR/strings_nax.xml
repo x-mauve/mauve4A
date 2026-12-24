@@ -2,7 +2,6 @@
 <resources>
     <string name="XChannel">Nagram X Kanalı</string>
     <string name="DeletedMessage">silindi</string>
-    <string name="EditsHistoryMenuText">Düzenleme Geçmişi</string>
     <string name="CustomDeletedMark">Özel Silindi İşareti</string>
     <string name="HidePremiumSection">Ayarlarda Premium\'u Gizle</string>
     <string name="HideHelpSection">Ayarlarda Yardımı Gizle</string>

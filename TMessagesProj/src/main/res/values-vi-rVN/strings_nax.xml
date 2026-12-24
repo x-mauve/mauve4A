@@ -2,7 +2,6 @@
 <resources>
     <string name="XChannel">Kênh Nagram X</string>
     <string name="DeletedMessage">đã xóa</string>
-    <string name="EditsHistoryMenuText">Lịch sử chỉnh sửa</string>
     <string name="CustomDeletedMark">Dấu tin nhắn đã xóa tùy chỉnh</string>
     <string name="HidePremiumSection">Ẩn mục Premium trong Cài đặt</string>
     <string name="HideHelpSection">Ẩn mục Trợ giúp trong Cài đặt</string>
