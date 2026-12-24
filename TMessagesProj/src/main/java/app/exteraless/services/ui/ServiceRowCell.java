@@ -6,6 +6,8 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.Drawable;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -20,10 +22,13 @@ import com.exteragram.messenger.ExteraConfig;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
+import org.telegram.ui.Components.ColoredImageSpan;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RadialProgressView;
+import org.telegram.ui.Components.RadioButton;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.Switch;
 import org.telegram.ui.Components.UItem;
@@ -32,7 +37,7 @@ import org.telegram.ui.Components.UniversalRecyclerView;
 
 import app.exteraless.appearance.M3CircularProgress;
 
-/** A title with a switch, a small button or a short value at the end. The icon and the subtitle, which wraps, are optional. */
+/** A title with a switch, a radio button, a small button, a lock or a short value at the end. The icon and the subtitle, which wraps, are optional. */
 public final class ServiceRowCell extends FrameLayout {
 
     private static final int TEXT_LEFT = 71;
@@ -44,6 +49,9 @@ public final class ServiceRowCell extends FrameLayout {
     private static final int BUTTON_HEIGHT = 44;
     private static final int SPINNER = 24;
     private static final float SPINNER_STROKE = 2.5f;
+    private static final int RADIO = 22;
+    private static final int LOCK = 18;
+    private static final float FADED = 0.5f;
 
     private final Theme.ResourcesProvider resourcesProvider;
     private final ImageView iconView;
@@ -51,17 +59,22 @@ public final class ServiceRowCell extends FrameLayout {
     private final TextView subtitleView;
     private final TextView valueView;
     private final Switch switchView;
+    private final RadioButton radioView;
     private final TextView buttonView;
     private final LinearLayout row;
     /** Drawn in place of the button. */
     private RadialProgressView spinner;
     private int textLeft;
     private boolean hasSwitch;
+    private boolean hasRadio;
+    /** What a screen reader says of the value, which may have an icon in it. */
+    private CharSequence value;
     private boolean opens;
     private boolean divider;
     private int titleColorKey = Theme.key_windowBackgroundWhiteBlackText;
     private int iconColorKey = Theme.key_windowBackgroundWhiteGrayIcon;
     private int buttonColorKey = -1;
+    private int valueColorKey = Theme.key_windowBackgroundWhiteValueText;
     private int itemId;
 
     public ServiceRowCell(Context context, Theme.ResourcesProvider resourcesProvider) {
@@ -95,11 +108,15 @@ public final class ServiceRowCell extends FrameLayout {
         valueView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
         valueView.setSingleLine(true);
         valueView.setEllipsize(TextUtils.TruncateAt.END);
-        ThemeBind.textColor(valueView, Theme.key_windowBackgroundWhiteValueText, resourcesProvider);
+        ThemeBind.textColor(valueView, valueColorKey, resourcesProvider);
 
         switchView = new Switch(context, resourcesProvider);
         switchView.setColors(Theme.key_switchTrack, Theme.key_switchTrackChecked, Theme.key_windowBackgroundWhite, Theme.key_windowBackgroundWhite);
         switchView.setFocusable(false);
+
+        radioView = new RadioButton(context);
+        radioView.setSize(dp(RADIO - 2));
+        ThemeBind.radioColors(radioView, Theme.key_radioBackground, Theme.key_featuredStickers_addButton, resourcesProvider);
 
         // The list handles the tap, see isOnButton
         buttonView = new TextView(context);
@@ -116,15 +133,18 @@ public final class ServiceRowCell extends FrameLayout {
         LinearLayout.LayoutParams textsParams = LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1f);
         LinearLayout.LayoutParams valueParams = LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, rtl ? 0 : 12, 0, rtl ? 12 : 0, 0);
         LinearLayout.LayoutParams switchParams = LayoutHelper.createLinear(37, 40, rtl ? 0 : 14, 0, rtl ? 14 : 0, 0);
+        LinearLayout.LayoutParams radioParams = LayoutHelper.createLinear(RADIO, RADIO, rtl ? 0 : 18, 0, rtl ? 18 : 0, 0);
         LinearLayout.LayoutParams buttonParams = LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, BUTTON_HEIGHT, rtl ? 0 : 12, 0, rtl ? 12 : 0, 0);
         if (rtl) {
             row.addView(buttonView, buttonParams);
             row.addView(switchView, switchParams);
+            row.addView(radioView, radioParams);
             row.addView(valueView, valueParams);
             row.addView(texts, textsParams);
         } else {
             row.addView(texts, textsParams);
             row.addView(valueView, valueParams);
+            row.addView(radioView, radioParams);
             row.addView(switchView, switchParams);
             row.addView(buttonView, buttonParams);
         }
@@ -152,7 +172,10 @@ public final class ServiceRowCell extends FrameLayout {
         boolean subtitle = !TextUtils.isEmpty(item.subtext);
         setMinimumHeight(dp(item.include ? subtitle ? 68 : 56 : subtitle ? 64 : 50));
         boolean hasButton = item.object == Kind.BUTTON;
-        valueView.setText(hasButton ? null : item.textValue);
+        boolean locked = item.object == Kind.LOCKED;
+        value = item.textValue;
+        valueView.setText(hasButton ? null : locked ? withLock(value) : value);
+        setValueColor(locked ? Theme.key_windowBackgroundWhiteGrayText2 : Theme.key_windowBackgroundWhiteValueText);
         valueView.setVisibility(hasButton || TextUtils.isEmpty(item.textValue) ? GONE : VISIBLE);
         buttonView.setText(hasButton ? item.textValue : null);
         boolean loading = hasButton && item.locked;
@@ -164,6 +187,12 @@ public final class ServiceRowCell extends FrameLayout {
         setLoading(loading, item.red);
         switchView.setVisibility(hasSwitch ? VISIBLE : GONE);
         switchView.setChecked(item.checked, animated);
+        hasRadio = item.object == Kind.RADIO;
+        radioView.setVisibility(hasRadio ? VISIBLE : GONE);
+        radioView.setChecked(item.checked, animated);
+        for (View control : new View[]{valueView, switchView, radioView}) {
+            control.setAlpha(item.collapsed ? FADED : 1f);
+        }
         // Room for the line that separates the switch
         titleView.setPadding(LocaleController.isRTL && opens ? dp(14) : 0, 0, LocaleController.isRTL || !opens ? 0 : dp(14), 0);
         subtitleView.setPadding(titleView.getPaddingLeft(), 0, titleView.getPaddingRight(), 0);
@@ -206,6 +235,21 @@ public final class ServiceRowCell extends FrameLayout {
             iconColorKey = iconKey;
             ThemeBind.colorFilter(iconView, iconKey, resourcesProvider, PorterDuff.Mode.SRC_IN);
         }
+    }
+
+    private void setValueColor(int colorKey) {
+        if (valueColorKey != colorKey) {
+            valueColorKey = colorKey;
+            ThemeBind.textColor(valueView, colorKey, resourcesProvider);
+        }
+    }
+
+    private static CharSequence withLock(CharSequence text) {
+        SpannableStringBuilder label = new SpannableStringBuilder("l ").append(text);
+        ColoredImageSpan span = new ColoredImageSpan(R.drawable.aether_lock_24, ColoredImageSpan.ALIGN_CENTER);
+        span.setSize(dp(LOCK));
+        label.setSpan(span, 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return label;
     }
 
     private void setButtonColors(boolean red) {
@@ -268,7 +312,7 @@ public final class ServiceRowCell extends FrameLayout {
             text.append('\n').append(subtitleView.getText());
         }
         if (valueView.getVisibility() == VISIBLE) {
-            text.append('\n').append(valueView.getText());
+            text.append('\n').append(value);
         }
         if (buttonView.getVisibility() == VISIBLE) {
             text.append('\n').append(buttonView.getText());
@@ -280,12 +324,18 @@ public final class ServiceRowCell extends FrameLayout {
             info.setClassName(opens ? "android.widget.Button" : "android.widget.Switch");
             info.setCheckable(true);
             info.setChecked(switchView.isChecked());
+        } else if (hasRadio) {
+            info.setClassName("android.widget.RadioButton");
+            info.setCheckable(true);
+            info.setChecked(radioView.isChecked());
         }
     }
 
     private enum Kind {
         SWITCH,
         SWITCH_AND_LINK,
+        RADIO,
+        LOCKED,
         VALUE,
         LINK,
         BUTTON,
@@ -310,6 +360,27 @@ public final class ServiceRowCell extends FrameLayout {
         public static UItem asSwitchAndLink(int id, int icon, CharSequence title, CharSequence subtitle, boolean checked) {
             UItem item = create(id, icon, title, subtitle, Kind.SWITCH_AND_LINK);
             item.checked = checked;
+            return item;
+        }
+
+        /** One of a few rows of which one is chosen. */
+        public static UItem asRadio(int id, CharSequence title, CharSequence subtitle, boolean checked) {
+            UItem item = create(id, 0, title, subtitle, Kind.RADIO);
+            item.checked = checked;
+            return item;
+        }
+
+        /** A row with a lock in place of its control. */
+        public static UItem asLocked(int id, CharSequence title, CharSequence subtitle, CharSequence reason) {
+            UItem item = create(id, 0, title, subtitle, Kind.LOCKED);
+            item.textValue = reason;
+            return item;
+        }
+
+        /** The control waits for something and can't be used meanwhile. */
+        public static UItem waiting(UItem item) {
+            item.collapsed = true;
+            item.enabled = false;
             return item;
         }
 
@@ -388,7 +459,7 @@ public final class ServiceRowCell extends FrameLayout {
 
         @Override
         public boolean contentsEquals(UItem a, UItem b) {
-            return a.checked == b.checked && a.enabled == b.enabled && a.object == b.object && a.red == b.red && a.locked == b.locked && a.include == b.include && a.iconResId == b.iconResId && TextUtils.equals(a.text, b.text)
+            return a.checked == b.checked && a.enabled == b.enabled && a.object == b.object && a.red == b.red && a.locked == b.locked && a.include == b.include && a.collapsed == b.collapsed && a.iconResId == b.iconResId && TextUtils.equals(a.text, b.text)
                     && TextUtils.equals(a.subtext, b.subtext) && TextUtils.equals(a.textValue, b.textValue);
         }
     }
