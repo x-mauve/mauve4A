@@ -96,8 +96,10 @@ public class AetherApiTest {
     public void readsTheDevices() {
         answer("{\"devices\":[{\"device_id\":\"d1\",\"name\":\"Pixel 8\",\"client_version\":\"1.4.0\",\"session_ref\":\"ab\","
                 + "\"created_at\":1764000000,\"seen_at\":1764633600,\"current\":true}],\"limit\":5}");
-        List<AetherDevice> devices = api.devices(signer).value;
+        AetherDevices answer = api.devices(signer).value;
         assertSent("GET", "/devices", "");
+        assertEquals(5, answer.limit);
+        List<AetherDevice> devices = answer.list;
         assertEquals(1, devices.size());
         AetherDevice device = devices.get(0);
         assertEquals("d1", device.id);
