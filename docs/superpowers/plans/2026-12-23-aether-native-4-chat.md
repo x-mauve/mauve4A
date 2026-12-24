@@ -247,7 +247,7 @@ final class AetherRemoved {
 
   - Restoring rewrites records with `removed = false` and a new `changedAt`, it never erases them. Stage 6 adds the screen, export and import on top.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```java
 @Test
@@ -279,10 +279,10 @@ public void survivesARestart()                      // a new AetherRemoved over 
 public void loggingOutForgetsTheAccount()
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** The records of an account are kept in memory after the first use; writes go to the store in the background in order.
-- [ ] **Step 4: Run them.** Expected: PASS.
-- [ ] **Step 5: Commit** `Remember messages removed from mauve`
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement.** The records of an account are kept in memory after the first use; writes go to the store in the background in order.
+- [x] **Step 4: Run them.** Expected: PASS.
+- [x] **Step 5: Commit** `Remember messages removed from mauve`
 
 ---
 
