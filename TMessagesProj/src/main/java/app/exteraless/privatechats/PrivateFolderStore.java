@@ -12,6 +12,7 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.UnaryOperator;
 
 /**
  * All private folders of an account. Every change goes through this class and is
@@ -95,6 +96,140 @@ public final class PrivateFolderStore {
                 return false;
             }
             replace(folder, folder.withLock(lock));
+        }
+        onChanged.run();
+        return true;
+    }
+
+    /** Folders that the user keeps in the list, in the order they were created. */
+    List<PrivateFolder> listed() {
+        final List<PrivateFolder> listed = new ArrayList<>();
+        for (PrivateFolder folder : state.folders) {
+            if (folder.listed) {
+                listed.add(folder);
+            }
+        }
+        return listed;
+    }
+
+    /** Null for an unknown or null id. */
+    PrivateFolder folder(String folderId) {
+        return state.find(folderId);
+    }
+
+    /** By the ID that the user typed. The first one when two folders have the same, null when none has it. */
+    PrivateFolder findByHandle(String text) {
+        for (PrivateFolder folder : state.folders) {
+            if (FolderText.same(folder.handle, text)) {
+                return folder;
+            }
+        }
+        return null;
+    }
+
+    /** Folders made before IDs open by their phrase alone. */
+    boolean hasOldFolders() {
+        for (PrivateFolder folder : state.folders) {
+            if (folder.handle == null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Folder id, or null if no folder without an ID has this phrase. Slow, not for the UI thread. */
+    String unlockOld(String phrase) {
+        for (PrivateFolder folder : state.folders) {
+            if (folder.handle == null && folder.matches(phrase)) {
+                return folder.id;
+            }
+        }
+        return null;
+    }
+
+    /** Folder id, or null when the ID is taken. Slow, not for the UI thread. */
+    String add(String handle) {
+        if (!FolderText.isId(handle) || unlockOld(handle) != null) {
+            return null;
+        }
+        final PrivateFolder folder = PrivateFolder.create(handle);
+        synchronized (this) {
+            if (findByHandle(handle) != null) {
+                return null;
+            }
+            final List<PrivateFolder> folders = new ArrayList<>(state.folders);
+            folders.add(folder);
+            save(folders);
+        }
+        onChanged.run();
+        return folder.id;
+    }
+
+    /** False when the ID is taken or the folder is gone. Slow, not for the UI thread. */
+    boolean setHandle(String folderId, String handle) {
+        if (!FolderText.isId(handle) || state.find(folderId) == null) {
+            return false;
+        }
+        // Both an ID and an old phrase open a folder from the same places
+        final String owner = unlockOld(handle);
+        if (owner != null && !owner.equals(folderId)) {
+            return false;
+        }
+        synchronized (this) {
+            final PrivateFolder folder = state.find(folderId);
+            if (folder == null) {
+                return false;
+            }
+            for (PrivateFolder other : state.folders) {
+                if (other != folder && FolderText.same(other.handle, handle)) {
+                    return false;
+                }
+            }
+            replace(folder, folder.withHandle(handle));
+        }
+        onChanged.run();
+        return true;
+    }
+
+    /** A blank name removes it. */
+    void setName(String folderId, String name) {
+        change(folderId, folder -> folder.withName(name));
+    }
+
+    void setListed(String folderId, boolean listed) {
+        change(folderId, folder -> folder.withListed(listed));
+    }
+
+    /** Slow, not for the UI thread. */
+    boolean checkPhrase(String folderId, String phrase) {
+        final PrivateFolder folder = state.find(folderId);
+        return folder != null && folder.matches(phrase);
+    }
+
+    /** False without a folder, or while it has no ID and the phrase is what opens it. Slow, not for the UI thread. */
+    boolean setPhrase(String folderId, String phrase) {
+        final PrivateFolder current = state.find(folderId);
+        if (current == null || current.handle == null || !PhraseKey.isLongEnough(phrase)) {
+            return false;
+        }
+        final PrivateFolder.Lock lock = PrivateFolder.Lock.of(phrase);
+        return change(folderId, folder -> folder.handle == null ? null : folder.withLock(lock));
+    }
+
+    /** False without a folder, or while it has no ID and the phrase is what opens it. */
+    boolean removePhrase(String folderId) {
+        return change(folderId, folder -> folder.handle == null ? null : folder.withLock(null));
+    }
+
+    /** False when the folder is gone or the change returns null. */
+    private boolean change(String folderId, UnaryOperator<PrivateFolder> change) {
+        synchronized (this) {
+            final PrivateFolder folder = state.find(folderId);
+            final PrivateFolder updated = folder == null ? null : change.apply(folder);
+            if (updated == null) {
+                return false;
+            }
+            replace(folder, updated);
         }
         onChanged.run();
         return true;

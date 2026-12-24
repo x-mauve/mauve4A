@@ -11,6 +11,7 @@ import com.google.gson.JsonParser;
 
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
@@ -190,8 +191,138 @@ public class PrivateFolderStoreTest {
         assertEquals(a, open().unlock(FIRST));
     }
 
+    @Test
+    public void findsAFolderByItsId() {
+        final String a = store.add("Work");
+        assertEquals(a, store.findByHandle(" work ").id);
+        assertNull(store.findByHandle("works"));
+        assertNull(store.findByHandle(""));
+        assertEquals("Work", open().findByHandle("work").handle);
+    }
+
+    @Test
+    public void anIdIsUnique() {
+        final String a = store.add("work");
+        assertNull(store.add("WORK"));
+        final String b = store.add("home");
+        assertFalse(store.setHandle(b, "Work"));
+        assertTrue("its own ID in another case", store.setHandle(a, "Work"));
+        assertEquals("Work", store.folder(a).handle);
+    }
+
+    @Test
+    public void thePhraseOfAnOldFolderIsNotAnId() {
+        final String old = store.create(FIRST);
+        assertNull(store.add(FIRST));
+        assertTrue("the folder itself may take it", store.setHandle(old, FIRST));
+    }
+
+    @Test
+    public void anIdEndsTheOldWayOfOpening() {
+        final String a = store.create(FIRST);
+        assertTrue(store.hasOldFolders());
+        assertEquals(a, store.unlockOld(FIRST));
+        assertTrue(store.setHandle(a, "work"));
+        assertFalse(store.hasOldFolders());
+        assertNull(store.unlockOld(FIRST));
+        assertTrue(store.checkPhrase(a, FIRST));
+    }
+
+    @Test
+    public void anOldFolderKeepsItsPhraseUntilItHasAnId() {
+        final String a = store.create(FIRST);
+        assertFalse(store.setPhrase(a, SECOND));
+        assertFalse(store.removePhrase(a));
+        assertEquals(a, store.unlockOld(FIRST));
+    }
+
+    @Test
+    public void phraseIsOptional() {
+        final String a = store.add("work");
+        assertFalse(store.folder(a).hasPhrase());
+        assertFalse(store.checkPhrase(a, "1234"));
+        assertTrue(store.setPhrase(a, "1234"));
+        assertTrue(store.checkPhrase(a, "1234"));
+        assertFalse(store.checkPhrase(a, "4321"));
+        assertTrue(store.removePhrase(a));
+        assertFalse(store.folder(a).hasPhrase());
+    }
+
+    @Test
+    public void listShowsOnlyListedFolders() {
+        store.create(FIRST);
+        final String a = store.add("work");
+        final String b = store.add("home");
+        assertEquals(Arrays.asList(a, b), ids(store.listed()));
+        store.setListed(a, false);
+        assertEquals(Collections.singletonList(b), ids(open().listed()));
+        assertEquals("still opens by its ID", a, store.findByHandle("work").id);
+    }
+
+    @Test
+    public void renamingTouchesOneFolderAndReportsOnce() {
+        final String a = store.add("work");
+        final String b = store.add("home");
+        final int before = changes;
+        store.setName(a, "Work");
+        assertEquals("Work", open().folder(a).name);
+        assertNull(store.folder(b).name);
+        assertEquals(before + 1, changes);
+    }
+
+    @Test
+    public void equalIdsFromSyncLoseNothing() {
+        storage.json = "{\"folders\": [{\"id\": \"a\", \"handle\": \"work\", \"peers\": [1]},"
+                + "{\"id\": \"b\", \"handle\": \"Work\", \"peers\": [2]}]}";
+        final PrivateFolderStore synced = open();
+        assertEquals("a", synced.findByHandle("work").id);
+        assertEquals(setOf(1, 2), synced.hiddenPeers());
+        assertTrue(synced.setHandle("b", "home"));
+        assertEquals("b", synced.findByHandle("home").id);
+    }
+
+    @Test
+    public void changesToAMissingFolderDoNothing() {
+        store.setName(null, "x");
+        store.setListed("missing", true);
+        assertFalse(store.setHandle(null, "work"));
+        assertFalse(store.setPhrase("missing", "1234"));
+        assertFalse(store.checkPhrase(null, "1234"));
+        assertFalse(store.removePhrase(null));
+        assertNull(store.folder(null));
+        assertEquals(0, changes);
+    }
+
+    @Test
+    public void invalidIdsAndPhrasesAreRefused() {
+        assertNull(store.add(" ab "));
+        final String a = store.add("work");
+        assertFalse("an ID can't be removed", store.setHandle(a, " "));
+        assertFalse("nothing could open it", store.setPhrase(a, "123"));
+        assertEquals("work", store.folder(a).handle);
+        assertFalse(store.folder(a).hasPhrase());
+    }
+
+    @Test
+    public void unreadablePhraseKeepsTheFolderLocked() {
+        storage.json = "{\"folders\": [{\"id\": \"a\", \"kdf\": {\"name\": \"argon2id\"}, \"check\": \"x\", \"peers\": [1]}]}";
+        final PrivateFolderStore newer = open();
+        assertNull(newer.unlockOld(FIRST));
+        assertFalse(newer.checkPhrase("a", FIRST));
+        assertTrue(newer.folder("a").hasPhrase());
+        assertEquals(setOf(1), newer.hiddenPeers());
+    }
+
     private PrivateFolderStore open() {
         return new PrivateFolderStore(storage, () -> changes++);
+    }
+
+    private static List<String> ids(List<PrivateFolder> folders) {
+        final List<String> out = new ArrayList<>();
+        for (PrivateFolder folder : folders) {
+            out.add(folder.id);
+        }
+        return out;
     }
 
     private static List<Long> peers(long... ids) {
