@@ -114,12 +114,14 @@ public void writesMoney()                         // 420 "$4.20", 0 "$0.00", 5 "
 **Interfaces:**
 - Produces: `AetherBarView(Context, resourcesProvider, boolean big)` with `setPart(float part, boolean animated)`; `AetherLimitCell.Factory.of(String title, AetherLimits.Row row)`
 
-- [ ] **Step 1: The header** of the board `Main`: member since, three columns with two thin lines between them, the big bar. The third column is `AetherCache.count(userId)` and changes when a sync brings something. A plan without an end says "plan" under its name. Long numbers shrink, they don't wrap.
-- [ ] **Step 2: The bar.** A part above zero is never narrower than its own radius. An unlimited row has no bar. New numbers slide in 200 ms, the first ones appear at once. A screen reader reads "48,216 of 250,000", not the bar.
-- [ ] **Step 3: The sections** "Archive and limits" and "Balance and referrals" in the order of the board. Top up, Store and Invite friends open the server's links.
+- [x] **Step 1: The header** of the board `Main`: member since, three columns with two thin lines between them, the big bar. The third column is `AetherCache.count(userId)` and changes when a sync brings something. A plan without an end says "plan" under its name. Long numbers shrink, they don't wrap.
+  Built without stage 5: `AetherNumbersView.bind` takes the count, and `AetherActivity` passes 0 until `AetherCache.count` exists.
+- [x] **Step 2: The bar.** A part above zero is never narrower than its own radius. An unlimited row has no bar. New numbers slide in 200 ms, the first ones appear at once. A screen reader reads "48,216 of 250,000", not the bar.
+- [x] **Step 3: The sections** "Archive and limits" and "Balance and referrals" in the order of the board. Top up, Store and Invite friends open the server's links.
 - [ ] **Step 4: Loading.** The page asks when it is shown and the copy is stale, and after a tap on the sync card. The first time, while there is nothing to show, the header has the usual shimmer in place of the numbers. An error leaves the old numbers; the sync card already says that there is no connection.
+  Built without stage 5, so this step stays open. What works: asking when the page is shown and the copy is stale, the shimmer, the old numbers after an error. What stage 5 adds: asking after a tap on the sync card, and the card in place of the row "No connection to Aether" that shows when there are no numbers at all.
 - [ ] **Step 5: Device check** against `Main` and `Offline`: a real account; airplane mode and a restart; two accounts one after the other; a trial, a free and an unlimited plan if the owner has them, otherwise put such an answer into the preferences by hand. The numbers are the ones of the bot's profile.
-- [ ] **Step 6: Changelog,** in the Aether entry: plan, balance and limits on the page. **Commit** `Show the plan and the limits on the Aether page`
+- [x] **Step 6: Changelog,** in the Aether entry: plan, balance and limits on the page. **Commit** `Show the plan and the limits on the Aether page`
 
 ---
 

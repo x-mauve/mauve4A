@@ -5,6 +5,8 @@ import static org.telegram.messenger.AndroidUtilities.dp;
 import android.content.Context;
 import android.graphics.Typeface;
 import android.text.Layout;
+import android.text.SpannableString;
+import android.text.Spanned;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -17,11 +19,13 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.Components.LoadingSpan;
 
 /** The logo with a title and an optional text under it, centered. */
 final class AetherHeaderView extends LinearLayout {
 
     private static final int MAX_TEXT_WIDTH = 340;
+    private static final int LOADING_WIDTH = 180;
 
     private final Theme.ResourcesProvider resourcesProvider;
     private final AetherLogoView logoView;
@@ -72,6 +76,14 @@ final class AetherHeaderView extends LinearLayout {
         titleView.setText(title);
         textView.setText(text);
         textView.setVisibility(TextUtils.isEmpty(text) ? GONE : VISIBLE);
+    }
+
+    /** A shimmer in place of the text until it is known. */
+    void setTextLoading() {
+        SpannableString text = new SpannableString("…");
+        text.setSpan(new LoadingSpan(textView, dp(LOADING_WIDTH), 0, resourcesProvider), 0, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        textView.setText(text);
+        textView.setVisibility(VISIBLE);
     }
 
     void setBadge(int icon, boolean red) {
