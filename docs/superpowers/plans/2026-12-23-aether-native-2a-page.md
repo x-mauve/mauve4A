@@ -52,11 +52,11 @@
 - Produces: `ServiceListActivity extends BaseFragment` with everything of `OrbitListActivity` that doesn't know Orbit: `title()`, `fillItems`, `onItemClick`, `createViews`, `update()`, `hasBackButton()`, `bottomOverlay()`, `updateListPadding()`. `OrbitListActivity` extends it and keeps its observers, `isConnected()` and `backupUserId()`.
 - `ServiceRowCell.Factory.asButton(int id, int icon, CharSequence title, CharSequence subtitle, CharSequence button, boolean red)`: a row with a small pill button; `isOnButton(float x)` next to `isOnSwitch`. `asDanger(int id, int icon, CharSequence title, CharSequence subtitle)`: red icon and title.
 
-- [ ] **Step 1: Move and rename** with `git mv`, no other change. Build.
-- [ ] **Step 2: Split the list screen.** Build, run `--tests 'app.exteraless.orbit.*'`. Expected: PASS.
-- [ ] **Step 3: Device check:** every Orbit screen looks as before.
-- [ ] **Step 4: Commit** `Share the list screen of Orbit with other services`
-- [ ] **Step 5: Add `asButton` and `asDanger`** with the sizes of the visual design. **Commit** `Add rows with a button to service screens`
+- [x] **Step 1: Move and rename** with `git mv`, no other change. Build.
+- [x] **Step 2: Split the list screen.** Build, run `--tests 'app.exteraless.orbit.*'`. Expected: PASS.
+- [x] **Step 3: Device check:** every Orbit screen looks as before.
+- [x] **Step 4: Commit** `Share the list screen of Orbit with other services`
+- [x] **Step 5: Add `asButton` and `asDanger`** with the sizes of the visual design. **Commit** `Add rows with a button to service screens`
 
 ---
 
@@ -78,9 +78,9 @@ final class AetherLogoView extends View {
 }
 ```
 
-- [ ] **Step 1: Create the drawables** from the paths in the table. Compare each with the canvas at 200%.
-- [ ] **Step 2: Implement `AetherLogoView`.** The ring around the badge has the color of the page's background, so it works on any theme.
-- [ ] **Step 3: Commit** `Add the Aether icons`
+- [x] **Step 1: Create the drawables** from the paths in the table. Compare each with the canvas at 200%.
+- [x] **Step 2: Implement `AetherLogoView`.** The ring around the badge has the color of the page's background, so it works on any theme.
+- [x] **Step 3: Commit** `Add the Aether icons`
 
 ---
 
@@ -95,7 +95,7 @@ final class AetherLogoView extends View {
 - Produces: `SecondTab.AETHER`; `AppearanceConfig.aetherTab`, a new Boolean key `OEAppearanceAetherTab`, false by default; `static SecondTab resolve(boolean feedShown, boolean hidden, boolean aetherPreferred, boolean aetherConfigured, boolean orbitPreferred, boolean orbitConfigured)`; `AetherActivity(Bundle args)` with `hasMainTabs`, like `OrbitActivity`
 - `choose(AETHER)` sets the new key and leaves the choice between Orbit and Contacts alone. `choose(ORBIT)` and `choose(CONTACTS)` clear it. `choose(NONE)` touches neither, as today.
 
-- [ ] **Step 1: Write the failing tests.** The old ones get the two new arguments, `false, true`, and keep their answers.
+- [x] **Step 1: Write the failing tests.** The old ones get the two new arguments, `false, true`, and keep their answers.
 
 ```java
 @Test
@@ -111,12 +111,12 @@ public void withoutAetherThePreviousChoiceIsBack() {
 public void feedAndHiddenWinOverAether()
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement,** then follow every place that names `INDEX_ORBIT` or `SecondTab.ORBIT` in `MainTabsActivity`: `INDEX_AETHER = 7`, the display order, visibility, `createBaseFragmentAt`, `addTabToIgnoreClick`, the long press. `GlassTabView.TabAnimation.AETHER` has the filled and the outlined icon. The tab has no counter and no "!".
-- [ ] **Step 4: Menus of a long press.** Each tab offers the other two, then Hide tab: "Show Aether in this tab" / «Показывать здесь Aether» is new. The Second tab setting lists Orbit, Aether, Contacts, Hidden.
-- [ ] **Step 5: Run the tests.** Expected: PASS.
-- [ ] **Step 6: Device check.** Expected: after the update the bar is as it was; every choice works from the menu and from the setting, at once; the open tab stays open; titles hidden, compact and iOS-style bars, tablet width.
-- [ ] **Step 7: Changelog,** Added: "**Navigation:** the second tab can show Aether." **Commit** `Let Aether take the second tab`
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement,** then follow every place that names `INDEX_ORBIT` or `SecondTab.ORBIT` in `MainTabsActivity`: `INDEX_AETHER = 7`, the display order, visibility, `createBaseFragmentAt`, `addTabToIgnoreClick`, the long press. `GlassTabView.TabAnimation.AETHER` has the filled and the outlined icon. The tab has no counter and no "!".
+- [x] **Step 4: Menus of a long press.** Each tab offers the other two, then Hide tab: "Show Aether in this tab" / «Показывать здесь Aether» is new. The Second tab setting lists Orbit, Aether, Contacts, Hidden.
+- [x] **Step 5: Run the tests.** Expected: PASS.
+- [x] **Step 6: Device check.** Expected: after the update the bar is as it was; every choice works from the menu and from the setting, at once; the open tab stays open; titles hidden, compact and iOS-style bars, tablet width.
+- [x] **Step 7: Changelog,** Added: "**Navigation:** the second tab can show Aether." **Commit** `Let Aether take the second tab`
 
 ---
 
@@ -156,16 +156,16 @@ final class AetherPageContent {
 
   - `AetherActivity.onAction(Action)`; `AetherActivity.revoke(String deviceId)`: both do nothing until stage 2b, except `GET_UPDATE`, which calls `SupportedVersions.openRelease`
 
-- [ ] **Step 1: Write the failing tests:** one per state that checks every field against the table "State screens"; `everyStateHasATitle`; `failuresHaveTheirOwnTexts`; `onlyErrorsAreRed` (FAILED and BLOCKED).
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement the content.** Run the tests. Expected: PASS.
-- [ ] **Step 4: `AetherStateView`** draws a content: logo, title, text, buttons, note, with the distances of the visual design. When it is taller than the space above the bottom bar, the page scrolls.
-- [ ] **Step 5: `NotConnected`** is its own list: the header, three rows of one section that aren't clickable, the tinted card, Connect, the note.
-- [ ] **Step 6: `DeviceLimit`:** the header with the phone badge, `asButton` rows, the note. `AetherDevicesText` makes the title from the limit (one to nine in words, then digits) and "seen" from a time: today, yesterday, N days ago. Test it: `writesSmallNumbersInWords`, `saysWhenADeviceWasSeen`.
-- [ ] **Step 7: `Main` frame:** logo, title, and one section with Disconnect this device. The rest comes with stages 5 and 6a.
-- [ ] **Step 8: Changing states.** A change of state crossfades the content in 200 ms; the logo stays where it is when both states have it in one place. The page listens to `aetherStateDidChange` and to the change of the current account.
-- [ ] **Step 9: Look at every state on the device.** Make `AetherAccounts.state` return each value in turn, with five made-up devices and each failure, as a temporary change that isn't committed. Put each screenshot next to its board. Check light, dark, Russian and a large font. `git diff` must be clean of it afterwards.
-- [ ] **Step 10: Commit** `Add the Aether page`
+- [x] **Step 1: Write the failing tests:** one per state that checks every field against the table "State screens"; `everyStateHasATitle`; `failuresHaveTheirOwnTexts`; `onlyErrorsAreRed` (FAILED and BLOCKED).
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement the content.** Run the tests. Expected: PASS.
+- [x] **Step 4: `AetherStateView`** draws a content: logo, title, text, buttons, note, with the distances of the visual design. When it is taller than the space above the bottom bar, the page scrolls.
+- [x] **Step 5: `NotConnected`** is its own list: the header, three rows of one section that aren't clickable, the tinted card, Connect, the note.
+- [x] **Step 6: `DeviceLimit`:** the header with the phone badge, `asButton` rows, the note. `AetherDevicesText` makes the title from the limit (one to nine in words, then digits) and "seen" from a time: today, yesterday, N days ago. Test it: `writesSmallNumbersInWords`, `saysWhenADeviceWasSeen`.
+- [x] **Step 7: `Main` frame:** logo, title, and one section with Disconnect this device. The rest comes with stages 5 and 6a.
+- [x] **Step 8: Changing states.** A change of state crossfades the content in 200 ms; the logo stays where it is when both states have it in one place. The page listens to `aetherStateDidChange` and to the change of the current account.
+- [x] **Step 9: Look at every state on the device.** Make `AetherAccounts.state` return each value in turn, with five made-up devices and each failure, as a temporary change that isn't committed. Put each screenshot next to its board. Check light, dark, Russian and a large font. `git diff` must be clean of it afterwards.
+- [x] **Step 10: Commit** `Add the Aether page`
 
 ---
 
@@ -174,16 +174,16 @@ final class AetherPageContent {
 **Files:**
 - Modify: `java/app/exteraless/settings/OpenExteraSettingsActivity.java`, `java/tw/nekomimi/nekogram/helpers/SettingsHelper.java` (159, 205–222, 327, 558, 575), `CHANGELOG.md`
 
-- [ ] **Step 1: The rows.** The section is there when Orbit or Aether is configured. Both rows are `ServiceRowCell` with icon, title, subtitle and value; the value is Connected or Not connected for the current account and updates while the screen is open. Order: Orbit, Aether.
-- [ ] **Step 2: Links and search.** `aether` opens the page like `orbit` does and counts as switched off without a configured Aether. The search finds the row.
-- [ ] **Step 3: Device check** against the board `Services`: both rows, a tap opens the page with a back button; a build without `AETHER_NATIVE_SERVER_KEYS` has no Aether anywhere; one without an Orbit address still has Aether.
-- [ ] **Step 4: Changelog,** Added: "**Aether:** a page in mauve Preferences → Mauve Services." Stage 2b extends this entry.
-- [ ] **Step 5: Commit** `Add Aether to Mauve Services`
+- [x] **Step 1: The rows.** The section is there when Orbit or Aether is configured. Both rows are `ServiceRowCell` with icon, title, subtitle and value; the value is Connected or Not connected for the current account and updates while the screen is open. Order: Orbit, Aether.
+- [x] **Step 2: Links and search.** `aether` opens the page like `orbit` does and counts as switched off without a configured Aether. The search finds the row.
+- [x] **Step 3: Device check** against the board `Services`: both rows, a tap opens the page with a back button; a build without `AETHER_NATIVE_SERVER_KEYS` has no Aether anywhere; one without an Orbit address still has Aether.
+- [x] **Step 4: Changelog,** Added: "**Aether:** a page in mauve Preferences → Mauve Services." Stage 2b extends this entry.
+- [x] **Step 5: Commit** `Add Aether to Mauve Services`
 
 ---
 
 ### Task 6: The whole stage
 
-- [ ] **Step 1: Run** `--tests 'app.exteraless.aether.*'`, `--tests 'app.exteraless.orbit.*'` and `--tests 'app.exteraless.appearance.*'` in one Gradle call. Expected: PASS.
-- [ ] **Step 2: Check the border:** `grep -rn "app.exteraless.orbit" TMessagesProj/src/main/java/app/exteraless/aether TMessagesProj/src/main/java/app/exteraless/services` and the other way round for `aether` in `orbit`. Expected: no output.
-- [ ] **Step 3: Go through Review Focus** and write the result into the report.
+- [x] **Step 1: Run** `--tests 'app.exteraless.aether.*'`, `--tests 'app.exteraless.orbit.*'` and `--tests 'app.exteraless.appearance.*'` in one Gradle call. Expected: PASS.
+- [x] **Step 2: Check the border:** `grep -rn "app.exteraless.orbit" TMessagesProj/src/main/java/app/exteraless/aether TMessagesProj/src/main/java/app/exteraless/services` and the other way round for `aether` in `orbit`. Expected: no output.
+- [x] **Step 3: Go through Review Focus** and write the result into the report.

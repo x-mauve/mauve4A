@@ -21,6 +21,7 @@ import app.exteraless.backup.BackupActions;
 import app.exteraless.backup.CloudBackup;
 import app.exteraless.orbit.Orbit;
 import app.exteraless.orbit.OrbitBackup;
+import app.exteraless.services.ui.ServiceRowCell;
 
 /** What is known about the copy of the settings in Orbit, and what never gets into it. */
 public class OrbitBackupActivity extends OrbitListActivity {
@@ -165,8 +166,8 @@ public class OrbitBackupActivity extends OrbitListActivity {
             items.add(UItem.asHeader(getString(R.string.OEOrbitThisBackup)));
             String name = UserObject.getUserName(UserConfig.getInstance(account).getCurrentUser());
             items.add(CloudBackup.isAvailable() && CloudBackup.accounts().size() > 1
-                    ? OrbitRowCell.Factory.asLink(ITEM_ACCOUNT, 0, getString(R.string.OECloudAccount), null, name)
-                    : OrbitRowCell.Factory.asValue(ITEM_ACCOUNT, 0, getString(R.string.OECloudAccount), null, name));
+                    ? ServiceRowCell.Factory.asLink(ITEM_ACCOUNT, 0, getString(R.string.OECloudAccount), null, name)
+                    : ServiceRowCell.Factory.asValue(ITEM_ACCOUNT, 0, getString(R.string.OECloudAccount), null, name));
             if (cloud != null) {
                 addValue(items, ITEM_DEVICE, R.string.OEOrbitDevice, hasCopy() ? OrbitActivity.deviceOf(cloud) : null);
                 addValue(items, ITEM_VERSION, R.string.OEOrbitVersion, cloud.versionName);
@@ -177,7 +178,7 @@ public class OrbitBackupActivity extends OrbitListActivity {
 
         items.add(UItem.asHeader(getString(R.string.OEOrbitStaysHere)));
         for (int i = 0; i < STAYS_HERE.length; i++) {
-            items.add(OrbitRowCell.Factory.asValue(ITEM_STAYS + i, 0, getString(STAYS_HERE[i]), null, null));
+            items.add(ServiceRowCell.Factory.asValue(ITEM_STAYS + i, 0, getString(STAYS_HERE[i]), null, null));
         }
         items.add(UItem.asShadow(getString(R.string.OEOrbitNotEncrypted)));
 
@@ -189,7 +190,7 @@ public class OrbitBackupActivity extends OrbitListActivity {
 
     private static void addValue(ArrayList<UItem> items, int id, int title, String value) {
         if (!TextUtils.isEmpty(value)) {
-            items.add(OrbitRowCell.Factory.asValue(id, 0, getString(title), null, value));
+            items.add(ServiceRowCell.Factory.asValue(id, 0, getString(title), null, value));
         }
     }
 

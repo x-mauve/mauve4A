@@ -514,6 +514,16 @@ object AppearanceConfig {
         return orbitTab.Bool()
     }
 
+    /** Aether as the second tab, before [orbitTab]. Apart from it, so a build without Aether knows the pick before. */
+    @JvmField
+    val aetherTab = addConfig("OEAppearanceAetherTab", ConfigItem.configTypeBool, false)
+
+    @JvmStatic
+    fun aetherTab(): Boolean {
+        ensureLoaded()
+        return aetherTab.Bool()
+    }
+
     /** Счётчик непрочитанных постов на вкладке ленты. */
     @JvmField
     val showFeedUnreadCounter =

@@ -26,6 +26,7 @@ import app.exteraless.badges.OwnBadge;
 import app.exteraless.orbit.Orbit;
 import app.exteraless.orbit.OrbitAccounts;
 import app.exteraless.orbit.OrbitBackup;
+import app.exteraless.services.ui.ServiceRowCell;
 
 /** Everything Orbit stores about the account that is open in the app, and a way to delete it. */
 public class OrbitDataActivity extends OrbitListActivity {
@@ -114,21 +115,21 @@ public class OrbitDataActivity extends OrbitListActivity {
 
         String size = backup != null && backup.dataBytes > 0 ? AndroidUtilities.formatFileSize(backup.dataBytes, true, false) : null;
         items.add(CloudBackup.account() == currentAccount
-                ? OrbitRowCell.Factory.asLink(ITEM_BACKUP, R.drawable.orbit_cloud_24, getString(R.string.OEOrbitDataBackup), describeBackup(), size)
-                : OrbitRowCell.Factory.asValue(ITEM_BACKUP, R.drawable.orbit_cloud_24, getString(R.string.OEOrbitDataBackup), describeBackup(), size));
+                ? ServiceRowCell.Factory.asLink(ITEM_BACKUP, R.drawable.orbit_cloud_24, getString(R.string.OEOrbitDataBackup), describeBackup(), size)
+                : ServiceRowCell.Factory.asValue(ITEM_BACKUP, R.drawable.orbit_cloud_24, getString(R.string.OEOrbitDataBackup), describeBackup(), size));
 
         boolean mark = ClientMarkSync.isShown(user.id);
-        items.add(OrbitRowCell.Factory.asLink(ITEM_MARK, R.drawable.msg_exteraless_seal, getString(R.string.OEOrbitMark),
+        items.add(ServiceRowCell.Factory.asLink(ITEM_MARK, R.drawable.msg_exteraless_seal, getString(R.string.OEOrbitMark),
                 getString(R.string.OEOrbitDataMark), getString(mark ? R.string.NotificationsOn : R.string.NotificationsOff)));
 
         BadgeDTO badge = OwnBadge.lastKnown(user.id);
         if (badge != null) {
-            items.add(OrbitRowCell.Factory.asLink(ITEM_BADGE, R.drawable.msg_fave, getString(R.string.OEOrbitBadge),
+            items.add(ServiceRowCell.Factory.asLink(ITEM_BADGE, R.drawable.msg_fave, getString(R.string.OEOrbitBadge),
                     getString(R.string.OEOrbitBadgeGiven), badge.getText()));
         }
 
         long expires = OrbitAccounts.tokenExpiresAt(user.id);
-        items.add(OrbitRowCell.Factory.asValue(ITEM_SIGN_IN, R.drawable.orbit_key_24, getString(R.string.OEOrbitDataSignIn),
+        items.add(ServiceRowCell.Factory.asValue(ITEM_SIGN_IN, R.drawable.orbit_key_24, getString(R.string.OEOrbitDataSignIn),
                 getString(R.string.OEOrbitDataSignInInfo),
                 expires > System.currentTimeMillis() ? LocaleController.getInstance().getFormatterDayMonth().format(expires) : null));
 

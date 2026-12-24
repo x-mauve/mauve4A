@@ -10,6 +10,7 @@ import android.view.ViewGroup;
 
 import androidx.recyclerview.widget.RecyclerView;
 
+import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.TextCell;
@@ -20,8 +21,14 @@ import tw.nekomimi.nekogram.settings.BaseNekoSettingsActivity;
 import org.telegram.utils.settings.SharedSettings;
 import tw.nekomimi.nekogram.ui.cells.HeaderCell;
 
+import app.exteraless.aether.Aether;
+import app.exteraless.aether.AetherAccounts;
+import app.exteraless.aether.AetherState;
+import app.exteraless.aether.ui.AetherActivity;
 import app.exteraless.orbit.Orbit;
+import app.exteraless.orbit.OrbitConnections;
 import app.exteraless.orbit.ui.OrbitActivity;
+import app.exteraless.services.ui.ServiceRowCell;
 import app.exteraless.updater.GitHubUpdater;
 import org.telegram.ui.Components.BulletinFactory;
 
@@ -29,16 +36,18 @@ import org.telegram.ui.Components.BulletinFactory;
  * Корневой экран раздела exteraless: About-шапка + категории настроек и ссылки.
  * Открывается из главных настроек (SettingsActivity, id 102).
  */
-public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
+public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity implements NotificationCenter.NotificationCenterDelegate {
 
     private static final int MENU_SEARCH = 2;
 
     private static final int TYPE_ABOUT = 100;
+    private static final int TYPE_SERVICE = 101;
 
     private int aboutRow;
 
     private int servicesHeaderRow;
     private int orbitRow;
+    private int aetherRow;
     private int servicesDividerRow;
 
     private int categoriesHeaderRow;
@@ -69,12 +78,13 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
 
         aboutRow = addRow("about");
 
-        if (Orbit.isConfigured()) {
+        if (Orbit.isConfigured() || Aether.isConfigured()) {
             servicesHeaderRow = addRow("servicesHeader");
-            orbitRow = addRow("orbit");
+            orbitRow = Orbit.isConfigured() ? addRow("orbit") : -1;
+            aetherRow = Aether.isConfigured() ? addRow("aether") : -1;
             servicesDividerRow = addRow();
         } else {
-            servicesHeaderRow = orbitRow = servicesDividerRow = -1;
+            servicesHeaderRow = orbitRow = aetherRow = servicesDividerRow = -1;
         }
 
         categoriesHeaderRow = addRow("categoriesHeader");
@@ -101,6 +111,28 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
         docsRow = addRow("docs");
         sourceRow = addRow("source");
         developersDividerRow = addRow();
+    }
+
+    @Override
+    public boolean onFragmentCreate() {
+        NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.orbitStateDidChange);
+        NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.aetherStateDidChange);
+        return super.onFragmentCreate();
+    }
+
+    @Override
+    public void onFragmentDestroy() {
+        NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.orbitStateDidChange);
+        NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.aetherStateDidChange);
+        super.onFragmentDestroy();
+    }
+
+    @Override
+    public void didReceivedNotification(int id, int account, Object... args) {
+        int row = id == NotificationCenter.orbitStateDidChange ? orbitRow : aetherRow;
+        if (listAdapter != null && row >= 0) {
+            listAdapter.notifyItemChanged(row);
+        }
     }
 
     /**
@@ -222,6 +254,8 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
     protected void onItemClick(View view, int position, float x, float y) {
         if (position == orbitRow) {
             presentFragment(new OrbitActivity());
+        } else if (position == aetherRow) {
+            presentFragment(new AetherActivity());
         } else if (position == generalRow) {
             presentFragment(new OpenExteraGeneralActivity());
         } else if (position == appearanceRow) {
@@ -276,6 +310,17 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
         }
     }
 
+    private void bindService(ServiceRowCell cell, boolean orbit) {
+        long userId = getUserConfig().getClientUserId();
+        boolean connected = orbit ? OrbitConnections.get().isConnected(userId) : AetherAccounts.get().state(userId) == AetherState.CONNECTED;
+        cell.bind(ServiceRowCell.Factory.roomy(ServiceRowCell.Factory.asLink(orbit ? orbitRow : aetherRow,
+                orbit ? R.drawable.tabs_orbit_24 : R.drawable.tabs_aether_24,
+                getString(orbit ? R.string.OEOrbit : R.string.OEAether),
+                getString(orbit ? R.string.OEServicesOrbitInfo : R.string.OEServicesAetherInfo),
+                getString(connected ? R.string.OEOrbitConnected : R.string.OEOrbitNotConnected))),
+                orbit && aetherRow >= 0);
+    }
+
     private class ListAdapter extends BaseListAdapter {
 
         public ListAdapter(Context context) {
@@ -298,6 +343,9 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
                         RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT));
                 return new RecyclerListView.Holder(view);
             }
+            if (viewType == TYPE_SERVICE) {
+                return new RecyclerListView.Holder(new ServiceRowCell(mContext, getResourceProvider()));
+            }
             return super.onCreateViewHolder(parent, viewType);
         }
 
@@ -317,11 +365,13 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
                     }
                     break;
                 }
+                case TYPE_SERVICE: {
+                    bindService((ServiceRowCell) holder.itemView, position == orbitRow);
+                    break;
+                }
                 case TYPE_TEXT: {
                     TextCell cell = (TextCell) holder.itemView;
-                    if (position == orbitRow) {
-                        cell.setTextAndIcon(getString(R.string.OEOrbitFull), R.drawable.tabs_orbit_24, false);
-                    } else if (position == generalRow) {
+                    if (position == generalRow) {
                         cell.setTextAndIcon(getString(R.string.OpenExteraGeneral), R.drawable.msg_media, true);
                     } else if (position == appearanceRow) {
                         cell.setTextAndIcon(getString(R.string.OpenExteraAppearance), R.drawable.msg_theme, true);
@@ -373,13 +423,15 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
 
         @Override
         public boolean isEnabled(RecyclerView.ViewHolder holder) {
-            return holder.getItemViewType() == TYPE_TEXT;
+            return holder.getItemViewType() == TYPE_TEXT || holder.getItemViewType() == TYPE_SERVICE;
         }
 
         @Override
         public int getItemViewType(int position) {
             if (position == aboutRow) {
                 return TYPE_ABOUT;
+            } else if (position == orbitRow || position == aetherRow) {
+                return TYPE_SERVICE;
             } else if (position == servicesHeaderRow || position == categoriesHeaderRow
                     || position == linksHeaderRow || position == developersHeaderRow) {
                 return TYPE_HEADER;

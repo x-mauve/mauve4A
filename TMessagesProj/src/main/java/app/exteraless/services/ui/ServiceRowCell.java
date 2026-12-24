@@ -1,10 +1,11 @@
-package app.exteraless.orbit.ui;
+package app.exteraless.services.ui;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
 
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.PorterDuff;
+import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -15,6 +16,9 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import com.exteragram.messenger.ExteraConfig;
+
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LocaleController;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
@@ -25,13 +29,16 @@ import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalRecyclerView;
 
-/** A title with a switch or a short value at the end. The icon and the subtitle, which wraps, are optional. */
-public final class OrbitRowCell extends FrameLayout {
+/** A title with a switch, a small button or a short value at the end. The icon and the subtitle, which wraps, are optional. */
+public final class ServiceRowCell extends FrameLayout {
 
     private static final int TEXT_LEFT = 71;
+    /** In line with the plain rows of the app. */
+    public static final int TEXT_LEFT_ROOMY = 60;
     private static final int TEXT_LEFT_NO_ICON = 21;
     /** Width of the part at the end that belongs to the switch when the rest of the row opens something. */
     private static final int SWITCH_AREA = 72;
+    private static final int BUTTON_HEIGHT = 44;
 
     private final Theme.ResourcesProvider resourcesProvider;
     private final ImageView iconView;
@@ -39,15 +46,18 @@ public final class OrbitRowCell extends FrameLayout {
     private final TextView subtitleView;
     private final TextView valueView;
     private final Switch switchView;
+    private final TextView buttonView;
     private final LinearLayout row;
     private int textLeft;
     private boolean hasSwitch;
     private boolean opens;
     private boolean divider;
-    private boolean muted;
+    private int titleColorKey = Theme.key_windowBackgroundWhiteBlackText;
+    private int iconColorKey = Theme.key_windowBackgroundWhiteGrayIcon;
+    private int buttonColorKey = -1;
     private int itemId;
 
-    public OrbitRowCell(Context context, Theme.ResourcesProvider resourcesProvider) {
+    public ServiceRowCell(Context context, Theme.ResourcesProvider resourcesProvider) {
         super(context);
         this.resourcesProvider = resourcesProvider;
         setWillNotDraw(false);
@@ -58,7 +68,7 @@ public final class OrbitRowCell extends FrameLayout {
 
         iconView = new ImageView(context);
         iconView.setScaleType(ImageView.ScaleType.CENTER);
-        ThemeBind.colorFilter(iconView, Theme.key_windowBackgroundWhiteGrayIcon, resourcesProvider, PorterDuff.Mode.SRC_IN);
+        ThemeBind.colorFilter(iconView, iconColorKey, resourcesProvider, PorterDuff.Mode.SRC_IN);
         addView(iconView, LayoutHelper.createFrame(24, 24, side | Gravity.CENTER_VERTICAL, 21, 0, 21, 0));
 
         LinearLayout texts = new LinearLayout(context);
@@ -66,7 +76,7 @@ public final class OrbitRowCell extends FrameLayout {
         titleView = new TextView(context);
         titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
         titleView.setGravity(side);
-        ThemeBind.textColor(titleView, Theme.key_windowBackgroundWhiteBlackText, resourcesProvider);
+        ThemeBind.textColor(titleView, titleColorKey, resourcesProvider);
         texts.addView(titleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
         subtitleView = new TextView(context);
         subtitleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
@@ -84,13 +94,24 @@ public final class OrbitRowCell extends FrameLayout {
         switchView.setColors(Theme.key_switchTrack, Theme.key_switchTrackChecked, Theme.key_windowBackgroundWhite, Theme.key_windowBackgroundWhite);
         switchView.setFocusable(false);
 
+        // The list handles the tap, see isOnButton
+        buttonView = new TextView(context);
+        buttonView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
+        buttonView.setTypeface(AndroidUtilities.bold());
+        buttonView.setGravity(Gravity.CENTER);
+        buttonView.setSingleLine(true);
+        buttonView.setEllipsize(TextUtils.TruncateAt.END);
+        buttonView.setPadding(dp(16), 0, dp(16), 0);
+
         row = new LinearLayout(context);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setClipChildren(false);
         LinearLayout.LayoutParams textsParams = LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1f);
         LinearLayout.LayoutParams valueParams = LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, rtl ? 0 : 12, 0, rtl ? 12 : 0, 0);
         LinearLayout.LayoutParams switchParams = LayoutHelper.createLinear(37, 40, rtl ? 0 : 14, 0, rtl ? 14 : 0, 0);
+        LinearLayout.LayoutParams buttonParams = LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, BUTTON_HEIGHT, rtl ? 0 : 12, 0, rtl ? 12 : 0, 0);
         if (rtl) {
+            row.addView(buttonView, buttonParams);
             row.addView(switchView, switchParams);
             row.addView(valueView, valueParams);
             row.addView(texts, textsParams);
@@ -98,27 +119,39 @@ public final class OrbitRowCell extends FrameLayout {
             row.addView(texts, textsParams);
             row.addView(valueView, valueParams);
             row.addView(switchView, switchParams);
+            row.addView(buttonView, buttonParams);
         }
         addView(row, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL,
                 rtl ? 21 : TEXT_LEFT, 11, rtl ? TEXT_LEFT : 21, 11));
     }
 
-    private void bind(UItem item, boolean divider) {
+    public void bind(UItem item, boolean divider) {
         // A switch that moves under the finger slides, one that comes with another row doesn't
         boolean animated = itemId == item.id;
         itemId = item.id;
-        setMuted(item.object == Kind.OFF || item.object == Kind.LINK && !item.enabled);
+        boolean danger = item.object == Kind.DANGER;
+        // Gray instead of half transparent, so the text stays readable
+        boolean muted = item.object == Kind.OFF || item.object == Kind.LINK && !item.enabled;
+        setColors(danger ? Theme.key_text_RedRegular : muted ? Theme.key_windowBackgroundWhiteGrayText2 : Theme.key_windowBackgroundWhiteBlackText,
+                danger ? Theme.key_text_RedRegular : Theme.key_windowBackgroundWhiteGrayIcon);
         opens = item.object == Kind.SWITCH_AND_LINK;
         hasSwitch = item.object == Kind.SWITCH || opens;
         this.divider = divider;
         iconView.setImageResource(item.iconResId);
-        setTextLeft(item.iconResId != 0 ? TEXT_LEFT : TEXT_LEFT_NO_ICON);
+        setTextLeft(item.iconResId == 0 ? TEXT_LEFT_NO_ICON : item.include ? TEXT_LEFT_ROOMY : TEXT_LEFT);
         titleView.setText(item.text);
         subtitleView.setText(item.subtext);
         subtitleView.setVisibility(TextUtils.isEmpty(item.subtext) ? GONE : VISIBLE);
-        setMinimumHeight(dp(TextUtils.isEmpty(item.subtext) ? 50 : 64));
-        valueView.setText(item.textValue);
-        valueView.setVisibility(TextUtils.isEmpty(item.textValue) ? GONE : VISIBLE);
+        boolean subtitle = !TextUtils.isEmpty(item.subtext);
+        setMinimumHeight(dp(item.include ? subtitle ? 68 : 56 : subtitle ? 64 : 50));
+        boolean hasButton = item.object == Kind.BUTTON;
+        valueView.setText(hasButton ? null : item.textValue);
+        valueView.setVisibility(hasButton || TextUtils.isEmpty(item.textValue) ? GONE : VISIBLE);
+        buttonView.setText(hasButton ? item.textValue : null);
+        buttonView.setVisibility(hasButton ? VISIBLE : GONE);
+        if (hasButton) {
+            setButtonColors(item.red);
+        }
         switchView.setVisibility(hasSwitch ? VISIBLE : GONE);
         switchView.setChecked(item.checked, animated);
         // Room for the line that separates the switch
@@ -128,17 +161,42 @@ public final class OrbitRowCell extends FrameLayout {
     }
 
     /** Whether a tap at this point is meant for the switch and not for the row. */
-    boolean isOnSwitch(float x) {
+    public boolean isOnSwitch(float x) {
         // Zero comes from a screen reader, which taps the row as a whole
         return LocaleController.isRTL ? x > 0 && x < dp(SWITCH_AREA) : x > getWidth() - dp(SWITCH_AREA);
     }
 
-    /** Gray instead of half transparent, so the text stays readable. */
-    private void setMuted(boolean muted) {
-        if (this.muted != muted) {
-            this.muted = muted;
-            ThemeBind.textColor(titleView, muted ? Theme.key_windowBackgroundWhiteGrayText2 : Theme.key_windowBackgroundWhiteBlackText, resourcesProvider);
+    /** Whether a tap at this point is meant for the button. */
+    public boolean isOnButton(float x) {
+        if (buttonView.getVisibility() != VISIBLE) {
+            return false;
         }
+        // Zero comes from a screen reader, which reads the button as a part of the row
+        return x == 0 || x >= row.getLeft() + buttonView.getLeft() && x <= row.getLeft() + buttonView.getRight();
+    }
+
+    private void setColors(int titleKey, int iconKey) {
+        if (titleColorKey != titleKey) {
+            titleColorKey = titleKey;
+            ThemeBind.textColor(titleView, titleKey, resourcesProvider);
+        }
+        if (iconColorKey != iconKey) {
+            iconColorKey = iconKey;
+            ThemeBind.colorFilter(iconView, iconKey, resourcesProvider, PorterDuff.Mode.SRC_IN);
+        }
+    }
+
+    private void setButtonColors(boolean red) {
+        int color = red ? Theme.key_text_RedRegular : Theme.key_featuredStickers_addButton;
+        if (buttonColorKey == color) {
+            return;
+        }
+        buttonColorKey = color;
+        ThemeBind.textColor(buttonView, color, resourcesProvider);
+        Drawable background = Theme.createRoundRectDrawable(dp(ExteraConfig.getPillRadius(BUTTON_HEIGHT / 2f)), 0xFFFFFFFF);
+        ThemeBind.drawableColorFilter(buttonView, background, ThemeBind.blend(Theme.key_windowBackgroundWhite, color, red ? 0.1f : 0.12f),
+                resourcesProvider, PorterDuff.Mode.SRC_IN);
+        buttonView.setBackground(background);
     }
 
     private void setTextLeft(int left) {
@@ -186,6 +244,10 @@ public final class OrbitRowCell extends FrameLayout {
         if (valueView.getVisibility() == VISIBLE) {
             text.append('\n').append(valueView.getText());
         }
+        if (buttonView.getVisibility() == VISIBLE) {
+            text.append('\n').append(buttonView.getText());
+            info.setClassName("android.widget.Button");
+        }
         info.setContentDescription(text);
         if (hasSwitch) {
             // A screen reader opens the screen, which has the same switch
@@ -200,10 +262,12 @@ public final class OrbitRowCell extends FrameLayout {
         SWITCH_AND_LINK,
         VALUE,
         LINK,
+        BUTTON,
+        DANGER,
         OFF
     }
 
-    public static final class Factory extends UItem.UItemFactory<OrbitRowCell> {
+    public static final class Factory extends UItem.UItemFactory<ServiceRowCell> {
 
         static {
             setup(new Factory());
@@ -238,10 +302,29 @@ public final class OrbitRowCell extends FrameLayout {
             return item;
         }
 
+        /** A row with a small button, which is tapped separately, see {@link #isOnButton}. */
+        public static UItem asButton(int id, int icon, CharSequence title, CharSequence subtitle, CharSequence button, boolean red) {
+            UItem item = create(id, icon, title, subtitle, Kind.BUTTON);
+            item.textValue = button;
+            item.red = red;
+            return roomy(item);
+        }
+
+        /** A red row for something that takes a thing away. */
+        public static UItem asDanger(int id, int icon, CharSequence title, CharSequence subtitle) {
+            return roomy(create(id, icon, title, subtitle, Kind.DANGER));
+        }
+
         /** A gray row for something that doesn't work right now. */
         public static UItem asOff(int id, int icon, CharSequence title) {
             UItem item = create(id, icon, title, null, Kind.OFF);
             item.enabled = false;
+            return item;
+        }
+
+        /** Makes the row a little higher, with the text nearer to the icon, as the design of Aether has them. */
+        public static UItem roomy(UItem item) {
+            item.include = true;
             return item;
         }
 
@@ -256,13 +339,13 @@ public final class OrbitRowCell extends FrameLayout {
         }
 
         @Override
-        public OrbitRowCell createView(Context context, RecyclerListView listView, int currentAccount, int classGuid, Theme.ResourcesProvider resourcesProvider) {
-            return new OrbitRowCell(context, resourcesProvider);
+        public ServiceRowCell createView(Context context, RecyclerListView listView, int currentAccount, int classGuid, Theme.ResourcesProvider resourcesProvider) {
+            return new ServiceRowCell(context, resourcesProvider);
         }
 
         @Override
         public void bindView(View view, UItem item, boolean divider, UniversalAdapter adapter, UniversalRecyclerView listView) {
-            ((OrbitRowCell) view).bind(item, divider);
+            ((ServiceRowCell) view).bind(item, divider);
         }
 
         // The row stays the same one when its texts change
@@ -273,7 +356,7 @@ public final class OrbitRowCell extends FrameLayout {
 
         @Override
         public boolean contentsEquals(UItem a, UItem b) {
-            return a.checked == b.checked && a.enabled == b.enabled && a.object == b.object && a.iconResId == b.iconResId && TextUtils.equals(a.text, b.text)
+            return a.checked == b.checked && a.enabled == b.enabled && a.object == b.object && a.red == b.red && a.include == b.include && a.iconResId == b.iconResId && TextUtils.equals(a.text, b.text)
                     && TextUtils.equals(a.subtext, b.subtext) && TextUtils.equals(a.textValue, b.textValue);
         }
     }

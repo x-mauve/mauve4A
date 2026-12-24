@@ -40,6 +40,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.math.MathUtils;
 import androidx.core.view.WindowInsetsCompat;
 
+import app.exteraless.aether.Aether;
+import app.exteraless.aether.ui.AetherActivity;
 import app.exteraless.appearance.AppearanceConfig;
 import app.exteraless.appearance.MainTabsUiHelper;
 import app.exteraless.appearance.SecondTab;
@@ -133,6 +135,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     private static final int INDEX_PROFILE = 4;
     private static final int INDEX_FEED = 5;
     private static final int INDEX_ORBIT = 6;
+    private static final int INDEX_AETHER = 7;
 
     private int indexToPosition(int index) {
         // return index > 2 ? index - 1 : index;
@@ -144,6 +147,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             return isFeedTabEnabled() ? getPositionSecondTab() : -1;
         } else if (index == INDEX_ORBIT) {
             return SecondTab.current() == SecondTab.ORBIT ? getPositionSecondTab() : -1;
+        } else if (index == INDEX_AETHER) {
+            return SecondTab.current() == SecondTab.AETHER ? getPositionSecondTab() : -1;
         } else if (index == INDEX_PROFILE) {
             return getPositionProfile();
         } else {
@@ -417,7 +422,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         // отступов и без ограничения ширины
         MainTabsUiHelper.applyTabsLayoutStyle(tabsView, dp(328 + DialogsActivity.MAIN_TABS_MARGIN * 2));
 
-        tabs = new GlassTabView[7];
+        tabs = new GlassTabView[8];
         tabs[INDEX_CHATS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CHATS, R.string.MainTabsChats);
         tabs[INDEX_CONTACTS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CONTACTS, R.string.MainTabsContacts);
         tabs[INDEX_SETTINGS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings);
@@ -425,6 +430,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabs[INDEX_PROFILE] = GlassTabView.createAvatar(context, resourceProvider, currentAccount, R.string.MainTabsProfile);
         tabs[INDEX_FEED] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.FEED, R.string.Feed);
         tabs[INDEX_ORBIT] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.ORBIT, R.string.OEOrbit);
+        tabs[INDEX_AETHER] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.AETHER, R.string.OEAether);
         tabs[INDEX_CHATS].setOnLongClickListener(this::openFoldersSelector);
         tabs[INDEX_CONTACTS].setOnLongClickListener(this::openContactsSelector);
         tabs[INDEX_CALLS].setOnLongClickListener(this::openCallsSelector);
@@ -440,8 +446,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsView.addTabToIgnoreClick(tabs[INDEX_CALLS]);
         tabsView.addTabToIgnoreClick(tabs[INDEX_FEED]);
         tabsView.addTabToIgnoreClick(tabs[INDEX_ORBIT]);
+        tabsView.addTabToIgnoreClick(tabs[INDEX_AETHER]);
 
-        final int[] displayOrder = {INDEX_CHATS, INDEX_FEED, INDEX_ORBIT, INDEX_CONTACTS, INDEX_SETTINGS, INDEX_CALLS, INDEX_PROFILE};
+        final int[] displayOrder = {INDEX_CHATS, INDEX_FEED, INDEX_ORBIT, INDEX_AETHER, INDEX_CONTACTS, INDEX_SETTINGS, INDEX_CALLS, INDEX_PROFILE};
         for (int index : displayOrder) {
             final GlassTabView view = tabs[index];
             final int tabIndex = index;
@@ -572,9 +579,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             args.putBoolean("needFinishFragment", false);
             presentFragment(new CallLogActivity(args));
         });
-        if (Orbit.isConfigured()) {
-            o.add(R.drawable.tabs_orbit_24, getString(R.string.OEOrbitShowInTab), () -> chooseSecondTab(SecondTab.ORBIT));
-        }
+        addSecondTabChoices(o, SecondTab.CONTACTS);
         o.add(R.drawable.msg_archive_hide, getString(R.string.MainTabsHideContacts), () -> chooseSecondTab(SecondTab.NONE));
         o.setBlur(true);
         o.translate(0, -dp(4));
@@ -585,10 +590,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         return true;
     }
 
-    private boolean openOrbitSelector(View anchor) {
+    private boolean openServiceSelector(View anchor, SecondTab tab) {
         if (getContext() == null || getParentActivity() == null) return false;
         final ItemOptions o = ItemOptions.makeOptions(this, anchor);
-        o.add(R.drawable.msg_contacts, getString(R.string.OEOrbitShowContacts), () -> chooseSecondTab(SecondTab.CONTACTS));
+        addSecondTabChoices(o, tab);
         o.add(R.drawable.msg_archive_hide, getString(R.string.OEOrbitHideTab), () -> chooseSecondTab(SecondTab.NONE));
         o.setBlur(true);
         o.translate(0, -dp(4));
@@ -597,6 +602,18 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         o.setScrimViewBackground(bg);
         o.show();
         return true;
+    }
+
+    private void addSecondTabChoices(ItemOptions o, SecondTab shown) {
+        if (shown != SecondTab.ORBIT && Orbit.isConfigured()) {
+            o.add(R.drawable.tabs_orbit_24, getString(R.string.OEOrbitShowInTab), () -> chooseSecondTab(SecondTab.ORBIT));
+        }
+        if (shown != SecondTab.AETHER && Aether.isConfigured()) {
+            o.add(R.drawable.tabs_aether_24, getString(R.string.OEAetherShowInTab), () -> chooseSecondTab(SecondTab.AETHER));
+        }
+        if (shown != SecondTab.CONTACTS) {
+            o.add(R.drawable.msg_contacts, getString(R.string.OEOrbitShowContacts), () -> chooseSecondTab(SecondTab.CONTACTS));
+        }
     }
 
     // The menu still holds the tab it was opened from, so the tabs change after the click is over
@@ -1019,6 +1036,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             Bundle args = new Bundle();
             args.putBoolean("hasMainTabs", true);
             return prepareTabFragment(new OrbitActivity(args));
+        } else if (secondTab == SecondTab.AETHER && position == getPositionSecondTab()) {
+            Bundle args = new Bundle();
+            args.putBoolean("hasMainTabs", true);
+            return prepareTabFragment(new AetherActivity(args));
         } else if (secondTab == SecondTab.CONTACTS && position == getPositionSecondTab()) {
             Bundle args = new Bundle();
             args.putBoolean("needPhonebook", true);
@@ -1475,6 +1496,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             final SecondTab secondTab = SecondTab.current();
             tabsView.setViewVisible(tabs[INDEX_FEED], secondTab == SecondTab.FEED, animated);
             tabsView.setViewVisible(tabs[INDEX_ORBIT], secondTab == SecondTab.ORBIT, animated);
+            tabsView.setViewVisible(tabs[INDEX_AETHER], secondTab == SecondTab.AETHER, animated);
             tabsView.setViewVisible(tabs[INDEX_CONTACTS], secondTab == SecondTab.CONTACTS, animated);
         }
     }
@@ -1730,7 +1752,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             return openFeedSelector(button);
         }
         if (index == INDEX_ORBIT) {
-            return openOrbitSelector(button);
+            return openServiceSelector(button, SecondTab.ORBIT);
+        }
+        if (index == INDEX_AETHER) {
+            return openServiceSelector(button, SecondTab.AETHER);
         }
         if (index == INDEX_CALLS) {
             return openCallsSelector(button);
