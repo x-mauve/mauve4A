@@ -43,6 +43,7 @@ and custom themes need no design of their own.
 | `--red`, `#c92a2a` | `key_text_RedRegular`; dialog buttons through `makeRed` |
 | `--red-soft` | the card color with 10% of `key_text_RedRegular` |
 | `--line` | `key_divider` |
+| `--line` between the numbers of the header | the background with 25% of `key_windowBackgroundWhiteGrayText2`: the divider can be invisible |
 | Logo `#101114` and `#f4f1ea` | the same in every theme |
 
 Colors are bound with `ThemeBind`, so a theme change is seen without reopening.

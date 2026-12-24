@@ -71,7 +71,8 @@ final class AetherNumbersView extends LinearLayout implements Theme.Colorable {
 
     private void addLine(Context context, LinearLayout columns) {
         View line = new View(context);
-        ThemeBind.backgroundColor(line, Theme.key_divider, resourcesProvider);
+        // The color of dividers is clear with the Segments style and the same as the background in a black theme
+        ThemeBind.backgroundColor(line, ThemeBind.blend(Theme.key_windowBackgroundGray, Theme.key_windowBackgroundWhiteGrayText2, 0.25f), resourcesProvider);
         columns.addView(line, LayoutHelper.createLinear(1, LayoutHelper.MATCH_PARENT));
     }
 
