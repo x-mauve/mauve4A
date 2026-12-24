@@ -108,22 +108,24 @@ public final class AetherChats {
         return AetherRemoved.get().isRemoved(userId(account), message.getDialogId(), message.getId(), message.messageOwner.date);
     }
 
-    /**
-     * Plans to remove what a chat has as soon as it is really cleared: the person can undo that for a few seconds.
-     *
-     * @param to with from: the dates that Telegram clears, without both ends. Zeros for the whole chat
-     */
-    public static void removeWhenCleared(int account, long dialogId, int from, int to) {
-        clearings.plan(userId(account), dialogId, from, to);
+    /** Whether to remove what a chat has as soon as it is really cleared: the person can undo that for a few seconds. */
+    public static void removeWhenCleared(int account, long dialogId, boolean removing) {
+        clearings.plan(userId(account), dialogId, removing);
     }
 
-    public static void forgetRemoval(int account, long dialogId) {
+    /** Call when the person has undone a clearing. */
+    public static void onClearingUndone(int account, long dialogId) {
         clearings.forget(userId(account), dialogId);
     }
 
-    /** Call when a chat or some days of it are being cleared, before its messages go. */
+    /** Call when a whole chat is being cleared, before its messages go. */
     public static void onClearing(int account, long dialogId) {
         clearings.apply(userId(account), dialogId, ConnectionsManager.getInstance(account).getCurrentTime());
+    }
+
+    /** @param from with to: the dates that Telegram has cleared, without both ends */
+    public static void removeDays(int account, long dialogId, int from, int to) {
+        clearings.removeDays(userId(account), dialogId, from, to, ConnectionsManager.getInstance(account).getCurrentTime());
     }
 
     /** Call when a chat is opened, and once again when it is closed. */

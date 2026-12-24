@@ -3162,14 +3162,14 @@ public class AlertsCreator {
     }
 
     public static void createClearDaysDialogAlert(BaseFragment fragment, int days, TLRPC.User user, TLRPC.Chat chat, boolean canDeleteHistory, MessagesStorage.BooleanCallback onProcessRunnable, Theme.ResourcesProvider resourcesProvider) {
-        createClearDaysDialogAlert(fragment, days, user, chat, canDeleteHistory, removeCheck(fragment, chat, user), onProcessRunnable, resourcesProvider);
+        createClearDaysDialogAlert(fragment, days, user, chat, canDeleteHistory, null, onProcessRunnable, resourcesProvider);
     }
 
-    public static void createClearDaysDialogAlert(BaseFragment fragment, int days, TLRPC.User user, TLRPC.Chat chat, boolean canDeleteHistory, RemoveFromMauveCheck removeCheck, MessagesStorage.BooleanCallback onProcess, Theme.ResourcesProvider resourcesProvider) {
+    /** @param removeCheck only shown here, its answer is for the caller to use */
+    public static void createClearDaysDialogAlert(BaseFragment fragment, int days, TLRPC.User user, TLRPC.Chat chat, boolean canDeleteHistory, RemoveFromMauveCheck removeCheck, MessagesStorage.BooleanCallback onProcessRunnable, Theme.ResourcesProvider resourcesProvider) {
         if (fragment == null || fragment.getParentActivity() == null || (user == null && chat == null)) {
             return;
         }
-        final MessagesStorage.BooleanCallback onProcessRunnable = removeCheck != null ? removeCheck.wrap(onProcess) : onProcess;
         int account = fragment.getCurrentAccount();
 
         Context context = fragment.getParentActivity();

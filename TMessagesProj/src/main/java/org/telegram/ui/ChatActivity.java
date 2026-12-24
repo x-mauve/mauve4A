@@ -9,6 +9,7 @@
 package org.telegram.ui;
 
 import app.exteraless.aether.AetherChats;
+import app.exteraless.aether.ui.RemoveFromMauveCheck;
 import app.exteraless.chats.DeletedReplyQuote;
 import app.exteraless.chats.LinkedCustomEmoji;
 import app.exteraless.OpenExteraConfig;
@@ -1577,6 +1578,10 @@ public class ChatActivity extends BaseFragment implements
     }
 
     public void deleteHistory(int dateSelectedStart, int dateSelectedEnd, boolean forAll) {
+        deleteHistory(dateSelectedStart, dateSelectedEnd, forAll, false);
+    }
+
+    public void deleteHistory(int dateSelectedStart, int dateSelectedEnd, boolean forAll, boolean removeFromMauve) {
         chatAdapter.frozenMessages.clear();
         for (int i = 0; i < messages.size(); i++) {
             MessageObject messageObject = messages.get(i);
@@ -1598,7 +1603,7 @@ public class ChatActivity extends BaseFragment implements
         }
 
         undoView.showWithAction(dialog_id, UndoView.ACTION_CLEAR_DATES, () -> {
-            getMessagesController().deleteMessagesRange(dialog_id, ChatObject.isChannel(currentChat) ? dialog_id : 0, dateSelectedStart, dateSelectedEnd, forAll, () -> {
+            getMessagesController().deleteMessagesRange(dialog_id, ChatObject.isChannel(currentChat) ? dialog_id : 0, dateSelectedStart, dateSelectedEnd, forAll, removeFromMauve, () -> {
                 dropRemovedMessages();
                 chatAdapter.frozenMessages.clear();
                 chatAdapter.isFrozen = false;
@@ -4530,19 +4535,23 @@ public class ChatActivity extends BaseFragment implements
 
                     boolean canDeleteHistory = chatInfo != null && chatInfo.can_delete_channel;
                     if (id == auto_delete_timer || id == clear_history && currentEncryptedChat == null && ((currentUser != null && !UserObject.isUserSelf(currentUser) && !UserObject.isDeleted(currentUser)) || (chatInfo != null && chatInfo.can_delete_channel))) {
-                        AlertsCreator.createClearDaysDialogAlert(ChatActivity.this, -1, currentUser, currentChat, canDeleteHistory, new MessagesStorage.BooleanCallback() {
+                        final RemoveFromMauveCheck removeCheck = RemoveFromMauveCheck.forChats(currentAccount, dialog_id);
+                        final MessagesStorage.BooleanCallback clearHistory = forAll -> performHistoryClear(forAll, canDeleteHistory);
+                        // Counts only after the second dialog, which can still be cancelled
+                        final MessagesStorage.BooleanCallback onConfirmed = removeCheck != null ? removeCheck.wrap(clearHistory) : clearHistory;
+                        AlertsCreator.createClearDaysDialogAlert(ChatActivity.this, -1, currentUser, currentChat, canDeleteHistory, removeCheck, new MessagesStorage.BooleanCallback() {
                             @Override
                             public void run(boolean revoke) {
                                 if (revoke && (currentUser != null || canDeleteHistory)) {
                                     getMessagesStorage().getMessagesCount(dialog_id, (count) -> {
                                         if (count >= 50) {
-                                            AlertsCreator.createClearOrDeleteDialogAlert(ChatActivity.this, true, false, currentChat, currentUser, false, false, false, canDeleteHistory, null, (param) -> performHistoryClear(true, canDeleteHistory), getResourceProvider());
+                                            AlertsCreator.createClearOrDeleteDialogAlert(ChatActivity.this, true, false, currentChat, currentUser, false, false, false, canDeleteHistory, null, (param) -> onConfirmed.run(true), getResourceProvider());
                                         } else {
-                                            performHistoryClear(true, canDeleteHistory);
+                                            onConfirmed.run(true);
                                         }
                                     });
                                 } else {
-                                    performHistoryClear(revoke, canDeleteHistory);
+                                    onConfirmed.run(revoke);
                                 }
                             }
                         }, getResourceProvider());

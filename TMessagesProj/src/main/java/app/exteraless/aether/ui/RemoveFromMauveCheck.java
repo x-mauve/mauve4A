@@ -26,8 +26,6 @@ public final class RemoveFromMauveCheck {
 
     private final int account;
     private final List<Long> dialogIds;
-    private int from;
-    private int to;
     private boolean checked;
 
     private RemoveFromMauveCheck(int account, List<Long> dialogIds) {
@@ -39,8 +37,6 @@ public final class RemoveFromMauveCheck {
     public static RemoveFromMauveCheck forChats(int account, List<Long> dialogIds) {
         List<Long> live = new ArrayList<>();
         for (long dialogId : dialogIds) {
-            // An earlier choice may have been undone together with the clearing
-            AetherChats.forgetRemoval(account, dialogId);
             if (AetherChats.isLive(account, dialogId)) {
                 live.add(dialogId);
             }
@@ -79,13 +75,6 @@ public final class RemoveFromMauveCheck {
         alert.makeRed(AlertDialog.BUTTON_POSITIVE);
     }
 
-    /** Only these dates, as Telegram takes them: without both ends. The whole chat up to now by default. */
-    public RemoveFromMauveCheck dates(int from, int to) {
-        this.from = from;
-        this.to = to;
-        return this;
-    }
-
     public CheckBoxCell createCell(Context context, Theme.ResourcesProvider resourcesProvider) {
         CheckBoxCell cell = new CheckBoxCell(context, 1, resourcesProvider);
         cell.setBackground(Theme.getSelectorDrawable(false));
@@ -117,15 +106,13 @@ public final class RemoveFromMauveCheck {
     }
 
     /**
-     * Removes when checked, then runs next. The person can still undo the clearing for a few seconds, so
-     * the messages are removed when Telegram really clears the chat.
+     * For clearing whole chats: notes the choice, then runs next. The person can still undo the clearing for
+     * a few seconds, so the messages are removed when Telegram really clears the chat.
      */
     public MessagesStorage.BooleanCallback wrap(MessagesStorage.BooleanCallback next) {
         return param -> {
-            if (checked) {
-                for (long dialogId : dialogIds) {
-                    AetherChats.removeWhenCleared(account, dialogId, from, to);
-                }
+            for (long dialogId : dialogIds) {
+                AetherChats.removeWhenCleared(account, dialogId, checked);
             }
             if (next != null) {
                 next.run(param);

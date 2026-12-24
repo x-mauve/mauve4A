@@ -21042,6 +21042,9 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void removeDialogAction(long did, boolean clean, boolean apply) {
+        if (!apply) {
+            AetherChats.onClearingUndone(currentAccount, did);
+        }
         TLRPC.Dialog dialog = dialogs_dict.get(did);
         if (dialog == null) {
             return;
@@ -22123,6 +22126,10 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void deleteMessagesRange(long dialogId, long channelId, int minDate, int maxDate, boolean forAll, Runnable callback) {
+        deleteMessagesRange(dialogId, channelId, minDate, maxDate, forAll, false, callback);
+    }
+
+    public void deleteMessagesRange(long dialogId, long channelId, int minDate, int maxDate, boolean forAll, boolean removeFromMauve, Runnable callback) {
         TLRPC.TL_messages_deleteHistory req = new TLRPC.TL_messages_deleteHistory();
         req.peer = getInputPeer(dialogId);
         req.flags = (1 << 2) | (1 << 3);
@@ -22133,7 +22140,9 @@ public class MessagesController extends BaseController implements NotificationCe
         getConnectionsManager().sendRequest(req, (response, error) -> {
             if (error == null) {
                 TLRPC.TL_messages_affectedHistory res = (TLRPC.TL_messages_affectedHistory) response;
-                AetherChats.onClearing(currentAccount, dialogId);
+                if (removeFromMauve) {
+                    AetherChats.removeDays(currentAccount, dialogId, minDate, maxDate);
+                }
                 processNewDifferenceParams(-1, res.pts, -1, res.pts_count);
                 getMessagesStorage().getStorageQueue().postRunnable(() -> {
                     ArrayList<Integer> dbMessages = getMessagesStorage().getCachedMessagesInRange(dialogId, minDate, maxDate);
@@ -22142,7 +22151,8 @@ public class MessagesController extends BaseController implements NotificationCe
                     AndroidUtilities.runOnUIThread(() -> {
                         getNotificationCenter().postNotificationName(NotificationCenter.messagesDeleted, dbMessages, channelId, false);
                         if (res.offset > 0) {
-                            deleteMessagesRange(dialogId, channelId, minDate, maxDate, forAll, callback);
+                            // The dates are removed already
+                            deleteMessagesRange(dialogId, channelId, minDate, maxDate, forAll, false, callback);
                         } else {
                             callback.run();
                         }

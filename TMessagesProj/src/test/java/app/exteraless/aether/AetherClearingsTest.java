@@ -21,13 +21,13 @@ public class AetherClearingsTest {
 
     @Test
     public void nothingIsRemovedBeforeTheChatIsCleared() {
-        clearings.plan(ME, PEER, 0, 0);
+        clearings.plan(ME, PEER, true);
         assertFalse(isRemoved(PEER, 100));
     }
 
     @Test
     public void aWholeChatIsRemovedUpToTheMomentOfClearing() {
-        clearings.plan(ME, PEER, 0, 0);
+        clearings.plan(ME, PEER, true);
         clearings.apply(ME, PEER, NOW);
         assertTrue(isRemoved(PEER, 100));
         assertTrue(isRemoved(PEER, NOW));
@@ -35,11 +35,34 @@ public class AetherClearingsTest {
         assertFalse(isRemoved(OTHER_PEER, 100));
     }
 
+    @Test
+    public void anUndoneClearingIsForgotten() {
+        clearings.plan(ME, PEER, true);
+        clearings.forget(ME, PEER);
+        clearings.apply(ME, PEER, NOW);
+        assertFalse(isRemoved(PEER, 100));
+    }
+
+    @Test
+    public void theLastConfirmedDialogDecides() {
+        clearings.plan(ME, PEER, true);
+        clearings.plan(ME, PEER, false);
+        clearings.apply(ME, PEER, NOW);
+        assertFalse(isRemoved(PEER, 100));
+    }
+
+    @Test
+    public void theChoiceHoldsForOneClearing() {
+        clearings.plan(ME, PEER, true);
+        clearings.apply(ME, PEER, NOW);
+        clearings.apply(ME, PEER, NOW + 1000);
+        assertFalse(isRemoved(PEER, NOW + 500));
+    }
+
     /** Telegram deletes what is between two dates and leaves both ends. */
     @Test
     public void daysAreRemovedWithoutTheirEnds() {
-        clearings.plan(ME, PEER, 1000, 2000);
-        clearings.apply(ME, PEER, NOW);
+        clearings.removeDays(ME, PEER, 1000, 2000, NOW);
         assertFalse(isRemoved(PEER, 1000));
         assertTrue(isRemoved(PEER, 1001));
         assertTrue(isRemoved(PEER, 1999));
@@ -49,25 +72,21 @@ public class AetherClearingsTest {
     /** Clearing today must not hide what is written and deleted later today. */
     @Test
     public void daysAreRemovedUpToTheMomentOfClearing() {
-        clearings.plan(ME, PEER, 1000, 90_000);
-        clearings.apply(ME, PEER, NOW);
+        clearings.removeDays(ME, PEER, 1000, 90_000, NOW);
         assertTrue(isRemoved(PEER, NOW));
         assertFalse(isRemoved(PEER, NOW + 1));
     }
 
+    /** The answers for two clearings of one chat may come late, and the whole chat may be waiting for its Undo. */
     @Test
-    public void anUndoneClearingIsForgotten() {
-        clearings.plan(ME, PEER, 0, 0);
-        clearings.forget(ME, PEER);
+    public void clearingsOfOneChatDoNotMix() {
+        clearings.plan(ME, PEER, true);
+        clearings.removeDays(ME, PEER, 1000, 2000, NOW);
+        clearings.removeDays(ME, PEER, 3000, 4000, NOW);
+        assertTrue(isRemoved(PEER, 1500));
+        assertFalse(isRemoved(PEER, 2500));
+        assertTrue(isRemoved(PEER, 3500));
         clearings.apply(ME, PEER, NOW);
-        assertFalse(isRemoved(PEER, 100));
-    }
-
-    @Test
-    public void theChoiceHoldsForOneClearing() {
-        clearings.plan(ME, PEER, 0, 0);
-        clearings.apply(ME, PEER, NOW);
-        clearings.apply(ME, PEER, NOW + 1000);
-        assertFalse(isRemoved(PEER, NOW + 500));
+        assertTrue(isRemoved(PEER, 2500));
     }
 }
