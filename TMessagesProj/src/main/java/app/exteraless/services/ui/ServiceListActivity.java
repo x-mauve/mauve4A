@@ -74,6 +74,11 @@ public abstract class ServiceListActivity extends BaseFragment implements MainTa
         }
     }
 
+    /** False when the list starts right under the status bar, and the header only holds the back button above it. */
+    protected boolean hasHeader() {
+        return true;
+    }
+
     protected boolean hasBackButton() {
         return !hasMainTabs;
     }
@@ -165,8 +170,18 @@ public abstract class ServiceListActivity extends BaseFragment implements MainTa
             return;
         }
         int bottom = mSystemInsets.bottom;
-        listView.setPadding(listView.getPaddingLeft(), listView.getPaddingTop(), listView.getPaddingRight(),
+        int top = listView.getPaddingTop();
+        if (!hasHeader()) {
+            int inset = Math.max(mSystemInsets.top, AndroidUtilities.statusBarHeight);
+            top = inset + BaseFragmentSimpleGlass.getOverscan(inset);
+        }
+        listView.setPadding(listView.getPaddingLeft(), top, listView.getPaddingRight(),
                 bottom + BaseFragmentSimpleGlass.getOverscan(bottom) + bottomOverlay());
+    }
+
+    @Override
+    protected boolean useFadeDrawableForActionBar() {
+        return hasHeader();
     }
 
     @Nullable

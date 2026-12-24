@@ -95,7 +95,7 @@ final class AetherLogoView extends View {
 - Produces: `SecondTab.AETHER`; `AppearanceConfig.aetherTab`, a new Boolean key `OEAppearanceAetherTab`, false by default; `static SecondTab resolve(boolean feedShown, boolean hidden, boolean aetherPreferred, boolean aetherConfigured, boolean orbitPreferred, boolean orbitConfigured)`; `AetherActivity(Bundle args)` with `hasMainTabs`, like `OrbitActivity`
 - `choose(AETHER)` sets the new key and leaves the choice between Orbit and Contacts alone. `choose(ORBIT)` and `choose(CONTACTS)` clear it. `choose(NONE)` touches neither, as today.
 
-- [ ] **Step 1: Write the failing tests.** The old ones get the two new arguments, `false, true`, and keep their answers.
+- [x] **Step 1: Write the failing tests.** The old ones get the two new arguments, `false, true`, and keep their answers.
 
 ```java
 @Test
@@ -111,12 +111,12 @@ public void withoutAetherThePreviousChoiceIsBack() {
 public void feedAndHiddenWinOverAether()
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement,** then follow every place that names `INDEX_ORBIT` or `SecondTab.ORBIT` in `MainTabsActivity`: `INDEX_AETHER = 7`, the display order, visibility, `createBaseFragmentAt`, `addTabToIgnoreClick`, the long press. `GlassTabView.TabAnimation.AETHER` has the filled and the outlined icon. The tab has no counter and no "!".
-- [ ] **Step 4: Menus of a long press.** Each tab offers the other two, then Hide tab: "Show Aether in this tab" / «Показывать здесь Aether» is new. The Second tab setting lists Orbit, Aether, Contacts, Hidden.
-- [ ] **Step 5: Run the tests.** Expected: PASS.
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement,** then follow every place that names `INDEX_ORBIT` or `SecondTab.ORBIT` in `MainTabsActivity`: `INDEX_AETHER = 7`, the display order, visibility, `createBaseFragmentAt`, `addTabToIgnoreClick`, the long press. `GlassTabView.TabAnimation.AETHER` has the filled and the outlined icon. The tab has no counter and no "!".
+- [x] **Step 4: Menus of a long press.** Each tab offers the other two, then Hide tab: "Show Aether in this tab" / «Показывать здесь Aether» is new. The Second tab setting lists Orbit, Aether, Contacts, Hidden.
+- [x] **Step 5: Run the tests.** Expected: PASS.
 - [ ] **Step 6: Device check.** Expected: after the update the bar is as it was; every choice works from the menu and from the setting, at once; the open tab stays open; titles hidden, compact and iOS-style bars, tablet width.
-- [ ] **Step 7: Changelog,** Added: "**Navigation:** the second tab can show Aether." **Commit** `Let Aether take the second tab`
+- [x] **Step 7: Changelog,** Added: "**Navigation:** the second tab can show Aether." **Commit** `Let Aether take the second tab`
 
 ---
 

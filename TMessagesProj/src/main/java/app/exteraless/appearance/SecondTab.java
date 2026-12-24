@@ -2,6 +2,7 @@ package app.exteraless.appearance;
 
 import org.telegram.messenger.NotificationCenter;
 
+import app.exteraless.aether.Aether;
 import app.exteraless.orbit.Orbit;
 import xyz.nextalone.nagram.NaConfig;
 
@@ -9,18 +10,23 @@ import xyz.nextalone.nagram.NaConfig;
 public enum SecondTab {
     FEED,
     ORBIT,
+    AETHER,
     CONTACTS,
     /** The place is gone, and the tabs after it move one to the left. */
     NONE;
 
     private static final int POSITION = 1;
 
-    static SecondTab resolve(boolean feedShown, boolean hidden, boolean orbitPreferred, boolean orbitConfigured) {
+    static SecondTab resolve(boolean feedShown, boolean hidden, boolean aetherPreferred, boolean aetherConfigured,
+                             boolean orbitPreferred, boolean orbitConfigured) {
         if (feedShown) {
             return FEED;
         }
         if (hidden) {
             return NONE;
+        }
+        if (aetherPreferred && aetherConfigured) {
+            return AETHER;
         }
         return orbitPreferred && orbitConfigured ? ORBIT : CONTACTS;
     }
@@ -38,20 +44,29 @@ public enum SecondTab {
 
     /** Never asks what the Orbit server allows: an outage must not move the tab. */
     public static SecondTab current() {
-        return resolve(AppearanceConfig.showFeedTab(), isHidden(), AppearanceConfig.orbitTab(), Orbit.isConfigured());
+        return resolve(AppearanceConfig.showFeedTab());
     }
 
     /** What the person picked, even while Feed takes the place. */
     public static SecondTab chosen() {
-        return resolve(false, isHidden(), AppearanceConfig.orbitTab(), Orbit.isConfigured());
+        return resolve(false);
+    }
+
+    private static SecondTab resolve(boolean feedShown) {
+        return resolve(feedShown, isHidden(), AppearanceConfig.aetherTab(), Aether.isConfigured(),
+                AppearanceConfig.orbitTab(), Orbit.isConfigured());
     }
 
     public static void choose(SecondTab tab) {
         if (tab == FEED) {
             throw new IllegalArgumentException("Feed has its own switch");
         }
-        // Hiding keeps the last pick between Orbit and Contacts
+        // Hiding keeps the last pick
         if (tab != NONE) {
+            AppearanceConfig.aetherTab.setConfigBool(tab == AETHER);
+        }
+        // Aether keeps the pick between Orbit and Contacts, for a build without it
+        if (tab == ORBIT || tab == CONTACTS) {
             AppearanceConfig.orbitTab.setConfigBool(tab == ORBIT);
         }
         NaConfig.INSTANCE.getMainTabsHideContacts().setConfigBool(tab == NONE);

@@ -8,28 +8,51 @@ public class SecondTabTest {
 
     @Test
     public void orbitIsTheDefault() {
-        assertEquals(SecondTab.ORBIT, SecondTab.resolve(false, false, true, true));
+        assertEquals(SecondTab.ORBIT, SecondTab.resolve(false, false, false, true, true, true));
     }
 
     @Test
     public void feedWinsThePlace() {
-        assertEquals(SecondTab.FEED, SecondTab.resolve(true, false, true, true));
-        assertEquals(SecondTab.FEED, SecondTab.resolve(true, true, true, true));
+        assertEquals(SecondTab.FEED, SecondTab.resolve(true, false, false, true, true, true));
+        assertEquals(SecondTab.FEED, SecondTab.resolve(true, true, false, true, true, true));
     }
 
     @Test
     public void whoeverHidContactsGetsNoOrbitTab() {
-        assertEquals(SecondTab.NONE, SecondTab.resolve(false, true, true, true));
+        assertEquals(SecondTab.NONE, SecondTab.resolve(false, true, false, true, true, true));
     }
 
     @Test
     public void contactsStayWithoutAnOrbitAddress() {
-        assertEquals(SecondTab.CONTACTS, SecondTab.resolve(false, false, true, false));
+        assertEquals(SecondTab.CONTACTS, SecondTab.resolve(false, false, false, true, true, false));
     }
 
     @Test
     public void contactsComeBackWhenChosen() {
-        assertEquals(SecondTab.CONTACTS, SecondTab.resolve(false, false, false, true));
+        assertEquals(SecondTab.CONTACTS, SecondTab.resolve(false, false, false, true, false, true));
+    }
+
+    @Test
+    public void orbitIsStillTheDefault() {
+        assertEquals(SecondTab.ORBIT, SecondTab.resolve(false, false, false, true, true, true));
+    }
+
+    @Test
+    public void aetherTakesThePlaceWhenChosen() {
+        assertEquals(SecondTab.AETHER, SecondTab.resolve(false, false, true, true, true, true));
+        assertEquals(SecondTab.AETHER, SecondTab.resolve(false, false, true, true, false, false));
+    }
+
+    @Test
+    public void withoutAetherThePreviousChoiceIsBack() {
+        assertEquals(SecondTab.ORBIT, SecondTab.resolve(false, false, true, false, true, true));
+        assertEquals(SecondTab.CONTACTS, SecondTab.resolve(false, false, true, false, false, true));
+    }
+
+    @Test
+    public void feedAndHiddenWinOverAether() {
+        assertEquals(SecondTab.FEED, SecondTab.resolve(true, false, true, true, true, true));
+        assertEquals(SecondTab.NONE, SecondTab.resolve(false, true, true, true, true, true));
     }
 
     @Test

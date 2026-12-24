@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Privacy:** Preferences → Privacy can ask for the screen lock of your device
   (a fingerprint, a face, or the PIN) every time you open it. Off by default.
+- **Navigation:** the second tab can show Aether.
 
 ### Changed
 

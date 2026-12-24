@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="OEAether" translatable="false">Aether</string>
+    <string name="OEAetherShowInTab">Show Aether in this tab</string>
+</resources>

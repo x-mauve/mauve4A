@@ -12,6 +12,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
+import app.exteraless.aether.Aether;
 import app.exteraless.appearance.AppearanceConfig;
 import app.exteraless.appearance.AvatarCornersSeekBar;
 import app.exteraless.appearance.SecondTab;
@@ -548,15 +549,24 @@ public class OpenExteraAppNavigationActivity extends BaseFragment {
     }
 
     private static SecondTab[] secondTabs() {
-        return Orbit.isConfigured()
-                ? new SecondTab[]{SecondTab.ORBIT, SecondTab.CONTACTS, SecondTab.NONE}
-                : new SecondTab[]{SecondTab.CONTACTS, SecondTab.NONE};
+        final ArrayList<SecondTab> tabs = new ArrayList<>();
+        if (Orbit.isConfigured()) {
+            tabs.add(SecondTab.ORBIT);
+        }
+        if (Aether.isConfigured()) {
+            tabs.add(SecondTab.AETHER);
+        }
+        tabs.add(SecondTab.CONTACTS);
+        tabs.add(SecondTab.NONE);
+        return tabs.toArray(new SecondTab[0]);
     }
 
     private static String secondTabName(SecondTab tab) {
         switch (tab) {
             case ORBIT:
                 return getString(R.string.OEOrbit);
+            case AETHER:
+                return getString(R.string.OEAether);
             case CONTACTS:
                 return getString(R.string.Contacts);
             default:
