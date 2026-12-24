@@ -416,6 +416,8 @@ def is_session_credential_path(path: Optional[str]) -> bool:
 
 
 _MESSAGE_DATABASE = "cache4.db"
+# Room keeps these in databases/, away from the ones of Telegram
+_AETHER_DATABASES = ("mauve-aether", "mauve-removed-messages")
 
 
 def is_message_database_path(path: Optional[str]) -> bool:
@@ -426,10 +428,16 @@ def is_message_database_path(path: Optional[str]) -> bool:
         text = os.path.realpath(text)
     except Exception:
         pass
-    if not os.path.basename(text).startswith(_MESSAGE_DATABASE):
+    name = os.path.basename(text)
+    if not name.startswith((_MESSAGE_DATABASE,) + _AETHER_DATABASES):
         return False
     plugins_dir = _storage_paths()[1]
-    return plugins_dir is None or _within(text, os.path.dirname(plugins_dir))
+    if plugins_dir is None:
+        return True
+    files_dir = os.path.dirname(plugins_dir)
+    if name.startswith(_AETHER_DATABASES):
+        return _within(text, os.path.join(os.path.dirname(files_dir), "databases"))
+    return _within(text, files_dir)
 
 
 def protected_permission(path: Optional[str]) -> Optional[str]:
