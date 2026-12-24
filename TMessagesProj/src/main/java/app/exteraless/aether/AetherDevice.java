@@ -3,17 +3,17 @@ package app.exteraless.aether;
 import com.google.gson.JsonObject;
 
 /** A phone connected to the Aether account. */
-final class AetherDevice {
+public final class AetherDevice {
 
-    final String id;
-    final String name;
-    final String clientVersion;
+    public final String id;
+    public final String name;
+    public final String clientVersion;
     /** Which Telegram session it is; empty when the phone didn't know. */
-    final String sessionRef;
-    final long createdAt;
-    final long seenAt;
+    public final String sessionRef;
+    public final long createdAt;
+    public final long seenAt;
     /** This phone. */
-    final boolean current;
+    public final boolean current;
 
     private AetherDevice(JsonObject json) {
         id = AetherJson.string(AetherJson.required(json, "device_id"));

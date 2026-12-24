@@ -60,6 +60,15 @@ public final class ServiceButtonsCell extends ViewGroup implements Theme.Colorab
 
     /** The main button of a screen, outside of this cell. */
     public static TextView createMainButton(Context context, Theme.ResourcesProvider resourcesProvider) {
+        return createPill(context, Theme.key_featuredStickers_buttonText, Theme.key_featuredStickers_addButton, resourcesProvider);
+    }
+
+    /** The second button of a screen, in the color of the sections. */
+    public static TextView createCardButton(Context context, Theme.ResourcesProvider resourcesProvider) {
+        return createPill(context, Theme.key_featuredStickers_addButton, Theme.key_windowBackgroundWhite, resourcesProvider);
+    }
+
+    private static TextView createPill(Context context, int textKey, int backgroundKey, Theme.ResourcesProvider resourcesProvider) {
         TextView button = new TextView(context);
         button.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
         button.setTypeface(AndroidUtilities.bold());
@@ -67,10 +76,10 @@ public final class ServiceButtonsCell extends ViewGroup implements Theme.Colorab
         button.setSingleLine(true);
         button.setEllipsize(TextUtils.TruncateAt.END);
         button.setPadding(dp(20), 0, dp(20), 0);
-        ThemeBind.textColor(button, Theme.key_featuredStickers_buttonText, resourcesProvider);
+        ThemeBind.textColor(button, textKey, resourcesProvider);
         ThemeBind.selectorBackground(button,
-                Theme.AdaptiveRipple.filledRect(Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider), ExteraConfig.getPillRadius(HEIGHT / 2f)),
-                ThemeBind.of(Theme.key_featuredStickers_addButton), ThemeBind.adaptiveRipple(Theme.key_featuredStickers_addButton), resourcesProvider);
+                Theme.AdaptiveRipple.filledRect(Theme.getColor(backgroundKey, resourcesProvider), ExteraConfig.getPillRadius(HEIGHT / 2f)),
+                ThemeBind.of(backgroundKey), ThemeBind.adaptiveRipple(backgroundKey), resourcesProvider);
         return button;
     }
 

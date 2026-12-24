@@ -156,16 +156,16 @@ final class AetherPageContent {
 
   - `AetherActivity.onAction(Action)`; `AetherActivity.revoke(String deviceId)`: both do nothing until stage 2b, except `GET_UPDATE`, which calls `SupportedVersions.openRelease`
 
-- [ ] **Step 1: Write the failing tests:** one per state that checks every field against the table "State screens"; `everyStateHasATitle`; `failuresHaveTheirOwnTexts`; `onlyErrorsAreRed` (FAILED and BLOCKED).
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement the content.** Run the tests. Expected: PASS.
-- [ ] **Step 4: `AetherStateView`** draws a content: logo, title, text, buttons, note, with the distances of the visual design. When it is taller than the space above the bottom bar, the page scrolls.
-- [ ] **Step 5: `NotConnected`** is its own list: the header, three rows of one section that aren't clickable, the tinted card, Connect, the note.
-- [ ] **Step 6: `DeviceLimit`:** the header with the phone badge, `asButton` rows, the note. `AetherDevicesText` makes the title from the limit (one to nine in words, then digits) and "seen" from a time: today, yesterday, N days ago. Test it: `writesSmallNumbersInWords`, `saysWhenADeviceWasSeen`.
-- [ ] **Step 7: `Main` frame:** logo, title, and one section with Disconnect this device. The rest comes with stages 5 and 6a.
-- [ ] **Step 8: Changing states.** A change of state crossfades the content in 200 ms; the logo stays where it is when both states have it in one place. The page listens to `aetherStateDidChange` and to the change of the current account.
-- [ ] **Step 9: Look at every state on the device.** Make `AetherAccounts.state` return each value in turn, with five made-up devices and each failure, as a temporary change that isn't committed. Put each screenshot next to its board. Check light, dark, Russian and a large font. `git diff` must be clean of it afterwards.
-- [ ] **Step 10: Commit** `Add the Aether page`
+- [x] **Step 1: Write the failing tests:** one per state that checks every field against the table "State screens"; `everyStateHasATitle`; `failuresHaveTheirOwnTexts`; `onlyErrorsAreRed` (FAILED and BLOCKED).
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement the content.** Run the tests. Expected: PASS.
+- [x] **Step 4: `AetherStateView`** draws a content: logo, title, text, buttons, note, with the distances of the visual design. When it is taller than the space above the bottom bar, the page scrolls.
+- [x] **Step 5: `NotConnected`** is its own list: the header, three rows of one section that aren't clickable, the tinted card, Connect, the note.
+- [x] **Step 6: `DeviceLimit`:** the header with the phone badge, `asButton` rows, the note. `AetherDevicesText` makes the title from the limit (one to nine in words, then digits) and "seen" from a time: today, yesterday, N days ago. Test it: `writesSmallNumbersInWords`, `saysWhenADeviceWasSeen`.
+- [x] **Step 7: `Main` frame:** logo, title, and one section with Disconnect this device. The rest comes with stages 5 and 6a.
+- [x] **Step 8: Changing states.** A change of state crossfades the content in 200 ms; the logo stays where it is when both states have it in one place. The page listens to `aetherStateDidChange` and to the change of the current account.
+- [x] **Step 9: Look at every state on the device.** Make `AetherAccounts.state` return each value in turn, with five made-up devices and each failure, as a temporary change that isn't committed. Put each screenshot next to its board. Check light, dark, Russian and a large font. `git diff` must be clean of it afterwards.
+- [x] **Step 10: Commit** `Add the Aether page`
 
 ---
 
