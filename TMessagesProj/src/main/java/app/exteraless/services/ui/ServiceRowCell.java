@@ -33,6 +33,8 @@ import org.telegram.ui.Components.UniversalRecyclerView;
 public final class ServiceRowCell extends FrameLayout {
 
     private static final int TEXT_LEFT = 71;
+    /** In line with the plain rows of the app. */
+    public static final int TEXT_LEFT_ROOMY = 60;
     private static final int TEXT_LEFT_NO_ICON = 21;
     /** Width of the part at the end that belongs to the switch when the rest of the row opens something. */
     private static final int SWITCH_AREA = 72;
@@ -136,7 +138,7 @@ public final class ServiceRowCell extends FrameLayout {
         hasSwitch = item.object == Kind.SWITCH || opens;
         this.divider = divider;
         iconView.setImageResource(item.iconResId);
-        setTextLeft(item.iconResId != 0 ? TEXT_LEFT : TEXT_LEFT_NO_ICON);
+        setTextLeft(item.iconResId == 0 ? TEXT_LEFT_NO_ICON : item.include ? TEXT_LEFT_ROOMY : TEXT_LEFT);
         titleView.setText(item.text);
         subtitleView.setText(item.subtext);
         subtitleView.setVisibility(TextUtils.isEmpty(item.subtext) ? GONE : VISIBLE);
@@ -320,7 +322,7 @@ public final class ServiceRowCell extends FrameLayout {
             return item;
         }
 
-        /** Makes the row a little higher, as the design of Aether has them. */
+        /** Makes the row a little higher, with the text nearer to the icon, as the design of Aether has them. */
         public static UItem roomy(UItem item) {
             item.include = true;
             return item;

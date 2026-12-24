@@ -19,6 +19,7 @@ import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Components.LayoutHelper;
 
 import app.exteraless.appearance.AppearanceConfig;
+import app.exteraless.services.ui.ServiceRowCell;
 
 /** A card in a soft accent color for what the person should know before going on. */
 final class AetherTintedView extends FrameLayout {
@@ -47,6 +48,6 @@ final class AetherTintedView extends FrameLayout {
         ThemeBind.textColor(textView, Theme.key_windowBackgroundWhiteBlackText, resourcesProvider);
         boolean rtl = LocaleController.isRTL;
         addView(textView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP,
-                rtl ? 21 : 71, 16, rtl ? 71 : 21, 16));
+                rtl ? 21 : ServiceRowCell.TEXT_LEFT_ROOMY, 16, rtl ? ServiceRowCell.TEXT_LEFT_ROOMY : 21, 16));
     }
 }
