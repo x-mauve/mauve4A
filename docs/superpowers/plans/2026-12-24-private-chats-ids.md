@@ -451,10 +451,10 @@ public boolean removePhrase();
 **Interfaces:**
 - Consumes: `findFolder`, `hasOldFolders`, `canBeOldPhrase`, `unlockOld`, `FolderEntrance.enter`, `PrivateScreens.openFolder`.
 
-- [ ] **Step 1: Hold the ID back.** In the search listener's `onTextChanged`, for the main chat list only (`isMainFolderList() && searchString == null`, as now): when `findFolder(text)` isn't null, return without calling `search(text)`. The old phrase check comes after it and stays as it is.
-- [ ] **Step 2: Open on Search.** Set an editor action listener on `fragmentSearchField.editText`; it has none today. It acts on `IME_ACTION_SEARCH` and on Enter pressed down on a hardware keyboard, under the same condition as Step 1. When `findFolder` finds a folder, it calls `enter`, and then `actionBar.closeSearchField()` and `PrivateScreens.openFolder(...)`, as the old phrase does, and returns true. Otherwise it returns false, so the button does what it did.
-- [ ] **Step 3: Remove `PrivateChats.hasFolders`** if nothing uses it.
-- [ ] **Step 4: Run the unit tests and the build check.** Add to `CHANGELOG.md` under Changed, and **commit** `Open private folders by ID from the search`:
+- [x] **Step 1: Hold the ID back.** In the search listener's `onTextChanged`, for the main chat list only (`isMainFolderList() && searchString == null`, as now): when `findFolder(text)` isn't null, return without calling `search(text)`. The old phrase check comes after it and stays as it is.
+- [x] **Step 2: Open on Search.** Set an editor action listener on `fragmentSearchField.editText`; it has none today. It acts on `IME_ACTION_SEARCH` and on Enter pressed down on a hardware keyboard, under the same condition as Step 1. When `findFolder` finds a folder, it calls `enter`, and then `actionBar.closeSearchField()` and `PrivateScreens.openFolder(...)`, as the old phrase does, and returns true. Otherwise it returns false, so the button does what it did.
+- [x] **Step 3: Remove `PrivateChats.hasFolders`** if nothing uses it.
+- [x] **Step 4: Run the unit tests and the build check.** Add to `CHANGELOG.md` under Changed, and **commit** `Open private folders by ID from the search`:
 
 ```
 - **Private chats:** to open a folder, type its ID in the chat search and tap Search on
@@ -525,3 +525,8 @@ Needs a build on the owner's Waydroid or phone: `NATIVE_TARGET=x86_64 ./gradlew 
   the length: whoever knows only the ID would learn the name.
 - In the commit that turned `PhraseDialog` into `PrivateInputDialog`, a taken phrase was
   reported in the dialog that repeats it, not in a new one. The next commit removed both.
+
+### Task 4, 2026-12-24
+
+- `DialogsActivity.findPrivateFolder` holds the condition that Steps 1 and 2 share.
+- The number pad's Enter counts as Enter too.
