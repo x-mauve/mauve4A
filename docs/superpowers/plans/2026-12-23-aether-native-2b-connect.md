@@ -195,11 +195,11 @@ public void ignoresASecondTap()
 **Files:**
 - Create: `aether/TelegramPairing.java`
 
-- [ ] **Step 1: `sessionRef`:** `TL_account.getAuthorizations`, the one with `flags & 1`, `AetherSessionRef.of(userId, date_created, api_id)`; null after 10 s or an error.
-- [ ] **Step 2: `start`:** resolve the bot with `getUserNameResolver()`, remember whether the chat exists (`dialogs_dict` and the message database), send `TL_messages_startBot` with `startParam` yourself. Not through `sendBotStart`: it asks which account to use and swallows the error. `YOU_BLOCKED_USER` and `USER_IS_BLOCKED` are `BOT_BLOCKED`.
-- [ ] **Step 3: Hide the message.** Take its id from the answer by `random_id`, process the updates, then delete it for both sides. If there was no chat before, delete the empty one too. The person sees neither a new chat nor a notification, and the bot still gets the code: it is delivered before the deletion.
-- [ ] **Step 4: Build.** The device check is in Task 5.
-- [ ] **Step 5: Commit** `Send the pairing code to the Aether bot`
+- [x] **Step 1: `sessionRef`:** `TL_account.getAuthorizations`, the one with `flags & 1`, `AetherSessionRef.of(userId, date_created, api_id)`; null after 10 s or an error.
+- [x] **Step 2: `start`:** resolve the bot with `getUserNameResolver()`, remember whether the chat exists (`dialogs_dict` and the message database), send `TL_messages_startBot` with `startParam` yourself. Not through `sendBotStart`: it asks which account to use and swallows the error. `YOU_BLOCKED_USER` and `USER_IS_BLOCKED` are `BOT_BLOCKED`.
+- [x] **Step 3: Hide the message.** Take its id from the answer by `random_id`, process the updates, then delete it for both sides. If there was no chat before, delete the empty one too. The person sees neither a new chat nor a notification, and the bot still gets the code: it is delivered before the deletion.
+- [x] **Step 4: Build.** The device check is in Task 5.
+- [x] **Step 5: Commit** `Send the pairing code to the Aether bot`
 
 ---
 
