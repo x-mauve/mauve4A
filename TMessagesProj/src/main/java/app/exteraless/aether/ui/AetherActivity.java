@@ -11,11 +11,11 @@ import android.graphics.Canvas;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
@@ -238,9 +238,7 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
 
     /** Leaves a picture of the page over it for a moment. What the old and the new state share seems to stay in place. */
     private void fadeOut() {
-        if (fadingView != null) {
-            fadingView.animate().cancel();
-        }
+        removeFadingView();
         if (!listView.isAttachedToWindow() || listView.getWidth() <= 0 || listView.getHeight() <= 0) {
             return;
         }
@@ -264,11 +262,20 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
         view.animate().alpha(0f).setDuration(CROSSFADE).setListener(new AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(Animator animation) {
-                ((ViewGroup) view.getParent()).removeView(view);
+                AndroidUtilities.removeFromParent(view);
                 if (fadingView == view) {
                     fadingView = null;
                 }
             }
         });
+    }
+
+    private void removeFadingView() {
+        if (fadingView != null) {
+            // An animation that is canceled before its first frame never tells its listener
+            fadingView.animate().setListener(null).cancel();
+            AndroidUtilities.removeFromParent(fadingView);
+            fadingView = null;
+        }
     }
 }
