@@ -23,7 +23,7 @@
     <string name="OEPrivateChatsId">ID</string>
     <string name="OEPrivateChatsIdHint">De 3 a 32 caracteres</string>
     <string name="OEPrivateChatsIdText">Para abrir la carpeta, escribe este ID en la búsqueda de chats y toca Buscar en el teclado.</string>
-    <string name="OEPrivateChatsOldIdText">A partir de ahora este ID abre la carpeta desde la búsqueda de chats, y después mauve pide la frase.</string>
+    <string name="OEPrivateChatsOldIdText">A partir de ahora este ID abre la carpeta desde la búsqueda de chats, y después mauve pide la frase. No vuelvas a escribir la frase en la búsqueda: llegaría a Telegram como una búsqueda normal.</string>
     <string name="OEPrivateChatsIdTaken">Elige otro ID</string>
     <string name="OEPrivateChatsIdUnknown">No hay ninguna carpeta con este ID</string>
     <string name="OEPrivateChatsIdFirst">Primero define un ID</string>

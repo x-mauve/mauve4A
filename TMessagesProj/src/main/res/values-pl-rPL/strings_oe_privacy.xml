@@ -23,7 +23,7 @@
     <string name="OEPrivateChatsId">ID</string>
     <string name="OEPrivateChatsIdHint">Od 3 do 32 znaków</string>
     <string name="OEPrivateChatsIdText">Aby otworzyć folder, wpisz to ID w wyszukiwarce czatów i naciśnij Szukaj na klawiaturze.</string>
-    <string name="OEPrivateChatsOldIdText">Od teraz to ID otwiera folder w wyszukiwarce czatów, a potem mauve pyta o frazę.</string>
+    <string name="OEPrivateChatsOldIdText">Od teraz to ID otwiera folder w wyszukiwarce czatów, a potem mauve pyta o frazę. Nie wpisuj już frazy w wyszukiwarce: trafiłaby do Telegrama jako zwykłe wyszukiwanie.</string>
     <string name="OEPrivateChatsIdTaken">Wybierz inne ID</string>
     <string name="OEPrivateChatsIdUnknown">Nie ma folderu o tym ID</string>
     <string name="OEPrivateChatsIdFirst">Najpierw ustaw ID</string>

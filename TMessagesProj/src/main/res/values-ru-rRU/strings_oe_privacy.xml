@@ -23,7 +23,7 @@
     <string name="OEPrivateChatsId">ID</string>
     <string name="OEPrivateChatsIdHint">От 3 до 32 символов</string>
     <string name="OEPrivateChatsIdText">Чтобы открыть папку, введите этот ID в поиске по чатам и нажмите «Поиск» на клавиатуре.</string>
-    <string name="OEPrivateChatsOldIdText">Теперь папка будет открываться по этому ID в поиске по чатам, а потом mauve спросит фразу.</string>
+    <string name="OEPrivateChatsOldIdText">Теперь папка будет открываться по этому ID в поиске по чатам, а потом mauve спросит фразу. Больше не вводите фразу в поиск: она уйдёт в Telegram как обычный запрос.</string>
     <string name="OEPrivateChatsIdTaken">Выберите другой ID</string>
     <string name="OEPrivateChatsIdUnknown">Папки с таким ID нет</string>
     <string name="OEPrivateChatsIdFirst">Сначала задайте ID</string>

@@ -23,7 +23,7 @@
     <string name="OEPrivateChatsId">المعرّف</string>
     <string name="OEPrivateChatsIdHint">من 3 إلى 32 حرفًا</string>
     <string name="OEPrivateChatsIdText">لفتح المجلد، اكتب هذا المعرّف في بحث الدردشات واضغط على «بحث» في لوحة المفاتيح.</string>
-    <string name="OEPrivateChatsOldIdText">من الآن فصاعدًا يفتح هذا المعرّف المجلد من بحث الدردشات، ثم يطلب mauve العبارة.</string>
+    <string name="OEPrivateChatsOldIdText">من الآن فصاعدًا يفتح هذا المعرّف المجلد من بحث الدردشات، ثم يطلب mauve العبارة. لا تكتب العبارة في البحث بعد الآن: ستُرسل إلى Telegram كعملية بحث عادية.</string>
     <string name="OEPrivateChatsIdTaken">اختر معرّفًا آخر</string>
     <string name="OEPrivateChatsIdUnknown">لا يوجد مجلد بهذا المعرّف</string>
     <string name="OEPrivateChatsIdFirst">عيّن معرّفًا أولاً</string>

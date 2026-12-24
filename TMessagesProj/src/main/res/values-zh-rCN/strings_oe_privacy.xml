@@ -23,7 +23,7 @@
     <string name="OEPrivateChatsId">ID</string>
     <string name="OEPrivateChatsIdHint">3 到 32 个字符</string>
     <string name="OEPrivateChatsIdText">要打开文件夹，请在聊天搜索中输入此 ID，然后点按键盘上的“搜索”。</string>
-    <string name="OEPrivateChatsOldIdText">从现在起，在聊天搜索中输入此 ID 即可打开文件夹，随后 mauve 会要求输入短语。</string>
+    <string name="OEPrivateChatsOldIdText">从现在起，在聊天搜索中输入此 ID 即可打开文件夹，随后 mauve 会要求输入短语。请不要再在搜索中输入短语：它会作为普通搜索发送给 Telegram。</string>
     <string name="OEPrivateChatsIdTaken">请选择其他 ID</string>
     <string name="OEPrivateChatsIdUnknown">没有使用此 ID 的文件夹</string>
     <string name="OEPrivateChatsIdFirst">请先设置 ID</string>
