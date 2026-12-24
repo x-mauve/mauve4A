@@ -2,7 +2,6 @@ package app.exteraless.chats;
 
 import android.text.TextUtils;
 
-
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
@@ -16,6 +15,7 @@ import org.telegram.ui.ChatActivity;
 import java.util.ArrayList;
 import java.util.HashSet;
 
+import app.exteraless.aether.AetherChats;
 import xyz.nextalone.nagram.NaConfig;
 
 public final class DeletedReplyQuote {
@@ -97,7 +97,8 @@ public final class DeletedReplyQuote {
         if (source == null || source.messageOwner == null) {
             return;
         }
-        if (!source.isAyuDeleted()) {
+        // It may have been deleted while the reply was being written
+        if (!source.isAyuDeleted() && !AetherChats.isKnownDeleted(currentAccount, source.getDialogId(), source.getId())) {
             return;
         }
         Author author = resolveAuthor(currentAccount, source);
@@ -187,9 +188,27 @@ public final class DeletedReplyQuote {
         return quote.length;
     }
 
-    /** The message a quote was made from, or 0: nothing keeps deleted messages to look it up in. */
+    /** The deleted message a quote was made from, or 0. */
     public static int findOriginal(int currentAccount, MessageObject messageObject) {
-        return 0;
+        int length = quoteLength(messageObject);
+        if (length <= 0) {
+            return 0;
+        }
+        TLRPC.Message message = messageObject.messageOwner;
+        int header = message.message.indexOf('\n');
+        long author = 0;
+        for (TLRPC.MessageEntity entity : message.entities) {
+            if (entity.offset != 0 || entity.length != header) {
+                continue;
+            }
+            if (entity instanceof TLRPC.TL_messageEntityMentionName) {
+                author = ((TLRPC.TL_messageEntityMentionName) entity).user_id;
+            } else if (entity instanceof TLRPC.TL_inputMessageEntityMentionName && ((TLRPC.TL_inputMessageEntityMentionName) entity).user_id != null) {
+                author = ((TLRPC.TL_inputMessageEntityMentionName) entity).user_id.user_id;
+            }
+        }
+        return AetherChats.findQuoted(currentAccount, messageObject.getDialogId(), message.id, author,
+                message.message.substring(header + 1, length).trim());
     }
 
     public static Prefix prefix(int currentAccount, MessageObject messageObject) {

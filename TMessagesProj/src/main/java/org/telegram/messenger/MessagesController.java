@@ -144,6 +144,7 @@ import java.util.stream.Collectors;
 
 import me.vkryl.core.BitwiseUtils;
 
+import app.exteraless.aether.AetherEmptiedDialogs;
 import app.exteraless.privatechats.PrivateChats;
 import tw.nekomimi.nekogram.NekoConfig;
 import tw.nekomimi.nekogram.filters.AyuFilter;
@@ -7917,6 +7918,11 @@ public class MessagesController extends BaseController implements NotificationCe
         return PrivateChats.getInstance(currentAccount).visible(allDialogs, dialog -> dialog.id);
     }
 
+    public void addRestoredDialog(TLRPC.Dialog dialog) {
+        dialogs_dict.put(dialog.id, dialog);
+        allDialogs.add(dialog);
+    }
+
     public void putDialogsEndReachedAfterRegistration() {
         dialogsEndReached.put(0, true);
         serverDialogsEndReached.put(0, true);
@@ -8350,6 +8356,12 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     protected void deleteDialog(long did, int first, int onlyHistory, int max_id, boolean revoke, TLRPC.InputPeer peer, long taskId) {
+        if (onlyHistory == 3 && first == 1 && AetherEmptiedDialogs.onEmptied(currentAccount, did)) {
+            return;
+        }
+        if (first == 1 && (onlyHistory == 0 || onlyHistory == 1)) {
+            AetherEmptiedDialogs.forget(currentAccount, did);
+        }
         if (onlyHistory == 2) {
             if (did == getUserConfig().getClientUserId()) {
                 getSavedMessagesController().deleteAllDialogs();
@@ -12276,6 +12288,9 @@ public class MessagesController extends BaseController implements NotificationCe
                     reloadDialogsReadValue(dialogsToReload, 0);
                 }
                 loadUnreadDialogs();
+                if (loadType == DIALOGS_LOAD_TYPE_CACHE && folderId == 0) {
+                    AetherEmptiedDialogs.restore(currentAccount);
+                }
                 if (dialogsRes.dialogs != null) {
                     for (int i = 0; i < dialogsRes.dialogs.size(); i++) {
                         final long dialogId = dialogsRes.dialogs.get(i).id;

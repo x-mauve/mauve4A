@@ -464,10 +464,10 @@ public final class AetherEmptiedDialogs {
 }
 ```
 
-- [ ] **Step 1: `DeletedReplyQuote`.** `rewrite` also accepts a source that `AetherChats.isKnownDeleted` confirms: it may have been deleted while the reply was being written. `findOriginal` gets its search back over `AetherCache.message` and `older(…, 300)`: the same author when it is known, and a text that contains the quote. Compare with the mapped text, so an attachment line matches too.
-- [ ] **Step 2: Emptied chats.** Bring `AyuDeletedDialogs` back from `git show bf086a959:TMessagesProj/src/main/java/com/radolyn/ayugram/messages/AyuDeletedDialogs.java` as `AetherEmptiedDialogs` with these changes: enabled for `AetherChats.isLive`; the last message is the newest cached one that isn't removed; without one the chat stays with its last date and no preview until `refresh`; the table `DeletedDialog` is still the one in `AyuDatabase`. Hooks in `MessagesController`: at the start of `deleteDialog` `if (onlyHistory == 3 && first == 1 && AetherEmptiedDialogs.onEmptied(currentAccount, did)) return;` and `forget` for `onlyHistory` 0 and 1, `restore` where it was (~12378), `addRestoredDialog` as it was.
+- [x] **Step 1: `DeletedReplyQuote`.** `rewrite` also accepts a source that `AetherChats.isKnownDeleted` confirms: it may have been deleted while the reply was being written. `findOriginal` gets its search back over `AetherCache.message` and `older(…, 300)`: the same author when it is known, and a text that contains the quote. Compare with the mapped text, so an attachment line matches too.
+- [x] **Step 2: Emptied chats.** Bring `AyuDeletedDialogs` back from `git show bf086a959:TMessagesProj/src/main/java/com/radolyn/ayugram/messages/AyuDeletedDialogs.java` as `AetherEmptiedDialogs` with these changes: enabled for `AetherChats.isLive`; the last message is the newest cached one that isn't removed; without one the chat stays with its last date and no preview until `refresh`; the table `DeletedDialog` is still the one in `AyuDatabase`. Hooks in `MessagesController`: at the start of `deleteDialog` `if (onlyHistory == 3 && first == 1 && AetherEmptiedDialogs.onEmptied(currentAccount, did)) return;` and `forget` for `onlyHistory` 0 and 1, `restore` where it was (~12378), `addRestoredDialog` as it was.
 - [ ] **Step 3: Device check.** Expected: replying to a deleted message sends its quote, tapping the quote scrolls to it; a chat the other side cleared stays in the list, also after a restart; a chat deleted by the person leaves the list.
-- [ ] **Step 4: Commit** `Keep reply quotes and emptied chats working with Aether`
+- [x] **Step 4: Commit** `Keep reply quotes and emptied chats working with Aether`
 
 ---
 

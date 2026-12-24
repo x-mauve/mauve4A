@@ -16,15 +16,21 @@ import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.TLRPC;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 
 /** Deleted messages from Aether in Telegram's chats. Telegram's code talks to no other class about them. */
 public final class AetherChats {
+
+    /** How many deleted messages back a quote is looked up. */
+    private static final int MAX_QUOTE_DISTANCE = 300;
+    private static final int PAGE = 50;
 
     private static final AetherChatQueue queue = new AetherChatQueue(Aether::execute);
     /** How many screens show a chat. Also read from the storage thread. */
@@ -69,6 +75,9 @@ public final class AetherChats {
             if (source != null || RoomAetherCache.exists()) {
                 new AetherChatWindow(RoomAetherCache.get(), AetherRemoved.get()).load(userId, dialogId, range, emptyChat, source,
                         (peer, messages) -> show(account, userId, peer, messages, shownIds));
+                if (emptyChat) {
+                    AetherEmptiedDialogs.refresh(account, Collections.singleton(dialogId));
+                }
             }
         });
     }
@@ -102,7 +111,67 @@ public final class AetherChats {
         return cached(userId, dialogId, messageId) != null;
     }
 
+    /**
+     * The deleted message that a quote was made from, 0 for none. Reads the disk.
+     *
+     * @param beforeId the message with the quote
+     * @param authorId 0 when unknown
+     */
+    public static int findQuoted(int account, long dialogId, int beforeId, long authorId, String quote) {
+        long userId = userId(account);
+        if (quote.isEmpty() || !isSupported(dialogId, userId) || !RoomAetherCache.exists()) {
+            return 0;
+        }
+        try {
+            List<AetherMessage> candidates = RoomAetherCache.get().older(userId, dialogId, beforeId, MAX_QUOTE_DISTANCE);
+            candidates.removeIf(message -> isRemoved(userId, dialogId, message));
+            return originalOf(candidates, authorId, quote, AetherMessageMapper::label);
+        } catch (RuntimeException e) {
+            logFailure("deleted messages weren't searched", e);
+            return 0;
+        }
+    }
+
+    /** By the text that the chat shows, so the line of an attachment counts too. */
+    static int originalOf(List<AetherMessage> newestFirst, long authorId, String quote, Function<String, String> label) {
+        if (quote.isEmpty()) {
+            return 0;
+        }
+        for (AetherMessage message : newestFirst) {
+            if ((authorId == 0 || message.from == authorId) && AetherMessageMapper.map(message, label).message.contains(quote)) {
+                return message.messageId;
+            }
+        }
+        return 0;
+    }
+
+    /** The newest deleted message that the chat shows, null for none. Reads the disk. */
+    static AetherMessage newest(long userId, long dialogId) {
+        if (!RoomAetherCache.exists()) {
+            return null;
+        }
+        try {
+            int beforeId = AetherRanges.OPEN;
+            while (true) {
+                List<AetherMessage> page = RoomAetherCache.get().older(userId, dialogId, beforeId, PAGE);
+                for (AetherMessage message : page) {
+                    if (!message.isEmpty() && !isRemoved(userId, dialogId, message)) {
+                        return message;
+                    }
+                }
+                if (page.size() < PAGE) {
+                    return null;
+                }
+                beforeId = page.get(page.size() - 1).messageId;
+            }
+        } catch (RuntimeException e) {
+            logFailure("the newest deleted message wasn't read", e);
+            return null;
+        }
+    }
+
     static void onLogout(long userId) {
+        AetherEmptiedDialogs.onLogout(userId);
         queue.close(userId, () -> {
             if (!RoomAetherCache.exists()) {
                 return;

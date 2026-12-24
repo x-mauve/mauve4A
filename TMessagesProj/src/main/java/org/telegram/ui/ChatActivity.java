@@ -1086,6 +1086,8 @@ public class ChatActivity extends BaseFragment implements
     public SparseArray<MessageObject>[] messagesDict = new SparseArray[]{new SparseArray<>(), new SparseArray<>()};
     private SparseArray<MessageObject> repliesMessagesDict = new SparseArray<>();
     private boolean openedInAether;
+    /** It comes from Aether after the live messages around it. */
+    private int deletedMessageToScrollTo;
     private SparseArray<ArrayList<Integer>> replyMessageOwners = new SparseArray<>();
     private HashMap<String, ArrayList<MessageObject>> messagesByDays = new HashMap<>();
     private SparseArray<ArrayList<MessageObject>> messagesByDaysSorted = new SparseArray<>();
@@ -19559,6 +19561,7 @@ public class ChatActivity extends BaseFragment implements
 
             waitingForLoad.clear();
             removeSelectedMessageHighlight();
+            deletedMessageToScrollTo = 0;
             scrollToMessagePosition = -10000;
             startLoadFromMessageId = id;
             showScrollToMessageError = !forceScroll;
@@ -23657,6 +23660,10 @@ public class ChatActivity extends BaseFragment implements
             if (postponedScrollMessageId == 0) {
                 clearChatData(true);
             } else {
+                if (loadIndex == 0 && showsDeletedMessages() && AetherChats.isKnownDeleted(currentAccount, dialog_id, postponedScrollMessageId)) {
+                    deletedMessageToScrollTo = postponedScrollMessageId;
+                    showScrollToMessageError = false;
+                }
                 if (showScrollToMessageError) {
                     boolean found = false;
                     for (int k = 0; k < messArr.size(); k++) {
@@ -24308,8 +24315,12 @@ public class ChatActivity extends BaseFragment implements
                     highlightTaskId = taskId;
                     highlightPollOptionId = pollOptionId;
                 }
-                if (showScrollToMessageError && messageId != startLoadFromMessageId && !AetherChats.isKnownDeleted(currentAccount, dialog_id, startLoadFromMessageId)) {
-                    BulletinFactory.of(this).createErrorBulletin(LocaleController.getString(R.string.MessageNotFound), themeDelegate).show();
+                if (showScrollToMessageError && messageId != startLoadFromMessageId) {
+                    if (AetherChats.isKnownDeleted(currentAccount, dialog_id, startLoadFromMessageId)) {
+                        deletedMessageToScrollTo = startLoadFromMessageId;
+                    } else {
+                        BulletinFactory.of(this).createErrorBulletin(LocaleController.getString(R.string.MessageNotFound), themeDelegate).show();
+                    }
                 }
                 scrollToMessage = obj;
                 if (postponedScroll) {
@@ -28516,6 +28527,11 @@ public class ChatActivity extends BaseFragment implements
         getMediaDataController().loadReplyMessagesForMessages(added, dialog_id, chatMode, 0, null, classGuid, null);
         linkRepliesToDeletedMessages();
         updateVisibleRows();
+        if (deletedMessageToScrollTo != 0 && messagesDict[0].indexOfKey(deletedMessageToScrollTo) >= 0) {
+            final int messageId = deletedMessageToScrollTo;
+            deletedMessageToScrollTo = 0;
+            AndroidUtilities.runOnUIThread(() -> scrollToMessageId(messageId, 0, true, 0, true, 0));
+        }
     }
 
     /** For a deleted message Telegram itself has only an empty stub. */
@@ -29675,10 +29691,16 @@ public class ChatActivity extends BaseFragment implements
         } else if (channelId != 0) {
             return;
         }
+        final boolean keepsDeletedMessages = loadIndex == 0 && showsDeletedMessages() && (chatAdapter == null || !chatAdapter.isFiltered);
         if (replyingMessageObject != null && markAsDeletedMessages.contains(replyingMessageObject.getId())) {
-            replyingMessageObject = null;
-            replyingQuote = null;
-            fallbackFieldPanel();
+            if (keepsDeletedMessages && NaConfig.INSTANCE.getReplyToDeletedAsQuote().Bool() && AetherChats.keepsInPlace(currentAccount, replyingMessageObject)) {
+                // The reply goes out with a quote
+                replyingMessageObject.messageOwner.ayuDeleted = true;
+            } else {
+                replyingMessageObject = null;
+                replyingQuote = null;
+                fallbackFieldPanel();
+            }
         }
 
         boolean updated = false;
@@ -29704,7 +29726,6 @@ public class ChatActivity extends BaseFragment implements
             }
         }
 
-        final boolean keepsDeletedMessages = loadIndex == 0 && showsDeletedMessages() && (chatAdapter == null || !chatAdapter.isFiltered);
         final ArrayList<MessageObject> keptMessages = new ArrayList<>();
         int commentsDeleted = 0;
         for (int a = 0; a < size; a++) {

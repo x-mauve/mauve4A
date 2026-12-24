@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Aether. It takes one tap; mauve sends the bot a code and removes it from the
   chat.
 - **Aether:** messages deleted in private chats stay in their places, whoever
-  deleted them.
+  deleted them. A chat that the other person cleared stays in the list.
 - **Navigation:** the second tab can show Aether.
 
 ### Changed
