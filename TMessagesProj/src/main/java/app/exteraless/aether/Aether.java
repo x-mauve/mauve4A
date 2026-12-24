@@ -17,6 +17,7 @@ import okhttp3.OkHttpClient;
 public final class Aether {
 
     private static final String PREFS_NAME = "mauve_aether_accounts";
+    private static final String OVERVIEW_PREFS_NAME = "mauve_aether_overview";
     private static final int MAX_THREADS = 3;
 
     private static final Object lock = new Object();
@@ -24,6 +25,7 @@ public final class Aether {
     private static boolean configRead;
     private static AetherConfig config;
     private static AetherApi api;
+    private static AetherOverviewStore overviews;
     private static ThreadPoolExecutor executor;
 
     private Aether() {
@@ -70,6 +72,17 @@ public final class Aether {
                 keys = new AetherKeyStore(preferences());
             }
             return keys;
+        }
+    }
+
+    static AetherOverviewStore overviews() {
+        synchronized (lock) {
+            if (overviews == null) {
+                // Kept out of the settings backup like the accounts
+                overviews = new AetherOverviewStore(ApplicationLoader.applicationContext.getSharedPreferences(
+                        OVERVIEW_PREFS_NAME, Context.MODE_PRIVATE), System::currentTimeMillis);
+            }
+            return overviews;
         }
     }
 

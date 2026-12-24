@@ -77,7 +77,7 @@ final class AetherFormat {
 }
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```java
 @Test
@@ -98,10 +98,10 @@ public void knowsHowFullItIs() {
 public void writesMoney()                         // 420 "$4.20", 0 "$0.00", 5 "$0.05", 123456 "$1,234.56", -100 "-$1.00"
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** Preferences file `mauve_aether_overview`, not in the settings backup. Disconnect forgets the numbers too: they belong to a connected account.
-- [ ] **Step 4: Run them.** Expected: PASS.
-- [ ] **Step 5: Commit** `Remember the last numbers of an Aether account`
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement.** Preferences file `mauve_aether_overview`, not in the settings backup. Disconnect forgets the numbers too: they belong to a connected account.
+- [x] **Step 4: Run them.** Expected: PASS.
+- [x] **Step 5: Commit** `Remember the last numbers of an Aether account`
 
 ---
 

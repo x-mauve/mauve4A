@@ -188,6 +188,8 @@ public final class AetherConnector {
         long userId = userId(account);
         if (userId != 0 && Aether.isConfigured()) {
             Parts.oldKeys.disconnect(userId);
+            // They belong to a connected account
+            Aether.overviews().forget(userId);
             sendPending();
         }
     }
