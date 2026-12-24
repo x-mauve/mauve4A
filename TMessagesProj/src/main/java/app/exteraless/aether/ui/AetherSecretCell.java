@@ -100,11 +100,12 @@ final class AetherSecretCell extends LinearLayout {
 
         @Override
         public boolean onTouchEvent(MotionEvent event) {
-            if (changing && !touched) {
-                return true;
-            }
             if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                touched = true;
+                touched = !changing;
+            }
+            if (!touched) {
+                // Began while nothing could be changed, and stays without effect to its end
+                return true;
             }
             canceled = event.getAction() == MotionEvent.ACTION_CANCEL;
             return super.onTouchEvent(event);
