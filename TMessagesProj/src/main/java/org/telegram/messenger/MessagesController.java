@@ -8001,6 +8001,12 @@ public class MessagesController extends BaseController implements NotificationCe
         return PrivateChats.getInstance(currentAccount).visible(allDialogs, dialog -> dialog.id);
     }
 
+    /** What "Add chats" offers: also the chats of other private folders. */
+    public ArrayList<TLRPC.Dialog> getDialogsForPrivateFolder() {
+        final PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
+        return PrivateChats.without(allDialogs, dialog -> dialog.id, dialogId -> !privateChats.canAdd(dialogId));
+    }
+
     public void addRestoredDialog(TLRPC.Dialog dialog) {
         dialogs_dict.put(dialog.id, dialog);
         allDialogs.add(dialog);

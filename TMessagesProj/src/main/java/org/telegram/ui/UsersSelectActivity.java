@@ -1132,10 +1132,10 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
             final boolean allowChats = type != TYPE_PRIVATE;
 
             boolean hasSelf = false;
-            ArrayList<TLRPC.Dialog> dialogs = getMessagesController().getAllDialogs();
+            ArrayList<TLRPC.Dialog> dialogs = type == TYPE_PRIVATE_FOLDER ? getMessagesController().getDialogsForPrivateFolder() : getMessagesController().getAllDialogs();
             for (int a = 0, N = dialogs.size(); a < N; a++) {
                 TLRPC.Dialog dialog = dialogs.get(a);
-                if (DialogObject.isEncryptedDialog(dialog.id) || type == TYPE_PRIVATE_FOLDER && !PrivateChats.canHide(currentAccount, dialog.id)) {
+                if (DialogObject.isEncryptedDialog(dialog.id)) {
                     continue;
                 }
                 if (DialogObject.isUserDialog(dialog.id)) {
@@ -1172,7 +1172,12 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
                         return true;
                     }
                     final long id = object instanceof TLRPC.User ? ((TLRPC.User) object).id : object instanceof TLRPC.Chat ? -((TLRPC.Chat) object).id : 0;
-                    return PrivateChats.canHide(currentAccount, id) && !PrivateChats.getInstance(currentAccount).isHidden(id);
+                    return PrivateChats.getInstance(currentAccount).canAdd(id);
+                }
+
+                @Override
+                protected boolean showsHidden() {
+                    return type == TYPE_PRIVATE_FOLDER;
                 }
             };
             searchAdapterHelper.setAllowGlobalResults(false);

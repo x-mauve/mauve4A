@@ -301,6 +301,11 @@ public final class PrivateChats {
                 && !ChatObject.isCommunity(account, dialogId);
     }
 
+    /** Also true for chats of other private folders: a chat can be in several. */
+    public boolean canAdd(long dialogId) {
+        return isOpen() && canHide(account, dialogId) && !isInOpenFolder(dialogId);
+    }
+
     public static boolean canBeOldPhrase(String phrase) {
         return PhraseKey.canBeOldPhrase(phrase);
     }

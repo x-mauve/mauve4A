@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Each has an ID that opens it, an optional name, and a phrase only if you want one.
   Turn off Show in list, and only the ID leads to the folder. Folders you already have
   stay out of the list and open by their phrase until you give them an ID.
+- **Private chats:** a chat can be in several private folders. "Add chats" also shows
+  chats that are already in your other private folders.
 
 ### Changed
 

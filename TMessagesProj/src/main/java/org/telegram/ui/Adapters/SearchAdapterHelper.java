@@ -630,7 +630,12 @@ public class SearchAdapterHelper {
     }
 
     private boolean isShown(TLObject object, long dialogId) {
-        return filter(object) && !PrivateChats.getInstance(currentAccount).isHidden(dialogId);
+        return filter(object) && (showsHidden() || !PrivateChats.getInstance(currentAccount).isHidden(dialogId));
+    }
+
+    /** Only for adding chats to a private folder. */
+    protected boolean showsHidden() {
+        return false;
     }
 
     protected boolean filter(TLObject obj) {
