@@ -153,6 +153,23 @@ public final class AetherConnector {
         });
     }
 
+    /** At once: the server hears about it as soon as it can. */
+    public static void disconnect(int account) {
+        long userId = userId(account);
+        if (userId != 0 && Aether.isConfigured()) {
+            Parts.oldKeys.disconnect(userId);
+            sendPending();
+        }
+    }
+
+    /** Revokes the key without holding the logout up. Call before the account is forgotten. */
+    static void onLogout(long userId) {
+        String handle = Aether.isConfigured() ? Parts.oldKeys.setAside(userId) : null;
+        if (handle != null) {
+            Aether.execute(() -> Parts.oldKeys.sendOnce(handle));
+        }
+    }
+
     /** Asks the server for the state, at most every ten seconds: a request that comes sooner waits. */
     public static void refresh(int account) {
         if (delayedRefresh != null) {

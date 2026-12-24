@@ -225,7 +225,7 @@ public final class AetherConnector {
 }
 ```
 
-- [ ] **Step 1: Write the failing tests** for the pending revocations over `FakePreferences`, `FakeKeys` and `FakeAether`:
+- [x] **Step 1: Write the failing tests** for the pending revocations over `FakePreferences`, `FakeKeys` and `FakeAether`:
 
 ```java
 @Test
@@ -238,16 +238,16 @@ public void aKeyThatIsRefusedIsDone()                  // UNKNOWN_DEVICE or DEVI
 public void connectingAgainKeepsTheOldRevocation()     // the new key has its own alias; the old one is still revoked
 ```
 
-- [ ] **Step 2: Implement.** Keeping an old key aside needs a second alias: `AetherKeys` gets `boolean setAside(long userId)` and `PrivateKey aside(long userId)`. Android Keystore can't rename, so the alias carries a counter that the preferences remember. Pending revocations are sent on the start, on Connect and when the network returns.
-- [ ] **Step 3: Actions.** Connect, Try again and Connect again call `connect`; Open the bot opens the state's link in the current account (`BotAccountRouter.allowNextOpen`), or the bot itself without one; the page asks `refresh` when it is shown, at most every 10 s, so coming back from the bot updates it.
-- [ ] **Step 4: The device limit.** The page loads the list, shows the usual loading rows meanwhile and Try again on an error. Revoke asks nothing: the button turns into a spinner, then the state goes back to Connecting by itself. This phone isn't in the list.
+- [x] **Step 2: Implement.** Keeping an old key aside needs a second alias: `AetherKeys` gets `boolean setAside(long userId)` and `PrivateKey aside(long userId)`. Android Keystore can't rename, so the alias carries a counter that the preferences remember. Pending revocations are sent on the start, on Connect and when the network returns.
+- [x] **Step 3: Actions.** Connect, Try again and Connect again call `connect`; Open the bot opens the state's link in the current account (`BotAccountRouter.allowNextOpen`), or the bot itself without one; the page asks `refresh` when it is shown, at most every 10 s, so coming back from the bot updates it.
+- [x] **Step 4: The device limit.** The page loads the list, shows the usual loading rows meanwhile and Try again on an error. Revoke asks nothing: the button turns into a spinner, then the state goes back to Connecting by itself. This phone isn't in the list.
   - Left by stage 2a in `AetherActivity`: `deviceLimit` is a constant 5, because `AetherApi.devices` drops the server's `limit`; `updateState` returns early while the state is the same, so a list that arrives later must also call `bindState`; device rows are numbered by position, so derive their ids from the device id, or a revoked row disappears as the last one.
   - The page shows the account of `UserConfig.selectedAccount`. Its actions must use the same one, not `currentAccount` of the fragment.
-- [ ] **Step 5: Disconnect** with the dialog of the canvas. At once: NOT_CONNECTED.
-- [ ] **Step 6: Logging out:** revoke if the network allows it within the time Telegram takes to log out, then forget the state and the key. Never delay the logout.
-- [ ] **Step 7: Run the tests.** Expected: PASS.
-- [ ] **Step 8: Changelog,** Added: "**Aether:** connect your Aether account in mauve Preferences → Mauve Services → Aether. It takes one tap; mauve sends the bot a code and removes it from the chat."
-- [ ] **Step 9: Commits:** `Connect Aether from its page`, `Disconnect Aether and revoke its key`
+- [x] **Step 5: Disconnect** with the dialog of the canvas. At once: NOT_CONNECTED.
+- [x] **Step 6: Logging out:** revoke if the network allows it within the time Telegram takes to log out, then forget the state and the key. Never delay the logout.
+- [x] **Step 7: Run the tests.** Expected: PASS.
+- [x] **Step 8: Changelog,** Added: "**Aether:** connect your Aether account in mauve Preferences → Mauve Services → Aether. It takes one tap; mauve sends the bot a code and removes it from the chat."
+- [x] **Step 9: Commits:** `Connect Aether from its page`, `Disconnect Aether and revoke its key`
 
 ---
 

@@ -20,6 +20,7 @@ import org.telegram.messenger.FileLog;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
+import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.FlickerLoadingView;
@@ -283,7 +284,9 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
 
     @Override
     protected void onItemClick(UItem item, View view, int position, float x, float y) {
-        if (item.id == ITEM_DEVICES_FAILED) {
+        if (item.id == ITEM_DISCONNECT) {
+            askAndDisconnect();
+        } else if (item.id == ITEM_DEVICES_FAILED) {
             loadDevices();
         } else if (item.id >= ITEM_DEVICE && ((ServiceRowCell) view).isOnButton(x)) {
             for (AetherDevice device : devices) {
@@ -307,6 +310,24 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
                 SupportedVersions.openRelease(getContext());
                 break;
         }
+    }
+
+    private void askAndDisconnect() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        long asked = userId;
+        showDialog(new AlertDialog.Builder(getParentActivity(), getResourceProvider())
+                .setTitle(getString(R.string.OEAetherDisconnectTitle))
+                .setMessage(getString(R.string.OEAetherDisconnectText))
+                .setPositiveButton(getString(R.string.OEAetherDisconnectButton), (dialog, which) -> {
+                    if (userId == asked) {
+                        AetherConnector.disconnect(account());
+                    }
+                })
+                .setNegativeButton(getString(R.string.Cancel), null)
+                .makeRed(AlertDialog.BUTTON_POSITIVE)
+                .create());
     }
 
     private void loadDevices() {

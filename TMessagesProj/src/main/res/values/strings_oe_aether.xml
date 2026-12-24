@@ -61,6 +61,9 @@
     <string name="OEAetherRevokeNote">A revoked device keeps the messages it already has.</string>
     <string name="OEAetherNoAnswer">No connection to Aether</string>
     <string name="OEAetherDisconnect">Disconnect this device</string>
+    <string name="OEAetherDisconnectTitle">Disconnect Aether</string>
+    <string name="OEAetherDisconnectText">New deleted messages stop coming. The ones already here stay in your chats.</string>
+    <string name="OEAetherDisconnectButton">Disconnect</string>
     <string name="OEServicesOrbitInfo">Backup, badges and the mauve mark</string>
     <string name="OEServicesAetherInfo">Deletions and edit history</string>
 </resources>

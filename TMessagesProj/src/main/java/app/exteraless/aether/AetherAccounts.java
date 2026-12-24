@@ -221,6 +221,7 @@ public final class AetherAccounts {
     public void onLogout(int account) {
         long userId = UserConfig.getInstance(account).getClientUserId();
         if (userId != 0) {
+            AetherConnector.onLogout(userId);
             forget(userId);
         }
     }
