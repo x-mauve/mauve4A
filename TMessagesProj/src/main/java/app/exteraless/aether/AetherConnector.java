@@ -36,8 +36,8 @@ public final class AetherConnector {
     /** By user ID, in the time of {@link SystemClock#elapsedRealtime}. */
     private static final Map<Long, Long> refreshedAt = new HashMap<>();
     private static Runnable delayedRefresh;
-    /** Who waits for the numbers that are on their way, by user ID. */
-    private static final Map<Long, List<Runnable>> overviewWaiting = new HashMap<>();
+    /** Who waits for the numbers that are on their way, by user and device ID. */
+    private static final Map<String, List<Runnable>> overviewWaiting = new HashMap<>();
     private static final Runnable sendPendingRunnable = AetherConnector::sendPending;
     private static long pendingSentAt;
     private static int pendingFailures;
@@ -245,20 +245,22 @@ public final class AetherConnector {
     /**
      * Asks for the numbers, unless the last ones are fresh. They are in {@link #overview} then.
      *
-     * @param done called after the answer, whether it worked or not. Never when nobody had to ask
+     * @param done called after the answer, whether it worked or not. Never when nobody had to ask or the connection ended
      */
     public static void loadOverview(int account, Runnable done) {
         long userId = userId(account);
         if (!Aether.isConfigured() || !AetherAccounts.get().isActive(userId) || !Aether.overviews().isStale(userId)) {
             return;
         }
+        // An answer to a key that is gone tells the next connection nothing
+        String asked = userId + "_" + AetherAccounts.get().deviceId(userId);
         // The tab and a pushed page may both wait for the same answer
-        List<Runnable> waiting = overviewWaiting.get(userId);
+        List<Runnable> waiting = overviewWaiting.get(asked);
         if (waiting != null) {
             waiting.add(done);
             return;
         }
-        overviewWaiting.put(userId, new ArrayList<>(Collections.singletonList(done)));
+        overviewWaiting.put(asked, new ArrayList<>(Collections.singletonList(done)));
         ask(userId, signer -> {
             AetherApi.Result<AetherOverview> answer = Aether.api().overview(signer);
             if (answer.isSuccessful()) {
@@ -272,8 +274,11 @@ public final class AetherConnector {
             }
             return answer;
         }, overview -> {
-            for (Runnable callback : overviewWaiting.remove(userId)) {
-                callback.run();
+            List<Runnable> callbacks = overviewWaiting.remove(asked);
+            if (asked.equals(userId + "_" + AetherAccounts.get().deviceId(userId))) {
+                for (Runnable callback : callbacks) {
+                    callback.run();
+                }
             }
         });
     }
