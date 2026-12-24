@@ -95,6 +95,10 @@ public final class AetherAccounts {
         return state(userId) == AetherState.CONNECTED;
     }
 
+    boolean isConnecting(long userId) {
+        return state(userId) == AetherState.CONNECTING;
+    }
+
     /** Null without a key. */
     synchronized String deviceId(long userId) {
         return preferences.getString(KEY_DEVICE + userId, null);
@@ -140,7 +144,9 @@ public final class AetherAccounts {
     }
 
     synchronized void onRegistered(long userId, String deviceId) {
-        preferences.edit().putString(KEY_DEVICE + userId, deviceId).apply();
+        if (isConnecting(userId)) {
+            preferences.edit().putString(KEY_DEVICE + userId, deviceId).apply();
+        }
     }
 
     /** The server's word about this phone. */
@@ -154,10 +160,21 @@ public final class AetherAccounts {
 
     /** @param failure null when the person has the bot blocked */
     synchronized void onFailed(long userId, AetherFailure failure) {
+        // The account may have logged out meanwhile
+        if (!isConnecting(userId)) {
+            return;
+        }
         change(userId, () -> {
             dropKey(userId);
             attempts.put(userId, new Attempt(failure != null ? AetherState.FAILED : AetherState.BOT_BLOCKED, failure));
         });
+    }
+
+    /** The server didn't say that the attempt before the restart had worked. */
+    synchronized void dropOpenAttempt(long userId, String deviceId) {
+        if (hasOpenAttempt(userId) && deviceId.equals(deviceId(userId))) {
+            dropKey(userId);
+        }
     }
 
     /**

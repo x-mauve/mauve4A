@@ -148,7 +148,7 @@ final class AetherPairing {
 }
 ```
 
-- [ ] **Step 1: Write the failing tests** with a fake clock that adds what it sleeps.
+- [x] **Step 1: Write the failing tests** with a fake clock that adds what it sleeps.
 
 ```java
 @Test
@@ -183,10 +183,10 @@ public void resumesOnce()                         // device id is stored: one se
 public void ignoresASecondTap()
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** Name and version for `register` come from the caller's `Server`: the device name of the system settings (`OrbitDevice` shows how it is read; copy the few lines, don't import it), `BuildConfig.MAUVE_VERSION_NAME`, the app language as a two-letter code.
-- [ ] **Step 4: Run them.** Expected: PASS.
-- [ ] **Step 5: Commit** `Pair the phone with Aether`
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement.** Name and version for `register` come from the caller's `Server`: the device name of the system settings (`OrbitDevice` shows how it is read; copy the few lines, don't import it), `BuildConfig.MAUVE_VERSION_NAME`, the app language as a two-letter code.
+- [x] **Step 4: Run them.** Expected: PASS.
+- [x] **Step 5: Commit** `Pair the phone with Aether`
 
 ---
 
