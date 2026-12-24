@@ -317,17 +317,19 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
             return;
         }
         long asked = userId;
-        showDialog(new AlertDialog.Builder(getParentActivity(), getResourceProvider())
+        AlertDialog dialog = new AlertDialog.Builder(getParentActivity(), getResourceProvider())
                 .setTitle(getString(R.string.OEAetherDisconnectTitle))
                 .setMessage(getString(R.string.OEAetherDisconnectText))
-                .setPositiveButton(getString(R.string.OEAetherDisconnectButton), (dialog, which) -> {
+                .setPositiveButton(getString(R.string.OEAetherDisconnectButton), (d, which) -> {
                     if (userId == asked) {
                         AetherConnector.disconnect(account());
                     }
                 })
                 .setNegativeButton(getString(R.string.Cancel), null)
-                .makeRed(AlertDialog.BUTTON_POSITIVE)
-                .create());
+                .create();
+        showDialog(dialog);
+        // The buttons are there only now
+        dialog.makeRed(AlertDialog.BUTTON_POSITIVE);
     }
 
     private void loadDevices() {
