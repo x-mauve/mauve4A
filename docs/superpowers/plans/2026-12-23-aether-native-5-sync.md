@@ -316,7 +316,7 @@ Build 10348 and the ones before it ran on Waydroid against production, with two 
 
 **Not seen on the device**
 
-- Task 3, Step 4: a chat cleared by the person or by the other side, because the owner's test chat must not be cleared; 1,000 messages deleted at once; a real loss of the network, since airplane mode doesn't work in Waydroid. A cut connection to Aether alone was checked with a proxy.
+- Task 3, Step 4: a chat cleared by the other side; 1,000 messages deleted at once; a real loss of the network, since airplane mode doesn't work in Waydroid. A cut connection to Aether alone was checked with a proxy.
 - Task 6, Step 9: a gradient outgoing bubble, a photo as the wallpaper, and an own color of the mark, which can't be taken back in the app once it is picked.
 
 **Seen**
@@ -325,6 +325,11 @@ Build 10348 and the ones before it ran on Waydroid against production, with two 
 - Half an hour in the background without deletions: two passes, 15 minutes apart.
 - Without a connection to the account: no request, and the Deleted messages screen opens.
 - After a cut connection the feed tried again by itself 32 seconds later.
+
+**Clearing a chat, tried later that day with the owner's permission**
+
+- The person cleared the chat, first only on their side, then on both. Messages deleted before came back within seconds. Those that the clearing itself took away didn't: Aether never marked them as deleted, so neither the feed nor the chat brings them. The number of deleted messages stayed the same.
+- mauve can't mend that by the rules of the spec: content comes only from the server's answer. It needs a request in Native that tells the server which messages are gone.
 
 **Review Focus**
 
