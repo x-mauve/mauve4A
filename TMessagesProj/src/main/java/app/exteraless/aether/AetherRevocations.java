@@ -2,7 +2,9 @@ package app.exteraless.aether;
 
 import android.content.SharedPreferences;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -29,7 +31,9 @@ final class AetherRevocations {
     private static final long CLOCK_DIFFERENCE = 60;
 
     private final SharedPreferences preferences;
-    private final Object sending = new Object();
+    /** Accounts with a pass that is running, and with what the next one asks if it is wanted already. */
+    private final Set<Long> running = new HashSet<>();
+    private final Map<Long, Server> next = new HashMap<>();
 
     AetherRevocations(SharedPreferences preferences) {
         this.preferences = preferences;
@@ -56,40 +60,76 @@ final class AetherRevocations {
         add(userId, connected(from - CLOCK_DIFFERENCE, until));
     }
 
-    /** Blocks. Without anything queued nothing is asked. What failed stays queued. */
+    /**
+     * Blocks, unless a pass of the account is running: that one goes round again then, and this returns at once.
+     * Without anything queued nothing is asked. What failed stays queued.
+     */
     void send(long userId, Server server) {
-        synchronized (sending) {
-            Set<String> entries = entries(userId);
-            if (entries.isEmpty()) {
+        synchronized (this) {
+            if (!running.add(userId)) {
+                next.put(userId, server);
                 return;
             }
-            AetherApi.Result<AetherDevices> devices = server.devices();
-            if (!devices.isSuccessful()) {
-                return;
-            }
-            Set<String> failed = new HashSet<>();
-            for (AetherDevice device : devices.value.list) {
-                if (device.current || server.isThisPhone(device.id)) {
-                    continue;
-                }
-                // The account may have logged out meanwhile
-                entries.retainAll(entries(userId));
-                Set<String> matching = matching(entries, device);
-                if (matching.isEmpty()) {
-                    continue;
-                }
-                AetherApi.Result<Boolean> result = server.revoke(device.id);
-                if (!result.isSuccessful()) {
-                    if (!isAboutOneDevice(result.error)) {
-                        // The others would meet the same. What is revoked already isn't listed again
-                        return;
-                    }
-                    failed.addAll(matching);
-                }
-            }
-            entries.removeAll(failed);
-            remove(userId, entries);
         }
+        boolean finished = false;
+        try {
+            while (server != null) {
+                pass(userId, server);
+                server = next(userId);
+            }
+            finished = true;
+        } finally {
+            if (!finished) {
+                stop(userId);
+            }
+        }
+    }
+
+    /** Null when nobody has asked for another pass. The next one to ask runs it then. */
+    private synchronized Server next(long userId) {
+        Server server = next.remove(userId);
+        if (server == null) {
+            running.remove(userId);
+        }
+        return server;
+    }
+
+    private synchronized void stop(long userId) {
+        next.remove(userId);
+        running.remove(userId);
+    }
+
+    private void pass(long userId, Server server) {
+        Set<String> entries = entries(userId);
+        if (entries.isEmpty()) {
+            return;
+        }
+        AetherApi.Result<AetherDevices> devices = server.devices();
+        if (!devices.isSuccessful()) {
+            return;
+        }
+        Set<String> failed = new HashSet<>();
+        for (AetherDevice device : devices.value.list) {
+            if (device.current || server.isThisPhone(device.id)) {
+                continue;
+            }
+            // The account may have logged out meanwhile
+            entries.retainAll(entries(userId));
+            Set<String> matching = matching(entries, device);
+            if (matching.isEmpty()) {
+                continue;
+            }
+            AetherApi.Result<Boolean> result = server.revoke(device.id);
+            if (!result.isSuccessful()) {
+                if (!isAboutOneDevice(result.error)) {
+                    // The others would meet the same. What is revoked already isn't listed again
+                    return;
+                }
+                failed.addAll(matching);
+            }
+        }
+        entries.removeAll(failed);
+        remove(userId, entries);
     }
 
     synchronized void onLogout(long userId) {

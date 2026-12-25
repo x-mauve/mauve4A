@@ -329,6 +329,50 @@ public class AetherRevocationsTest {
         assertDone();
     }
 
+    /** Whoever comes during a pass doesn't wait for it: threads are few, and an answer may take long. */
+    @Test(timeout = 10_000)
+    public void aSecondPassIsLeftToTheFirst() {
+        FakeServer second = new FakeServer();
+        server.onListing = () -> {
+            server.onListing = () -> {};
+            queue.addSession(ME, "b");
+            Thread thread = new Thread(() -> queue.send(ME, second));
+            thread.start();
+            try {
+                thread.join();
+            } catch (InterruptedException e) {
+                throw new AssertionError(e);
+            }
+            assertEquals(0, second.listed);
+        };
+        queue.addSession(ME, "a");
+        queue.send(ME, server);
+        assertEquals(List.of("d2"), server.revoked);
+        // It may have a newer key
+        assertEquals(List.of("d4"), second.revoked);
+        assertDone();
+    }
+
+    /** One account must not wait for the server of another. */
+    @Test(timeout = 10_000)
+    public void accountsDoNotWaitForEachOther() {
+        FakeServer other = new FakeServer();
+        server.onListing = () -> {
+            Thread thread = new Thread(() -> queue.send(OTHER, other));
+            thread.start();
+            try {
+                thread.join();
+            } catch (InterruptedException e) {
+                throw new AssertionError(e);
+            }
+            assertEquals(List.of("d4"), other.revoked);
+        };
+        queue.addSession(ME, "a");
+        queue.addSession(OTHER, "b");
+        queue.send(ME, server);
+        assertEquals(List.of("d2"), server.revoked);
+    }
+
     @Test
     public void accountsDoNotMix() {
         queue.addSession(OTHER, "a");
