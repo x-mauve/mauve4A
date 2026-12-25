@@ -266,6 +266,22 @@ public class AetherSyncTest {
         assertEquals(0, cache.epoch(ME));
     }
 
+    /** The open chat gets what is new, but not thousands at once. */
+    @Test
+    public void handsOutTheLatestOfAChat() {
+        source.answer(feed(List.of(message(7, 5), message(8, 9), message(7, 3)), "c1", true, 500))
+                .answer(feed(List.of(message(7, 4), message(7, 5)), "c2", false, 0));
+        Pass pass = run();
+        assertEquals(List.of(3, 4, 5), ids(pass.latest(7, 10)));
+        assertEquals(List.of(4, 5), ids(pass.latest(7, 2)));
+        assertEquals(List.of(9), ids(pass.latest(8, 10)));
+        assertEquals(List.of(), ids(pass.latest(9, 10)));
+    }
+
+    private static List<Integer> ids(List<AetherMessage> messages) {
+        return messages.stream().map(message -> message.messageId).collect(Collectors.toList());
+    }
+
     @Test
     public void accountsDoNotMix() {
         synced("d1", "c5", 900);

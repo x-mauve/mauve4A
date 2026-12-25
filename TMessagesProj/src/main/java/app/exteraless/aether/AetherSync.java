@@ -2,8 +2,12 @@ package app.exteraless.aether;
 
 import org.telegram.messenger.FileLog;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.TreeMap;
+
 import java.util.function.LongSupplier;
 
 /** Reads the feed of deleted messages from where the last pass stopped. Blocks. */
@@ -22,15 +26,35 @@ final class AetherSync {
     static final class Pass {
         /** Chats that got something. */
         final Set<Long> peers;
+        private final List<AetherMessage> messages;
         /** Stopped halfway, the next pass goes on from there. */
         final boolean more;
         /** Null when it went well. */
         final AetherError error;
 
         Pass(Set<Long> peers, boolean more, AetherError error) {
+            this(peers, new ArrayList<>(), more, error);
+        }
+
+        private Pass(Set<Long> peers, List<AetherMessage> messages, boolean more, AetherError error) {
             this.peers = peers;
+            this.messages = messages;
             this.more = more;
             this.error = error;
+        }
+
+        /** What the pass has brought to a chat: the messages with the greatest numbers, ascending. */
+        List<AetherMessage> latest(long peer, int limit) {
+            TreeMap<Integer, AetherMessage> latest = new TreeMap<>();
+            for (AetherMessage message : messages) {
+                if (message.peer == peer) {
+                    latest.put(message.messageId, message);
+                    if (latest.size() > limit) {
+                        latest.pollFirstEntry();
+                    }
+                }
+            }
+            return new ArrayList<>(latest.values());
         }
     }
 
@@ -52,6 +76,7 @@ final class AetherSync {
     /** What came before an error is kept. */
     Pass run(long userId, String deviceId, Source source) {
         Set<Long> peers = new HashSet<>();
+        List<AetherMessage> messages = new ArrayList<>();
         try {
             AetherCache.SyncState state = cache.syncState(userId);
             if (!deviceId.equals(state.deviceId)) {
@@ -71,24 +96,25 @@ final class AetherSync {
 
                         continue;
                     }
-                    return new Pass(peers, false, answer.error);
+                    return new Pass(peers, messages, false, answer.error);
                 }
                 AetherApi.Feed feed = answer.value;
                 state = next(state, feed, askedAt);
                 cache.saveFeed(userId, feed.deleted, state);
+                messages.addAll(feed.deleted);
                 for (AetherMessage message : feed.deleted) {
                     peers.add(message.peer);
                 }
                 if (!feed.hasMore) {
-                    return new Pass(peers, false, null);
+                    return new Pass(peers, messages, false, null);
                 }
                 cursor = feed.cursor;
             }
-            return new Pass(peers, true, null);
+            return new Pass(peers, messages, true, null);
         } catch (RuntimeException e) {
             // A full disk. Only the type: the text may name the row
             FileLog.e("aether: the feed wasn't saved: " + e.getClass().getSimpleName());
-            return new Pass(peers, false, AetherError.broken());
+            return new Pass(peers, messages, false, AetherError.broken());
         }
     }
 

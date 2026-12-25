@@ -19,7 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Aether:** messages deleted in private chats stay in their places, whoever
   deleted them. Tick "Also remove from mauve" while deleting, or delete such a
   message once more, to take it off this device. A chat that the other person
-  cleared stays in the list.
+  cleared stays in the list. They arrive in the background, also for chats that
+  aren't open and for the time the phone was off.
 - **Aether:** hold an edited message in a private chat and tap "Edit history" to
   see what it said before. How many versions are shown depends on your plan.
 - **Navigation:** the second tab can show Aether.

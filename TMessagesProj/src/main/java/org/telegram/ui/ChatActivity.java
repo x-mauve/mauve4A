@@ -26520,7 +26520,12 @@ public class ChatActivity extends BaseFragment implements
             updateReplyMessageHeader(true);
         } else if (id == NotificationCenter.aetherMessagesDidLoad) {
             if ((Long) args[0] == dialog_id && showsDeletedMessages()) {
-                addDeletedMessages((ArrayList<MessageObject>) args[1]);
+                if ((Boolean) args[2] && !hasLiveMessages() && endReached[0] && forwardEndReached[0]) {
+                    // An empty chat shows its latest deleted messages, and the feed brings the oldest first
+                    loadDeletedMessages(0, 0, 0, 0);
+                } else {
+                    addDeletedMessages((ArrayList<MessageObject>) args[1]);
+                }
             }
         } else if (id == NotificationCenter.didLoadPinnedMessages) {
             long did = (Long) args[0];
@@ -28325,6 +28330,10 @@ public class ChatActivity extends BaseFragment implements
         }
         hideActionMode();
         updatePinnedMessageView(true);
+        if (showsDeletedMessages()) {
+            // Nothing is left to load, so the deleted messages have the whole chat for themselves
+            endReached[0] = cacheEndReached[0] = forwardEndReached[0] = true;
+        }
 
         if (botButtons != null) {
             botButtons = null;
@@ -28499,22 +28508,27 @@ public class ChatActivity extends BaseFragment implements
         return chatMode == MODE_DEFAULT && threadMessageId == 0 && !isInsideContainer && currentUser != null && currentEncryptedChat == null;
     }
 
+    private boolean hasLiveMessages() {
+        for (int a = 0, N = messages.size(); a < N; a++) {
+            final MessageObject messageObject = messages.get(a);
+            if (messageObject.getId() > 0 && !messageObject.isAyuDeleted()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Asks for the deleted messages that stand in a portion of history. See {@link AetherChats#onHistoryLoaded}. */
+
     private void loadDeletedMessages(int loadedMinId, int loadedMaxId, int shownMinId, int shownMaxId) {
-        boolean hasLiveMessages = false;
         final HashSet<Integer> deletedIds = new HashSet<>();
         for (int a = 0, N = messages.size(); a < N; a++) {
             final MessageObject messageObject = messages.get(a);
-            if (messageObject.getId() <= 0) {
-                continue;
-            }
-            if (messageObject.isAyuDeleted()) {
+            if (messageObject.getId() > 0 && messageObject.isAyuDeleted()) {
                 deletedIds.add(messageObject.getId());
-            } else {
-                hasLiveMessages = true;
             }
         }
-        final boolean emptyChat = !hasLiveMessages && endReached[0] && forwardEndReached[0];
+        final boolean emptyChat = !hasLiveMessages() && endReached[0] && forwardEndReached[0];
         AetherChats.onHistoryLoaded(currentAccount, dialog_id, loadedMinId, loadedMaxId, shownMinId, shownMaxId,
                 endReached[0], forwardEndReached[0], emptyChat, deletedIds);
     }

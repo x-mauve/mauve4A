@@ -146,6 +146,7 @@ import me.vkryl.core.BitwiseUtils;
 
 import app.exteraless.aether.AetherChats;
 import app.exteraless.aether.AetherEmptiedDialogs;
+import app.exteraless.aether.AetherFeed;
 import app.exteraless.privatechats.PrivateChats;
 import tw.nekomimi.nekogram.NekoConfig;
 import tw.nekomimi.nekogram.filters.AyuFilter;
@@ -7762,6 +7763,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 if (error == null) {
                     TLRPC.TL_messages_affectedMessages res = (TLRPC.TL_messages_affectedMessages) response;
                     processNewDifferenceParams(-1, res.pts, -1, res.pts_count);
+                    AetherFeed.onDeleted(currentAccount, dialogId);
                 }
                 if (newTaskId != 0) {
                     getMessagesStorage().removePendingTask(newTaskId);
@@ -8609,6 +8611,7 @@ public class MessagesController extends BaseController implements NotificationCe
                         }
                         processNewDifferenceParams(-1, res.pts, -1, res.pts_count);
                         getMessagesStorage().onDeleteQueryComplete(did);
+                        AetherFeed.onDeleted(currentAccount, did);
                     }
                 }, ConnectionsManager.RequestFlagInvokeAfter);
             }
@@ -20109,6 +20112,10 @@ public class MessagesController extends BaseController implements NotificationCe
             }
         }
         if (deletedMessages != null) {
+            // Private chats come without a dialog ID
+            if (deletedMessages.indexOfKey(0) >= 0) {
+                AetherFeed.onDeleted(currentAccount);
+            }
             for (int a = 0, size = deletedMessages.size(); a < size; a++) {
                 long key = deletedMessages.keyAt(a);
                 ArrayList<Integer> arrayList = deletedMessages.valueAt(a);
@@ -22147,6 +22154,7 @@ public class MessagesController extends BaseController implements NotificationCe
                     AetherChats.removeDays(currentAccount, dialogId, minDate, maxDate);
                 }
                 processNewDifferenceParams(-1, res.pts, -1, res.pts_count);
+                AetherFeed.onDeleted(currentAccount, dialogId);
                 getMessagesStorage().getStorageQueue().postRunnable(() -> {
                     ArrayList<Integer> dbMessages = getMessagesStorage().getCachedMessagesInRange(dialogId, minDate, maxDate);
                     getMessagesStorage().markMessagesAsDeleted(dialogId, dbMessages, false, true, 0, 0);

@@ -19,7 +19,7 @@ final class AetherSyncSchedule {
     /** Before every next try, the last one repeats. */
     private static final long[] PAUSES = {30_000, 2 * 60_000, 10 * 60_000, 60 * 60_000};
     /** The server hears of a deletion about when this phone does, and needs a moment to write it down. */
-    private static final long AFTER_DELETION = 3_000;
+    static final long AFTER_DELETION = 3_000;
     private static final long SECOND_LOOK = 15_000;
     private static final long BETWEEN_TAPS = 10_000;
     private static final long BETWEEN_RETURNS = 60_000;

@@ -34,6 +34,8 @@ public final class AetherChats {
     private static final int MAX_QUOTE_DISTANCE = 300;
 
     private static final AetherChatQueue queue = new AetherChatQueue(Aether::execute);
+    /** Where work on all chats of an account waits in the queue. No chat has this ID. */
+    private static final long ALL_CHATS = 0;
     /** How many screens show a chat. Also read from the storage thread. */
     private static final Map<String, Integer> open = new ConcurrentHashMap<>();
 
@@ -77,12 +79,23 @@ public final class AetherChats {
             AetherChatSource source = AetherChatSource.of(AetherAccounts.get(), Aether.api(), userId);
             if (source != null || RoomAetherCache.exists()) {
                 new AetherChatWindow(RoomAetherCache.get(), AetherRemoved.get()).load(userId, dialogId, range, emptyChat, source,
-                        (peer, messages) -> show(account, userId, peer, messages, shownIds));
+                        (peer, messages) -> show(account, userId, peer, messages, shownIds, false));
                 if (emptyChat) {
                     AetherEmptiedDialogs.refresh(account, Collections.singleton(dialogId));
                 }
             }
         });
+    }
+
+    /** Runs work on the cache of an account, one after another. Logging out waits for it and forgets what hasn't begun. */
+    static void enqueue(long userId, Runnable task) {
+        queue.add(userId, ALL_CHATS, task);
+    }
+
+    /** Gives messages that have just come from the feed to the chat on the screen. */
+    static void showNew(int account, long dialogId, List<AetherMessage> messages) {
+        long userId = userId(account);
+        enqueue(userId, () -> show(account, userId, dialogId, messages, Collections.emptySet(), true));
     }
 
     /** Whether a message that has just been deleted stays on the screen, marked as deleted. */
@@ -281,7 +294,8 @@ public final class AetherChats {
         FileLog.e("aether: " + what + ": " + e.getClass().getSimpleName());
     }
 
-    private static void show(int account, long userId, long dialogId, List<AetherMessage> messages, Set<Integer> shownIds) {
+    /** @param fromFeed nobody has asked for them, the chat may not even have a place for them */
+    private static void show(int account, long userId, long dialogId, List<AetherMessage> messages, Set<Integer> shownIds, boolean fromFeed) {
         List<AetherMessage> fresh = new ArrayList<>(messages.size());
         // Newest first, as the chat keeps them
         for (int i = messages.size() - 1; i >= 0; i--) {
@@ -313,7 +327,7 @@ public final class AetherChats {
                 }
                 MessagesController.getInstance(account).putUsers(peers.users, true);
                 MessagesController.getInstance(account).putChats(peers.chats, true);
-                NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.aetherMessagesDidLoad, dialogId, objects);
+                NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.aetherMessagesDidLoad, dialogId, objects, fromFeed);
             });
         });
     }

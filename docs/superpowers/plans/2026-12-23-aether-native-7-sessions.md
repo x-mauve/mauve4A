@@ -137,8 +137,8 @@ public void loggingOutForgetsTheQueue()
 ```
 
 - [x] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** Preferences file `mauve_aether_revocations`, not in the settings backup. The three `on…` methods write to the queue on the calling thread and send in `Aether.execute`; they do nothing for an account without a key. `AetherFeed` calls `send` before every pass. A session without `date_created` isn't queued by reference.
-  Done except for `AetherFeed`, which comes with stage 5: call `AetherSessions.sendQueued(userId)` there before every pass, on the thread of the pass.
+- [x] **Step 3: Implement.** Preferences file `mauve_aether_revocations`, not in the settings backup. The three `on…` methods write to the queue on the calling thread and send in `Aether.execute`; they do nothing for an account without a key. `AetherFeed` calls `send` before every pass. A session without `date_created` isn't queued by reference.
+  `AetherFeed` came with stage 5: it calls `AetherSessions.sendQueued(userId)` before every pass, on the thread of the pass.
 - [x] **Step 4: Run them.** Expected: PASS.
 - [x] **Step 5: Commit** `Revoke Aether keys of ended sessions`
 

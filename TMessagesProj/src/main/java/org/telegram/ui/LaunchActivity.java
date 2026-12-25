@@ -7568,6 +7568,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         app.exteraless.crash.CrashReportDialog.showIfPending(this);
         app.exteraless.general.FeatureSwitches.init();
         app.exteraless.orbit.Orbit.onResume();
+        app.exteraless.aether.AetherFeed.onResume();
         app.exteraless.badges.ExtraBadgesController.warmUp();
         app.exteraless.badges.ClientMarkSync.checkAll();
         app.exteraless.backup.CloudBackup.onResume();
