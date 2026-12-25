@@ -230,3 +230,4 @@ public void leavesOutHiddenChats()
 - [x] **Step 2: Compare** all five boards with screenshots, light and dark, English and Russian, with a large font.
   - Not compared: `HistoryPlan`, and the cut and empty states of `HistoryStates`. They need another plan or another message, see Task 2.
 - [x] **Step 3: Go through Review Focus** and write the result into the report.
+  - The review found four things, all fixed: an emptied chat didn't return to the chat list with its restored messages; private chats could stay on the screen for a moment after their folder closed; an unreadable cache looked like nothing removed; an import could outlive a logout.
