@@ -228,4 +228,5 @@ public void leavesOutHiddenChats()
 
 - [x] **Step 1: Run** `--tests 'app.exteraless.aether.*'`. Expected: PASS.
 - [x] **Step 2: Compare** all five boards with screenshots, light and dark, English and Russian, with a large font.
+  - Not compared: `HistoryPlan`, and the cut and empty states of `HistoryStates`. They need another plan or another message, see Task 2.
 - [x] **Step 3: Go through Review Focus** and write the result into the report.
