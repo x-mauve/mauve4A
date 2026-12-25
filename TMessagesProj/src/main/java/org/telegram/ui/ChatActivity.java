@@ -28355,6 +28355,10 @@ public class ChatActivity extends BaseFragment implements
             botUser = "";
             updateBottomOverlay();
         }
+        if (showsDeletedMessages()) {
+            // What had been deleted before stays, and nothing else would bring it back
+            loadDeletedMessages(0, 0, 0, 0);
+        }
     }
 
     public boolean processSwitchButton(TL_keyboard.TL_inlineButtonTypeSwitchInline button) {
