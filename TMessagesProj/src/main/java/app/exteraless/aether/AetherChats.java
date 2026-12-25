@@ -33,9 +33,7 @@ public final class AetherChats {
     /** How many deleted messages back a quote is looked up. */
     private static final int MAX_QUOTE_DISTANCE = 300;
 
-    private static final AetherChatQueue queue = new AetherChatQueue(Aether::execute);
-    /** Where work on all chats of an account waits in the queue. No chat has this ID. */
-    private static final long ALL_CHATS = 0;
+    private static final AetherChatQueue queue = new AetherChatQueue(Aether::execute, Aether::executeInBackground);
     /** How many screens show a chat. Also read from the storage thread. */
     private static final Map<String, Integer> open = new ConcurrentHashMap<>();
 
@@ -89,13 +87,13 @@ public final class AetherChats {
 
     /** Runs work on the cache of an account, one after another. Logging out waits for it and forgets what hasn't begun. */
     static void enqueue(long userId, Runnable task) {
-        queue.add(userId, ALL_CHATS, task);
+        queue.addForAccount(userId, task);
     }
 
     /** Gives messages that have just come from the feed to the chat on the screen. */
     static void showNew(int account, long dialogId, List<AetherMessage> messages) {
         long userId = userId(account);
-        enqueue(userId, () -> show(account, userId, dialogId, messages, Collections.emptySet(), true));
+        queue.add(userId, dialogId, () -> show(account, userId, dialogId, messages, Collections.emptySet(), true));
     }
 
     /** Whether a message that has just been deleted stays on the screen, marked as deleted. */
