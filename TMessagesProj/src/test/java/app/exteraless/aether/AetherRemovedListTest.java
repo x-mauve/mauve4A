@@ -79,12 +79,14 @@ public class AetherRemovedListTest {
         assertTrue(AetherRemovedList.of(cache, removed, ME, peer -> false).hasRecords);
     }
 
+    /** As on a full disk. Not the same as nothing removed. */
     @Test
-    public void anUnreadableCacheLeavesTheRecords() {
+    public void anUnreadableCacheIsNotAnEmptyList() {
+        assertTrue(AetherRemovedList.of(cache, removed, ME, peer -> false).isCounted);
         removed.remove(ME, NINA, List.of(1));
         cache.failReads = true;
         AetherRemovedList list = AetherRemovedList.of(cache, removed, ME, peer -> false);
-        assertTrue(list.chats.isEmpty());
+        assertFalse(list.isCounted);
         assertTrue(list.hasRecords);
     }
 

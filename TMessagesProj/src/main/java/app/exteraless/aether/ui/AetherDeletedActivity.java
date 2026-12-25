@@ -28,6 +28,7 @@ import app.exteraless.aether.AetherAccounts;
 import app.exteraless.aether.AetherChats;
 import app.exteraless.aether.AetherFeed;
 import app.exteraless.aether.AetherMark;
+import app.exteraless.aether.AetherRemovedLoader;
 import app.exteraless.aether.AetherState;
 import app.exteraless.services.ui.ServiceListActivity;
 import app.exteraless.services.ui.ServiceRowCell;
@@ -57,7 +58,7 @@ public class AetherDeletedActivity extends ServiceListActivity implements Notifi
     @Override
     public boolean onFragmentCreate() {
         removedLoader = new AetherRemovedLoader(currentAccount, this::update);
-        removedLoader.start();
+        removedLoader.start(getNotificationCenter());
         getNotificationCenter().addObserver(this, NotificationCenter.aetherSyncDidChange);
         loadCount();
         return super.onFragmentCreate();
@@ -65,7 +66,7 @@ public class AetherDeletedActivity extends ServiceListActivity implements Notifi
 
     @Override
     public void onFragmentDestroy() {
-        removedLoader.stop();
+        removedLoader.stop(getNotificationCenter());
         getNotificationCenter().removeObserver(this, NotificationCenter.aetherSyncDidChange);
         super.onFragmentDestroy();
     }

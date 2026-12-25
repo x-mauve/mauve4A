@@ -38,8 +38,12 @@ public final class AetherRemovedList {
     /** Whether an export has anything in it, shown here or not. */
     public final boolean hasRecords;
 
-    private AetherRemovedList(List<AetherRemovedChats.Chat> chats, boolean hasRecords) {
+    /** False when the cache couldn't be read, as on a full disk. There are no chats and no total then. */
+    public final boolean isCounted;
+
+    private AetherRemovedList(List<AetherRemovedChats.Chat> chats, boolean hasRecords, boolean isCounted) {
         this.chats = chats;
+        this.isCounted = isCounted;
         this.total = AetherRemovedChats.total(chats);
         this.hasRecords = hasRecords;
     }
@@ -67,13 +71,13 @@ public final class AetherRemovedList {
     }
 
     static AetherRemovedList of(AetherCache cache, AetherRemoved removed, long userId, LongPredicate isHidden) {
-        List<AetherRemovedChats.Chat> chats = Collections.emptyList();
+        boolean hasRecords = removed.hasRecords(userId);
         try {
-            chats = AetherRemovedChats.list(cache, removed, userId, isHidden);
+            return new AetherRemovedList(AetherRemovedChats.list(cache, removed, userId, isHidden), hasRecords, true);
         } catch (RuntimeException e) {
             logFailure("removed messages weren't counted", e);
+            return new AetherRemovedList(Collections.emptyList(), hasRecords, false);
         }
-        return new AetherRemovedList(chats, removed.hasRecords(userId));
     }
 
     /** @param done on the UI thread. The people of the chats are in {@link MessagesController} then, if they are known at all */
@@ -83,7 +87,7 @@ public final class AetherRemovedList {
             PrivateChats privateChats = PrivateChats.getInstance(account);
             AetherRemovedList list = RoomAetherCache.exists()
                     ? of(RoomAetherCache.get(), AetherRemoved.get(), userId, peer -> privateChats.isHidden(peer) && !privateChats.isInOpenFolder(peer))
-                    : new AetherRemovedList(Collections.emptyList(), AetherRemoved.get().hasRecords(userId));
+                    : new AetherRemovedList(Collections.emptyList(), AetherRemoved.get().hasRecords(userId), true);
             ArrayList<Long> missing = new ArrayList<>();
             for (AetherRemovedChats.Chat chat : list.chats) {
                 if (MessagesController.getInstance(account).getUser(chat.peer) == null) {

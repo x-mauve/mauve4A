@@ -24,6 +24,7 @@ import java.util.ArrayList;
 
 import app.exteraless.aether.AetherRemovedChats;
 import app.exteraless.aether.AetherRemovedList;
+import app.exteraless.aether.AetherRemovedLoader;
 import app.exteraless.services.ui.ServiceListActivity;
 import app.exteraless.services.ui.ServiceRowCell;
 import tw.nekomimi.nekogram.utils.ShareUtil;
@@ -45,13 +46,13 @@ public class AetherRemovedActivity extends ServiceListActivity {
     @Override
     public boolean onFragmentCreate() {
         loader = new AetherRemovedLoader(currentAccount, this::update);
-        loader.start();
+        loader.start(getNotificationCenter());
         return super.onFragmentCreate();
     }
 
     @Override
     public void onFragmentDestroy() {
-        loader.stop();
+        loader.stop(getNotificationCenter());
         super.onFragmentDestroy();
     }
 
@@ -89,7 +90,10 @@ public class AetherRemovedActivity extends ServiceListActivity {
             return;
         }
         boolean empty = list.chats.isEmpty();
-        if (empty) {
+        if (!list.isCounted) {
+            // Nothing true can be said about the messages, but the list itself can still be moved
+            items.add(UItem.asHeader(getString(R.string.OEAetherMove)));
+        } else if (empty) {
             items.add(UItem.asCustomShadow(emptyView, LayoutHelper.WRAP_CONTENT));
         } else {
             cardView.bind(list.total);
