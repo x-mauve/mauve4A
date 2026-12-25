@@ -39,10 +39,12 @@ import app.exteraless.aether.AetherAccounts;
 import app.exteraless.aether.AetherConnector;
 import app.exteraless.aether.AetherDevice;
 import app.exteraless.aether.AetherFailure;
+import app.exteraless.aether.AetherFeed;
 import app.exteraless.aether.AetherFormat;
 import app.exteraless.aether.AetherLimits;
 import app.exteraless.aether.AetherOverview;
 import app.exteraless.aether.AetherState;
+import app.exteraless.aether.AetherSyncStatus;
 import app.exteraless.aether.ui.AetherPageContent.Action;
 import app.exteraless.services.ui.ServiceButtonsCell;
 import app.exteraless.services.ui.ServiceListActivity;
@@ -59,7 +61,6 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
     private static final int ITEM_TOP_UP = 13;
     private static final int ITEM_FRIENDS = 14;
     private static final int ITEM_SETTINGS = 15;
-    private static final int ITEM_NUMBERS_FAILED = 16;
     private static final int ITEM_DEVICES_LOADING = 20;
     /** The lower bits are of the device ID. */
     private static final int ITEM_DEVICE = 1 << 30;
@@ -69,9 +70,11 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
     private static final int LOADING_ROWS = 3;
 
     private static final int CROSSFADE = 200;
+    private static final int MINUTE = 60_000;
 
     private AetherHeaderView headerView;
     private AetherNumbersView numbersView;
+    private AetherSyncCell syncView;
     private ServiceButtonsCell storeView;
     private FrameLayout oldDeletionsView;
     private AetherActionsView connectView;
@@ -87,6 +90,14 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
     private AetherOverview overview;
     /** There are no numbers, and asking for them didn't work. */
     private boolean overviewFailed;
+    /** Deleted messages on this phone, null until they are counted. */
+    private Integer deletedCount;
+    /** The last sync that the page knows of. */
+    private long syncedAt;
+    /** The account whose sync the page listens to, -1 for none. */
+    private int observedAccount = -1;
+    /** The page says how long ago the last sync was. */
+    private final Runnable minuteRunnable = this::onMinute;
     /** The other phones of the account, for {@link AetherState#DEVICE_LIMIT}. Null until they come. */
     private List<AetherDevice> devices;
     private boolean devicesFailed;
@@ -118,6 +129,7 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
     public boolean onFragmentCreate() {
         NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.aetherStateDidChange);
         NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.activeAccountChanged);
+        observeSync(account());
         return super.onFragmentCreate();
     }
 
@@ -125,11 +137,32 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
     public void onFragmentDestroy() {
         NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.aetherStateDidChange);
         NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.activeAccountChanged);
+        observeSync(-1);
         super.onFragmentDestroy();
+    }
+
+    private void observeSync(int account) {
+        if (observedAccount == account) {
+            return;
+        }
+        if (observedAccount >= 0) {
+            NotificationCenter.getInstance(observedAccount).removeObserver(this, NotificationCenter.aetherSyncDidChange);
+        }
+        observedAccount = account;
+        if (account >= 0) {
+            NotificationCenter.getInstance(account).addObserver(this, NotificationCenter.aetherSyncDidChange);
+        }
     }
 
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
+        if (id == NotificationCenter.aetherSyncDidChange) {
+            onSyncChanged();
+            return;
+        }
+        if (id == NotificationCenter.activeAccountChanged) {
+            observeSync(account());
+        }
         updateState(!isPaused);
         if (!isPaused && (id == NotificationCenter.activeAccountChanged || needsDevices() || needsOverview())) {
             refresh();
@@ -141,6 +174,61 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
         super.onResume();
         updateState(false);
         refresh();
+        loadCount();
+        AndroidUtilities.cancelRunOnUIThread(minuteRunnable);
+        AndroidUtilities.runOnUIThread(minuteRunnable, MINUTE);
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        AndroidUtilities.cancelRunOnUIThread(minuteRunnable);
+    }
+
+    private void onMinute() {
+        bindSync(true);
+        AndroidUtilities.runOnUIThread(minuteRunnable, MINUTE);
+    }
+
+    private void onSyncChanged() {
+        if (listView == null || state != AetherState.CONNECTED) {
+            return;
+        }
+        AetherSyncStatus status = bindSync(!isPaused);
+        if (status.lastSuccessAt != syncedAt) {
+            // Aether answers, so the numbers may come too, and there are more messages to count
+            syncedAt = status.lastSuccessAt;
+            loadCount();
+            if (!isPaused) {
+                loadOverview();
+            }
+        }
+    }
+
+    private AetherSyncStatus bindSync(boolean animated) {
+        AetherSyncStatus status = AetherFeed.status(account());
+        if (syncView != null && status.kind != AetherSyncStatus.Kind.STOPPED) {
+            syncView.bind(status, AetherFeed.now(), animated);
+        }
+        return status;
+    }
+
+    /** The person wants everything on the page to be fresh. */
+    private void sync() {
+        AetherFeed.sync(account());
+        loadOverview();
+    }
+
+    private void loadCount() {
+        long asked = userId;
+        AetherFeed.loadCount(account(), count -> {
+            if (userId == asked && !count.equals(deletedCount)) {
+                deletedCount = count;
+                if (listView != null && state == AetherState.CONNECTED) {
+                    numbersView.bind(overview, deletedCount, false);
+                }
+            }
+        });
     }
 
     /** The person may come back from the bot or from another phone, where something has changed. */
@@ -199,6 +287,7 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
         oldDeletionsView.addView(new AetherTintedView(context, resourcesProvider, R.drawable.aether_info_24, getString(R.string.OEAetherOldDeletions)),
                 LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP, 12, 12, 12, 0));
         numbersView = new AetherNumbersView(context, resourcesProvider);
+        syncView = new AetherSyncCell(context, resourcesProvider, this::sync);
         storeView = new ServiceButtonsCell(context, resourcesProvider);
         connectView = new AetherActionsView(context, resourcesProvider, 12, this::onAction);
         revokeNoteView = AetherNote.create(context, resourcesProvider);
@@ -237,6 +326,7 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
         readState();
         if (userId == oldUserId && state == oldState && failure == oldFailure) {
             bindOverview(animated);
+            bindSync(animated);
             listView.adapter.update(animated);
             return;
         }
@@ -246,6 +336,10 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
         devices = null;
         devicesFailed = false;
         overviewFailed = false;
+        if (userId != oldUserId) {
+            deletedCount = null;
+            loadCount();
+        }
         deviceLimit = DEVICE_LIMIT;
         revoking.clear();
         bindState();
@@ -270,6 +364,7 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
             case CONNECTED:
                 headerView.setBadge(0, false);
                 bindOverview(false);
+                syncedAt = bindSync(false).lastSuccessAt;
                 break;
             default:
                 stateView.bind(content);
@@ -286,8 +381,7 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
         if (overview == null && !overviewFailed) {
             headerView.setTextLoading();
         }
-        // Counted once the background sync brings the messages
-        numbersView.bind(overview, 0, animated);
+        numbersView.bind(overview, deletedCount, animated);
         if (overview != null) {
             String store = overview.links.store;
             String invite = overview.links.invite;
@@ -332,13 +426,11 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
     }
 
     private void addOverview(ArrayList<UItem> items) {
-        if (overviewFailed) {
-            items.add(ServiceRowCell.Factory.asButton(ITEM_NUMBERS_FAILED, R.drawable.aether_warning_24,
-                    getString(R.string.OEAetherNoAnswer), null, getString(R.string.OEAetherTryAgain), false));
-            items.add(UItem.asShadow(null));
-            return;
+        if (!overviewFailed) {
+            addView(items, numbersView);
         }
-        addView(items, numbersView);
+        items.add(UItem.asCustom(syncView, LayoutHelper.WRAP_CONTENT));
+        items.add(UItem.asShadow(null));
         if (overview == null) {
             return;
         }
@@ -410,11 +502,6 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
             askAndDisconnect();
         } else if (item.id == ITEM_DEVICES_FAILED) {
             loadDevices();
-        } else if (item.id == ITEM_NUMBERS_FAILED) {
-            overviewFailed = false;
-            bindOverview(false);
-            update();
-            loadOverview();
         } else if (item.id == ITEM_ALL_LIMITS) {
             presentFragment(new AetherLimitsActivity());
         } else if (item.id == ITEM_SETTINGS) {

@@ -35,6 +35,25 @@ public class AetherTextTest {
         assertDuration(0, "Seconds", 0);
     }
 
+    private static void assertAgo(int number, String unit, long seconds) {
+        AetherText.Duration duration = AetherText.Duration.ago(seconds);
+        assertEquals(unit, duration.unit);
+        assertEquals(number, duration.number);
+    }
+
+    @Test
+    public void tellsHowLongAgoRoundedDown() {
+        // The clock of the server may be a little ahead
+        assertAgo(0, "Minutes", -5);
+        assertAgo(0, "Minutes", 59);
+        assertAgo(1, "Minutes", 60);
+        assertAgo(2, "Minutes", 179);
+        assertAgo(59, "Minutes", 3599);
+        assertAgo(1, "Hours", 3600);
+        assertAgo(23, "Hours", 86_399);
+        assertAgo(1, "Days", 86_400);
+    }
+
     @Test
     public void namesALanguageInItself() {
         assertEquals("English", AetherText.languageName("en"));

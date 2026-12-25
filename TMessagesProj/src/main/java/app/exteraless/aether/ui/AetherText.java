@@ -22,6 +22,7 @@ import app.exteraless.aether.AetherApi;
 import app.exteraless.aether.AetherFormat;
 import app.exteraless.aether.AetherLimits;
 import app.exteraless.aether.AetherOverview;
+import app.exteraless.aether.AetherSyncStatus;
 
 /** Numbers, dates and names of an account in words. */
 final class AetherText {
@@ -40,6 +41,14 @@ final class AetherText {
         private Duration(long number, String unit) {
             this.number = (int) Math.min(Integer.MAX_VALUE, number);
             this.unit = unit;
+        }
+
+        /** How long something has been, rounded down. Less than a minute is no minutes. */
+        static Duration ago(long seconds) {
+            if (seconds >= DAY) {
+                return new Duration(seconds / DAY, "Days");
+            }
+            return seconds >= HOUR ? new Duration(seconds / HOUR, "Hours") : new Duration(Math.max(0, seconds) / MINUTE, "Minutes");
         }
 
         /** In the largest unit that needs no remainder. */
@@ -73,6 +82,41 @@ final class AetherText {
     static String duration(long seconds) {
         Duration duration = Duration.of(seconds);
         return formatPluralString(duration.unit, duration.number);
+    }
+
+    static String syncTitle(AetherSyncStatus status) {
+        switch (status.kind) {
+            case FIRST:
+                return getString(R.string.OEAetherSyncFirst);
+            case SYNCING:
+                return getString(R.string.OEAetherSyncing);
+            case FRESH:
+                return getString(R.string.OEAetherSynced);
+            default:
+                return getString(R.string.OEAetherNoAnswer);
+        }
+    }
+
+    /** @param now in seconds, by the clock that the status goes by */
+    static String syncSubtitle(AetherSyncStatus status, long now) {
+        switch (status.kind) {
+            case FIRST:
+                return getString(R.string.OEAetherSyncFirstInfo);
+            case SYNCING:
+                return getString(R.string.OEAetherSyncingInfo);
+            case FRESH:
+                Duration ago = Duration.ago(now - status.lastSuccessAt);
+                if ("Days".equals(ago.unit)) {
+                    return lastSynced(status);
+                }
+                return ago.number == 0 ? getString(R.string.OEAetherSyncedNow) : formatPluralString("OEAetherSynced" + ago.unit, ago.number);
+            default:
+                return status.lastSuccessAt == 0 ? getString(R.string.OEAetherNeverSynced) : lastSynced(status);
+        }
+    }
+
+    private static String lastSynced(AetherSyncStatus status) {
+        return formatString(R.string.OEAetherLastSynced, LocaleController.formatDateTime(status.lastSuccessAt, true));
     }
 
     /** @param time in seconds */
