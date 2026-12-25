@@ -403,7 +403,8 @@ public class UnconfirmedAuthController {
                 req.hash = hash;
                 ConnectionsManager.getInstance(currentAccount).sendRequest(req, (res, err) -> {
                     AndroidUtilities.runOnUIThread(() -> {
-                        if (res instanceof TLRPC.TL_boolTrue && err == null) {
+                        // Without a hash this was no login, and Telegram has ended nothing
+                        if (res instanceof TLRPC.TL_boolTrue && err == null && hash != 0) {
                             AetherSessions.onLoginDenied(currentAccount, date);
                         }
                         if (whenDone != null) {
