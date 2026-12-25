@@ -66,3 +66,11 @@ def test_java_writes_outside_the_plugins_dir_keep_their_permission(java_gate):
     assert java_gate.permission(java_gate.root / "databases" / "own.db", write=True) == "files"
     assert java_gate.permission(java_gate.root / "shared_prefs" / "x.xml", write=True) == "hooks"
     assert java_gate.permission(java_gate.root / "elsewhere.bin", write=True) == "files"
+
+
+def test_java_needs_access_to_messages_for_the_aether_databases(java_gate):
+    for name in ("mauve-aether", "mauve-aether-wal", "mauve-removed-messages"):
+        assert java_gate.permission(java_gate.root / "databases" / name) == "messages.read"
+        assert java_gate.permission(java_gate.root / "databases" / name, write=True) == "hooks"
+    # Only the ones of the app
+    assert java_gate.permission(java_gate.root / "cache" / "mauve-aether") == "files"

@@ -18,6 +18,7 @@ public final class Aether {
 
     private static final String PREFS_NAME = "mauve_aether_accounts";
     private static final String OVERVIEW_PREFS_NAME = "mauve_aether_overview";
+    private static final String REVOCATIONS_PREFS_NAME = "mauve_aether_revocations";
     private static final int MAX_THREADS = 3;
 
     private static final Object lock = new Object();
@@ -26,6 +27,7 @@ public final class Aether {
     private static AetherConfig config;
     private static AetherApi api;
     private static AetherOverviewStore overviews;
+    private static AetherRevocations revocations;
     private static ThreadPoolExecutor executor;
 
     private Aether() {
@@ -83,6 +85,16 @@ public final class Aether {
                         OVERVIEW_PREFS_NAME, Context.MODE_PRIVATE), System::currentTimeMillis);
             }
             return overviews;
+        }
+    }
+
+    static AetherRevocations revocations() {
+        synchronized (lock) {
+            if (revocations == null) {
+                revocations = new AetherRevocations(ApplicationLoader.applicationContext.getSharedPreferences(
+                        REVOCATIONS_PREFS_NAME, Context.MODE_PRIVATE));
+            }
+            return revocations;
         }
     }
 

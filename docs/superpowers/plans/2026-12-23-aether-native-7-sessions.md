@@ -60,9 +60,14 @@ final class AetherSessionRef {
 
 ```java
 public final class AetherSessions {
+    /** The API ID of the build and the one that the person has set. */
+    public static Set<Integer> appIds();
     /** Made by this app, or known to Aether. */
-    static boolean isMauve(TLRPC.TL_authorization session, long userId, int appId, Set<String> refs);
-    static boolean isConnected(TLRPC.TL_authorization session, long userId, Set<String> refs);
+    public static boolean isMauve(TLRPC.TL_authorization session, long userId, Set<Integer> appIds, Set<String> refs);
+    public static boolean isConnected(TLRPC.TL_authorization session, long userId, Set<String> refs);
+
+    /** Revokes what is still queued. Blocks. */
+    static void sendQueued(long userId);
 
     // For Telegram's code, UI thread, silent
     public static void onEnded(int account, TLRPC.TL_authorization session);
@@ -72,20 +77,21 @@ public final class AetherSessions {
 
 final class AetherRevocations {
     interface Server {
+        boolean isThisPhone(String deviceId);          // never revoked
         AetherApi.Result<AetherDevices> devices();     // the list is in it
         AetherApi.Result<Boolean> revoke(String deviceId);
     }
     AetherRevocations(SharedPreferences preferences);
     void addSession(long userId, String ref);
     void addOthers(long userId, long until);       // every other device connected up to then
-    void addSince(long userId, long from);         // every other device connected since then
-    /** Blocking. Nothing queued: no request. What failed stays queued. */
+    void addSince(long userId, long from, long until);  // every other device connected in between
+    /** Blocks, unless a pass of the account runs: that one goes round again. What failed stays queued. */
     void send(long userId, Server server);
     void onLogout(long userId);
 }
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```java
 // AetherSessionsTest
@@ -112,7 +118,7 @@ public void neverRevokesThisDevice()                // its own reference, addOth
 @Test
 public void revokesAllOthersWithoutAReferenceToo()  // addOthers(250): d2, d3; d4 was connected later and stays
 @Test
-public void revokesWhatADeniedLoginConnected()      // addSince(250): d4; addSince(330): d4 too, clocks may differ by 60 s
+public void revokesWhatADeniedLoginConnected()      // addSince(270): d4; addSince(330): d4 too, clocks may differ by 60 s
 @Test
 public void keepsWhatCouldNotBeSent() {
     server.failRevoking = true;
@@ -130,10 +136,11 @@ public void accountsDoNotMix()
 public void loggingOutForgetsTheQueue()
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 2: Run them.** Expected: compilation fails.
 - [ ] **Step 3: Implement.** Preferences file `mauve_aether_revocations`, not in the settings backup. The three `on…` methods write to the queue on the calling thread and send in `Aether.execute`; they do nothing for an account without a key. `AetherFeed` calls `send` before every pass. A session without `date_created` isn't queued by reference.
-- [ ] **Step 4: Run them.** Expected: PASS.
-- [ ] **Step 5: Commit** `Revoke Aether keys of ended sessions`
+  Done except for `AetherFeed`, which comes with stage 5: call `AetherSessions.sendQueued(userId)` there before every pass, on the thread of the pass.
+- [x] **Step 4: Run them.** Expected: PASS.
+- [x] **Step 5: Commit** `Revoke Aether keys of ended sessions`
 
 Until Task 3 nothing calls it.
 
@@ -144,14 +151,14 @@ Until Task 3 nothing calls it.
 **Files:**
 - Modify: `tg/ui/SessionsActivity.java`, `tg/ui/Cells/SessionCell.java`, `strings_oe_aether.xml` in both languages, `CHANGELOG.md`
 
-- [ ] **Step 1: Strings** of the section "Devices" of the visual design: `OEAetherOnlyMauve`, `OEAetherSessionConnected`, `OEAetherTerminateNote`, `OEAetherSessionsNote`, `OEAetherNoMauveSessions`.
-- [ ] **Step 2: The checkbox.** A section of its own over the list, under the header "Active sessions", only for `currentType == 0`, a configured Aether and at least one other session. Off on every opening. When on, the list shows sessions that `isMauve`, connected bots are hidden. "Terminate all other sessions" stays above and still ends all of them. Sessions waiting for a password always stay. With nothing left, `OEAetherNoMauveSessions`.
-- [ ] **Step 3: One list for rows and taps.** `sessions` stays complete. Every place that turns a position into a session (`position - otherSessionsStartRow`: the click handler, the adapter, the termination code) reads the filtered list, and removals go to both. Check each use of `sessions.get(` and `sessions.size()`.
-- [ ] **Step 4: The label.** When the account is Connected, ask `AetherApi.devices` once after the sessions are loaded; the rows update when it answers. `SessionCell` gets `setAetherConnected(boolean)` and shows the label as a soft pill with the Aether icon on a line of its own, so the row grows by its height. An error means no labels. This device has it too.
-- [ ] **Step 5: The notes.** While the account is Connected, the note under "Terminate all other sessions" gets the first one after its own text, and the note under the list the second one.
+- [x] **Step 1: Strings** of the section "Devices" of the visual design: `OEAetherOnlyMauve`, `OEAetherSessionConnected`, `OEAetherTerminateNote`, `OEAetherSessionsNote`, `OEAetherNoMauveSessions`.
+- [x] **Step 2: The checkbox.** A section of its own over the list, under the header "Active sessions", only for `currentType == 0`, a configured Aether and at least one other session. Off on every opening. When on, the list shows sessions that `isMauve`, connected bots are hidden. "Terminate all other sessions" stays above and still ends all of them. Sessions waiting for a password always stay. With nothing left, `OEAetherNoMauveSessions`.
+- [x] **Step 3: One list for rows and taps.** `sessions` stays complete. Every place that turns a position into a session (`position - otherSessionsStartRow`: the click handler, the adapter, the termination code) reads the filtered list, and removals go to both. Check each use of `sessions.get(` and `sessions.size()`.
+- [x] **Step 4: The label.** When the account is Connected, ask `AetherApi.devices` once after the sessions are loaded; the rows update when it answers. `SessionCell` gets `setAetherConnected(boolean)` and shows the label as a soft pill with the Aether icon on a line of its own, so the row grows by its height. An error means no labels. This device has it too.
+- [x] **Step 5: The notes.** While the account is Connected, the note under "Terminate all other sessions" gets the first one after its own text, and the note under the list the second one.
 - [ ] **Step 6: Device check** against the board `Devices`, with mauve and Telegram Desktop on one account. Expected: with the filter Desktop disappears and mauve stays; a tap opens the right session; ending one with the filter on removes the right row; turning the filter off brings the rest back; Web sessions look as before.
-- [ ] **Step 7: Changelog,** Added: "**Devices:** show only mauve sessions, and see which ones are connected to Aether."
-- [ ] **Step 8: Commit** `Add a filter for mauve sessions`
+- [x] **Step 7: Changelog,** Added: "**Devices:** show only mauve sessions, and see which ones are connected to Aether."
+- [x] **Step 8: Commit** `Add a filter for mauve sessions`
 
 ---
 
@@ -160,14 +167,14 @@ Until Task 3 nothing calls it.
 **Files:**
 - Modify: `tg/ui/SessionsActivity.java`, `tg/messenger/UnconfirmedAuthController.java` (`deny`, ~400), `CHANGELOG.md`
 
-- [ ] **Step 1: Call Task 1 only after Telegram confirmed.** `onEnded` in the success branches of the three `resetAuthorization` requests (~535, ~591, ~628). `onEndedAllOthers` in both `resetAuthorizations` answers (~366, ~406) when the response is `TL_boolTrue`, before the check for a closed screen. `onLoginDenied` in `deny` of a login, not of a bot, with the date of that login.
+- [x] **Step 1: Call Task 1 only after Telegram confirmed.** `onEnded` in the success branches of the three `resetAuthorization` requests (~535, ~591, ~628). `onEndedAllOthers` in both `resetAuthorizations` answers (~366, ~406) when the response is `TL_boolTrue`, before the check for a closed screen. `onLoginDenied` in `deny` of a login, not of a bot, with the date of that login.
 - [ ] **Step 2: Device check** with two phones or a phone and Waydroid, both connected. Expected:
   - ending the other's session: the other logs out, and `GET /devices` no longer lists it (the label and the count in the Aether bot);
   - the same in airplane mode right after Telegram confirmed: revoked after the network returns;
   - ending all others leaves this phone connected;
   - logging out here removes this device from the bot's list.
-- [ ] **Step 3: Changelog,** in the Aether entry: ending a session in Devices also closes its access to Aether.
-- [ ] **Step 4: Commit** `End Aether access together with the session`
+- [x] **Step 3: Changelog,** in the Aether entry: ending a session in Devices also closes its access to Aether.
+- [x] **Step 4: Commit** `End Aether access together with the session`
 
 ---
 
@@ -176,12 +183,13 @@ Until Task 3 nothing calls it.
 **Files:**
 - Modify: `java/app/exteraless/plugins/PluginSinkGate.java` (`DENIED_CLASSES`), `TMessagesProj/src/main/python/extera_utils/plugin_loader.py` (`_JAVA_CLASS_DENIED_PREFIXES`), `tests/test_reflection_gate.py`
 
-- [ ] **Step 1: Write the failing test.** Add `app.exteraless.aether.AetherApi` and `app.exteraless.aether.ui.RemoveFromMauveCheck` to the targets of `test_interior_targets_denied_for_plugin_frames`. Run `python3 -m pytest tests/test_reflection_gate.py -q`. Expected: FAIL.
-- [ ] **Step 2: Add the prefix `app.exteraless.aether.`** to both lists. Run it. Expected: PASS.
-- [ ] **Step 3: Check what else holds the data.** The two databases and the two preference files are in directories `audit_gate.py` already closes (`_SEALED_DIRS`). Add a test with the path of `mauve-aether` next to the existing ones for `databases`.
+- [x] **Step 1: Write the failing test.** Add `app.exteraless.aether.AetherApi` and `app.exteraless.aether.ui.RemoveFromMauveCheck` to the targets of `test_interior_targets_denied_for_plugin_frames`. Run `python3 -m pytest tests/test_reflection_gate.py -q`. Expected: FAIL.
+- [x] **Step 2: Add the prefix `app.exteraless.aether.`** to both lists. Run it. Expected: PASS.
+- [x] **Step 3: Check what else holds the data.** The two databases and the two preference files are in directories `audit_gate.py` already closes (`_SEALED_DIRS`). Add a test with the path of `mauve-aether` next to the existing ones for `databases`.
+  Only writing was closed: a plugin with the permission for files could read them. Now it needs the one for messages, as for Telegram's own database.
 - [ ] **Step 4: Device check:** a test plugin with `from app.exteraless.aether import AetherApi` gets an ImportError and the app goes on; a plugin from the catalog that was fine before still loads.
-- [ ] **Step 5: Run all plugin tests:** `python3 -m pytest tests/ -q`. Expected: the same result as before the task, plus the new cases.
-- [ ] **Step 6: Commit** `Close the Aether package to plugins`
+- [x] **Step 5: Run all plugin tests:** `python3 -m pytest tests/ -q`. Expected: the same result as before the task, plus the new cases.
+- [x] **Step 6: Commit** `Close the Aether package to plugins`
 
 ---
 

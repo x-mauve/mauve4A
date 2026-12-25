@@ -55,6 +55,8 @@ import org.telegram.ui.Components.DotDividerSpan;
 import org.telegram.ui.Components.FlickerLoadingView;
 import org.telegram.ui.Components.LayoutHelper;
 
+import app.exteraless.aether.ui.AetherConnectedLabel;
+
 public class SessionCell extends FrameLayout {
 
     private int currentType;
@@ -62,6 +64,7 @@ public class SessionCell extends FrameLayout {
     private TextView onlineTextView;
     private TextView detailTextView;
     private TextView detailExTextView;
+    private TextView aetherLabel;
     private BackupImageView placeholderImageView;
     private BackupImageView imageView;
     private AvatarDrawable avatarDrawable;
@@ -70,6 +73,9 @@ public class SessionCell extends FrameLayout {
     private AnimatedFloat showStubValue = new AnimatedFloat(this);
     FlickerLoadingView globalGradient;
     LinearLayout linearLayout;
+
+    /** What the row grows by for the line with the label. */
+    private static final int AETHER_LINE = AetherConnectedLabel.HEIGHT + 6;
 
     private int currentAccount = UserConfig.selectedAccount;
 
@@ -178,6 +184,9 @@ public class SessionCell extends FrameLayout {
         if (imageView != null) {
             imageView.setAlpha(alpha);
         }
+        if (aetherLabel != null) {
+            aetherLabel.setAlpha(alpha);
+        }
         if (placeholderImageView != null) {
             placeholderImageView.setAlpha(1f - alpha);
         }
@@ -188,7 +197,26 @@ public class SessionCell extends FrameLayout {
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-        super.onMeasure(MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(currentType == 0 ? 70 : 90) + (needDivider ? 1 : 0), MeasureSpec.EXACTLY));
+        super.onMeasure(MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp((currentType == 0 ? 70 : 90) + (isAetherConnected() ? AETHER_LINE : 0)) + (needDivider ? 1 : 0), MeasureSpec.EXACTLY));
+    }
+
+    private boolean isAetherConnected() {
+        return aetherLabel != null && aetherLabel.getVisibility() == VISIBLE;
+    }
+
+    /** Shows the label on a line of its own under the others. Only for {@link TLRPC.TL_authorization}. */
+    public void setAetherConnected(boolean connected) {
+        if (connected == isAetherConnected()) {
+            return;
+        }
+        if (aetherLabel == null) {
+            aetherLabel = AetherConnectedLabel.create(getContext());
+            boolean rtl = LocaleController.isRTL;
+            addView(aetherLabel, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, AetherConnectedLabel.HEIGHT,
+                    (rtl ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP, rtl ? 21 : 72, 67, rtl ? 72 : 21, 0));
+        }
+        aetherLabel.setVisibility(connected ? VISIBLE : GONE);
+        requestLayout();
     }
 
     public void setSession(TLObject object, boolean divider) {

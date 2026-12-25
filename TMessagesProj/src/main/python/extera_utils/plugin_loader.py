@@ -494,7 +494,7 @@ _JAVA_CLASS_DENIED = frozenset({
 _DENIED_CLASS_PACKAGES = frozenset(
     name.rpartition(".")[0] for name in _JAVA_CLASS_DENIED)
 
-_JAVA_CLASS_DENIED_PREFIXES = ("libcore.io.", "sun.nio.fs.")
+_JAVA_CLASS_DENIED_PREFIXES = ("libcore.io.", "sun.nio.fs.", "app.exteraless.aether.")
 
 
 def _is_denied_java_class(name) -> bool:
@@ -1600,9 +1600,11 @@ def java_path_permission(plugin_id, path, write=False):
     text = str(path)
     if write:
         try:
-            from .audit_gate import _is_runtime_file, _protected_reason
+            from .audit_gate import _is_runtime_file, _protected_reason, is_aether_database_path
             reason = _protected_reason(plugin_id, text)
-            if reason is not None and (reason != "app settings and databases" or _is_runtime_file(text)):
+            # Plugins keep databases of their own next to those of the app, but Aether's hold what others wrote
+            if reason is not None and (reason != "app settings and databases" or _is_runtime_file(text)
+                                       or is_aether_database_path(text)):
                 return PERM_HOOKS
         except Exception:
             pass

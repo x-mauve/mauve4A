@@ -83,6 +83,7 @@ public final class PluginSinkGate {
             "app.exteraless.plugins.menus.MenusController",
             "libcore.io.",
             "sun.nio.fs.",
+            "app.exteraless.aether.",
     };
 
     private static final String[] RAW_IO_CLASSES = {
