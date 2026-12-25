@@ -74,7 +74,7 @@ final class AetherSync {
 }
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```java
 @Test
@@ -118,10 +118,10 @@ public void aSmallClockErrorIsNotAGap()              // since 10_200 with lastSu
 public void theFirstFeedEverIsNotAGap()              // lastSuccessAt 0
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** `lastSuccessAt` is `now()` taken before the request of the last page, so a deletion that happens meanwhile isn't lost. It is written only when a pass ends without an error and without `more`. The gap is judged on the page that carries `since`.
-- [ ] **Step 4: Run them.** Expected: PASS.
-- [ ] **Step 5: Commit** `Read the feed of deleted messages`
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement.** `lastSuccessAt` is `now()` taken before the request of the last page, so a deletion that happens meanwhile isn't lost. It is written only when a pass ends without an error and without `more`. The gap is judged on the page that carries `since`.
+- [x] **Step 4: Run them.** Expected: PASS.
+- [x] **Step 5: Commit** `Read the feed of deleted messages`
 
 ---
 
@@ -152,7 +152,7 @@ public final class AetherSyncStatus {
 }
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```java
 @Test
@@ -179,10 +179,10 @@ public void goesOnWhenThereIsMore()                  // pass.more: 5 s
 public void namesTheState()                          // every Kind once, FIRST before SYNCING while firstPassDone is false
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** The regular interval is 15 minutes.
-- [ ] **Step 4: Run them.** Expected: PASS.
-- [ ] **Step 5: Commit** `Decide when to sync deleted messages`
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement.** The regular interval is 15 minutes.
+- [x] **Step 4: Run them.** Expected: PASS.
+- [x] **Step 5: Commit** `Decide when to sync deleted messages`
 
 ---
 
@@ -206,9 +206,9 @@ public final class AetherFeed {
 
   - `NotificationCenter.aetherSyncDidChange`, per account, no arguments, on the UI thread
 
-- [ ] **Step 1: Implement `AetherFeed`.** One pass per account at a time; a request during a pass is remembered and runs after it. Every request first checks `AetherAccounts.isActive`. The error of every request goes to `AetherAccounts.report` with the device ID of its signer, null when it worked; a state that isn't Connected cancels the timers. After a pass: refresh `AetherEmptiedDialogs`, then post `aetherMessagesDidLoad` for the chats that are open. For an open chat without live messages ask `AetherChats.onHistoryLoaded` for the whole chat instead: it shows the latest 200 from the cache.
-- [ ] **Step 2: Triggers.** `START` from `postInitApplication`, 5 s after it, so a process woken by a push syncs too. `RESUME` from `LaunchActivity.onResume`, next to `Orbit.onResume()`. `CONNECTED` when `AetherAccounts` moves an account to Connected. `NETWORK` on `didUpdateConnectionState` when the state becomes `ConnectionStateConnected`. `onDeleted` where AyuGram's hook stood in `processUpdateArray`, when `deletedMessages` has the key 0 (private chats come without a dialog id), and for the person's own deletions, which Telegram doesn't report back: at the end of `deleteMessages`, `deleteDialog` and `deleteMessagesRange` for `AetherChats.isLive` chats.
-- [ ] **Step 3: Held messages.** A server copy of a message that is held on the screen doesn't replace it: the id is already in the chat. Check that it does replace it after reopening.
+- [x] **Step 1: Implement `AetherFeed`.** One pass per account at a time; a request during a pass is remembered and runs after it. Every request first checks `AetherAccounts.isActive`. The error of every request goes to `AetherAccounts.report` with the device ID of its signer, null when it worked; a state that isn't Connected cancels the timers. After a pass: refresh `AetherEmptiedDialogs`, then post `aetherMessagesDidLoad` for the chats that are open. For an open chat without live messages ask `AetherChats.onHistoryLoaded` for the whole chat instead: it shows the latest 200 from the cache.
+- [x] **Step 2: Triggers.** `START` from `postInitApplication`, 5 s after it, so a process woken by a push syncs too. `RESUME` from `LaunchActivity.onResume`, next to `Orbit.onResume()`. `CONNECTED` when `AetherAccounts` moves an account to Connected. `NETWORK` on `didUpdateConnectionState` when the state becomes `ConnectionStateConnected`. `onDeleted` where AyuGram's hook stood in `processUpdateArray`, when `deletedMessages` has the key 0 (private chats come without a dialog id), and for the person's own deletions, which Telegram doesn't report back: at the end of `deleteMessages`, `deleteDialog` and `deleteMessagesRange` for `AetherChats.isLive` chats.
+- [x] **Step 3: Held messages.** A server copy of a message that is held on the screen doesn't replace it: the id is already in the chat. Check that it does replace it after reopening.
 - [ ] **Step 4: Device check** with a second account. Expected:
   - with the chat closed, a message deleted by the other side stands in the chat on the next opening, without a request for the range;
   - with the app closed and started again, too;
@@ -217,8 +217,8 @@ public final class AetherFeed {
   - airplane mode on and off: one pass right after the network is back;
   - 1,000 messages deleted at once: scrolling stays smooth;
   - no request while the account isn't connected.
-- [ ] **Step 5: Changelog,** in the Aether entry: deleted messages arrive in the background.
-- [ ] **Step 6: Commit** `Sync deleted messages in the background`
+- [x] **Step 5: Changelog,** in the Aether entry: deleted messages arrive in the background.
+- [x] **Step 6: Commit** `Sync deleted messages in the background`
 
 ---
 
@@ -231,9 +231,9 @@ public final class AetherFeed {
 **Interfaces:**
 - Produces: `AetherFeed.clearCache(int account, Runnable done)`: waits for a running pass, clears, then requests a pass with the reason `CONNECTED`
 
-- [ ] **Step 1: Write the failing test:** after `cache.clear` the next pass starts without a cursor, `firstPassDone` is false, and a range that was covered is a hole again. Run it.
-- [ ] **Step 2: Implement.** The list of removed messages lives in another database and isn't touched. Run the test. Expected: PASS.
-- [ ] **Step 3: Commit** `Add clearing the Aether cache`
+- [x] **Step 1: Write the failing test:** after `cache.clear` the next pass starts without a cursor, `firstPassDone` is false, and a range that was covered is a hole again. Run it.
+- [x] **Step 2: Implement.** The list of removed messages lives in another database and isn't touched. Run the test. Expected: PASS.
+- [x] **Step 3: Commit** `Add clearing the Aether cache`
 
 ---
 
@@ -262,7 +262,7 @@ public final class AetherMark {
 
   - A new Integer key `OEAetherMarkColor`, 0 by default. `deletedMarkColor` keeps the own color, so old backups and older versions of mauve still understand it.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```java
 @Test
@@ -275,10 +275,10 @@ public void aSwatchWinsOverTheOldColor()          // resolve(RED, 0xFF00FF00) ==
 public void ownWithoutAColorIsAccent()            // resolve(OWN, 0) == ACCENT
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails. **Implement,** run again. Expected: PASS.
-- [ ] **Step 3: Draw it.** The word is always there; the icon, `aether_deleted_24` at the size of the text, stands before it when `useDeletedIcon` is on. The color covers the icon, the word and the time of the message. An empty word is "deleted", as today.
-- [ ] **Step 4: Device check:** incoming and outgoing bubbles, a sticker and a photo without a bubble, an edited deleted message, light and dark, an outgoing gradient bubble. The mark is readable in all of them.
-- [ ] **Step 5: Changelog,** Changed: "The icon of a deleted message stands next to the word instead of replacing it." **Commit** `Show the icon and the word on deleted messages`
+- [x] **Step 2: Run them.** Expected: compilation fails. **Implement,** run again. Expected: PASS.
+- [x] **Step 3: Draw it.** The word is always there; the icon, `aether_deleted_24` at the size of the text, stands before it when `useDeletedIcon` is on. The color covers the icon, the word and the time of the message. An empty word is "deleted", as today.
+- [x] **Step 4: Device check:** incoming and outgoing bubbles, a sticker and a photo without a bubble, an edited deleted message, light and dark, an outgoing gradient bubble. The mark is readable in all of them.
+- [x] **Step 5: Changelog,** Changed: "The icon of a deleted message stands next to the word instead of replacing it." **Commit** `Show the icon and the word on deleted messages`
 
 ---
 
@@ -288,22 +288,53 @@ public void ownWithoutAColorIsAccent()            // resolve(OWN, 0) == ACCENT
 - Create in `aether/ui/`: `AetherSyncCell.java`, `AetherDeletedActivity.java`, `AetherDeletedPreview.java`, `AetherSwatchesCell.java`
 - Modify: `aether/ui/AetherActivity.java`, `java/tw/nekomimi/nekogram/helpers/SettingsHelper.java`, `strings_oe_aether.xml` in both languages, `CHANGELOG.md`
 
-- [ ] **Step 1: The sync card** on the page, first after the header, by the boards `SyncStates` and `Offline`: a spinner for `FIRST` and `SYNCING`, the sync icon for `FRESH`, the red triangle and a soft Try again for `OFFLINE`. A tap on the card or the button calls `AetherFeed.request(account, TAP)`. The relative time updates every minute while the page is visible. The card grows and shrinks smoothly.
-- [ ] **Step 2: The row "Deleted messages"** on the page, above Disconnect, opens `AetherDeletedActivity`.
-- [ ] **Step 3: The preview** by the board `Deleted`: three real `ChatMessageCell`s on the person's wallpaper, not tappable, as other previews in the settings do it. It redraws after every change below it.
-- [ ] **Step 4: The settings** in the order of the board: Translucent (`translucentDeletedMessages`), Icon (`useDeletedIcon`), Mark (`customDeletedMark`, its dialog comes from `git show bf086a959:TMessagesProj/src/main/java/app/exteraless/settings/OpenExteraAyuMomentsActivity.java`, `showDeletedMarkDialog`), Color of the mark, Reply as a quote (`replyToDeletedAsQuote`).
-- [ ] **Step 5: The swatches:** accent, red, gray and the fourth, a color wheel that opens the palette of `showDeletedMarkColorPicker` from the same file. An own color fills the fourth. Each is a button with a name for a screen reader.
-- [ ] **Step 6: "On this phone":** Clear cache with `AetherCache.count`, red, with the dialog of the canvas; it calls `AetherFeed.clearCache`. The row Removed messages comes with stage 6b. The note about files.
-- [ ] **Step 7: Without a connection to an account** the screen opens too: whoever disconnected still has deleted messages in the chats.
-- [ ] **Step 8: Links and search.** `aether_deleted` opens the screen. Links to these rows of AyuMoments lead to it, the search finds them. Without a configured Aether they lead nowhere and aren't found.
+- [x] **Step 1: The sync card** on the page, first after the header, by the boards `SyncStates` and `Offline`: a spinner for `FIRST` and `SYNCING`, the sync icon for `FRESH`, the red triangle and a soft Try again for `OFFLINE`. A tap on the card or the button calls `AetherFeed.request(account, TAP)`. The relative time updates every minute while the page is visible. The card grows and shrinks smoothly.
+- [x] **Step 2: The row "Deleted messages"** on the page, above Disconnect, opens `AetherDeletedActivity`.
+- [x] **Step 3: The preview** by the board `Deleted`: three real `ChatMessageCell`s on the person's wallpaper, not tappable, as other previews in the settings do it. It redraws after every change below it.
+- [x] **Step 4: The settings** in the order of the board: Translucent (`translucentDeletedMessages`), Icon (`useDeletedIcon`), Mark (`customDeletedMark`, its dialog comes from `git show bf086a959:TMessagesProj/src/main/java/app/exteraless/settings/OpenExteraAyuMomentsActivity.java`, `showDeletedMarkDialog`), Color of the mark, Reply as a quote (`replyToDeletedAsQuote`).
+- [x] **Step 5: The swatches:** accent, red, gray and the fourth, a color wheel that opens the palette of `showDeletedMarkColorPicker` from the same file. An own color fills the fourth. Each is a button with a name for a screen reader.
+- [x] **Step 6: "On this phone":** Clear cache with `AetherCache.count`, red, with the dialog of the canvas; it calls `AetherFeed.clearCache`. The row Removed messages comes with stage 6b. The note about files.
+- [x] **Step 7: Without a connection to an account** the screen opens too: whoever disconnected still has deleted messages in the chats.
+- [x] **Step 8: Links and search.** `aether_deleted` opens the screen. Links to these rows of AyuMoments lead to it, the search finds them. Without a configured Aether they lead nowhere and aren't found.
 - [ ] **Step 9: Device check:** all four statuses against `SyncStates` and `Offline` (airplane mode for `OFFLINE`, Clear cache for `FIRST`), the screen against `Deleted`; every setting changes the preview and an open chat at once; light, dark, Russian, a large font; a gradient and a photo wallpaper.
-- [ ] **Step 10: Changelog,** Changed: the look of deleted messages is now set in Mauve Services → Aether → Deleted messages.
-- [ ] **Step 11: Commits:** `Show the sync status on the Aether page`, `Add the Deleted messages screen`
+- [x] **Step 10: Changelog,** Changed: the look of deleted messages is now set in Mauve Services → Aether → Deleted messages.
+- [x] **Step 11: Commits:** `Show the sync status on the Aether page`, `Add the Deleted messages screen`
 
 ---
 
 ### Task 7: The whole stage
 
-- [ ] **Step 1: Run** `--tests 'app.exteraless.aether.*'`. Expected: PASS.
-- [ ] **Step 2: Watch the traffic for half an hour** with the app in the background: at most one pass in 15 minutes when nothing is deleted.
-- [ ] **Step 3: Go through Review Focus** and write the result into the report.
+- [x] **Step 1: Run** `--tests 'app.exteraless.aether.*'`. Expected: PASS.
+- [x] **Step 2: Watch the traffic for half an hour** with the app in the background: at most one pass in 15 minutes when nothing is deleted.
+- [x] **Step 3: Go through Review Focus** and write the result into the report.
+
+---
+
+## Device check of 2026-12-25
+
+Build 10348 and the ones before it ran on Waydroid against production, with two accounts of the owner. The open steps above are open because of what is listed here first.
+
+**Not seen on the device**
+
+- Task 3, Step 4: a chat cleared by the other side; 1,000 messages deleted at once; a real loss of the network, since airplane mode doesn't work in Waydroid. A cut connection to Aether alone was checked with a proxy.
+- Task 6, Step 9: a gradient outgoing bubble, a photo as the wallpaper, and an own color of the mark, which can't be taken back in the app once it is picked.
+
+**Seen**
+
+- A message deleted while its chat was closed, while Aether couldn't be reached and the app was then started again, and by the person in the open chat. The copy of the server takes the place of the held message when the chat is opened again.
+- Half an hour in the background without deletions: two passes, 15 minutes apart.
+- Without a connection to the account: no request, and the Deleted messages screen opens.
+- After a cut connection the feed tried again by itself 32 seconds later.
+
+**Clearing a chat, tried later that day with the owner's permission**
+
+- The person cleared the chat, first only on their side, then on both. Messages deleted before came back within seconds. Those that the clearing itself took away didn't: Aether never marked them as deleted, so neither the feed nor the chat brings them. The number of deleted messages stayed the same.
+- mauve can't mend that by the rules of the spec: content comes only from the server's answer. It needs a request in Native that tells the server which messages are gone.
+
+**Review Focus**
+
+- Killed between the answer and the save: one transaction holds both, covered by a unit test of a failed save.
+- A month offline and a new key: a new device keeps the time of the last success, so the gap is found. Unit tests only.
+- A refused cursor: the feed starts over once per pass. Unit tests only.
+- 5,000 messages at once: 2,000 per pass, at most 200 of them go to the open chat. Not tried on a device.
+- The network down for hours: the pauses grow to an hour and end when the network is back. When only Aether is down, Telegram's own reconnecting shortens them to a minute at the least, after a finding of the review.

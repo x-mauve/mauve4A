@@ -5,9 +5,11 @@ import static org.telegram.messenger.LocaleController.getString;
 import android.graphics.drawable.Drawable;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
+import android.text.TextPaint;
 import android.text.TextUtils;
-import android.text.style.ForegroundColorSpan;
+import android.text.style.MetricAffectingSpan;
 
+import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 
 import org.telegram.messenger.AppGlobalConfig;
@@ -18,6 +20,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.TranslateController;
 import org.telegram.messenger.UserConfig;
+import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.ColoredImageSpan;
 
@@ -37,8 +40,9 @@ public class TimeStringHelper {
         return NaConfig.INSTANCE.getUseEditedIcon().Bool();
     }
 
-    public static SpannableStringBuilder deletedSpan;
-    public static Drawable deletedDrawable;
+    private static final String THIN_SPACE = "\u2009";
+    private static SpannableStringBuilder deletedSpan;
+    private static Drawable deletedDrawable;
     private static ColoredImageSpan deletedImageSpan;
     public static SpannableStringBuilder editedSpan;
     public static Drawable editedDrawable;
@@ -64,15 +68,8 @@ public class TimeStringHelper {
         return spannableStringBuilder;
     }
 
-    public static CharSequence createDeletedString(MessageObject messageObject, boolean isEdited, boolean isTranslated, int senderNameColor) {
-        return createDeletedString(messageObject, isEdited, isTranslated, false, senderNameColor);
-    }
-
-    public static CharSequence createDeletedString(MessageObject messageObject, boolean isEdited, boolean isTranslated, boolean isBookmarked, int senderNameColor) {
-        return createDeletedString(messageObject, isEdited, isTranslated, isBookmarked, senderNameColor, messageObject.messageOwner.edit_date);
-    }
-
-    public static CharSequence createDeletedString(MessageObject messageObject, boolean isEdited, boolean isTranslated, boolean isBookmarked, int senderNameColor, int editDate) {
+    /** @param markColor asked at every drawing, 0 for the color of the time */
+    public static CharSequence createDeletedString(MessageObject messageObject, boolean isEdited, boolean isTranslated, boolean isBookmarked, int senderNameColor, int editDate, MarkColor markColor) {
         String editedStr = NaConfig.INSTANCE.getCustomEditedMessage().String();
         String editedStrFin = editedStr.isEmpty() ? getString(R.string.EditedMessage) : editedStr;
         String deletedStr = NaConfig.INSTANCE.getCustomDeletedMark().String();
@@ -85,16 +82,9 @@ public class TimeStringHelper {
         spannableStringBuilder
                 .append(messageObject.messageOwner.post_author != null ? " " : "");
         if (NaConfig.INSTANCE.getUseDeletedIcon().Bool()) {
-            spannableStringBuilder.append(deletedSpan);
-        } else {
-            int deletedStart = spannableStringBuilder.length();
-            spannableStringBuilder.append(deletedStrFin);
-            int deletedMarkColor = NaConfig.INSTANCE.getDeletedMarkColor().Int();
-            if (deletedMarkColor != 0) {
-                spannableStringBuilder.setSpan(new ForegroundColorSpan(deletedMarkColor),
-                        deletedStart, spannableStringBuilder.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            }
+            spannableStringBuilder.append(deletedSpan).append(THIN_SPACE);
         }
+        spannableStringBuilder.append(deletedStrFin);
         if (isEdited) {
             spannableStringBuilder
                     .append("  ")
@@ -114,7 +104,40 @@ public class TimeStringHelper {
                     .append("  ")
                     .append(LocaleController.getInstance().getFormatterDay().format((long) (messageObject.messageOwner.date) * 1000));
         }
+        spannableStringBuilder.setSpan(new MarkSpan(markColor), 0, spannableStringBuilder.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return spannableStringBuilder;
+    }
+
+    public interface MarkColor {
+        /** @param paint of the time, with its color and what an animation has made of its alpha */
+        int get(TextPaint paint);
+    }
+
+    /** Colors the icon too, which takes the color of its paint. A plain color span wouldn't reach it. */
+    private static final class MarkSpan extends MetricAffectingSpan {
+
+        private final MarkColor color;
+
+        MarkSpan(MarkColor color) {
+            this.color = color;
+        }
+
+        @Override
+        public void updateDrawState(TextPaint paint) {
+            int color = this.color.get(paint);
+            if (color != 0) {
+                paint.setColor(color);
+            }
+        }
+
+        @Override
+        public void updateMeasureState(@NonNull TextPaint paint) {
+        }
+    }
+
+    /** The icon is a little larger than the text next to it. */
+    public static int deletedIconSize() {
+        return Math.round(Theme.chat_timePaint.getTextSize() * 14 / 12);
     }
 
     public static CharSequence createEditedString(MessageObject messageObject, boolean isTranslated, int senderNameColor) {
@@ -217,14 +240,14 @@ public class TimeStringHelper {
         }
 
         if (deletedDrawable == null) {
-            deletedDrawable = Objects.requireNonNull(ContextCompat.getDrawable(ApplicationLoader.applicationContext, R.drawable.msg_delete_solar_12)).mutate();
+            deletedDrawable = Objects.requireNonNull(ContextCompat.getDrawable(ApplicationLoader.applicationContext, R.drawable.aether_deleted_24)).mutate();
         }
         if (deletedSpan == null) {
             deletedSpan = new SpannableStringBuilder("\u200B");
             deletedImageSpan = new ColoredImageSpan(deletedDrawable, true);
             deletedSpan.setSpan(deletedImageSpan, 0, 1, 0);
         }
-        deletedImageSpan.setOverrideColor(NaConfig.INSTANCE.getDeletedMarkColor().Int());
+        deletedImageSpan.setSize(deletedIconSize());
 
         if (translatedDrawable == null) {
             if (NaConfig.INSTANCE.getIconReplacements().Int() == IconsResources.ICON_REPLACE_SOLAR) {

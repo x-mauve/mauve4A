@@ -85,15 +85,15 @@ final class AetherNumbersView extends LinearLayout implements Theme.Colorable {
 
     /**
      * @param overview     null while there is nothing to show yet
-     * @param deletedCount deleted messages on this phone
+     * @param deletedCount deleted messages on this phone, null while nobody knows
      */
-    void bind(AetherOverview overview, int deletedCount, boolean animated) {
+    void bind(AetherOverview overview, Integer deletedCount, boolean animated) {
         boolean first = this.overview == null;
         this.overview = overview;
         if (overview == null) {
             plan.set(loading(plan.valueView, 40), loading(plan.labelView, 64));
             balance.set(loading(balance.valueView, 48), getString(R.string.OEAetherBalance));
-            deleted.set(loading(deleted.valueView, 32), getString(R.string.OEAetherDeletedCount));
+            deleted.set(deletedValue(deletedCount), getString(R.string.OEAetherDeletedCount));
             archiveView.setText(loading(archiveView, 110));
             barView.setVisibility(VISIBLE);
             barView.setPart(0, false);
@@ -101,7 +101,7 @@ final class AetherNumbersView extends LinearLayout implements Theme.Colorable {
         }
         plan.set(AetherFormat.planName(overview.plan.tier), AetherText.planEnd(overview.plan.until));
         balance.set(AetherFormat.money(overview.balanceCents), getString(R.string.OEAetherBalance));
-        deleted.set(AetherText.number(deletedCount), getString(R.string.OEAetherDeletedCount));
+        deleted.set(deletedValue(deletedCount), getString(R.string.OEAetherDeletedCount));
         AetherLimits.Row messages = AetherLimits.row(overview, AetherLimits.MESSAGES);
         boolean bar = messages != null && messages.isCounted() && !messages.isUnlimited();
         barView.setVisibility(bar ? VISIBLE : GONE);
@@ -109,6 +109,10 @@ final class AetherNumbersView extends LinearLayout implements Theme.Colorable {
             barView.setPart(messages.part(), animated && !first);
         }
         updateColors();
+    }
+
+    private CharSequence deletedValue(Integer count) {
+        return count != null ? AetherText.number(count) : loading(deleted.valueView, 32);
     }
 
     private CharSequence loading(TextView view, int width) {

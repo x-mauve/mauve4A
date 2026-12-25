@@ -106,6 +106,8 @@ public class SettingsHelper {
         MOVED_ROWS.put("other:UnlimitedFavoredStickers", "chats");
         MOVED_ROWS.put("general:unlimitedPinnedDialogs", "chats");
         MOVED_ROWS.put("general:UnlimitedPinnedDialogs", "chats");
+        moveRows("ayumoments", "aether_deleted", "TranslucentDeletedMessages", "UseDeletedIcon", "CustomDeletedMark",
+                "DeletedMarkColor", "ReplyToDeletedAsQuote");
         moveRows("general", "orbit_mark", "showClientMark", "showExtraBadges");
         moveRows("general", "orbit_data", "eraseOrbitData");
         moveRows("chats", "menus", "bottomButton", "adminShortcuts", "chatMenu", "messageMenu",
@@ -162,7 +164,7 @@ public class SettingsHelper {
     private static final Set<String> EXTERALESS_SCREENS = new HashSet<>(Arrays.asList(
             "settings", "general", "appearance", "chats", "plugins", "pillstack", "other",
             "ayumoments", "navigation", "menus", "media", "hiding", "orbit", "aether", "aether_settings",
-            "privacy"));
+            "aether_deleted", "privacy"));
 
     public static boolean isDeepLink(String path) {
         if (path == null) {
@@ -220,6 +222,7 @@ public class SettingsHelper {
                 return !app.exteraless.orbit.Orbit.isConfigured();
             case "aether":
             case "aether_settings":
+            case "aether_deleted":
                 return !app.exteraless.aether.Aether.isConfigured();
             case "exteraless_ai":
                 return !app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.AI);
@@ -337,6 +340,7 @@ public class SettingsHelper {
                     break;
                 case "aether":
                 case "aether_settings":
+                case "aether_deleted":
                     fragment = AetherActivity.forLink(screen);
                     break;
                 case "orbit_backup":
@@ -521,6 +525,12 @@ public class SettingsHelper {
                 () -> callback.presentFragment(OrbitActivity.forLink(screen))));
     }
 
+    /** @param title of a row in Aether → Deleted messages */
+    private static void addDeletedResult(ArrayList<SettingsSearchResult> items, int guid, int title, Callback callback) {
+        items.add(new SettingsSearchResult(guid, getString(title), getString(R.string.OEAether), getString(R.string.OEAetherDeletedMessages),
+                R.drawable.aether_deleted_24, () -> callback.presentFragment(AetherActivity.forLink("aether_deleted"))));
+    }
+
     public static ArrayList<SettingsSearchResult> onCreateSearchArray(Callback callback) {
         ArrayList<SettingsSearchResult> items = new ArrayList<>();
         ArrayList<BaseNekoXSettingsActivity> fragments = new ArrayList<>();
@@ -600,6 +610,14 @@ public class SettingsHelper {
         if (app.exteraless.aether.Aether.isConfigured()) {
             items.add(new SettingsSearchResult(29020, getString(R.string.OEAetherSettings), e_title, getString(R.string.OEAether),
                     R.drawable.aether_settings_24, () -> callback.presentFragment(AetherActivity.forLink("aether_settings"))));
+            items.add(new SettingsSearchResult(29021, getString(R.string.OEAetherDeletedMessages), e_title, getString(R.string.OEAether),
+                    R.drawable.aether_deleted_24, () -> callback.presentFragment(AetherActivity.forLink("aether_deleted"))));
+            addDeletedResult(items, 29022, R.string.TranslucentDeletedMessages, callback);
+            addDeletedResult(items, 29023, R.string.CustomDeletedMark, callback);
+            addDeletedResult(items, 29024, R.string.DeletedMarkColor, callback);
+            addDeletedResult(items, 29025, R.string.ReplyToDeletedAsQuote, callback);
+            addDeletedResult(items, 29026, R.string.OEAetherClear, callback);
+            addDeletedResult(items, 29027, R.string.OEAetherMarkIcon, callback);
         }
 
         String n_title = getString(R.string.Language);

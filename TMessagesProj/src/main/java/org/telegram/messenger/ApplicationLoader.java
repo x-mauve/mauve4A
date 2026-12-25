@@ -349,6 +349,7 @@ public class ApplicationLoader extends Application implements CameraXConfig.Prov
         }
 
         app.exteraless.aether.AetherConnector.start();
+        app.exteraless.aether.AetherFeed.start();
 
         PushListenerController.reconcilePushRegistration();
 

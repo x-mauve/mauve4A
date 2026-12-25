@@ -23,11 +23,26 @@ final class AetherChatQueue {
         final List<Runnable> later = new ArrayList<>();
     }
 
+    /** Where work on a whole account waits. No chat has this ID. */
+    private static final long ALL_CHATS = 0;
+
     private final Executor executor;
+    private final Executor accountExecutor;
     private final Map<Long, Account> accounts = new HashMap<>();
 
     AetherChatQueue(Executor executor) {
+        this(executor, executor);
+    }
+
+    /** @param accountExecutor for work on whole accounts, which may take long and that nobody waits for */
+    AetherChatQueue(Executor executor, Executor accountExecutor) {
         this.executor = executor;
+        this.accountExecutor = accountExecutor;
+    }
+
+    /** Runs work that isn't about one chat. Such tasks of an account wait for each other, the chats don't wait for them. */
+    void addForAccount(long userId, Runnable task) {
+        add(userId, ALL_CHATS, task);
     }
 
     synchronized void add(long userId, long peer, Runnable task) {
@@ -67,7 +82,7 @@ final class AetherChatQueue {
     }
 
     private void start(long userId, long peer, Runnable task) {
-        executor.execute(() -> {
+        (peer == ALL_CHATS ? accountExecutor : executor).execute(() -> {
             try {
                 task.run();
             } finally {

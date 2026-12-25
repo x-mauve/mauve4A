@@ -29,6 +29,7 @@ public final class Aether {
     private static AetherOverviewStore overviews;
     private static AetherRevocations revocations;
     private static ThreadPoolExecutor executor;
+    private static ThreadPoolExecutor backgroundExecutor;
 
     private Aether() {
     }
@@ -107,11 +108,27 @@ public final class Aether {
     static void execute(Runnable task) {
         synchronized (lock) {
             if (executor == null) {
-                executor = new ThreadPoolExecutor(MAX_THREADS, MAX_THREADS, 30, TimeUnit.SECONDS,
-                        new LinkedBlockingQueue<>(), runnable -> new Thread(runnable, "aether"));
-                executor.allowCoreThreadTimeOut(true);
+                executor = createExecutor(MAX_THREADS, "aether");
             }
             executor.execute(task);
         }
     }
+
+    /** The same for work that nobody waits for, one task at a time. */
+    static void executeInBackground(Runnable task) {
+        synchronized (lock) {
+            if (backgroundExecutor == null) {
+                backgroundExecutor = createExecutor(1, "aether-sync");
+            }
+            backgroundExecutor.execute(task);
+        }
+    }
+
+    private static ThreadPoolExecutor createExecutor(int threads, String name) {
+        ThreadPoolExecutor executor = new ThreadPoolExecutor(threads, threads, 30, TimeUnit.SECONDS,
+                new LinkedBlockingQueue<>(), runnable -> new Thread(runnable, name));
+        executor.allowCoreThreadTimeOut(true);
+        return executor;
+    }
+
 }

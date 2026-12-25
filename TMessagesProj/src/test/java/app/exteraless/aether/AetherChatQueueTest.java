@@ -47,6 +47,27 @@ public class AetherChatQueueTest {
         assertEquals(Arrays.asList("first", "second"), done);
     }
 
+    /** Passes of several accounts on a slow network would take every thread that the chats have. */
+    @Test
+    public void workOnAnAccountDoesNotTakeAThreadFromTheChats() {
+        Queue<Runnable> background = new ArrayDeque<>();
+        AetherChatQueue queue = new AetherChatQueue(threads::add, background::add);
+        queue.addForAccount(ME, () -> done.add("pass"));
+        queue.addForAccount(ME, () -> done.add("clearing"));
+        assertEquals(0, threads.size());
+        assertEquals(1, background.size());
+        queue.add(ME, 7, () -> done.add("chat"));
+        finishAll();
+        assertEquals(Arrays.asList("chat"), done);
+        // Logging out waits for it like for a chat
+        queue.close(ME, () -> done.add("erased"));
+        assertEquals(0, threads.size());
+        background.remove().run();
+        finishAll();
+        assertEquals(Arrays.asList("chat", "pass", "erased"), done);
+        assertEquals(0, background.size());
+    }
+
     @Test
     public void otherChatsAndAccountsDoNotWait() {
         add(ME, 7, "first");

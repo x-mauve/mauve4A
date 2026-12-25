@@ -19,7 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Aether:** messages deleted in private chats stay in their places, whoever
   deleted them. Tick "Also remove from mauve" while deleting, or delete such a
   message once more, to take it off this device. A chat that the other person
-  cleared stays in the list.
+  cleared stays in the list. They arrive in the background, also for chats that
+  aren't open and for the time the phone was off. The Aether page says how fresh
+  they are.
 - **Aether:** hold an edited message in a private chat and tap "Edit history" to
   see what it said before. How many versions are shown depends on your plan.
 - **Navigation:** the second tab can show Aether.
@@ -33,6 +35,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Mauve Orbit:** a backup now shows the device name from the system settings
   instead of a model code like 2311DRK48G. The name is saved in the backup, and
   older copies keep the code until the next save.
+- **Deleted messages:** the icon stands next to the word instead of replacing it,
+  and the mark is in the accent color until you pick another one. A color you
+  picked before stays. How they look is now set in Mauve Services → Aether →
+  Deleted messages, with a preview. Their cache can be cleared there too.
 - **AyuMoments:** gone from Preferences → Other. Ghost Mode, local last seen, read
   dates and regex filters are now in Preferences → Privacy, together with asking
   before opening a story and forwarding from protected chats. Your choices stay.
