@@ -76,6 +76,24 @@ final class AetherSyncRunner {
         }
     }
 
+    /**
+     * Call when Telegram is connected. It says so often, also when nothing had been wrong, and it tells nothing
+     * about the server of Aether.
+     *
+     * @param networkWasLost the phone had no network
+     * @param reconnected    Telegram had to connect anew
+     */
+    void onConnected(boolean networkWasLost, boolean reconnected) {
+        if (networkWasLost) {
+            request(AetherSyncSchedule.Reason.NETWORK);
+        } else if (reconnected && waitingForNetwork) {
+            // Maybe the network was gone without the phone noticing. As careful as with somebody who opens the app
+            request(AetherSyncSchedule.Reason.RESUME);
+        } else {
+            wake();
+        }
+    }
+
     void onTimer() {
         start(AetherSyncSchedule.Reason.TIMER);
     }
@@ -126,10 +144,6 @@ final class AetherSyncRunner {
     /** The last pass ended with an error. */
     boolean isFailed() {
         return failed;
-    }
-
-    boolean isWaitingForNetwork() {
-        return waitingForNetwork;
     }
 
     private void plan(long delay) {

@@ -205,14 +205,13 @@ public class AetherSyncRunnerTest {
         runner.request(RESUME);
         runner.onFinished(noConnection());
         assertTrue(runner.isFailed());
-        assertTrue(runner.isWaitingForNetwork());
         assertFalse(runner.isBusy());
         assertNextIn(30_000);
         runner.request(TAP);
         assertTrue(runner.isBusy());
         runner.onFinished(empty());
         assertFalse(runner.isFailed());
-        assertFalse(runner.isWaitingForNetwork());
+
     }
 
     /** The connection is fine, the feed is just long. */
@@ -268,6 +267,47 @@ public class AetherSyncRunnerTest {
         runner.wake();
         assertEquals(2, started);
         runner.wake();
+        assertEquals(2, started);
+    }
+
+    /** Telegram says that it is connected after everything it catches up with. The server of Aether may still be down. */
+    @Test
+    public void telegramAloneDoesNotCutThePause() {
+        runner.request(RESUME);
+        for (int i = 0; i < 4; i++) {
+            runner.onFinished(noConnection());
+            runner.onConnected(false, false);
+            assertEquals(i + 1, started);
+            if (i < 3) {
+                pass(timerAt - now);
+            }
+        }
+        assertNextIn(3_600_000);
+        // It may have been the uplink of a router, but not more often than once a minute
+        now += 10_000;
+        runner.onConnected(false, true);
+        assertEquals(4, started);
+        assertNextIn(50_000);
+    }
+
+    @Test
+    public void theNetworkThatIsBackCutsThePause() {
+        runner.request(RESUME);
+        runner.onFinished(noConnection());
+        now += 1_000;
+        runner.onConnected(true, true);
+        assertEquals(2, started);
+    }
+
+    @Test
+    public void connectingAnewIsNoReasonToAsk() {
+        runner.request(RESUME);
+        runner.onFinished(empty());
+        now += 5 * 60_000;
+        runner.onConnected(false, true);
+        assertEquals(1, started);
+        now += REGULAR;
+        runner.onConnected(false, false);
         assertEquals(2, started);
     }
 

@@ -32,6 +32,9 @@ public final class AetherFeed {
     private static final Map<Long, AetherCache.SyncState> states = new HashMap<>();
     /** Accounts of Telegram that have lost the network. */
     private static final Set<Integer> offline = new HashSet<>();
+    /** Accounts of Telegram that are connecting anew. */
+    private static final Set<Integer> connecting = new HashSet<>();
+
 
     /** A connected account. */
     private static final class Entry implements AetherSyncRunner.Host {
@@ -230,17 +233,14 @@ public final class AetherFeed {
         int state = ConnectionsManager.getInstance(account).getConnectionState();
         if (state == ConnectionsManager.ConnectionStateWaitingForNetwork) {
             offline.add(account);
+        } else if (state == ConnectionsManager.ConnectionStateConnecting) {
+            connecting.add(account);
         } else if (state == ConnectionsManager.ConnectionStateConnected) {
-            boolean back = offline.remove(account);
+            boolean networkWasLost = offline.remove(account);
+            boolean reconnected = connecting.remove(account);
             Entry entry = entries.get(userId(account));
-            if (entry == null) {
-                return;
-            }
-            // Telegram also connects anew every time it wakes up. That alone is no reason to ask
-            if (back || entry.runner.isWaitingForNetwork()) {
-                request(account, AetherSyncSchedule.Reason.NETWORK);
-            } else {
-                entry.runner.wake();
+            if (entry != null) {
+                entry.runner.onConnected(networkWasLost, reconnected);
             }
         }
     }
