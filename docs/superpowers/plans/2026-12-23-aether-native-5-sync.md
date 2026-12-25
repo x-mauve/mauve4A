@@ -231,9 +231,9 @@ public final class AetherFeed {
 **Interfaces:**
 - Produces: `AetherFeed.clearCache(int account, Runnable done)`: waits for a running pass, clears, then requests a pass with the reason `CONNECTED`
 
-- [ ] **Step 1: Write the failing test:** after `cache.clear` the next pass starts without a cursor, `firstPassDone` is false, and a range that was covered is a hole again. Run it.
-- [ ] **Step 2: Implement.** The list of removed messages lives in another database and isn't touched. Run the test. Expected: PASS.
-- [ ] **Step 3: Commit** `Add clearing the Aether cache`
+- [x] **Step 1: Write the failing test:** after `cache.clear` the next pass starts without a cursor, `firstPassDone` is false, and a range that was covered is a hole again. Run it.
+- [x] **Step 2: Implement.** The list of removed messages lives in another database and isn't touched. Run the test. Expected: PASS.
+- [x] **Step 3: Commit** `Add clearing the Aether cache`
 
 ---
 

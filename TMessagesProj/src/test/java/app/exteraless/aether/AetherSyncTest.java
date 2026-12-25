@@ -266,6 +266,24 @@ public class AetherSyncTest {
         assertEquals(0, cache.epoch(ME));
     }
 
+    @Test
+    public void clearingStartsOver() {
+        synced("d1", "c5", 900);
+        cache.setEpoch(ME, 3);
+        cache.saveWindow(ME, 7, new Range(1, 100), List.of(message(7, 50)), 3);
+        cache.clear(ME);
+        assertEquals(0, cache.count(ME));
+        assertFalse(cache.syncState(ME).firstPassDone);
+        assertEquals(List.of(new Range(1, 100)), AetherRanges.holes(cache.covered(ME, 7), 1, 100));
+        // A request that began before the clearing still belongs to this epoch
+        assertEquals(3, cache.epoch(ME));
+        source.answer(feed(List.of(message(7, 50)), "c1", false, 500));
+        run();
+        assertEquals(Arrays.asList((String) null), source.cursors);
+        assertTrue(cache.syncState(ME).firstPassDone);
+        assertEquals(3, cache.epoch(ME));
+    }
+
     /** The open chat gets what is new, but not thousands at once. */
     @Test
     public void handsOutTheLatestOfAChat() {

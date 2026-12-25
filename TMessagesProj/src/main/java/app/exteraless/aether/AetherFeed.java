@@ -154,6 +154,31 @@ public final class AetherFeed {
         return AetherSyncStatus.of(active, entry != null && entry.runner.isBusy(), entry != null && entry.runner.isFailed(), state);
     }
 
+    /**
+     * Takes the server's messages off this phone and loads the recent ones again. The list of removed messages stays.
+     *
+     * @param done on the UI thread, after a pass that was running and the clearing
+     */
+    public static void clearCache(int account, Runnable done) {
+        long userId = userId(account);
+        AetherChats.enqueue(userId, () -> {
+            try {
+                if (RoomAetherCache.exists()) {
+                    RoomAetherCache.get().clear(userId);
+                }
+            } catch (RuntimeException e) {
+                logFailure("the cache wasn't cleared", e);
+            }
+            AetherCache.SyncState state = readState(userId);
+            AndroidUtilities.runOnUIThread(() -> {
+                states.put(userId, state);
+                request(account, AetherSyncSchedule.Reason.CONNECTED);
+                notifyChanged(account);
+                done.run();
+            });
+        });
+    }
+
     /** Unix seconds by the clock of the server, to compare with {@link AetherSyncStatus#lastSuccessAt}. */
     public static long now() {
         return Aether.isConfigured() ? Aether.api().now() : System.currentTimeMillis() / 1000;
