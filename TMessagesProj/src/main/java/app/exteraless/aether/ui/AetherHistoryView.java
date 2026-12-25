@@ -6,7 +6,10 @@ import static org.telegram.messenger.LocaleController.getString;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.text.Layout;
+import android.text.Spannable;
 import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.AbsoluteSizeSpan;
 import android.text.style.ClickableSpan;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -50,6 +53,7 @@ final class AetherHistoryView extends LinearLayout {
 
     static final int WIDTH = 280;
 
+    private static final int TEXT_SIZE = 16;
     private static final int SPINNER = 48;
     private static final int SPINNER_STROKE = 5;
 
@@ -244,7 +248,10 @@ final class AetherHistoryView extends LinearLayout {
             TLRPC.TL_message message = AetherMessageMapper.map(version);
             CharSequence text = Emoji.replaceEmoji(new SpannableStringBuilder(message.message), textView.getPaint().getFontMetricsInt(), false);
             MessageObject.addEntitiesToText(text, message.entities, false, true, false, false);
-            return MessageObject.replaceAnimatedEmoji(text, message.entities, textView.getPaint().getFontMetricsInt());
+            Spannable result = MessageObject.replaceAnimatedEmoji(text, message.entities, textView.getPaint().getFontMetricsInt());
+            // Quotes and code take the text size of chats, and a block of code is even measured with another one than it is drawn with
+            result.setSpan(new AbsoluteSizeSpan(TEXT_SIZE, true), 0, result.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            return result;
         }
     }
 
@@ -256,7 +263,7 @@ final class AetherHistoryView extends LinearLayout {
 
         VersionTextView(Context context, Theme.ResourcesProvider resourcesProvider) {
             super(context, resourcesProvider);
-            setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
+            setTextSize(TypedValue.COMPLEX_UNIT_DIP, TEXT_SIZE);
             TextViewCompat.setLineHeight(this, dp(21));
             ThemeBind.textColor(this, Theme.key_actionBarDefaultSubmenuItem, resourcesProvider);
             ThemeBind.linkTextColor(this, Theme.key_windowBackgroundWhiteLinkText, resourcesProvider);
