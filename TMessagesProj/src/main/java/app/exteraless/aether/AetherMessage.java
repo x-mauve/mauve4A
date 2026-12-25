@@ -48,13 +48,14 @@ public final class AetherMessage {
     }
 
     /** One state of an edited message. */
-    static final class Version {
+    public static final class Version {
         String text;
         List<Entity> entities;
         /** Null when it had no attachment. */
         String mediaType;
-        long editedAt;
-        boolean current;
+        /** When another version took its place. */
+        public long editedAt;
+        public boolean current;
     }
 
     /** Whether there is nothing to show. */

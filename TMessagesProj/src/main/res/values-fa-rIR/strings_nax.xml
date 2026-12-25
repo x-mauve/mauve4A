@@ -2,7 +2,6 @@
 <resources>
     <string name="XChannel">کانال Nagram X</string>
     <string name="DeletedMessage">حذف شده</string>
-    <string name="EditsHistoryMenuText">تاریخچه ویرایش</string>
     <string name="CustomDeletedMark">نماد سفارشی پیام حذف شده</string>
     <string name="HidePremiumSection">پنهان کردن بخش پریمیوم در تنظیمات</string>
     <string name="HideHelpSection">پنهان کردن بخش راهنما در تنظیمات</string>

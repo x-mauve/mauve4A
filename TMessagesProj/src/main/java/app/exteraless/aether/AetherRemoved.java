@@ -69,22 +69,51 @@ final class AetherRemoved {
         final Map<Integer, Message> messages = new HashMap<>();
         final List<Range> ranges = new ArrayList<>();
 
+        /** Null for none with the same ends. */
+        Range range(int from, int to) {
+            for (Range range : ranges) {
+                if (range.from == from && range.to == to) {
+                    return range;
+                }
+            }
+            return null;
+        }
+
         void put(Range range) {
             ranges.removeIf(old -> old.from == range.from && old.to == range.to);
             ranges.add(range);
         }
 
+        /**
+         * The last change wins, be it of the message or of its date: a list from another phone may
+         * hold an old removal under other dates than the ones restored here.
+         */
         boolean isRemoved(int messageId, int date) {
             Message message = messages.get(messageId);
-            if (message != null && message.removed) {
-                return true;
-            }
+            boolean removed = message != null && message.removed;
+            long changedAt = message != null ? message.changedAt : 0;
             for (Range range : ranges) {
-                if (range.removed && range.from <= date && date <= range.to) {
-                    return true;
+                if (range.from <= date && date <= range.to && isNewer(range.removed, range.changedAt, removed, changedAt)) {
+                    removed = range.removed;
+                    changedAt = range.changedAt;
                 }
             }
-            return false;
+            return removed;
+        }
+
+        /**
+         * The time of a change made here. A merged record may come from a phone whose clock is ahead,
+         * and what the person does now is later all the same.
+         */
+        long nextChange(long now) {
+            long last = 0;
+            for (Message message : messages.values()) {
+                last = Math.max(last, message.changedAt);
+            }
+            for (Range range : ranges) {
+                last = Math.max(last, range.changedAt);
+            }
+            return Math.max(now, last + 1);
         }
     }
 
@@ -122,11 +151,11 @@ final class AetherRemoved {
     }
 
     synchronized void remove(long userId, long peer, Collection<Integer> ids) {
-        long now = clockSeconds.getAsLong();
         Chat chat = chat(userId, peer);
+        long changedAt = chat.nextChange(clockSeconds.getAsLong());
         List<Message> changed = new ArrayList<>(ids.size());
         for (int id : ids) {
-            Message message = new Message(peer, id, true, now);
+            Message message = new Message(peer, id, true, changedAt);
             chat.messages.put(id, message);
             changed.add(message);
         }
@@ -134,8 +163,9 @@ final class AetherRemoved {
     }
 
     synchronized void removeDates(long userId, long peer, int from, int to) {
-        Range range = new Range(peer, from, to, true, clockSeconds.getAsLong());
-        chat(userId, peer).put(range);
+        Chat chat = chat(userId, peer);
+        Range range = new Range(peer, from, to, true, chat.nextChange(clockSeconds.getAsLong()));
+        chat.put(range);
         List<Range> changed = new ArrayList<>();
         changed.add(range);
         save(userId, new ArrayList<>(), changed);
@@ -160,6 +190,46 @@ final class AetherRemoved {
         restore(userId, account(userId).values());
     }
 
+    /** Every record, the restored ones too: another phone has to restore them as well. */
+    synchronized String export(long userId) {
+        List<Message> messages = new ArrayList<>();
+        List<Range> ranges = new ArrayList<>();
+        for (Chat chat : account(userId).values()) {
+            messages.addAll(chat.messages.values());
+            ranges.addAll(chat.ranges);
+        }
+        return AetherRemovedFile.write(userId, messages, ranges);
+    }
+
+    /** The later change wins. @return how many records changed */
+    synchronized int merge(long userId, AetherRemovedFile.Parsed parsed) {
+        List<Message> messages = new ArrayList<>();
+        for (Message message : parsed.messages) {
+            Chat chat = chat(userId, message.peer);
+            Message old = chat.messages.get(message.id);
+            if (old == null || isNewer(message.removed, message.changedAt, old.removed, old.changedAt)) {
+                chat.messages.put(message.id, message);
+                messages.add(message);
+            }
+        }
+        List<Range> ranges = new ArrayList<>();
+        for (Range range : parsed.ranges) {
+            Chat chat = chat(userId, range.peer);
+            Range old = chat.range(range.from, range.to);
+            if (old == null || isNewer(range.removed, range.changedAt, old.removed, old.changedAt)) {
+                chat.put(range);
+                ranges.add(range);
+            }
+        }
+        save(userId, messages, ranges);
+        return messages.size() + ranges.size();
+    }
+
+    /** Of two changes in one second the restoring one wins, so that two phones with the same records show the same. */
+    private static boolean isNewer(boolean removed, long changedAt, boolean oldRemoved, long oldChangedAt) {
+        return changedAt > oldChangedAt || changedAt == oldChangedAt && oldRemoved && !removed;
+    }
+
     synchronized void onLogout(long userId) {
         // An empty account and not a missing one: until the write is done the store still has the old records
         accounts.put(userId, new HashMap<>());
@@ -171,10 +241,11 @@ final class AetherRemoved {
         List<Message> messages = new ArrayList<>();
         List<Range> ranges = new ArrayList<>();
         for (Chat chat : chats) {
+            long changedAt = chat.nextChange(now);
             for (Map.Entry<Integer, Message> entry : chat.messages.entrySet()) {
                 Message old = entry.getValue();
                 if (old.removed) {
-                    Message message = new Message(old.peer, old.id, false, now);
+                    Message message = new Message(old.peer, old.id, false, changedAt);
                     entry.setValue(message);
                     messages.add(message);
                 }
@@ -182,7 +253,7 @@ final class AetherRemoved {
             for (int i = 0; i < chat.ranges.size(); i++) {
                 Range old = chat.ranges.get(i);
                 if (old.removed) {
-                    Range range = new Range(old.peer, old.from, old.to, false, now);
+                    Range range = new Range(old.peer, old.from, old.to, false, changedAt);
                     chat.ranges.set(i, range);
                     ranges.add(range);
                 }

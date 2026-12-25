@@ -406,4 +406,15 @@ public class AetherApiTest {
         assertEquals("something_new", entities.get(0).type);
         assertNull(entities.get(0).url);
     }
+
+    @Test
+    public void knowsAHistoryWithNothingEarlier() {
+        String version = "{\"text\":\"a\",\"entities\":[],\"media\":null,\"edited_at\":0,\"current\":";
+        answer("{\"versions\":[],\"depth\":10,\"truncated\":false}");
+        assertFalse(api.history(signer, 5, 6).value.hasEarlier());
+        answer("{\"versions\":[" + version + "true}],\"depth\":10,\"truncated\":false}");
+        assertFalse(api.history(signer, 5, 6).value.hasEarlier());
+        answer("{\"versions\":[" + version + "true}," + version + "false}],\"depth\":10,\"truncated\":false}");
+        assertTrue(api.history(signer, 5, 6).value.hasEarlier());
+    }
 }

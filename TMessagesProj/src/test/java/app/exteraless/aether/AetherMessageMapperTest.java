@@ -260,4 +260,21 @@ public class AetherMessageMapperTest {
         assertEquals(json, AetherMessage.toJson(AetherMessage.parseEntities(json)));
         assertEquals("[]", AetherMessage.toJson(new ArrayList<>()).toString());
     }
+
+    @Test
+    public void mapsAVersionLikeAMessage() {
+        AetherMessage.Version version = new AetherMessage.Version();
+        version.text = "bold text";
+        version.entities = new ArrayList<>(List.of(entity("bold", 0, 4)));
+        TLRPC.TL_message mapped = AetherMessageMapper.map(version, type -> "Photo");
+        assertEquals("bold text", mapped.message);
+        assertEquals(1, mapped.entities.size());
+        version.mediaType = "photo";
+        mapped = AetherMessageMapper.map(version, type -> "Photo");
+        assertEquals("Photo\nbold text", mapped.message);
+        assertTrue(mapped.entities.get(0) instanceof TLRPC.TL_messageEntityItalic);
+        assertEquals(5, mapped.entities.get(0).length);
+        assertTrue(mapped.entities.get(1) instanceof TLRPC.TL_messageEntityBold);
+        assertEquals(6, mapped.entities.get(1).offset);
+    }
 }

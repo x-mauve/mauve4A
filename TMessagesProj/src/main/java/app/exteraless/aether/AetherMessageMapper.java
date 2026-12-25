@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.function.Function;
 
 /** Turns a message of the server into one that Telegram's chat can draw. */
-final class AetherMessageMapper {
+public final class AetherMessageMapper {
 
     private static final int FLAG_OUT = 1 << 1;
     private static final int FLAG_REPLY_TO_MESSAGE = 1 << 4;
@@ -55,21 +55,33 @@ final class AetherMessageMapper {
         }
         // There is no file. The album isn't kept either: a group of texts has no layout
         result.media = new TLRPC.TL_messageMediaEmpty();
-        fillText(result, message, label);
+        fillText(result, message.text, message.entities, message.mediaType, label);
         return result;
     }
 
-    private static void fillText(TLRPC.TL_message result, AetherMessage message, Function<String, String> label) {
-        if (message.mediaType == null) {
-            result.message = message.text;
-            result.entities = entities(message.entities, 0);
+    /** Only the text and its entities. */
+    public static TLRPC.TL_message map(AetherMessage.Version version) {
+        return map(version, AetherMessageMapper::label);
+    }
+
+    static TLRPC.TL_message map(AetherMessage.Version version, Function<String, String> label) {
+        TLRPC.TL_message result = new TLRPC.TL_message();
+        fillText(result, version.text, version.entities, version.mediaType, label);
+        return result;
+    }
+
+    private static void fillText(TLRPC.TL_message result, String text, List<AetherMessage.Entity> entities, String mediaType,
+                                 Function<String, String> label) {
+        if (mediaType == null) {
+            result.message = text;
+            result.entities = entities(entities, 0);
         } else {
-            String attachment = label.apply(message.mediaType);
-            String before = message.text.isEmpty() ? attachment : attachment + "\n";
-            result.message = before + message.text;
+            String attachment = label.apply(mediaType);
+            String before = text.isEmpty() ? attachment : attachment + "\n";
+            result.message = before + text;
             TLRPC.TL_messageEntityItalic italic = new TLRPC.TL_messageEntityItalic();
             italic.length = attachment.length();
-            result.entities = entities(message.entities, before.length());
+            result.entities = entities(entities, before.length());
             result.entities.add(0, italic);
         }
         if (!result.entities.isEmpty()) {

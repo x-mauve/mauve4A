@@ -88,4 +88,11 @@ final class RoomAetherCache implements AetherCache {
         }
         return messages;
     }
+
+    @Override
+    public void forEachKey(long userId, KeyVisitor visitor) {
+        for (AetherDatabase.KeyRow row : dao.keys(userId)) {
+            visitor.visit(row.peer, row.messageId, (int) row.date);
+        }
+    }
 }

@@ -124,6 +124,19 @@ public class AetherRemovedTest {
     }
 
     @Test
+    public void canBeRemovedAgainInTheSameSecond() {
+        removed.removeDates(ME, PEER, 0, 500);
+        removed.restore(ME, PEER);
+        removed.remove(ME, PEER, List.of(5));
+        assertTrue(removed.isRemoved(ME, PEER, 5, 100));
+        assertFalse(removed.isRemoved(ME, PEER, 6, 100));
+        removed.restore(ME, PEER);
+        removed.removeDates(ME, PEER, 0, 600);
+        assertTrue(removed.isRemoved(ME, PEER, 5, 100));
+        assertTrue(removed.isRemoved(ME, PEER, 6, 100));
+    }
+
+    @Test
     public void accountsDoNotMix() {
         removed.remove(ME, PEER, List.of(5));
         removed.removeDates(ME, PEER, 0, 1000);

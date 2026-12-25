@@ -3,7 +3,6 @@
     <string name="NagramX" translatable="false">mauve</string>
     <string name="XChannel">Nagram X Channel</string>
     <string name="DeletedMessage">deleted</string>
-    <string name="EditsHistoryMenuText">Edits History</string>
     <string name="CustomDeletedMark">Custom Deleted Mark</string>
     <string name="DeletedMarkColor">Deleted Mark Color</string>
     <string name="HidePremiumSection">Hide Premium in Settings</string>

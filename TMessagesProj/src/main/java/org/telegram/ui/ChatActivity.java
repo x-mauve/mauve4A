@@ -9,6 +9,7 @@
 package org.telegram.ui;
 
 import app.exteraless.aether.AetherChats;
+import app.exteraless.aether.ui.AetherHistoryPopup;
 import app.exteraless.aether.ui.RemoveFromMauveCheck;
 import app.exteraless.chats.DeletedReplyQuote;
 import app.exteraless.chats.LinkedCustomEmoji;
@@ -34811,6 +34812,13 @@ public class ChatActivity extends BaseFragment implements
             }
             // AyuMoments menu end
 
+            if (!suggestEdit && AetherChats.withHistory(currentAccount, message, groupedMessages != null ? groupedMessages.messages : null) != null) {
+                int idx = Math.max(0, options.size() - 1);
+                items.add(idx, getString(R.string.OEAetherHistory));
+                options.add(idx, AyuConstants.OPTION_HISTORY);
+                icons.add(idx, R.drawable.aether_history_24);
+            }
+
             if (options.isEmpty() && optionsView == null && !(GroupedIconsView.useGroupedIcons() && selectedObject != null && lastMessageMenuStatus.hasActions())) {
                 return false;
             }
@@ -37312,6 +37320,14 @@ public class ChatActivity extends BaseFragment implements
         }
         boolean preserveDim = false;
         switch (option) {
+            case AyuConstants.OPTION_HISTORY: {
+                MessageObject edited = AetherChats.withHistory(currentAccount, selectedObject, selectedObjectGroup != null ? selectedObjectGroup.messages : null);
+                BaseCell cell = findMessageCell(selectedObject.getId(), false);
+                if (edited != null && cell instanceof ChatMessageCell) {
+                    AetherHistoryPopup.show(this, (ChatMessageCell) cell, edited);
+                }
+                break;
+            }
             case AyuConstants.OPTION_READ_MESSAGE:
                 AyuGhostUtils.markReadOnServer(selectedObject, false);
                 BotWebViewVibrationEffect.SELECTION_CHANGE.vibrate();

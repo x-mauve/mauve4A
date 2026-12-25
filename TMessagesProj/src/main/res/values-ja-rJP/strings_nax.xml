@@ -2,7 +2,6 @@
 <resources>
     <string name="XChannel">Nagram X チャンネル</string>
     <string name="DeletedMessage">削除済み</string>
-    <string name="EditsHistoryMenuText">編集履歴</string>
     <string name="CustomDeletedMark">削除済みメッセージのマーク</string>
     <string name="HidePremiumSection">設定で Telegram Premium を非表示</string>
     <string name="HideHelpSection">設定でヘルプを非表示</string>

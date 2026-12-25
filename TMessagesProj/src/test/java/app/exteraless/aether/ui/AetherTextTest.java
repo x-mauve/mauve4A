@@ -1,10 +1,13 @@
 package app.exteraless.aether.ui;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
 import java.util.Locale;
+import java.util.TimeZone;
 
 public class AetherTextTest {
 
@@ -38,5 +41,15 @@ public class AetherTextTest {
         assertEquals("Русский", AetherText.languageName("ru"));
         assertEquals("xx", AetherText.languageName("xx"));
         assertEquals("not a language", AetherText.languageName("not a language"));
+    }
+
+    @Test
+    public void knowsWhetherATimeIsOfToday() {
+        TimeZone zone = TimeZone.getTimeZone("GMT+5");
+        long now = 1_764_633_600; // Dec 2, 2025, 05:00 there
+        assertTrue(AetherText.isSameDay(now - 5 * 3600, now, zone));
+        assertFalse(AetherText.isSameDay(now - 5 * 3600 - 1, now, zone));
+        assertTrue(AetherText.isSameDay(now + 19 * 3600 - 1, now, zone));
+        assertFalse(AetherText.isSameDay(now - 365 * 86_400, now, zone));
     }
 }

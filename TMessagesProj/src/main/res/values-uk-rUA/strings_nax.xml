@@ -2,7 +2,6 @@
 <resources>
     <string name="XChannel">Канал Nagram X</string>
     <string name="DeletedMessage">видалено</string>
-    <string name="EditsHistoryMenuText">Історія редагувань</string>
     <string name="CustomDeletedMark">Підпис для видалених повідомлень</string>
     <string name="HidePremiumSection">Приховати \"Преміум\" в налаштуваннях</string>
     <string name="HideHelpSection">Приховати \"Допомога\" в налаштуваннях</string>

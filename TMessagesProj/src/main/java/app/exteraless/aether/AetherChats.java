@@ -184,6 +184,44 @@ public final class AetherChats {
         return 0;
     }
 
+    /**
+     * The message whose edit history the menu offers, null for none. Reads the disk for a deleted one.
+     *
+     * @param album what the message stands together with, null for nothing. Its text may belong to another message
+     */
+    public static MessageObject withHistory(int account, MessageObject message, List<MessageObject> album) {
+        if (message == null || !isLive(account, message.getDialogId())) {
+            return null;
+        }
+        if (hasHistory(account, message)) {
+            return message;
+        }
+        if (album != null) {
+            for (MessageObject other : album) {
+                if (hasHistory(account, other)) {
+                    return other;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean hasHistory(int account, MessageObject message) {
+        TLRPC.Message owner = message.messageOwner;
+        if (message.scheduled || message.isSponsored() || message.isEphemeral() || owner.id <= 0 || owner.action != null) {
+            return false;
+        }
+        boolean deleted = message.isAyuDeleted();
+        AetherMessage known = deleted && RoomAetherCache.exists() ? cached(userId(account), message.getDialogId(), owner.id) : null;
+        return AetherHistory.isOffered(true, deleted, deleted && hasHistory(known, owner.edit_date, owner.edit_hide),
+                owner.edit_date, owner.edit_hide);
+    }
+
+    /** @param known the server's copy of a deleted message. A message held on the screen may have none yet */
+    static boolean hasHistory(AetherMessage known, int editDate, boolean editHidden) {
+        return known != null ? known.hasHistory : editDate != 0 && !editHidden;
+    }
+
     /** What a chat without live messages shows. Reads the disk. */
     static AetherLeftovers leftovers(long userId, long dialogId) {
         if (!RoomAetherCache.exists()) {

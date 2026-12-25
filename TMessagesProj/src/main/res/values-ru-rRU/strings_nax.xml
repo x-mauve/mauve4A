@@ -2,7 +2,6 @@
 <resources>
     <string name="XChannel">Канал Nagram X</string>
     <string name="DeletedMessage">удалено</string>
-    <string name="EditsHistoryMenuText">История изменений</string>
     <string name="CustomDeletedMark">Подпись для удалённых сообщений</string>
     <string name="DeletedMarkColor">Цвет метки удалённых сообщений</string>
     <string name="HidePremiumSection">Скрыть «Premium» в настройках</string>
