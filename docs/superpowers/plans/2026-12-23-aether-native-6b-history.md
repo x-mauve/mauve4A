@@ -142,7 +142,7 @@ final class AetherRemovedFile {
 
 // AetherRemoved, new
 String export(long userId);
-/** The later change wins for each key. @return how many records changed */
+/** The later change wins, for messages also over other dates or keys that cover them. @return how many records changed */
 int merge(long userId, AetherRemovedFile.Parsed parsed);
 
 // AetherCache, new
