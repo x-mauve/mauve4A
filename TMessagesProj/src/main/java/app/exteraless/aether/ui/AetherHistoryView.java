@@ -101,7 +101,7 @@ final class AetherHistoryView extends LinearLayout {
         spinner.setSize(dp(SPINNER - SPINNER_STROKE));
         spinner.setContentDescription(getString(R.string.Loading));
         FrameLayout frame = new FrameLayout(getContext());
-        frame.addView(spinner, LayoutHelper.createFrame(SPINNER, SPINNER, Gravity.CENTER, 0, 18, 0, 22));
+        frame.addView(spinner, LayoutHelper.createFrame(SPINNER, SPINNER, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, 18, 0, 22));
         setContent(frame);
     }
 
