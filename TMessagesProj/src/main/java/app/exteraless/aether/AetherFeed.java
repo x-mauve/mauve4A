@@ -92,12 +92,25 @@ public final class AetherFeed {
             if (!Aether.isConfigured()) {
                 return;
             }
+            loadStates();
             AndroidUtilities.runOnUIThread(AetherFeed::watch);
             AndroidUtilities.runOnUIThread(() -> requestAll(AetherSyncSchedule.Reason.START), START_DELAY);
         });
     }
 
+    /** Before a screen asks for them: opening the database takes a moment. */
+    private static void loadStates() {
+        for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
+            long userId = userId(account);
+            if (userId != 0) {
+                AetherCache.SyncState state = readState(userId);
+                AndroidUtilities.runOnUIThread(() -> states.putIfAbsent(userId, state));
+            }
+        }
+    }
+
     /** Call when the person is back in the app. */
+
     public static void onResume() {
         requestAll(AetherSyncSchedule.Reason.RESUME);
     }
