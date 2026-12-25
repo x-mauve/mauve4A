@@ -129,6 +129,11 @@ final class AetherHttp {
         }
     }
 
+    /** Unix seconds by the server's clock, as far as it is known. */
+    long now() {
+        return clockSeconds.getAsLong() + clockOffset;
+    }
+
     private boolean correctClock(JsonObject error) {
         JsonElement serverTime = error.get("server_time");
         if (serverTime == null || !serverTime.isJsonPrimitive() || !serverTime.getAsJsonPrimitive().isNumber()) {
@@ -144,7 +149,7 @@ final class AetherHttp {
         HttpUrl url = HttpUrl.get(config.origin + VERSION_PREFIX + path);
         // Taken from the URL, because OkHttp may have escaped something
         String signedPath = url.encodedQuery() != null ? url.encodedPath() + "?" + url.encodedQuery() : url.encodedPath();
-        String time = String.valueOf(clockSeconds.getAsLong() + clockOffset);
+        String time = String.valueOf(now());
         String nonce = AetherSigner.newNonce();
         Request request = new Request.Builder()
                 .url(url)

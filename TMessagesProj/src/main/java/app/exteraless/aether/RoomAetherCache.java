@@ -77,6 +77,39 @@ final class RoomAetherCache implements AetherCache {
     }
 
     @Override
+    public SyncState syncState(long userId) {
+        AetherDatabase.SyncRow row = dao.syncState(userId);
+        return row != null ? new SyncState(row.deviceId, row.cursor, row.epoch, row.lastSuccessAt, row.firstPassDone)
+                : new SyncState(null, null, 0, 0, false);
+    }
+
+    @Override
+    public void saveFeed(long userId, List<AetherMessage> messages, SyncState next) {
+        List<AetherDatabase.MessageRow> rows = new ArrayList<>(messages.size());
+        for (AetherMessage message : messages) {
+            rows.add(AetherDatabase.MessageRow.of(userId, message.peer, message));
+        }
+        AetherDatabase.SyncRow state = new AetherDatabase.SyncRow();
+        state.userId = userId;
+        state.deviceId = next.deviceId;
+        state.cursor = next.cursor;
+        state.epoch = next.epoch;
+        state.lastSuccessAt = next.lastSuccessAt;
+        state.firstPassDone = next.firstPassDone;
+        dao.saveFeed(rows, state);
+    }
+
+    @Override
+    public void clear(long userId) {
+        dao.clear(userId);
+    }
+
+    @Override
+    public int count(long userId) {
+        return dao.count(userId);
+    }
+
+    @Override
     public void deleteAccount(long userId) {
         dao.deleteAccount(userId);
     }

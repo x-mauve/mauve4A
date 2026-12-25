@@ -144,6 +144,12 @@ abstract class AetherDatabase extends RoomDatabase {
         @Query("SELECT COALESCE(MAX(epoch), 0) FROM sync_state WHERE userId = :userId")
         abstract int epoch(long userId);
 
+        @Query("SELECT * FROM sync_state WHERE userId = :userId")
+        abstract SyncRow syncState(long userId);
+
+        @Query("SELECT COUNT(*) FROM deleted_message WHERE userId = :userId")
+        abstract int count(long userId);
+
         @Query("SELECT * FROM covered_range WHERE userId = :userId AND peer = :peer AND epoch = :epoch ORDER BY minId")
         abstract List<RangeRow> rangeRows(long userId, long peer, int epoch);
 
@@ -152,6 +158,9 @@ abstract class AetherDatabase extends RoomDatabase {
 
         @Insert(onConflict = OnConflictStrategy.REPLACE)
         abstract void insertRanges(List<RangeRow> rows);
+
+        @Insert(onConflict = OnConflictStrategy.REPLACE)
+        abstract void insertSyncState(SyncRow row);
 
         @Query("DELETE FROM covered_range WHERE userId = :userId AND peer = :peer")
         abstract void deleteRanges(long userId, long peer);
@@ -193,6 +202,22 @@ abstract class AetherDatabase extends RoomDatabase {
             // Merging moves the lower ends, which are part of the key. Ranges of older epochs go too
             deleteRanges(userId, peer);
             insertRanges(rows);
+        }
+
+        @Transaction
+        void saveFeed(List<MessageRow> messages, SyncRow state) {
+            insertMessages(messages);
+            insertSyncState(state);
+        }
+
+        @Transaction
+        void clear(long userId) {
+            SyncRow state = new SyncRow();
+            state.userId = userId;
+            state.epoch = epoch(userId);
+            deleteMessages(userId);
+            deleteRanges(userId);
+            insertSyncState(state);
         }
 
         @Transaction

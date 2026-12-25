@@ -74,7 +74,7 @@ final class AetherSync {
 }
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```java
 @Test
@@ -118,10 +118,10 @@ public void aSmallClockErrorIsNotAGap()              // since 10_200 with lastSu
 public void theFirstFeedEverIsNotAGap()              // lastSuccessAt 0
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** `lastSuccessAt` is `now()` taken before the request of the last page, so a deletion that happens meanwhile isn't lost. It is written only when a pass ends without an error and without `more`. The gap is judged on the page that carries `since`.
-- [ ] **Step 4: Run them.** Expected: PASS.
-- [ ] **Step 5: Commit** `Read the feed of deleted messages`
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement.** `lastSuccessAt` is `now()` taken before the request of the last page, so a deletion that happens meanwhile isn't lost. It is written only when a pass ends without an error and without `more`. The gap is judged on the page that carries `since`.
+- [x] **Step 4: Run them.** Expected: PASS.
+- [x] **Step 5: Commit** `Read the feed of deleted messages`
 
 ---
 

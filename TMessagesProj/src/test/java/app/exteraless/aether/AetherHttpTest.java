@@ -120,6 +120,7 @@ public class AetherHttpTest {
         assertEquals("1764640000", server.requests.get(1).header("X-Native-Time"));
         assertNotEquals(nonce(0), nonce(1));
         now += 300;
+        assertEquals(1764640300, http.now());
         assertTrue(self().isSuccessful());
         assertEquals("1764640300", server.requests.get(2).header("X-Native-Time"));
         assertEquals(3, server.requests.size());

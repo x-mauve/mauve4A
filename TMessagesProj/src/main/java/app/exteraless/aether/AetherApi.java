@@ -131,6 +131,11 @@ public final class AetherApi {
         this.http = http;
     }
 
+    /** Unix seconds by the server's clock, as far as it is known. */
+    long now() {
+        return http.now();
+    }
+
     /** @param signer the new key with an empty device ID */
     Result<Registration> register(AetherHttp.Signer signer, String publicKey, String name, String clientVersion,
                                   String sessionRef, String language) {

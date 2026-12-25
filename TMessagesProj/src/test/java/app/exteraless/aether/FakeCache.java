@@ -18,7 +18,7 @@ final class FakeCache implements AetherCache {
 
     private final Map<String, NavigableMap<Integer, AetherMessage>> messages = new HashMap<>();
     private final Map<String, Covered> covered = new HashMap<>();
-    private final Map<Long, Integer> epochs = new HashMap<>();
+    private final Map<Long, SyncState> syncStates = new HashMap<>();
     boolean failNext;
     boolean failReads;
 
@@ -32,13 +32,25 @@ final class FakeCache implements AetherCache {
         }
     }
 
+    private void write() {
+        if (failNext) {
+            failNext = false;
+            throw new IllegalStateException("disk full");
+        }
+    }
+
+    private void put(long userId, long peer, AetherMessage message) {
+        messages.computeIfAbsent(chat(userId, peer), key -> new TreeMap<>()).put(message.messageId, message);
+    }
+
     private NavigableMap<Integer, AetherMessage> chatMessages(long userId, long peer) {
         read();
         return messages.getOrDefault(chat(userId, peer), new TreeMap<>());
     }
 
     void setEpoch(long userId, int epoch) {
-        epochs.put(userId, epoch);
+        SyncState state = syncState(userId);
+        syncStates.put(userId, new SyncState(state.deviceId, state.cursor, epoch, state.lastSuccessAt, state.firstPassDone));
     }
 
     @Override
@@ -66,8 +78,7 @@ final class FakeCache implements AetherCache {
 
     @Override
     public int epoch(long userId) {
-        read();
-        return epochs.getOrDefault(userId, 0);
+        return syncState(userId).epoch;
     }
 
     @Override
@@ -79,12 +90,9 @@ final class FakeCache implements AetherCache {
 
     @Override
     public void saveWindow(long userId, long peer, AetherRanges.Range answered, List<AetherMessage> newMessages, int epoch) {
-        if (failNext) {
-            failNext = false;
-            throw new IllegalStateException("disk full");
-        }
+        write();
         for (AetherMessage message : newMessages) {
-            messages.computeIfAbsent(chat(userId, peer), key -> new TreeMap<>()).put(message.messageId, message);
+            put(userId, peer, message);
         }
         if (epoch == epoch(userId)) {
             Covered chat = new Covered();
@@ -95,10 +103,39 @@ final class FakeCache implements AetherCache {
     }
 
     @Override
+    public SyncState syncState(long userId) {
+        read();
+        return syncStates.getOrDefault(userId, new SyncState(null, null, 0, 0, false));
+    }
+
+    @Override
+    public void saveFeed(long userId, List<AetherMessage> newMessages, SyncState next) {
+        write();
+        for (AetherMessage message : newMessages) {
+            put(userId, message.peer, message);
+        }
+        syncStates.put(userId, next);
+    }
+
+    @Override
+    public void clear(long userId) {
+        int epoch = epoch(userId);
+        deleteAccount(userId);
+        setEpoch(userId, epoch);
+    }
+
+    @Override
+    public int count(long userId) {
+        read();
+        return messages.entrySet().stream().filter(chat -> chat.getKey().startsWith(userId + ":"))
+                .mapToInt(chat -> chat.getValue().size()).sum();
+    }
+
+    @Override
     public void deleteAccount(long userId) {
         messages.keySet().removeIf(key -> key.startsWith(userId + ":"));
         covered.keySet().removeIf(key -> key.startsWith(userId + ":"));
-        epochs.remove(userId);
+        syncStates.remove(userId);
     }
 
     @Override
