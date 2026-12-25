@@ -61,6 +61,7 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
     private static final int ITEM_TOP_UP = 13;
     private static final int ITEM_FRIENDS = 14;
     private static final int ITEM_SETTINGS = 15;
+    private static final int ITEM_DELETED = 16;
     private static final int ITEM_DEVICES_LOADING = 20;
     /** The lower bits are of the device ID. */
     private static final int ITEM_DEVICE = 1 << 30;
@@ -118,6 +119,9 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
 
     /** Opens a part of Aether by its name in links; what needs a connection falls back to this page. */
     public static BaseFragment forLink(String screen) {
+        if ("aether_deleted".equals(screen)) {
+            return new AetherDeletedActivity();
+        }
         if ("aether_settings".equals(screen)
                 && AetherAccounts.get().state(UserConfig.getInstance(account()).getClientUserId()) == AetherState.CONNECTED) {
             return new AetherSettingsActivity();
@@ -415,6 +419,8 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
                 addOverview(items);
                 items.add(ServiceRowCell.Factory.roomy(ServiceRowCell.Factory.asLink(ITEM_SETTINGS, R.drawable.aether_settings_24,
                         getString(R.string.OEAetherSettings), getString(R.string.OEAetherSettingsInfo), null)));
+                items.add(ServiceRowCell.Factory.roomy(ServiceRowCell.Factory.asLink(ITEM_DELETED, R.drawable.aether_deleted_24,
+                        getString(R.string.OEAetherDeletedMessages), getString(R.string.OEAetherDeletedMessagesInfo), null)));
                 items.add(UItem.asShadow(null));
                 items.add(ServiceRowCell.Factory.asDanger(ITEM_DISCONNECT, R.drawable.aether_unlink_24,
                         getString(R.string.OEAetherDisconnect), null));
@@ -502,6 +508,8 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
             askAndDisconnect();
         } else if (item.id == ITEM_DEVICES_FAILED) {
             loadDevices();
+        } else if (item.id == ITEM_DELETED) {
+            presentFragment(new AetherDeletedActivity());
         } else if (item.id == ITEM_ALL_LIMITS) {
             presentFragment(new AetherLimitsActivity());
         } else if (item.id == ITEM_SETTINGS) {

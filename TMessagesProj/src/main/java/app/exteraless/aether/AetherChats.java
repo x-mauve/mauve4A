@@ -149,6 +149,15 @@ public final class AetherChats {
         return open.containsKey(account + ":" + dialogId);
     }
 
+    /** Call when deleted messages look different from now on. */
+    public static void redrawOpen() {
+        for (String chat : open.keySet()) {
+            int separator = chat.indexOf(':');
+            NotificationCenter.getInstance(Integer.parseInt(chat.substring(0, separator)))
+                    .postNotificationName(NotificationCenter.updateAllMessages, Long.parseLong(chat.substring(separator + 1)));
+        }
+    }
+
     /** Whether the file of a deleted message is still needed, because the message stays on the screen. Any thread. */
     public static boolean keepsFiles(int account, long dialogId, TLRPC.Message message) {
         return isOpen(account, dialogId) && holds(account, dialogId, message);
