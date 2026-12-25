@@ -6,8 +6,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Runs the passes
- of one account: never two at once, and nothing that was asked for meanwhile gets lost.
+ * Runs the passes of one account: never two at once, and nothing that was asked for meanwhile gets lost.
  * On one thread.
  */
 final class AetherSyncRunner {

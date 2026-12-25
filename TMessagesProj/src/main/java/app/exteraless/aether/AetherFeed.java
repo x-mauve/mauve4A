@@ -17,7 +17,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-
 /** Brings deleted messages in the background, whether their chat is open or not. */
 public final class AetherFeed {
 
@@ -34,7 +33,6 @@ public final class AetherFeed {
     private static final Set<Integer> offline = new HashSet<>();
     /** Accounts of Telegram that are connecting anew. */
     private static final Set<Integer> connecting = new HashSet<>();
-
 
     /** A connected account. */
     private static final class Entry implements AetherSyncRunner.Host {
