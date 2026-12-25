@@ -103,6 +103,7 @@ public final class ServiceRowCell extends FrameLayout {
         titleView = new TextView(context);
         titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
         titleView.setGravity(side);
+        titleView.setEllipsize(TextUtils.TruncateAt.END);
         ThemeBind.textColor(titleView, titleColorKey, resourcesProvider);
         texts.addView(titleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
         subtitleView = new TextView(context);
@@ -176,6 +177,8 @@ public final class ServiceRowCell extends FrameLayout {
         setAvatar(hasAvatar ? (Person) item.object2 : null);
         setTextLeft(hasAvatar ? TEXT_LEFT_AVATAR : item.iconResId == 0 ? TEXT_LEFT_NO_ICON : item.include ? TEXT_LEFT_ROOMY : TEXT_LEFT);
         titleView.setText(item.text);
+        // Names can be long, and everywhere else in the app they take one line
+        titleView.setMaxLines(hasAvatar ? 1 : Integer.MAX_VALUE);
         subtitleView.setText(item.subtext);
         subtitleView.setVisibility(TextUtils.isEmpty(item.subtext) ? GONE : VISIBLE);
         boolean subtitle = !TextUtils.isEmpty(item.subtext);
