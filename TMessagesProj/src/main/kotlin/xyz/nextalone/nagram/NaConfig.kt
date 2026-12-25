@@ -585,6 +585,12 @@ object NaConfig {
             ConfigItem.configTypeInt,
             0
         )
+    val aetherMarkColor =
+        addConfig(
+            "OEAetherMarkColor",
+            ConfigItem.configTypeInt,
+            0
+        )
     val hideAccountsSection =
         addConfig(
             "HideAccountsSection",

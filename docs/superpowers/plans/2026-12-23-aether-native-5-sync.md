@@ -262,7 +262,7 @@ public final class AetherMark {
 
   - A new Integer key `OEAetherMarkColor`, 0 by default. `deletedMarkColor` keeps the own color, so old backups and older versions of mauve still understand it.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```java
 @Test
@@ -275,10 +275,10 @@ public void aSwatchWinsOverTheOldColor()          // resolve(RED, 0xFF00FF00) ==
 public void ownWithoutAColorIsAccent()            // resolve(OWN, 0) == ACCENT
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails. **Implement,** run again. Expected: PASS.
-- [ ] **Step 3: Draw it.** The word is always there; the icon, `aether_deleted_24` at the size of the text, stands before it when `useDeletedIcon` is on. The color covers the icon, the word and the time of the message. An empty word is "deleted", as today.
+- [x] **Step 2: Run them.** Expected: compilation fails. **Implement,** run again. Expected: PASS.
+- [x] **Step 3: Draw it.** The word is always there; the icon, `aether_deleted_24` at the size of the text, stands before it when `useDeletedIcon` is on. The color covers the icon, the word and the time of the message. An empty word is "deleted", as today.
 - [ ] **Step 4: Device check:** incoming and outgoing bubbles, a sticker and a photo without a bubble, an edited deleted message, light and dark, an outgoing gradient bubble. The mark is readable in all of them.
-- [ ] **Step 5: Changelog,** Changed: "The icon of a deleted message stands next to the word instead of replacing it." **Commit** `Show the icon and the word on deleted messages`
+- [x] **Step 5: Changelog,** Changed: "The icon of a deleted message stands next to the word instead of replacing it." **Commit** `Show the icon and the word on deleted messages`
 
 ---
 

@@ -130,6 +130,7 @@ import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MediaController;
 import org.telegram.messenger.MediaDataController;
+import app.exteraless.aether.AetherMark;
 import app.exteraless.chats.WideChannelPostLayout;
 import app.exteraless.feed.FeedMessageUtils;
 import org.telegram.messenger.MessageObject;
@@ -16292,10 +16293,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             timeString = LocaleController.formatSmallDateChat(messageObject.messageOwner.date) + ", " + LocaleController.getInstance().getFormatterDay().format((long) (messageObject.messageOwner.date) * 1000);
         } else if (edited && !showAyuDeletedMark) {
             timeString = TimeStringHelper.createEditedString(currentMessageObject, translated, showBookmarkInTime, senderNameColor, editedDate);
-        } else if (!edited && showAyuDeletedMark) {
-            timeString = TimeStringHelper.createDeletedString(currentMessageObject, edited, translated, showBookmarkInTime, senderNameColor);
-        } else if (edited && showAyuDeletedMark) {
-            timeString = TimeStringHelper.createDeletedString(currentMessageObject, edited, translated, showBookmarkInTime, senderNameColor, editedDate);
+        } else if (showAyuDeletedMark) {
+            timeString = TimeStringHelper.createDeletedString(currentMessageObject, edited, translated, showBookmarkInTime, senderNameColor, editedDate, this::getDeletedMarkColor);
         } else if (translated) {
             timeString = TimeStringHelper.createTranslatedString(currentMessageObject, false, showBookmarkInTime, senderNameColor);
         } else if (showBookmarkInTime) {
@@ -16371,8 +16370,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             if (edited && TimeStringHelper.useEditedIcon() && TimeStringHelper.editedDrawable != null) { // openExtera: + NaConfig.UseEditedIcon
                 timeTextWidth = timeWidth += TimeStringHelper.editedDrawable.getIntrinsicWidth();
             }
-            if (showAyuDeletedMark && NaConfig.INSTANCE.getUseDeletedIcon().Bool() && TimeStringHelper.deletedDrawable != null) {
-                timeTextWidth = timeWidth += TimeStringHelper.deletedDrawable.getIntrinsicWidth();
+            if (showAyuDeletedMark && NaConfig.INSTANCE.getUseDeletedIcon().Bool()) {
+                timeTextWidth = timeWidth += TimeStringHelper.deletedIconSize();
             }
             if (translated && TimeStringHelper.translatedDrawable != null) {
                 timeTextWidth = timeWidth += TimeStringHelper.translatedDrawable.getIntrinsicWidth();
@@ -22744,6 +22743,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             // compact mode: on the name's line, in the member tag's gray
             Theme.chat_timePaint.setColor(getThemedColor(drawSelectionBackground ? Theme.key_chat_inAdminSelectedText : Theme.key_chat_inAdminText));
         }
+        timeColorAlpha = Theme.chat_timePaint.getAlpha();
         if (getTransitionParams().animateDrawingTimeAlpha) {
             alpha *= getTransitionParams().animateChangeProgress;
         }
@@ -25710,7 +25710,21 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         return NaConfig.INSTANCE.getTranslucentDeletedMessages().Bool();
     }
 
+    /** What the color of the time brings itself. The rest of the alpha of its paint comes from animations. */
+    private int timeColorAlpha = 255;
+
+    private int getDeletedMarkColor(TextPaint paint) {
+        if (currentMessageObject == null || shouldDrawTimeOnMedia()) {
+            // On a photo and under a sticker only the color of the time itself can be read
+            return 0;
+        }
+        final int color = AetherMark.color(currentMessageObject.isOutOwner(), resourcesProvider);
+        final float alpha = timeColorAlpha == 0 ? 1f : Math.min(1f, paint.getAlpha() / (float) timeColorAlpha);
+        return color != 0 ? Theme.multAlpha(color, alpha) : 0;
+    }
+
     private boolean bubbleAyuDeleted() {
+
         if (currentPosition == null || currentMessagesGroup == null || currentMessagesGroup.messages.size() < 2) {
             return ayuDeleted;
         }

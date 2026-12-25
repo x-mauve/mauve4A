@@ -34,6 +34,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Mauve Orbit:** a backup now shows the device name from the system settings
   instead of a model code like 2311DRK48G. The name is saved in the backup, and
   older copies keep the code until the next save.
+- **Deleted messages:** the icon stands next to the word instead of replacing it,
+  and the mark is in the accent color until you pick another one. A color you
+  picked before stays.
 - **AyuMoments:** gone from Preferences → Other. Ghost Mode, local last seen, read
   dates and regex filters are now in Preferences → Privacy, together with asking
   before opening a story and forwarding from protected chats. Your choices stay.
