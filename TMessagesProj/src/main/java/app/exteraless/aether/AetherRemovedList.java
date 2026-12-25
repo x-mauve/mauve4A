@@ -135,17 +135,16 @@ public final class AetherRemovedList {
     public static void importFile(int account, Uri uri, Utilities.Callback<Imported> done) {
         long userId = userId(account);
         Utilities.globalQueue.postRunnable(() -> {
-            Imported imported;
+            AetherRemovedFile.Parsed parsed = null;
             try (InputStream in = ApplicationLoader.applicationContext.getContentResolver().openInputStream(uri)) {
-                String text = readText(in, MAX_FILE_SIZE);
-                // Somebody may have logged out while the file was on its way
-                imported = userId(account) == userId ? merge(AetherRemoved.get(), userId, text) : Imported.failed(Imported.Kind.UNREADABLE);
+                parsed = parse(userId, readText(in, MAX_FILE_SIZE));
             } catch (IOException | RuntimeException e) {
                 logFailure("a list of removed messages wasn't read", e);
-                imported = Imported.failed(Imported.Kind.UNREADABLE);
             }
-            Imported result = imported;
+            AetherRemovedFile.Parsed list = parsed;
             AndroidUtilities.runOnUIThread(() -> {
+                // Logging out runs on this thread too, so it can't come in between
+                Imported result = merge(AetherRemoved.get(), userId, userId(account), list);
                 if (result.kind == Imported.Kind.MERGED) {
                     AetherChats.onRemovedChanged(account, result.peers);
                 }
@@ -155,11 +154,18 @@ public final class AetherRemovedList {
     }
 
     /** @param text null for a file that is too long to be a list */
-    static Imported merge(AetherRemoved removed, long userId, String text) {
-        if (text == null) {
-            return Imported.failed(Imported.Kind.NOT_A_LIST);
+    static AetherRemovedFile.Parsed parse(long userId, String text) {
+        return AetherRemovedFile.read(userId, text != null ? text : "");
+    }
+
+    /**
+     * @param currentUserId who is logged in by now
+     * @param parsed        null for a file that couldn't be read
+     */
+    static Imported merge(AetherRemoved removed, long userId, long currentUserId, AetherRemovedFile.Parsed parsed) {
+        if (parsed == null || currentUserId != userId) {
+            return Imported.failed(Imported.Kind.UNREADABLE);
         }
-        AetherRemovedFile.Parsed parsed = AetherRemovedFile.read(userId, text);
         switch (parsed.problem) {
             case NOT_A_LIST:
                 return Imported.failed(Imported.Kind.NOT_A_LIST);

@@ -48,6 +48,10 @@ public class AetherRemovedListTest {
         return "{\"peer\":" + peer + ",\"id\":" + id + ",\"removed\":" + isRemoved + ",\"changed_at\":" + changedAt + "}";
     }
 
+    private Imported merge(String text) {
+        return AetherRemovedList.merge(removed, ME, ME, AetherRemovedList.parse(ME, text));
+    }
+
     @Test
     public void hasTheNumbersOfTheScreen() {
         cache(NINA, 1, 2, 3);
@@ -86,7 +90,7 @@ public class AetherRemovedListTest {
 
     @Test
     public void importsWhatIsNew() {
-        Imported imported = AetherRemovedList.merge(removed, ME, file(ME, 1, record(NINA, 1, true, 1000) + "," + record(OLEG, 2, true, 1000)));
+        Imported imported = merge(file(ME, 1, record(NINA, 1, true, 1000) + "," + record(OLEG, 2, true, 1000)));
         assertEquals(Imported.Kind.MERGED, imported.kind);
         assertEquals(2, imported.changes);
         assertEquals(Set.of(NINA, OLEG), imported.peers);
@@ -96,9 +100,9 @@ public class AetherRemovedListTest {
     @Test
     public void saysWhenNothingIsNew() {
         String file = file(ME, 1, record(NINA, 1, true, 1000));
-        AetherRemovedList.merge(removed, ME, file);
-        assertEquals(Imported.Kind.NOTHING_NEW, AetherRemovedList.merge(removed, ME, file).kind);
-        assertEquals(Imported.Kind.NOTHING_NEW, AetherRemovedList.merge(removed, ME, file(ME, 1, "")).kind);
+        merge(file);
+        assertEquals(Imported.Kind.NOTHING_NEW, merge(file).kind);
+        assertEquals(Imported.Kind.NOTHING_NEW, merge(file(ME, 1, "")).kind);
     }
 
     @Test
@@ -106,12 +110,21 @@ public class AetherRemovedListTest {
         removed.remove(ME, NINA, List.of(1));
         String before = removed.export(ME);
         String record = record(NINA, 5, true, 1000);
-        assertEquals(Imported.Kind.NOT_A_LIST, AetherRemovedList.merge(removed, ME, "\u0089PNG\r\n").kind);
+        assertEquals(Imported.Kind.NOT_A_LIST, merge("\u0089PNG\r\n").kind);
         // Longer than a list may be
-        assertEquals(Imported.Kind.NOT_A_LIST, AetherRemovedList.merge(removed, ME, null).kind);
-        assertEquals(Imported.Kind.ANOTHER_ACCOUNT, AetherRemovedList.merge(removed, ME, file(2, 1, record)).kind);
-        assertEquals(Imported.Kind.NEWER, AetherRemovedList.merge(removed, ME, file(ME, 2, record)).kind);
+        assertEquals(Imported.Kind.NOT_A_LIST, merge(null).kind);
+        assertEquals(Imported.Kind.ANOTHER_ACCOUNT, merge(file(2, 1, record)).kind);
+        assertEquals(Imported.Kind.NEWER, merge(file(ME, 2, record)).kind);
         assertEquals(before, removed.export(ME));
+    }
+
+    /** The records would outlive the logout, which erases them. */
+    @Test
+    public void mergesNothingAfterALogout() {
+        AetherRemovedFile.Parsed parsed = AetherRemovedList.parse(ME, file(ME, 1, record(NINA, 1, true, 1000)));
+        assertEquals(Imported.Kind.UNREADABLE, AetherRemovedList.merge(removed, ME, 0, parsed).kind);
+        assertFalse(removed.hasRecords(ME));
+        assertEquals(Imported.Kind.MERGED, AetherRemovedList.merge(removed, ME, ME, parsed).kind);
     }
 
     @Test
