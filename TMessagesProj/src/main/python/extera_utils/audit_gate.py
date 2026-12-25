@@ -420,6 +420,11 @@ _MESSAGE_DATABASE = "cache4.db"
 _AETHER_DATABASES = ("mauve-aether", "mauve-removed-messages")
 
 
+def is_aether_database_path(path: Optional[str]) -> bool:
+    return is_message_database_path(path) \
+        and os.path.basename(os.path.realpath(str(path))).startswith(_AETHER_DATABASES)
+
+
 def is_message_database_path(path: Optional[str]) -> bool:
     if not path:
         return False
