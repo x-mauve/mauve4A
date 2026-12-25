@@ -152,7 +152,7 @@ public final class AetherSyncStatus {
 }
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```java
 @Test
@@ -179,10 +179,10 @@ public void goesOnWhenThereIsMore()                  // pass.more: 5 s
 public void namesTheState()                          // every Kind once, FIRST before SYNCING while firstPassDone is false
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** The regular interval is 15 minutes.
-- [ ] **Step 4: Run them.** Expected: PASS.
-- [ ] **Step 5: Commit** `Decide when to sync deleted messages`
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement.** The regular interval is 15 minutes.
+- [x] **Step 4: Run them.** Expected: PASS.
+- [x] **Step 5: Commit** `Decide when to sync deleted messages`
 
 ---
 
