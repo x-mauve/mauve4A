@@ -14,7 +14,9 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+
 
 /** Brings deleted messages in the background, whether their chat is open or not. */
 public final class AetherFeed {
@@ -146,7 +148,7 @@ public final class AetherFeed {
             state = readState(userId);
             states.put(userId, state);
         }
-        if (active && !AetherAccounts.get().deviceId(userId).equals(state.deviceId)) {
+        if (active && !Objects.equals(AetherAccounts.get().deviceId(userId), state.deviceId)) {
             // What another key has read doesn't make this one ready
             state = new AetherCache.SyncState(null, null, state.epoch, state.lastSuccessAt, false);
         }
@@ -251,8 +253,9 @@ public final class AetherFeed {
             drop(entry);
             entry = null;
         }
-        if (entry == null && AetherAccounts.get().isActive(userId)) {
-            entry = new Entry(account, userId, AetherAccounts.get().deviceId(userId));
+        String deviceId = AetherAccounts.get().deviceId(userId);
+        if (entry == null && deviceId != null && AetherAccounts.get().isActive(userId)) {
+            entry = new Entry(account, userId, deviceId);
             entries.put(userId, entry);
         }
         return entry;

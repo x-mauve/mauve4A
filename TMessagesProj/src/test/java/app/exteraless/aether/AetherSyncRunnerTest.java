@@ -233,6 +233,29 @@ public class AetherSyncRunnerTest {
         assertEquals(3, started);
     }
 
+    private static Pass rateLimited(String retryAfter) {
+        return failed(new FakeAether().answer(429, "{\"ok\":false,\"error\":{\"code\":\"rate_limited\",\"message\":\"\"" + retryAfter + "}}"));
+    }
+
+    /** Nobody should look at a spinner for an hour. */
+    @Test
+    public void aLongWaitIsAFailure() {
+        runner.request(CONNECTED);
+        runner.onFinished(rateLimited(",\"retry_after\":3600"));
+        assertFalse(runner.isBusy());
+        assertTrue(runner.isFailed());
+        assertNextIn(3_600_000);
+    }
+
+    @Test
+    public void aLimitWithoutATimeIsAFailure() {
+        runner.request(CONNECTED);
+        runner.onFinished(rateLimited(""));
+        assertFalse(runner.isBusy());
+        assertTrue(runner.isFailed());
+        assertNextIn(30_000);
+    }
+
     /** Timers stand still while the phone sleeps. */
     @Test
     public void catchesUpAfterASleep() {

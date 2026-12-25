@@ -26,6 +26,8 @@ final class AetherSyncRunner {
     }
 
     private static final long NONE = -1;
+    /** In seconds. Longer than that the page doesn't pretend to be syncing. */
+    private static final int SHORT_WAIT = 60;
     /** Timers go by another clock, and may be a little early by the one of the host. */
     private static final long EARLY = 50;
 
@@ -90,8 +92,9 @@ final class AetherSyncRunner {
             return;
         }
         running = false;
-        // Too many requests is no trouble with the connection: a long feed runs into it
-        boolean slowedDown = pass.error != null && pass.error.kind == AetherError.Kind.RATE_LIMITED;
+        // A long feed runs into the limit of the server, which is over in a moment
+        boolean slowedDown = pass.error != null && pass.error.kind == AetherError.Kind.RATE_LIMITED
+                && pass.error.retryAfterSeconds > 0 && pass.error.retryAfterSeconds <= SHORT_WAIT;
         failed = pass.error != null && !slowedDown;
         waitingForNetwork = pass.error != null && pass.error.kind == AetherError.Kind.NETWORK;
         goingOn = pass.more || slowedDown;
@@ -145,7 +148,6 @@ final class AetherSyncRunner {
         plannedAt = NONE;
         running = true;
         if (deletionReadyAt != NONE && host.now() >= deletionReadyAt - EARLY) {
-
             deletionReadyAt = NONE;
             this.reason = AetherSyncSchedule.Reason.DELETED;
         } else {

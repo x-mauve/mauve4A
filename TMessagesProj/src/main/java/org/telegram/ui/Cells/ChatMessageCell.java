@@ -25724,7 +25724,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     private boolean bubbleAyuDeleted() {
-
         if (currentPosition == null || currentMessagesGroup == null || currentMessagesGroup.messages.size() < 2) {
             return ayuDeleted;
         }

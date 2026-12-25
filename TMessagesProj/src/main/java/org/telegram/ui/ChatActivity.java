@@ -28519,7 +28519,6 @@ public class ChatActivity extends BaseFragment implements
     }
 
     /** Asks for the deleted messages that stand in a portion of history. See {@link AetherChats#onHistoryLoaded}. */
-
     private void loadDeletedMessages(int loadedMinId, int loadedMaxId, int shownMinId, int shownMaxId) {
         final HashSet<Integer> deletedIds = new HashSet<>();
         for (int a = 0, N = messages.size(); a < N; a++) {
