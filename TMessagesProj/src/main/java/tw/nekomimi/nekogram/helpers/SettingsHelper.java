@@ -617,6 +617,7 @@ public class SettingsHelper {
             addDeletedResult(items, 29024, R.string.DeletedMarkColor, callback);
             addDeletedResult(items, 29025, R.string.ReplyToDeletedAsQuote, callback);
             addDeletedResult(items, 29026, R.string.OEAetherClear, callback);
+            addDeletedResult(items, 29027, R.string.OEAetherMarkIcon, callback);
         }
 
         String n_title = getString(R.string.Language);
