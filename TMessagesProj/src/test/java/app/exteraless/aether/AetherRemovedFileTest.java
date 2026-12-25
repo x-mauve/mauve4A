@@ -152,6 +152,65 @@ public class AetherRemovedFileTest {
         assertTrue(removed.isRemoved(ME, PEER, 5, 100));
     }
 
+    /** Each phone clears a chat at its own moment, so the dates in the two lists hardly ever match. */
+    @Test
+    public void anOldRemovalWithOtherDatesDoesNotHideWhatWasRestored() {
+        removed.removeDates(ME, PEER, 0, 1500);
+        now = 2000;
+        removed.restore(ME, PEER);
+        assertEquals(1, merge(file("", range(0, 1200, true, 1200))));
+        assertFalse(removed.isRemoved(ME, PEER, 5, 100));
+        merge(file("", range(0, 1200, true, 3000)));
+        assertTrue(removed.isRemoved(ME, PEER, 5, 100));
+        assertFalse(removed.isRemoved(ME, PEER, 6, 1300));
+    }
+
+    @Test
+    public void anOldRemovalOfAMessageDoesNotHideItInRestoredDates() {
+        removed.removeDates(ME, PEER, 0, 500);
+        now = 2000;
+        removed.restore(ME, PEER);
+        merge(file(message(5, true, 1000) + "," + message(6, true, 1000), ""));
+        assertFalse(removed.isRemoved(ME, PEER, 5, 100));
+        assertTrue(removed.isRemoved(ME, PEER, 6, 600));
+    }
+
+    @Test
+    public void datesRestoredElsewhereShowAMessageRemovedHereBefore() {
+        removed.remove(ME, PEER, List.of(5));
+        merge(file("", range(0, 500, false, 3000)));
+        assertFalse(removed.isRemoved(ME, PEER, 5, 100));
+    }
+
+    /** No phone may hide what another one shows, whatever the order of the records. */
+    @Test
+    public void ofChangesInOneSecondTheRestoringOneWins() {
+        merge(file(message(5, true, 1000) + "," + message(6, false, 1000), range(0, 500, false, 1000) + "," + range(0, 600, true, 1000)));
+        assertFalse(removed.isRemoved(ME, PEER, 5, 100));
+        assertFalse(removed.isRemoved(ME, PEER, 6, 550));
+        assertTrue(removed.isRemoved(ME, PEER, 7, 550));
+        assertEquals(1, merge(file(message(5, false, 1000) + "," + message(6, true, 1000), "")));
+    }
+
+    @Test
+    public void aRemovalHereIsLaterThanAnyMergedChange() {
+        merge(file("", range(0, 5000, false, 9000)));
+        removed.remove(ME, PEER, List.of(5));
+        assertTrue(removed.isRemoved(ME, PEER, 5, 100));
+        assertFalse(removed.isRemoved(ME, PEER, 6, 100));
+        merge(file(message(6, false, 9500), ""));
+        removed.removeDates(ME, PEER, 0, 500);
+        assertTrue(removed.isRemoved(ME, PEER, 6, 100));
+    }
+
+    @Test
+    public void restoringHereIsLaterThanAnyMergedChange() {
+        merge(file(message(5, true, 1000), range(0, 500, true, 9000)));
+        removed.restore(ME, PEER);
+        assertEquals(0, merge(file(message(5, true, 9000), "")));
+        assertFalse(removed.isRemoved(ME, PEER, 5, 100));
+    }
+
     @Test
     public void mergingTwiceChangesNothing() {
         String json = file(message(5, true, 1000) + "," + message(6, false, 1000), range(0, 500, true, 1000));
