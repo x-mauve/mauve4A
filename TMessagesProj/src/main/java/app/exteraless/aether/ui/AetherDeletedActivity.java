@@ -45,15 +45,19 @@ public class AetherDeletedActivity extends ServiceListActivity implements Notifi
     private static final int ITEM_MARK = 3;
     private static final int ITEM_QUOTE = 4;
     private static final int ITEM_CLEAR = 5;
+    private static final int ITEM_REMOVED = 6;
 
     private AetherDeletedPreview preview;
     private AetherSwatchesCell swatchesView;
     private TextView noteView;
     /** Null until it is known. */
     private Integer count;
+    private AetherRemovedLoader removedLoader;
 
     @Override
     public boolean onFragmentCreate() {
+        removedLoader = new AetherRemovedLoader(currentAccount, this::update);
+        removedLoader.start();
         getNotificationCenter().addObserver(this, NotificationCenter.aetherSyncDidChange);
         loadCount();
         return super.onFragmentCreate();
@@ -61,8 +65,16 @@ public class AetherDeletedActivity extends ServiceListActivity implements Notifi
 
     @Override
     public void onFragmentDestroy() {
+        removedLoader.stop();
         getNotificationCenter().removeObserver(this, NotificationCenter.aetherSyncDidChange);
         super.onFragmentDestroy();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        // The person may be back from restoring some
+        removedLoader.load();
     }
 
     @Override
@@ -109,6 +121,9 @@ public class AetherDeletedActivity extends ServiceListActivity implements Notifi
         items.add(toggle(ITEM_QUOTE, R.string.OEAetherQuote, getString(R.string.OEAetherQuoteInfo), NaConfig.INSTANCE.getReplyToDeletedAsQuote()));
         items.add(UItem.asShadow(null));
         items.add(UItem.asHeader(getString(R.string.OEAetherOnThisPhone)));
+        int removed = removedLoader.list() != null ? removedLoader.list().total : 0;
+        items.add(ServiceRowCell.Factory.roomy(ServiceRowCell.Factory.asLink(ITEM_REMOVED, R.drawable.aether_removed_24,
+                getString(R.string.OEAetherRemoved), getString(R.string.OEAetherRemovedInfo), removed > 0 ? AetherText.number(removed) : null)));
         CharSequence info = count != null ? formatPluralString("OEAetherClearInfo", count, AetherText.number(count)) : null;
         UItem clear;
         if (count != null && count > 0) {
@@ -148,6 +163,9 @@ public class AetherDeletedActivity extends ServiceListActivity implements Notifi
             case ITEM_QUOTE:
                 NaConfig.INSTANCE.getReplyToDeletedAsQuote().toggleConfigBool();
                 update();
+                break;
+            case ITEM_REMOVED:
+                presentFragment(new AetherRemovedActivity());
                 break;
             case ITEM_CLEAR:
                 askAndClear();

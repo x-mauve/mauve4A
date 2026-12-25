@@ -3426,6 +3426,7 @@ public class ChatActivity extends BaseFragment implements
             .add(NotificationCenter.notificationsSettingsUpdated)
             .add(NotificationCenter.replyMessagesDidLoad)
             .add(NotificationCenter.aetherMessagesDidLoad)
+            .add(NotificationCenter.aetherRemovedDidChange)
             .add(NotificationCenter.didReceivedWebpages)
             .add(NotificationCenter.didReceivedWebpagesInUpdates)
             .add(NotificationCenter.botInfoDidLoad)
@@ -26527,6 +26528,10 @@ public class ChatActivity extends BaseFragment implements
                     addDeletedMessages((ArrayList<MessageObject>) args[1]);
                 }
             }
+        } else if (id == NotificationCenter.aetherRemovedDidChange) {
+            if ((Long) args[0] == dialog_id && showsDeletedMessages()) {
+                updateRemovedMessages();
+            }
         } else if (id == NotificationCenter.didLoadPinnedMessages) {
             long did = (Long) args[0];
             if (did == dialog_id) {
@@ -28574,6 +28579,23 @@ public class ChatActivity extends BaseFragment implements
         if (!removedIds.isEmpty()) {
             processDeletedMessages(removedIds, 0, false, false);
         }
+    }
+
+    /** Restored messages return to their places, and the ones that an imported list removes go away. */
+    private void updateRemovedMessages() {
+        dropRemovedMessages();
+        int minId = 0;
+        int maxId = 0;
+        for (int a = 0, N = messages.size(); a < N; a++) {
+            final MessageObject messageObject = messages.get(a);
+            final int messageId = messageObject.getId();
+            if (messageId > 0 && !messageObject.isAyuDeleted()) {
+                minId = minId == 0 ? messageId : Math.min(minId, messageId);
+                maxId = Math.max(maxId, messageId);
+            }
+        }
+        // What is on the screen, as if it had just come in one portion
+        loadDeletedMessages(minId, maxId, 0, 0);
     }
 
     /** For a deleted message Telegram itself has only an empty stub. */

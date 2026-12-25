@@ -5,8 +5,10 @@ import org.telegram.messenger.FileLog;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.Executor;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -186,8 +188,19 @@ final class AetherRemoved {
         }
     }
 
-    synchronized void restoreAll(long userId) {
-        restore(userId, account(userId).values());
+    /** @return the chats that had something to restore */
+    synchronized Set<Long> restoreAll(long userId) {
+        return restore(userId, account(userId).values());
+    }
+
+    /** Whether there is anything to export, be it only records of what was restored. */
+    synchronized boolean hasRecords(long userId) {
+        for (Chat chat : account(userId).values()) {
+            if (!chat.messages.isEmpty() || !chat.ranges.isEmpty()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Every record, the restored ones too: another phone has to restore them as well. */
@@ -236,7 +249,7 @@ final class AetherRemoved {
         write(() -> store.deleteAccount(userId));
     }
 
-    private void restore(long userId, Collection<Chat> chats) {
+    private Set<Long> restore(long userId, Collection<Chat> chats) {
         long now = clockSeconds.getAsLong();
         List<Message> messages = new ArrayList<>();
         List<Range> ranges = new ArrayList<>();
@@ -260,6 +273,10 @@ final class AetherRemoved {
             }
         }
         save(userId, messages, ranges);
+        Set<Long> peers = new HashSet<>();
+        messages.forEach(message -> peers.add(message.peer));
+        ranges.forEach(range -> peers.add(range.peer));
+        return peers;
     }
 
     private Map<Long, Chat> account(long userId) {

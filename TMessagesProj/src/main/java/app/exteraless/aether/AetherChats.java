@@ -118,6 +118,18 @@ public final class AetherChats {
         return AetherRemoved.get().isRemoved(userId(account), message.getDialogId(), message.getId(), message.messageOwner.date);
     }
 
+    /** Call after the list of removed messages has changed for these chats. An open one shows it at once. */
+    static void onRemovedChanged(int account, Collection<Long> peers) {
+        for (long peer : peers) {
+            if (isOpen(account, peer)) {
+                NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.aetherRemovedDidChange, peer);
+            }
+        }
+        if (!peers.isEmpty()) {
+            AetherEmptiedDialogs.refresh(account, peers);
+        }
+    }
+
     /** Whether to remove what a chat has as soon as it is really cleared: the person can undo that for a few seconds. */
     public static void removeWhenCleared(int account, long dialogId, boolean removing) {
         clearings.plan(userId(account), dialogId, removing);
