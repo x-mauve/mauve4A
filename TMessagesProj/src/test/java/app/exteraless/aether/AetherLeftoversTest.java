@@ -81,4 +81,24 @@ public class AetherLeftoversTest {
         removed.removeDates(ME, NINA, 1002, 5000);
         assertEquals(1, leftovers().newest.messageId);
     }
+
+    @Test
+    public void anEmptiedChatStandsInTheListWhileItHasOrMayGetSomething() {
+        assertEquals(AetherLeftovers.Place.LISTED, leftovers().place(true));
+        assertEquals(AetherLeftovers.Place.NONE, leftovers().place(false));
+        save(message(10, "one"));
+        assertEquals(AetherLeftovers.Place.LISTED, leftovers().place(true));
+        assertEquals(AetherLeftovers.Place.LISTED, leftovers().place(false));
+    }
+
+    /** It leaves the list, but isn't forgotten: the messages can be restored. */
+    @Test
+    public void anEmptiedChatComesBackWithItsMessages() {
+        save(message(10, "one"));
+        removed.remove(ME, NINA, Collections.singletonList(10));
+        assertEquals(AetherLeftovers.Place.HIDDEN, leftovers().place(true));
+        assertEquals(AetherLeftovers.Place.HIDDEN, leftovers().place(false));
+        removed.restore(ME, NINA);
+        assertEquals(AetherLeftovers.Place.LISTED, leftovers().place(false));
+    }
 }

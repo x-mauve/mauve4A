@@ -5,6 +5,16 @@ import java.util.List;
 /** What the phone knows of a chat that has no live messages left. */
 final class AetherLeftovers {
 
+    /** Where a chat belongs that the other side has emptied. */
+    enum Place {
+        /** In the chat list. It has something to show or may still get it. */
+        LISTED,
+        /** Not in the list for now: the person removed everything it had, and may restore it. */
+        HIDDEN,
+        /** Not in the list: nothing is known of it, and nothing will come. */
+        NONE
+    }
+
     private static final int PAGE = 50;
     static final AetherLeftovers UNKNOWN = new AetherLeftovers(null, false);
 
@@ -16,6 +26,14 @@ final class AetherLeftovers {
     private AetherLeftovers(AetherMessage newest, boolean allRemoved) {
         this.newest = newest;
         this.allRemoved = allRemoved;
+    }
+
+    /** @param live whether Aether may still bring something */
+    Place place(boolean live) {
+        if (newest != null) {
+            return Place.LISTED;
+        }
+        return allRemoved ? Place.HIDDEN : live ? Place.LISTED : Place.NONE;
     }
 
     static AetherLeftovers of(AetherCache cache, AetherRemoved removed, long userId, long peer) {
