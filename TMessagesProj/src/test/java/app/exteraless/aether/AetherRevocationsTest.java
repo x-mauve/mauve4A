@@ -31,11 +31,12 @@ public class AetherRevocationsTest {
         final JsonArray devices = new JsonArray();
         int listed;
         int asked;
-        String deviceId = "d1";
         boolean failListing;
         boolean failRevoking;
         boolean offline;
         AetherApi.Result<Boolean> answer = AetherApi.Result.success(true);
+        /** Instead of revoking anything. */
+        AetherError refusal;
         /** Runs while the server is being asked for the list. */
         Runnable onListing = () -> {};
 
@@ -56,8 +57,8 @@ public class AetherRevocationsTest {
         }
 
         @Override
-        public String deviceId() {
-            return deviceId;
+        public boolean isThisPhone(String deviceId) {
+            return deviceId.equals("d1");
         }
 
         @Override
@@ -85,6 +86,9 @@ public class AetherRevocationsTest {
             if (offline) {
                 return noConnection(deviceId);
             }
+            if (refusal != null) {
+                return AetherApi.Result.failure(refusal);
+            }
             if (failRevoking || stuck.contains(deviceId)) {
                 return AetherApi.Result.failure(AetherError.broken());
             }
@@ -97,6 +101,16 @@ public class AetherRevocationsTest {
     private static AetherApi.Result<Boolean> noConnection(String deviceId) {
         FakeAether aether = new FakeAether().fail(new IOException()).fail(new IOException());
         return new AetherApi(aether.http(() -> 0)).revoke(new AetherHttp.Signer("d1", FakeAether.privateKey()), deviceId);
+    }
+
+    private static AetherError refusal(int status, String code) {
+        FakeAether aether = new FakeAether().answer(status, "{\"ok\":false,\"error\":{\"code\":\"" + code + "\",\"message\":\"\"}}");
+        return new AetherApi(aether.http(() -> 0)).revoke(new AetherHttp.Signer("d1", FakeAether.privateKey()), "d2").error;
+    }
+
+    /** What a request gets when Keystore has the key but can't sign with it. */
+    private static AetherError brokenKey() {
+        return new AetherApi(new FakeAether().http(() -> 0)).revoke(new AetherHttp.Signer("d1", null), "d2").error;
     }
 
     private final FakePreferences preferences = new FakePreferences();
@@ -253,6 +267,35 @@ public class AetherRevocationsTest {
         queue.send(ME, server);
         assertEquals(List.of("d2", "d3", "d4"), server.revoked);
         assertDone();
+    }
+
+    /** These would meet the next device too, and enough of them cost this phone its own key. */
+    @Test
+    public void stopsWhenThisPhoneIsRefused() {
+        List<AetherError> refusals = List.of(brokenKey(), refusal(401, "bad_signature"), refusal(401, "unknown_device"),
+                refusal(403, "device_state"), refusal(426, "update_required"), refusal(429, "rate_limited"));
+        queue.addOthers(ME, 1000);
+        for (AetherError refusal : refusals) {
+            server.asked = 0;
+            server.refusal = refusal;
+            queue.send(ME, server);
+            assertEquals(refusal.kind.name(), 1, server.asked);
+        }
+        server.refusal = null;
+        queue.send(ME, server);
+        assertEquals(List.of("d2", "d3", "d4"), server.revoked);
+        assertDone();
+    }
+
+    @Test
+    public void goesOnWhenOnlyOneDeviceIsRefused() {
+        queue.addOthers(ME, 1000);
+        for (AetherError refusal : List.of(refusal(400, "bad_request"), refusal(500, "internal"))) {
+            server.asked = 0;
+            server.refusal = refusal;
+            queue.send(ME, server);
+            assertEquals(refusal.kind.name(), 3, server.asked);
+        }
     }
 
     @Test

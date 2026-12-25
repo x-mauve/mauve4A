@@ -13,8 +13,8 @@ final class AetherRevocations {
 
     /** What a pass asks, with the key of the account. */
     interface Server {
-        /** This phone; null when it isn't known. */
-        String deviceId();
+        /** Whether it is the device of this phone, whatever the server says. */
+        boolean isThisPhone(String deviceId);
 
         AetherApi.Result<AetherDevices> devices();
 
@@ -69,7 +69,7 @@ final class AetherRevocations {
             }
             Set<String> failed = new HashSet<>();
             for (AetherDevice device : devices.value.list) {
-                if (device.current || device.id.equals(server.deviceId())) {
+                if (device.current || server.isThisPhone(device.id)) {
                     continue;
                 }
                 // The account may have logged out meanwhile
@@ -80,8 +80,8 @@ final class AetherRevocations {
                 }
                 AetherApi.Result<Boolean> result = server.revoke(device.id);
                 if (!result.isSuccessful()) {
-                    if (result.error.kind == AetherError.Kind.NETWORK) {
-                        // The others would only wait for their own timeouts. What is revoked already isn't listed again
+                    if (!isAboutOneDevice(result.error)) {
+                        // The others would meet the same. What is revoked already isn't listed again
                         return;
                     }
                     failed.addAll(matching);
@@ -94,6 +94,11 @@ final class AetherRevocations {
 
     synchronized void onLogout(long userId) {
         preferences.edit().remove(KEY_QUEUE + userId).apply();
+    }
+
+    /** Not about the connection, this phone, or its account. */
+    private static boolean isAboutOneDevice(AetherError error) {
+        return error.kind == AetherError.Kind.SERVER || error.kind == AetherError.Kind.BAD_REQUEST;
     }
 
     private static String connected(long from, long until) {

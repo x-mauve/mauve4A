@@ -308,7 +308,7 @@ public final class AetherConnector {
     }
 
     /** Signs with the key of the account and tells its state how it went. Blocks. */
-    static <T> AetherApi.Result<T> request(long userId, Function<AetherHttp.Signer, AetherApi.Result<T>> request) {
+    private static <T> AetherApi.Result<T> request(long userId, Function<AetherHttp.Signer, AetherApi.Result<T>> request) {
         AetherHttp.Signer signer = AetherAccounts.get().signer(userId);
         if (signer == null) {
             return AetherApi.Result.failure(AetherError.broken());

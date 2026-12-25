@@ -126,27 +126,10 @@ public final class AetherSessions {
         if (!Aether.isConfigured()) {
             return;
         }
-        AetherState state = AetherAccounts.get().state(userId);
-        if (state != AetherState.CONNECTED && state != AetherState.DEVICE_LIMIT) {
-            // The server would refuse both requests
-            return;
+        AetherRevocationServer server = AetherRevocationServer.of(AetherAccounts.get(), Aether.api(), userId);
+        if (server != null) {
+            Aether.revocations().send(userId, server);
         }
-        Aether.revocations().send(userId, new AetherRevocations.Server() {
-            @Override
-            public String deviceId() {
-                return AetherAccounts.get().deviceId(userId);
-            }
-
-            @Override
-            public AetherApi.Result<AetherDevices> devices() {
-                return AetherConnector.request(userId, signer -> Aether.api().devices(signer));
-            }
-
-            @Override
-            public AetherApi.Result<Boolean> revoke(String deviceId) {
-                return AetherConnector.request(userId, signer -> Aether.api().revoke(signer, deviceId));
-            }
-        });
     }
 
     private static void sendSoon(long userId) {
