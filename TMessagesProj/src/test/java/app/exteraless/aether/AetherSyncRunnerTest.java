@@ -270,6 +270,16 @@ public class AetherSyncRunnerTest {
         assertEquals(2, started);
     }
 
+    /** The phone sleeps past the timer, and Telegram reports a deletion before the timer wakes up. */
+    @Test
+    public void aStalledTimerDoesNotHoldADeletion() {
+        runner.request(RESUME);
+        runner.onFinished(empty());
+        now += REGULAR + 60_000;
+        runner.request(DELETED);
+        assertNextIn(3_000);
+    }
+
     /** Telegram says that it is connected after everything it catches up with. The server of Aether may still be down. */
     @Test
     public void telegramAloneDoesNotCutThePause() {

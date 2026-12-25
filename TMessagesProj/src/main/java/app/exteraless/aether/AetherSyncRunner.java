@@ -147,8 +147,10 @@ final class AetherSyncRunner {
     }
 
     private void plan(long delay) {
-        long at = host.now() + delay;
-        if (plannedAt == NONE || at < plannedAt) {
+        long now = host.now();
+        long at = now + delay;
+        // A timer that is overdue stood still while the phone slept, and nobody knows when it fires
+        if (plannedAt == NONE || plannedAt <= now || at < plannedAt) {
             plannedAt = at;
             host.setTimer(delay);
         }
