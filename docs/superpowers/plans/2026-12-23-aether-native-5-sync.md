@@ -304,6 +304,32 @@ public void ownWithoutAColorIsAccent()            // resolve(OWN, 0) == ACCENT
 
 ### Task 7: The whole stage
 
-- [ ] **Step 1: Run** `--tests 'app.exteraless.aether.*'`. Expected: PASS.
-- [ ] **Step 2: Watch the traffic for half an hour** with the app in the background: at most one pass in 15 minutes when nothing is deleted.
-- [ ] **Step 3: Go through Review Focus** and write the result into the report.
+- [x] **Step 1: Run** `--tests 'app.exteraless.aether.*'`. Expected: PASS.
+- [x] **Step 2: Watch the traffic for half an hour** with the app in the background: at most one pass in 15 minutes when nothing is deleted.
+- [x] **Step 3: Go through Review Focus** and write the result into the report.
+
+---
+
+## Device check of 2026-12-25
+
+Build 10348 and the ones before it ran on Waydroid against production, with two accounts of the owner. The open steps above are open because of what is listed here first.
+
+**Not seen on the device**
+
+- Task 3, Step 4: a chat cleared by the person or by the other side, because the owner's test chat must not be cleared; 1,000 messages deleted at once; a real loss of the network, since airplane mode doesn't work in Waydroid. A cut connection to Aether alone was checked with a proxy.
+- Task 6, Step 9: a gradient outgoing bubble, a photo as the wallpaper, and an own color of the mark, which can't be taken back in the app once it is picked.
+
+**Seen**
+
+- A message deleted while its chat was closed, while Aether couldn't be reached and the app was then started again, and by the person in the open chat. The copy of the server takes the place of the held message when the chat is opened again.
+- Half an hour in the background without deletions: two passes, 15 minutes apart.
+- Without a connection to the account: no request, and the Deleted messages screen opens.
+- After a cut connection the feed tried again by itself 32 seconds later.
+
+**Review Focus**
+
+- Killed between the answer and the save: one transaction holds both, covered by a unit test of a failed save.
+- A month offline and a new key: a new device keeps the time of the last success, so the gap is found. Unit tests only.
+- A refused cursor: the feed starts over once per pass. Unit tests only.
+- 5,000 messages at once: 2,000 per pass, at most 200 of them go to the open chat. Not tried on a device.
+- The network down for hours: the pauses grow to an hour and end when the network is back. When only Aether is down, Telegram's own reconnecting shortens them to a minute at the least, after a finding of the review.
