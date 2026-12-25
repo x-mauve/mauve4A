@@ -60,8 +60,10 @@ final class AetherSessionRef {
 
 ```java
 public final class AetherSessions {
+    /** The API ID of the build and the one that the person has set. */
+    public static Set<Integer> appIds();
     /** Made by this app, or known to Aether. */
-    public static boolean isMauve(TLRPC.TL_authorization session, long userId, int appId, Set<String> refs);
+    public static boolean isMauve(TLRPC.TL_authorization session, long userId, Set<Integer> appIds, Set<String> refs);
     public static boolean isConnected(TLRPC.TL_authorization session, long userId, Set<String> refs);
 
     /** Revokes what is still queued. Blocks. */
@@ -75,7 +77,7 @@ public final class AetherSessions {
 
 final class AetherRevocations {
     interface Server {
-        String deviceId();                             // this phone, never revoked
+        boolean isThisPhone(String deviceId);          // never revoked
         AetherApi.Result<AetherDevices> devices();     // the list is in it
         AetherApi.Result<Boolean> revoke(String deviceId);
     }
@@ -83,7 +85,7 @@ final class AetherRevocations {
     void addSession(long userId, String ref);
     void addOthers(long userId, long until);       // every other device connected up to then
     void addSince(long userId, long from, long until);  // every other device connected in between
-    /** Blocking. Nothing queued: no request. What failed stays queued. */
+    /** Blocks, unless a pass of the account runs: that one goes round again. What failed stays queued. */
     void send(long userId, Server server);
     void onLogout(long userId);
 }
