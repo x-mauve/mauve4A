@@ -866,7 +866,7 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
         ttlHeaderRow = -1;
         ttlRow = -1;
         ttlDivideRow = -1;
-        visibleSessions = onlyMauve ? AetherSessions.onlyMauve(sessions, getUserConfig().getClientUserId(), BuildVars.APP_ID, aetherRefs)
+        visibleSessions = onlyMauve ? AetherSessions.onlyMauve(sessions, getUserConfig().getClientUserId(), AetherSessions.appIds(), aetherRefs)
                 : new ArrayList<>(sessions);
 
         if (currentType == 0 && getMessagesController().config.qrLoginCamera.get()) {

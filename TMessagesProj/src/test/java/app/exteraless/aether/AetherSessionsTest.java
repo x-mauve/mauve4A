@@ -21,6 +21,9 @@ public class AetherSessionsTest {
     private static final long ME = 1;
     private static final int MAUVE = 777;
     private static final int DESKTOP = 2040;
+    /** The one of the person, set in the login screen. */
+    private static final int CUSTOM = 4242;
+    private static final Set<Integer> APPS = Set.of(MAUVE, CUSTOM);
     private static final Set<String> NONE = Collections.emptySet();
 
     private static TLRPC.TL_authorization session(int dateCreated, int apiId) {
@@ -36,21 +39,26 @@ public class AetherSessionsTest {
 
     @Test
     public void knowsMauveByItsApp() {
-        assertTrue(AetherSessions.isMauve(session(100, MAUVE), ME, MAUVE, NONE));
+        assertTrue(AetherSessions.isMauve(session(100, MAUVE), ME, APPS, NONE));
         assertFalse(AetherSessions.isConnected(session(100, MAUVE), ME, NONE));
+    }
+
+    @Test
+    public void knowsMauveByTheAppOfThePerson() {
+        assertTrue(AetherSessions.isMauve(session(100, CUSTOM), ME, APPS, NONE));
     }
 
     /** A build with keys of its own. */
     @Test
     public void knowsMauveByItsKey() {
-        assertTrue(AetherSessions.isMauve(session(100, 5), ME, MAUVE, refs(100, 5)));
+        assertTrue(AetherSessions.isMauve(session(100, 5), ME, APPS, refs(100, 5)));
         assertTrue(AetherSessions.isConnected(session(100, 5), ME, refs(100, 5)));
     }
 
     @Test
     public void otherAppsAreNotMauve() {
-        assertFalse(AetherSessions.isMauve(session(100, DESKTOP), ME, MAUVE, NONE));
-        assertFalse(AetherSessions.isMauve(session(100, DESKTOP), ME, MAUVE, refs(101, DESKTOP)));
+        assertFalse(AetherSessions.isMauve(session(100, DESKTOP), ME, APPS, NONE));
+        assertFalse(AetherSessions.isMauve(session(100, DESKTOP), ME, APPS, refs(101, DESKTOP)));
     }
 
     @Test
@@ -59,8 +67,8 @@ public class AetherSessionsTest {
         TLRPC.TL_authorization desktop = session(200, DESKTOP);
         TLRPC.TL_authorization known = session(300, 5);
         List<TLObject> all = Arrays.asList(mauve, desktop, known);
-        assertEquals(Arrays.asList(mauve, known), AetherSessions.onlyMauve(all, ME, MAUVE, refs(300, 5)));
-        assertEquals(Collections.singletonList(mauve), AetherSessions.onlyMauve(all, ME, MAUVE, NONE));
+        assertEquals(Arrays.asList(mauve, known), AetherSessions.onlyMauve(all, ME, APPS, refs(300, 5)));
+        assertEquals(Collections.singletonList(mauve), AetherSessions.onlyMauve(all, ME, APPS, NONE));
     }
 
     /** The reference belongs to a session of one account. */

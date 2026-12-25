@@ -1,5 +1,6 @@
 package app.exteraless.aether;
 
+import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.ConnectionsManager;
@@ -7,10 +8,13 @@ import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+
+import tw.nekomimi.nekogram.NekoXConfig;
 
 /**
  * Which Telegram sessions have a key of Aether, and what happens to the key when a session ends.
@@ -21,9 +25,18 @@ public final class AetherSessions {
     private AetherSessions() {
     }
 
-    /** Made by this app, or known to Aether. */
-    public static boolean isMauve(TLRPC.TL_authorization session, long userId, int appId, Set<String> refs) {
-        return session.api_id == appId || isConnected(session, userId, refs);
+    /** The sessions of mauve have one of these: a login may use an API ID of the person's own. */
+    public static Set<Integer> appIds() {
+        return new HashSet<>(Arrays.asList(BuildVars.APP_ID, NekoXConfig.currentAppId()));
+    }
+
+    /**
+     * Made by this app, or known to Aether.
+     *
+     * @param appIds see {@link #appIds}
+     */
+    public static boolean isMauve(TLRPC.TL_authorization session, long userId, Set<Integer> appIds, Set<String> refs) {
+        return appIds.contains(session.api_id) || isConnected(session, userId, refs);
     }
 
     /** @param refs what {@link #loadConnected} has brought */
@@ -53,10 +66,10 @@ public final class AetherSessions {
     }
 
     /** In the same order. */
-    public static ArrayList<TLObject> onlyMauve(List<TLObject> sessions, long userId, int appId, Set<String> refs) {
+    public static ArrayList<TLObject> onlyMauve(List<TLObject> sessions, long userId, Set<Integer> appIds, Set<String> refs) {
         ArrayList<TLObject> mauve = new ArrayList<>();
         for (TLObject session : sessions) {
-            if (session instanceof TLRPC.TL_authorization && isMauve((TLRPC.TL_authorization) session, userId, appId, refs)) {
+            if (session instanceof TLRPC.TL_authorization && isMauve((TLRPC.TL_authorization) session, userId, appIds, refs)) {
                 mauve.add(session);
             }
         }
