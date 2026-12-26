@@ -21,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   message once more, to take it off this device. Deleted messages arrive in the
   background, also for chats that aren't open and for the time the phone was off.
   The Aether page says how fresh they are.
+- **Aether:** messages removed from mauve can be brought back, by chat or all at
+  once, in Aether → Deleted messages → Removed messages. The list can be exported
+  to a file and imported on another phone. The file has no texts.
 - **Aether:** hold an edited message in a private chat and tap "Edit history" to
   see what it said before. How many versions are shown depends on your plan.
 - **Navigation:** the second tab can show Aether.

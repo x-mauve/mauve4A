@@ -7,11 +7,11 @@ import java.util.Map;
 import java.util.function.LongPredicate;
 
 /** Where the removed messages were that this phone can show again. */
-final class AetherRemovedChats {
+public final class AetherRemovedChats {
 
-    static final class Chat {
-        final long peer;
-        final int count;
+    public static final class Chat {
+        public final long peer;
+        public final int count;
 
         private Chat(long peer, int count) {
             this.peer = peer;

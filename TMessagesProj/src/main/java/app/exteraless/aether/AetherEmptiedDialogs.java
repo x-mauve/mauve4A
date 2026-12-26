@@ -57,8 +57,10 @@ public final class AetherEmptiedDialogs {
         }
         long userId = userId(account);
         TLRPC.Dialog dialog = MessagesController.getInstance(account).dialogs_dict.get(dialogId);
-        AetherMessage newest = AetherChats.leftovers(userId, dialogId).newest;
-        if (newest == null && (dialog == null || isFinished)) {
+        AetherLeftovers leftovers = AetherChats.leftovers(userId, dialogId);
+        AetherMessage newest = leftovers.newest;
+        boolean isOver = newest == null && (dialog == null || isFinished);
+        if (isOver && !leftovers.allRemoved) {
             return false;
         }
         DeletedDialog emptied = new DeletedDialog();
@@ -67,9 +69,13 @@ public final class AetherEmptiedDialogs {
         emptied.folderId = dialog != null ? dialog.folder_id : 0;
         emptied.topMessage = newest != null ? newest.messageId : 0;
         // Until the feed brings what was deleted, the chat stands where it stood
-        emptied.lastMessageDate = dialog != null ? dialog.last_message_date : (int) newest.date;
+        emptied.lastMessageDate = dialog != null ? dialog.last_message_date : newest != null ? (int) newest.date : 0;
         emptied.entityCreateDate = (int) (System.currentTimeMillis() / 1000);
         write(() -> AyuData.getDeletedDialogDao().insert(emptied));
+        if (isOver) {
+            // Leaves the list as in Telegram, but restored messages can bring it back
+            return false;
+        }
         if (apply(account, emptied, newest)) {
             onChanged(account);
         }
@@ -115,30 +121,38 @@ public final class AetherEmptiedDialogs {
             ArrayList<DeletedDialog> found = new ArrayList<>();
             ArrayList<AetherMessage> messages = new ArrayList<>();
             ArrayList<Long> userIds = new ArrayList<>();
-            ArrayList<Long> over = new ArrayList<>();
+            ArrayList<Long> hidden = new ArrayList<>();
             for (DeletedDialog emptied : AyuData.getDeletedDialogDao().getAll(userId)) {
                 if (peers != null && !peers.contains(emptied.dialogId)) {
                     continue;
                 }
                 AetherLeftovers leftovers = AetherChats.leftovers(userId, emptied.dialogId);
                 AetherMessage newest = leftovers.newest;
-                if (leftovers.allRemoved && peers != null) {
-                    over.add(emptied.dialogId);
-                    continue;
-                }
-                // A chat with nothing to show is worth a place only as long as something may come
-                if (newest != null || AetherChats.isLive(account, emptied.dialogId)) {
-                    found.add(emptied);
-                    messages.add(newest);
-                    userIds.add(emptied.dialogId);
+                switch (leftovers.place(AetherChats.isLive(account, emptied.dialogId))) {
+                    case LISTED:
+                        found.add(emptied);
+                        messages.add(newest);
+                        userIds.add(emptied.dialogId);
+                        break;
+                    case HIDDEN:
+                        // Its row stays, or restored messages couldn't bring the chat back
+                        if (peers != null) {
+                            hidden.add(emptied.dialogId);
+                        }
+                        break;
                 }
             }
             MessagesStorage storage = MessagesStorage.getInstance(account);
-            if (!over.isEmpty()) {
-                AyuData.getDeletedDialogDao().deleteAll(userId, over);
+            if (!hidden.isEmpty()) {
                 storage.getStorageQueue().postRunnable(() -> {
-                    over.removeIf(dialogId -> hasMessages(storage, dialogId));
-                    AndroidUtilities.runOnUIThread(() -> drop(account, userId, over));
+                    hidden.removeIf(dialogId -> {
+                        boolean hasMessages = hasMessages(storage, dialogId);
+                        if (hasMessages) {
+                            write(() -> AyuData.getDeletedDialogDao().delete(userId, dialogId));
+                        }
+                        return hasMessages;
+                    });
+                    AndroidUtilities.runOnUIThread(() -> drop(account, userId, hidden));
                 });
             }
             if (found.isEmpty()) {

@@ -114,7 +114,8 @@ public void isOfferedForEditedMessages() {
   - A version is its text with its formatting, links not clickable, with the attachment line in italics before it when it has one. The time is `editedAt`: the server says when the version stopped being the current one. Another day adds the date.
   - The plan's name in the note comes from the last overview. Without one: "Only the last {50} versions are shown. Higher plans show more." / «Показаны только последние {50} версий. Тарифы выше показывают больше.»
 - [x] **Step 4: The plan doesn't include it** (`PLAN_REQUIRED`): the popup closes, the bulletin of `HistoryPlan` shows with the tier and the link of the error.
-- [ ] **Step 5: Device check:** the other side's and one's own edited message; a deleted one with edits; a photo with an edited caption; a message edited 20 times; a small screen and a large font; an account on a plan without the history; airplane mode; closing at each moment. A copied text of a version isn't needed.
+- [x] **Step 5: Device check:** the other side's and one's own edited message; a deleted one with edits; a photo with an edited caption; a message edited 20 times; a small screen and a large font; an account on a plan without the history; airplane mode; closing at each moment. A copied text of a version isn't needed.
+  - Left for after the release, by the owner's decision: albums and a plan without the history.
 - [x] **Step 6: Changelog,** in the Aether entry: Edit history in the menu of an edited message. **Commit** `Show the edit history from Aether`
 
 ---
@@ -201,12 +202,12 @@ public void leavesOutHiddenChats()
 
 **Interfaces:**
 - Consumes: Task 3, `ServiceRowCell.Factory.asButton`.
-- Produces: `AetherChats.onRestored(int account, Collection<Long> peers)`: shows the restored messages in a chat that is open under the settings
+- Produces: `AetherChats.onRemovedChanged(int account, Collection<Long> peers)`: a chat that is open under the settings shows restored messages at once and drops the ones that an imported list removes. The screen works through `AetherRemovedList`
 
-- [ ] **Step 1: The screen** by the boards `Removed` and `RemovedEmpty`. The card with the number, Restore all, chats with avatar, name, number and Restore, Export and Import, the note. A chat whose person isn't known has the usual "Deleted Account". The list updates in place after Restore; the last one turns the screen into the empty one.
-- [ ] **Step 2: Restore all asks first,** because it can't be undone in one tap: "Restore all removed messages?" / «Вернуть все убранные сообщения?», "They return to their places in chats." / «Они вернутся на свои места в чатах.». Restore of one chat doesn't ask. Hidden chats are restored too, without a word about them.
-- [ ] **Step 3: Export** writes `mauve-removed-messages-<date>.json` into the cache directory and opens the share sheet (`ShareUtil.shareFile`). It is offered only when there is a record, shown or not.
-- [ ] **Step 4: Import** opens the system's file picker, reads at most 5 MB in the background, merges, and says what happened:
+- [x] **Step 1: The screen** by the boards `Removed` and `RemovedEmpty`. The card with the number, Restore all, chats with avatar, name, number and Restore, Export and Import, the note. A chat whose person isn't known has the usual "Deleted Account". The list updates in place after Restore; the last one turns the screen into the empty one.
+- [x] **Step 2: Restore all asks first,** because it can't be undone in one tap: "Restore all removed messages?" / «Вернуть все убранные сообщения?», "They return to their places in chats." / «Они вернутся на свои места в чатах.». Restore of one chat doesn't ask. Hidden chats are restored too, without a word about them.
+- [x] **Step 3: Export** writes `mauve-removed-messages-<date>.json` into the cache directory and opens the share sheet (`ShareUtil.shareFile`). It is offered only when there is a record, shown or not.
+- [x] **Step 4: Import** opens the system's file picker, reads at most 5 MB in the background, merges, and says what happened:
 
 | Result | English | Russian |
 |---|---|---|
@@ -216,14 +217,17 @@ public void leavesOutHiddenChats()
 | `ANOTHER_ACCOUNT` | This file is from another Telegram account | Этот файл от другого аккаунта Telegram |
 | `NEWER` | This file needs a newer mauve | Для этого файла нужен mauve новее |
 
-- [ ] **Step 5: Number on the row** "Removed messages" of the Deleted messages screen: the same total, nothing for zero.
-- [ ] **Step 6: Device check** against both boards: remove in two chats, restore one, then all; the chat below shows them at once; export, clear the app's `mauve-removed-messages` database, import; a file of another account; a hidden private chat with its folder closed and open; logging out empties the list.
-- [ ] **Step 7: Changelog,** in the Aether entry: removed messages can be restored, exported and imported. **Commit** `Add the Removed messages screen`
+- [x] **Step 5: Number on the row** "Removed messages" of the Deleted messages screen: the same total, nothing for zero.
+- [x] **Step 6: Device check** against both boards: remove in two chats, restore one, then all; the chat below shows them at once; export, clear the app's `mauve-removed-messages` database, import; a file of another account; a hidden private chat with its folder closed and open; logging out empties the list.
+  - Logging out wasn't done on the device, only in `AetherRemovedTest`. The export opens the app's own chat picker, and that closes the chat under the settings, as any sharing does.
+- [x] **Step 7: Changelog,** in the Aether entry: removed messages can be restored, exported and imported. **Commit** `Add the Removed messages screen`
 
 ---
 
 ### Task 5: The whole stage
 
-- [ ] **Step 1: Run** `--tests 'app.exteraless.aether.*'`. Expected: PASS.
-- [ ] **Step 2: Compare** all five boards with screenshots, light and dark, English and Russian, with a large font.
-- [ ] **Step 3: Go through Review Focus** and write the result into the report.
+- [x] **Step 1: Run** `--tests 'app.exteraless.aether.*'`. Expected: PASS.
+- [x] **Step 2: Compare** all five boards with screenshots, light and dark, English and Russian, with a large font.
+  - Not compared: `HistoryPlan`, and the cut and empty states of `HistoryStates`. They need another plan or another message, see Task 2.
+- [x] **Step 3: Go through Review Focus** and write the result into the report.
+  - The review found four things, all fixed: an emptied chat didn't return to the chat list with its restored messages; private chats could stay on the screen for a moment after their folder closed; an unreadable cache looked like nothing removed; an import could outlive a logout.

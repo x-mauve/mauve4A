@@ -23,8 +23,11 @@ import com.exteragram.messenger.ExteraConfig;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
+import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
+import org.telegram.ui.Components.AvatarDrawable;
+import org.telegram.ui.Components.BackupImageView;
 import org.telegram.ui.Components.ColoredImageSpan;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RadialProgressView;
@@ -37,13 +40,15 @@ import org.telegram.ui.Components.UniversalRecyclerView;
 
 import app.exteraless.appearance.M3CircularProgress;
 
-/** A title with a switch, a radio button, a small button, a lock or a short value at the end. The icon and the subtitle, which wraps, are optional. */
+/** A title with a switch, a radio button, a small button, a lock or a short value at the end. The icon, or an avatar in its place, and the subtitle, which wraps, are optional. */
 public final class ServiceRowCell extends FrameLayout {
 
     private static final int TEXT_LEFT = 71;
     /** In line with the plain rows of the app. */
     public static final int TEXT_LEFT_ROOMY = 60;
     private static final int TEXT_LEFT_NO_ICON = 21;
+    private static final int AVATAR = 44;
+    private static final int TEXT_LEFT_AVATAR = 21 + AVATAR + 18;
     /** Width of the part at the end that belongs to the switch when the rest of the row opens something. */
     private static final int SWITCH_AREA = 72;
     private static final int BUTTON_HEIGHT = 44;
@@ -64,6 +69,8 @@ public final class ServiceRowCell extends FrameLayout {
     private final LinearLayout row;
     /** Drawn in place of the button. */
     private RadialProgressView spinner;
+    /** Null until a row needs it. */
+    private BackupImageView avatarView;
     private int textLeft;
     private boolean hasSwitch;
     private boolean hasRadio;
@@ -96,6 +103,7 @@ public final class ServiceRowCell extends FrameLayout {
         titleView = new TextView(context);
         titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
         titleView.setGravity(side);
+        titleView.setEllipsize(TextUtils.TruncateAt.END);
         ThemeBind.textColor(titleView, titleColorKey, resourcesProvider);
         texts.addView(titleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
         subtitleView = new TextView(context);
@@ -165,8 +173,12 @@ public final class ServiceRowCell extends FrameLayout {
         hasSwitch = item.object == Kind.SWITCH || opens;
         this.divider = divider;
         iconView.setImageResource(item.iconResId);
-        setTextLeft(item.iconResId == 0 ? TEXT_LEFT_NO_ICON : item.include ? TEXT_LEFT_ROOMY : TEXT_LEFT);
+        boolean hasAvatar = item.object2 instanceof Person;
+        setAvatar(hasAvatar ? (Person) item.object2 : null);
+        setTextLeft(hasAvatar ? TEXT_LEFT_AVATAR : item.iconResId == 0 ? TEXT_LEFT_NO_ICON : item.include ? TEXT_LEFT_ROOMY : TEXT_LEFT);
         titleView.setText(item.text);
+        // Names can be long, and everywhere else in the app they take one line
+        titleView.setMaxLines(hasAvatar ? 1 : Integer.MAX_VALUE);
         subtitleView.setText(item.subtext);
         subtitleView.setVisibility(TextUtils.isEmpty(item.subtext) ? GONE : VISIBLE);
         boolean subtitle = !TextUtils.isEmpty(item.subtext);
@@ -212,6 +224,33 @@ public final class ServiceRowCell extends FrameLayout {
         }
         // Zero comes from a screen reader, which reads the button as a part of the row
         return x == 0 || x >= row.getLeft() + buttonView.getLeft() && x <= row.getLeft() + buttonView.getRight();
+    }
+
+    /** @param person null for a row without an avatar */
+    private void setAvatar(Person person) {
+        if (person == null) {
+            if (avatarView != null) {
+                avatarView.setImageDrawable(null);
+                avatarView.setVisibility(GONE);
+            }
+            return;
+        }
+        if (avatarView == null) {
+            avatarView = new BackupImageView(getContext());
+            avatarView.setRoundRadius(dp(AVATAR / 2f));
+            addView(avatarView, LayoutHelper.createFrame(AVATAR, AVATAR,
+                    (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.CENTER_VERTICAL, 21, 0, 21, 0));
+        }
+        avatarView.setVisibility(VISIBLE);
+        TLRPC.User user = person.user;
+        if (user == null) {
+            // Looks like a deleted account then
+            user = new TLRPC.TL_userEmpty();
+            user.id = person.id;
+        }
+        AvatarDrawable placeholder = new AvatarDrawable();
+        placeholder.setInfo(user);
+        avatarView.setForUserOrChat(user, placeholder);
     }
 
     private void setLoading(boolean loading, boolean red) {
@@ -343,6 +382,17 @@ public final class ServiceRowCell extends FrameLayout {
         OFF
     }
 
+    /** Whose avatar stands in place of the icon. */
+    private static final class Person {
+        final long id;
+        final TLRPC.User user;
+
+        Person(long id, TLRPC.User user) {
+            this.id = id;
+            this.user = user;
+        }
+    }
+
     public static final class Factory extends UItem.UItemFactory<ServiceRowCell> {
 
         static {
@@ -437,6 +487,21 @@ public final class ServiceRowCell extends FrameLayout {
             return item;
         }
 
+        /**
+         * A row about a person, with the avatar in place of the icon.
+         *
+         * @param user null when nothing is known about them
+         */
+        public static UItem withAvatar(UItem item, long userId, TLRPC.User user) {
+            item.object2 = new Person(userId, user);
+            return item;
+        }
+
+        /** Whom the row is about, 0 for nobody. */
+        public static long userId(UItem item) {
+            return item.object2 instanceof Person ? ((Person) item.object2).id : 0;
+        }
+
         private static UItem create(int id, int icon, CharSequence title, CharSequence subtitle, Kind kind) {
             UItem item = UItem.ofFactory(Factory.class);
             item.id = id;
@@ -457,16 +522,20 @@ public final class ServiceRowCell extends FrameLayout {
             ((ServiceRowCell) view).bind(item, divider);
         }
 
+        private static TLRPC.User user(UItem item) {
+            return item.object2 instanceof Person ? ((Person) item.object2).user : null;
+        }
+
         // The row stays the same one when its texts change
         @Override
         public boolean equals(UItem a, UItem b) {
-            return a.id == b.id;
+            return a.id == b.id && userId(a) == userId(b);
         }
 
         @Override
         public boolean contentsEquals(UItem a, UItem b) {
             return a.checked == b.checked && a.enabled == b.enabled && a.object == b.object && a.red == b.red && a.locked == b.locked && a.include == b.include && a.collapsed == b.collapsed && a.iconResId == b.iconResId && TextUtils.equals(a.text, b.text)
-                    && TextUtils.equals(a.subtext, b.subtext) && TextUtils.equals(a.textValue, b.textValue);
+                    && user(a) == user(b) && TextUtils.equals(a.subtext, b.subtext) && TextUtils.equals(a.textValue, b.textValue);
         }
     }
 }

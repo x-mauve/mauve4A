@@ -10,6 +10,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
+import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -292,5 +293,30 @@ public class AetherRemovedTest {
         assertEquals(null, failure.get());
         assertEquals(3000, store.messages(ME).size());
         assertEquals(300, store.ranges(ME).size());
+    }
+
+    /** Chats whose messages come back, for the screens that show them. */
+    @Test
+    public void restoringEverythingNamesTheChats() {
+        removed.remove(ME, PEER, List.of(5));
+        removed.removeDates(ME, OTHER_PEER, 0, 1000);
+        removed.restore(ME, OTHER_PEER);
+        assertEquals(Set.of(PEER), removed.restoreAll(ME));
+        assertEquals(Set.of(), removed.restoreAll(ME));
+    }
+
+    @Test
+    public void knowsWhetherThereAreRecords() {
+        assertFalse(removed.hasRecords(ME));
+        // Leaves an empty chat behind, which is no record
+        removed.remove(ME, PEER, List.of());
+        assertFalse(removed.hasRecords(ME));
+        removed.removeDates(ME, PEER, 0, 1000);
+        assertTrue(removed.hasRecords(ME));
+        assertFalse(removed.hasRecords(OTHER_ME));
+        removed.restore(ME, PEER);
+        assertTrue(removed.hasRecords(ME));
+        removed.onLogout(ME);
+        assertFalse(removed.hasRecords(ME));
     }
 }

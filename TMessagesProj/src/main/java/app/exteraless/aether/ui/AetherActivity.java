@@ -122,6 +122,9 @@ public class AetherActivity extends ServiceListActivity implements NotificationC
         if ("aether_deleted".equals(screen)) {
             return new AetherDeletedActivity();
         }
+        if ("aether_removed".equals(screen)) {
+            return new AetherRemovedActivity();
+        }
         if ("aether_settings".equals(screen)
                 && AetherAccounts.get().state(UserConfig.getInstance(account()).getClientUserId()) == AetherState.CONNECTED) {
             return new AetherSettingsActivity();

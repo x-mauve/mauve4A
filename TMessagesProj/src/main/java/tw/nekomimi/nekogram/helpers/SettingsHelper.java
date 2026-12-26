@@ -164,7 +164,7 @@ public class SettingsHelper {
     private static final Set<String> EXTERALESS_SCREENS = new HashSet<>(Arrays.asList(
             "settings", "general", "appearance", "chats", "plugins", "pillstack", "other",
             "ayumoments", "navigation", "menus", "media", "hiding", "orbit", "aether", "aether_settings",
-            "aether_deleted", "privacy"));
+            "aether_deleted", "aether_removed", "privacy"));
 
     public static boolean isDeepLink(String path) {
         if (path == null) {
@@ -223,6 +223,7 @@ public class SettingsHelper {
             case "aether":
             case "aether_settings":
             case "aether_deleted":
+            case "aether_removed":
                 return !app.exteraless.aether.Aether.isConfigured();
             case "exteraless_ai":
                 return !app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.AI);
@@ -341,6 +342,7 @@ public class SettingsHelper {
                 case "aether":
                 case "aether_settings":
                 case "aether_deleted":
+                case "aether_removed":
                     fragment = AetherActivity.forLink(screen);
                     break;
                 case "orbit_backup":
@@ -618,6 +620,8 @@ public class SettingsHelper {
             addDeletedResult(items, 29025, R.string.ReplyToDeletedAsQuote, callback);
             addDeletedResult(items, 29026, R.string.OEAetherClear, callback);
             addDeletedResult(items, 29027, R.string.OEAetherMarkIcon, callback);
+            items.add(new SettingsSearchResult(29028, getString(R.string.OEAetherRemoved), getString(R.string.OEAether), getString(R.string.OEAetherDeletedMessages),
+                    R.drawable.aether_removed_24, () -> callback.presentFragment(AetherActivity.forLink("aether_removed"))));
         }
 
         String n_title = getString(R.string.Language);
