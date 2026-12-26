@@ -3788,7 +3788,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
     }
 
     public void deletePollOption(MessageObject messageObject, byte[] option) {
-        if (messageObject == null) {
+        if (messageObject == null || app.exteraless.chats.DeletedActions.areOff(messageObject)) {
             return;
         }
 

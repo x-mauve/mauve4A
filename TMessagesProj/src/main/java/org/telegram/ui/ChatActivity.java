@@ -2538,7 +2538,7 @@ public class ChatActivity extends BaseFragment implements
             }
             for (int i = 0; i < messages.size(); i++) {
                 final MessageObject message = messages.get(i);
-                if (message == null || message.getId() <= 0 || !message.isOutOwner() || message.isSending() || message.isSponsored()) {
+                if (message == null || message.getId() <= 0 || !message.isOutOwner() || message.isSending() || message.isSponsored() || message.isAyuDeleted()) {
                     continue;
                 }
                 if (!message.canEditMessage(currentChat)) {
