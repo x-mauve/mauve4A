@@ -11,6 +11,7 @@ package org.telegram.ui;
 import app.exteraless.aether.AetherChats;
 import app.exteraless.aether.ui.AetherHistoryPopup;
 import app.exteraless.aether.ui.RemoveFromMauveCheck;
+import app.exteraless.chats.DeletedActions;
 import app.exteraless.chats.DeletedReplyQuote;
 import app.exteraless.chats.LinkedCustomEmoji;
 import app.exteraless.OpenExteraConfig;
@@ -18539,7 +18540,7 @@ public class ChatActivity extends BaseFragment implements
                         maxUnreadDate = Math.max(maxUnreadDate, messageObject.messageOwner.date);
                     }
                 }
-                if (messageObject.type == MessageObject.TYPE_POLL && messageObject.getId() > 0) {
+                if (messageObject.type == MessageObject.TYPE_POLL && messageObject.getId() > 0 && !messageObject.isAyuDeleted()) {
                     pollsToCheck.add(messageObject);
                 }
             }
@@ -44773,6 +44774,7 @@ public class ChatActivity extends BaseFragment implements
 
         @Override
         public void didPressAddPollOptionButton(ChatMessageCell cell) {
+            if (DeletedActions.areOff(cell.getMessageObject())) return;
             pollAddOptionModeStart(cell);
         }
 
@@ -45119,7 +45121,7 @@ public class ChatActivity extends BaseFragment implements
 
         @Override
         public void didPressBotButton(ChatMessageCell cell, TL_keyboard.KeyboardButtonProto button) {
-            if (isQuickRepliesOrWelcomeMessagesMode()) return;
+            if (isQuickRepliesOrWelcomeMessagesMode() || DeletedActions.isOff(cell.getMessageObject(), button)) return;
 
             final TL_keyboard.TL_inlineButtonTypeUrl buttonTypeUrl = TLKeyboardHelper.getType(button, TL_keyboard.TL_inlineButtonTypeUrl.class);
             if (getParentActivity() == null || bottomChannelButtonsLayout.getVisibility() == View.VISIBLE &&
@@ -45779,7 +45781,9 @@ public class ChatActivity extends BaseFragment implements
 
         @Override
         public boolean didPressToDoButton(ChatMessageCell cell, TLRPC.TodoItem task, boolean enable) {
-            if (cell.getMessageObject().isForwarded()) {
+            if (DeletedActions.areOff(cell.getMessageObject())) {
+                return false;
+            } else if (cell.getMessageObject().isForwarded()) {
                 final long fromId = DialogObject.getPeerDialogId(cell.getMessageObject().getFromPeer());
                 BulletinFactory.of(ChatActivity.this)
                     .createSimpleBulletin(R.raw.passcode_lock_close, AndroidUtilities.replaceTags(formatString(R.string.TodoCompleteForbiddenForward, DialogObject.getName(currentAccount, fromId))))
@@ -46029,6 +46033,7 @@ public class ChatActivity extends BaseFragment implements
 
         @Override
         public void didPressExtendedMediaPreview(ChatMessageCell cell, TL_keyboard.KeyboardInlineButton button) {
+            if (DeletedActions.areOff(cell.getMessageObject())) return;
             getSendMessagesHelper().sendCallback(true, cell.getMessageObject(), button, ChatActivity.this);
         }
 
@@ -46950,6 +46955,7 @@ public class ChatActivity extends BaseFragment implements
             } else if (type == ChatMessageCell.INSTANT_BUTTON_TYPE_ADD_OPTION) {
                 pollAddOptionModeComplete(cell);
             } else if (type == ChatMessageCell.INSTANT_BUTTON_TYPE_VIEW_VOTES_PUBLIC_LIST) {
+                if (DeletedActions.areOff(messageObject)) return;
                 PollVotesAlert.showForPoll(ChatActivity.this, messageObject);
             } else if (type == 0) {
                 if (messageObject.messageOwner.media != null && messageObject.messageOwner.media.webpage != null && messageObject.messageOwner.media.webpage.cached_page != null) {
@@ -50995,7 +51001,7 @@ public class ChatActivity extends BaseFragment implements
         } else {
             return;
         }
-        if (messageObject == null) return;
+        if (messageObject == null || DeletedActions.areOff(messageObject)) return;
         if (getUserConfig().getClientUserId() == getDialogId() && messageObject.areTags() && !getUserConfig().isPremium()) {
             if (longpress) return;
             new PremiumFeatureBottomSheet(ChatActivity.this, PremiumPreviewFragment.PREMIUM_FEATURE_SAVED_TAGS, true).show();
@@ -51826,7 +51832,7 @@ public class ChatActivity extends BaseFragment implements
                             }
                         }
 
-                        if (selectedObject.type == MessageObject.TYPE_POLL && !message.isPollClosed()) {
+                        if (selectedObject.type == MessageObject.TYPE_POLL && !message.isPollClosed() && !isAyuDeleted) {
                             TLRPC.MessageMedia media = MessageObject.getMedia(selectedObject);
                             if (media instanceof TLRPC.TL_messageMediaPoll) {
                                 TLRPC.TL_messageMediaPoll mediaPoll = (TLRPC.TL_messageMediaPoll) media;

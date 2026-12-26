@@ -3973,7 +3973,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
     }
 
     public int sendVote(final MessageObject messageObject, final ArrayList<TLRPC.PollAnswer> answers, final Runnable finishRunnable) {
-        if (messageObject == null) {
+        if (messageObject == null || app.exteraless.chats.DeletedActions.areOff(messageObject)) {
             return 0;
         }
         final String key = "poll_" + messageObject.getPollId();
