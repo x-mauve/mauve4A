@@ -8154,7 +8154,7 @@ public class AlertsCreator {
                 builder.setView(checksLayout);
                 builder.setCustomViewOffset(9);
             }
-            removeCheck.addTo(checksLayout, resourcesProvider, count - alreadyDeleted.size() > 1);
+            removeCheck.addTo(checksLayout, resourcesProvider, count - alreadyDeleted.size() > 1, topicId == 0);
         }
 
         AlertDialog.OnButtonClickListener deleteAction = (dialogInterface, i) -> {
