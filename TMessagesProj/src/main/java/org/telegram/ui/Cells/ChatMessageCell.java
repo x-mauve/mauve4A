@@ -21817,7 +21817,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 }
                 endX += firstLineWidth - dp(9);
             }
-            if (currentChat != null && currentChat.signature_profiles || isAvatarVisible) {
+            // Wide posts have no avatar column, or getGroupPhotosWidth has already left room for it.
+            if (!currentMessageObject.isWideChannelPost() && (currentChat != null && currentChat.signature_profiles || isAvatarVisible)) {
                 endX -= dp(48);
             }
         } else {

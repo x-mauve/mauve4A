@@ -79,6 +79,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   beginning and the dots next to it, and fades out only at the end.
 - **Formatting:** with "Disable Markdown" on, quotes, bold and other formatting
   picked from the menu are no longer lost when the message is sent.
+- **Wide channel posts:** the line above the comments button of an album reaches
+  the edge of the post in channels that show author profiles.
 
 ## [1.0.0-preview.1] - 2026-12-23
 
