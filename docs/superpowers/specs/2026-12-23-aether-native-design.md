@@ -381,15 +381,55 @@ person, which now relies on the Aether cache.
 
 ## Design
 
-The look is the "Mauve · Aether" canvas, attached to every session. How it maps to the app,
-all texts in both languages and where the app differs on purpose are in
-`docs/superpowers/tmp/2026-12-23-aether-visual-design.md`. That file is temporary: the last
-stage deletes it.
+The look is the "Mauve · Aether" canvas of the owner. It means the look and the style, not the
+pixel: the same parts in the same order, with the same proportions, shapes and colors. Texts
+are in `strings_oe_aether.xml`, in both languages, icons are the drawables `aether_*` and
+`tabs_aether_*`.
+
+### Colors
+
+The canvas has one light theme. The app takes every color from the person's theme, so dark
+and custom themes need no design of their own.
+
+| Canvas | Theme |
+|---|---|
+| `--bg` | `key_windowBackgroundGray` |
+| `--card` | `key_windowBackgroundWhite` |
+| `--text` | `key_windowBackgroundWhiteBlackText` |
+| `--muted` | `key_windowBackgroundWhiteGrayText2` |
+| `--accent` (bars, rings, radio, spinner) | `key_featuredStickers_addButton` |
+| `--accent-ink`, section headers | `key_windowBackgroundWhiteBlueHeader` |
+| `--accent-ink`, values on the right | `key_windowBackgroundWhiteValueText` |
+| `--accent-ink`, main button and the badge on the logo | `key_featuredStickers_addButton` with `key_featuredStickers_buttonText` |
+| `--accent-soft` | the card color with 12% of the accent, as `setSoftColors` in the buttons cell does |
+| Empty part of the big bar | the card color with 22% of the accent |
+| `--red`, `#c92a2a` | `key_text_RedRegular`; dialog buttons through `makeRed` |
+| `--red-soft` | the card color with 10% of `key_text_RedRegular` |
+| `--line` | `key_divider` |
+| `--line` between the numbers of the header | the background with 25% of `key_windowBackgroundWhiteGrayText2`: the divider can be invisible |
+| Logo `#101114` and `#f4f1ea` | the same in every theme |
+
+Colors are bound with `ThemeBind`, so a theme change is seen without reopening.
+
+### Where the app differs from the canvas
+
+| Canvas | App | Why |
+|---|---|---|
+| Aether is the open tab | Orbit stays the default second tab | The owner's decision; the choice of tabs is a task of its own |
+| Segments, 20 dp | The person's divider style and radius | The owner's decision |
+| Mauve Services under Categories, without Privacy | Above, and with it | The screen changed after the board was drawn |
+| Devices redrawn | Only new parts | The owner's decision |
+| "1 minute, other times need Pro" | "Other times need Pro" | The server names the saved time, not the one in effect |
+| Three swatches | Four | The owner's decision |
+| "Older ones are in Max." | "Higher plans show more." | The server names no plan |
+| Times with seconds | The app's time format | It is a setting |
+| "messages are hidden", always plural | Plural forms | Grammar |
+| Nothing removed: Import alone | Export too, while the list has any record | Restored messages stay in the list, and other phones need to know |
 
 ## Plans
 
 Each is a separate plan for a separate session, tried on Waydroid before the next starts.
-Every session gets the canvas and reads its plan, this spec and the visual design. A plan with
+Every session gets the canvas and reads its plan and this spec. A plan with
 screens stops if the canvas isn't attached.
 
 1. **Foundation.** Build values, key, signature, HTTP, API types. No UI. Tests run on the
