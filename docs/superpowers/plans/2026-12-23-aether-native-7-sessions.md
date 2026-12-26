@@ -213,7 +213,7 @@ Write the result of every line into the report. A failure becomes its own fix wi
 - connecting, disconnecting and connecting again, with Orbit connected all the time;
 - messages deleted by the other side and by oneself, with the tick and without, a second Delete, restoring one chat and all, export, an erased list and its import;
 - deletions made without a connection to Aether, a restart meanwhile, Try again; Clear cache;
-- the dialogs for deleting in a group, a channel and Saved Messages have no tick of Aether;
+- the dialogs for deleting in a group, a channel, a secret chat and Saved Messages have no tick of Aether, and a message deleted in a secret chat goes away;
 - every screen in the light theme in English and in the dark theme in Russian, next to its board.
 
 - [ ] **Connecting:** a new account; a blocked bot; an account without Aether; Aether without a Business connection; a sixth device; the network off in the middle; the app killed in the middle; a second Telegram account next to the first; the code message isn't left in the chat with the bot.
@@ -236,3 +236,23 @@ Write the result of every line into the report. A failure becomes its own fix wi
 - [x] **Step 4: Commit** `Describe Aether in the changelog`
 - [x] **Step 5: Delete the temporary design spec.** Only when nothing on the canvas is left to fix: move to the main spec what is still worth knowing (the table of colors and the one of differences), change its section Design so that it doesn't name the file, then `git rm -r docs/superpowers/tmp`. **Commit** `Remove the temporary design of Aether`
 - [ ] **Step 6: Hand over** with superpowers:finishing-a-development-branch. Merging and pushing are the owner's decision.
+
+---
+
+## Review of the whole feature, 2026-12-26
+
+One fresh reviewer read `mauve-1.0...claude/aether-7b-release`. Nothing critical. Fixed, each in a commit of its own:
+
+- after `no_connection` or `blocked` nothing asked the server again until the Aether page was opened;
+- two requests that failed to sign within a moment cost the phone its key;
+- one's own deleted message could be edited, by the up arrow of a keyboard or in a checklist;
+- a plugin without permissions could copy the databases of Aether through the app's own code;
+- chats that the other side had emptied before the update came back empty.
+
+Two leftovers of plan 4 are fixed as well: buttons, polls and reactions of a held message, and the promise in a topic of a bot.
+
+Small things that nobody fixed:
+
+- A portion of a chat that failed to load isn't asked again until the chat is reopened or scrolled.
+- The cache of an account stays on the disk if the app dies in the middle of logging out.
+- The SQL of the Room databases and their migration, `AetherEmptiedDialogs` and `TelegramPairing.hide` have no automated tests, only device checks.
