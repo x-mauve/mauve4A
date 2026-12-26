@@ -77,6 +77,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the list of chats and contacts again instead of crashing the app.
 - **Chat header:** with a centered title, a long "typing" line keeps its
   beginning and the dots next to it, and fades out only at the end.
+- **Formatting:** with "Disable Markdown" on, quotes, bold and other formatting
+  picked from the menu are no longer lost when the message is sent.
 
 ## [1.0.0-preview.1] - 2026-12-23
 

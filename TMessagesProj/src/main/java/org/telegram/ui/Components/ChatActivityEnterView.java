@@ -13593,7 +13593,9 @@ public class ChatActivityEnterView extends FrameLayout implements
     }
 
     public boolean processSendingText(CharSequence text, boolean notify, int scheduleDate, int scheduleRepeatPeriod, long payStars, SendMessageInternalParams internalParams) {
-        boolean withMarkdown = internalParams.withMarkdown == null ? !NaConfig.INSTANCE.getDisableMarkdown().Bool() : internalParams.withMarkdown;
+        // The "Disable Markdown" setting only turns off parsing, in getEntities. Formatting applied by hand is
+        // dropped just for an explicit "Send without markdown".
+        boolean withMarkdown = !Boolean.FALSE.equals(internalParams.withMarkdown);
         boolean withGame = internalParams.withGame;
         Boolean canUsePangu = internalParams.canUsePangu;
         if (replyingQuote != null && parentFragment != null && replyingQuote.outdated) {
