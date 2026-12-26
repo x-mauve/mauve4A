@@ -75,6 +75,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   to a name.
 - **Blocked users:** "Block user" in Privacy and Security → Blocked Users opens
   the list of chats and contacts again instead of crashing the app.
+- **Chat header:** with a centered title, a long "typing" line keeps its
+  beginning and the dots next to it, and fades out only at the end.
 
 ## [1.0.0-preview.1] - 2026-12-23
 
