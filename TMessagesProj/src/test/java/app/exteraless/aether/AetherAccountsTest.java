@@ -24,6 +24,7 @@ public class AetherAccountsTest {
     private final FakeAether server = new FakeAether();
     private final AetherApi api = new AetherApi(server.http(() -> 1764633600L));
     private int changes;
+    private long now = 1_000_000;
     private AetherAccounts accounts = start();
 
     /** What the next start of the app sees. */
@@ -32,7 +33,7 @@ public class AetherAccountsTest {
     }
 
     private AetherAccounts start(int appVersion) {
-        return new AetherAccounts(preferences, keys, () -> changes++, appVersion);
+        return new AetherAccounts(preferences, keys, () -> changes++, appVersion, () -> now);
     }
 
     private AetherApi.Self self(String deviceId, String state, String link) {
@@ -225,9 +226,24 @@ public class AetherAccountsTest {
         report(api.self(broken).error);
         // Once may be Keystore that was busy
         assertEquals(AetherState.CONNECTED, accounts.state(USER));
+        now += 60_000;
         report(api.self(broken).error);
         assertEquals(AetherState.REVOKED, accounts.state(USER));
         assertNull(accounts.signer(USER));
+    }
+
+    /** The page sends two requests at once, and a chat one after another. */
+    @Test
+    public void severalFailuresWithinAMomentAreOne() {
+        reach("active");
+        AetherHttp.Signer broken = new AetherHttp.Signer("d1", new BrokenKey());
+        report(api.self(broken).error);
+        report(api.self(broken).error);
+        report(error("bad_signature"));
+        now += 59_999;
+        report(api.self(broken).error);
+        assertEquals(AetherState.CONNECTED, accounts.state(USER));
+        assertNotNull(accounts.signer(USER));
     }
 
     @Test
@@ -251,6 +267,7 @@ public class AetherAccountsTest {
         reach("active");
         report(error("bad_signature"));
         assertEquals(AetherState.CONNECTED, accounts.state(USER));
+        now += 60_000;
         report(error("bad_signature"));
         assertEquals(AetherState.REVOKED, accounts.state(USER));
     }
@@ -260,10 +277,30 @@ public class AetherAccountsTest {
         reach("active");
         report(error("bad_signature"));
         report(null);
+        now += 60_000;
         report(error("bad_signature"));
         accounts.onSelf(USER, self("d1", "active", null));
+        now += 60_000;
         report(error("bad_signature"));
         assertEquals(AetherState.CONNECTED, accounts.state(USER));
+    }
+
+    /** The bot is back in Telegram Business, or the server couldn't read the ban for a moment. */
+    @Test
+    public void isShutOutWhileThatCanPass() {
+        assertFalse(accounts.isShutOut(USER));
+        for (String state : new String[]{"no_connection", "blocked"}) {
+            reach(state);
+            assertTrue(state, accounts.isShutOut(USER));
+            assertTrue(state, start().isShutOut(USER));
+        }
+        for (String state : new String[]{"active", "no_account", "device_limit", "revoked"}) {
+            reach(state);
+            assertFalse(state, accounts.isShutOut(USER));
+        }
+        reach("blocked");
+        keys.unreadable = true;
+        assertFalse(start().isShutOut(USER));
     }
 
     /** The phone waited at the limit for longer than the server keeps its registration. It never had access. */

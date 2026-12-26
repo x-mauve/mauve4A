@@ -82,11 +82,18 @@ public final class RemoveFromMauveCheck {
         alert.makeRed(AlertDialog.BUTTON_POSITIVE);
     }
 
-    /** Puts the checkbox and the line below the checkboxes that a dialog for deleting messages has already. */
-    public void addTo(FrameLayout checks, Theme.ResourcesProvider resourcesProvider, boolean several) {
+    /**
+     * Puts the checkbox and the line below the checkboxes that a dialog for deleting messages has already.
+     *
+     * @param stays whether the message stays on this screen without the tick. A topic of a bot shows no deleted
+     *              ones, so the line would promise too much there
+     */
+    public void addTo(FrameLayout checks, Theme.ResourcesProvider resourcesProvider, boolean several, boolean stays) {
         int top = 48 * checks.getChildCount();
         checks.addView(createCell(checks.getContext(), resourcesProvider), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.TOP | Gravity.LEFT, 0, top, 0, 0));
-        checks.addView(createNote(checks.getContext(), resourcesProvider, several), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.LEFT, 0, top + 48, 0, 0));
+        if (stays) {
+            checks.addView(createNote(checks.getContext(), resourcesProvider, several), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.LEFT, 0, top + 48, 0, 0));
+        }
     }
 
     public CheckBoxCell createCell(Context context, Theme.ResourcesProvider resourcesProvider) {

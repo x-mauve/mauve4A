@@ -5671,7 +5671,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                             builder.setView(checksLayout);
                             builder.setCustomViewOffset(9);
                         }
-                        removeCheck.addTo(checksLayout, resourcesProvider, false);
+                        removeCheck.addTo(checksLayout, resourcesProvider, false, parentChatActivity == null || parentChatActivity.getTopicId() == 0);
                     }
                     builder.setPositiveButton(getString("Delete", R.string.Delete), (dialogInterface, i) -> {
                         if (!placeProvider.onDeletePhoto(currentIndex)) {

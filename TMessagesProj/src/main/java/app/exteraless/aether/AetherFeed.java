@@ -25,6 +25,8 @@ public final class AetherFeed {
     /** How many new messages an open chat gets from one pass. The others are there when it is opened again. */
     private static final int MAX_SHOWN = 200;
 
+    private static final AetherRecheck recheck = new AetherRecheck();
+
     // UI thread only
     private static final Map<Long, Entry> entries = new HashMap<>();
     /** Where the feeds stand, by user ID, so that a screen doesn't have to read the disk. */
@@ -138,17 +140,23 @@ public final class AetherFeed {
         }
     }
 
-    /** Any thread. Does nothing for an account that isn't connected. */
+    /** Any thread. An account that the server has shut out asks for its state instead, others do nothing. */
     static void request(int account, AetherSyncSchedule.Reason reason) {
         // The first look at an account waits for Keystore, which can be slow
         Utilities.globalQueue.postRunnable(() -> {
-            if (Aether.isConfigured() && AetherAccounts.get().isActive(userId(account))) {
+            if (!Aether.isConfigured()) {
+                return;
+            }
+            long userId = userId(account);
+            if (AetherAccounts.get().isActive(userId)) {
                 AndroidUtilities.runOnUIThread(() -> {
                     Entry entry = entry(account);
                     if (entry != null) {
                         entry.runner.request(reason);
                     }
                 });
+            } else if (AetherAccounts.get().isShutOut(userId) && recheck.isDue(userId, reason, SystemClock.elapsedRealtime())) {
+                AndroidUtilities.runOnUIThread(() -> AetherConnector.refresh(account));
             }
         });
     }
@@ -252,6 +260,8 @@ public final class AetherFeed {
             Entry entry = entries.get(userId(account));
             if (entry != null) {
                 entry.runner.onConnected(networkWasLost, reconnected);
+            } else if (networkWasLost) {
+                request(account, AetherSyncSchedule.Reason.NETWORK);
             }
         }
     }

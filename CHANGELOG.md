@@ -11,21 +11,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Privacy:** Preferences → Privacy can ask for the screen lock of your device
   (a fingerprint, a face, or the PIN) every time you open it. Off by default.
-- **Aether:** connect your Aether account in mauve Preferences → Mauve Services →
-  Aether. It takes one tap; mauve sends the bot a code and removes it from the
-  chat. The page then shows your plan, balance, limits and invited friends, also
-  without a connection. The settings of the bot can be changed from mauve too.
-  Ending a session in Devices also closes its access to Aether.
-- **Aether:** messages deleted in private chats stay in their places, whoever
-  deleted them. Tick "Also remove from mauve" while deleting, or delete such a
-  message once more, to take it off this device. Deleted messages arrive in the
-  background, also for chats that aren't open and for the time the phone was off.
-  The Aether page says how fresh they are.
-- **Aether:** messages removed from mauve can be brought back, by chat or all at
-  once, in Aether → Deleted messages → Removed messages. The list can be exported
-  to a file and imported on another phone. The file has no texts.
-- **Aether:** hold an edited message in a private chat and tap "Edit history" to
-  see what it said before. How many versions are shown depends on your plan.
+- **Aether:** deleted messages and edit history from your Aether account, right
+  in your private chats. Connect with one tap in mauve Preferences → Mauve
+  Services → Aether; mauve sends the bot a code and removes it from the chat.
+  Deleted messages stay in their places, whoever deleted them, and arrive in the
+  background, also for the time the phone was off. Files aren't loaded, only
+  their type. To take a message off this device, tick "Also remove from mauve"
+  while deleting, or delete it once more; Aether → Deleted messages → Removed
+  messages brings it back, and the list can be moved to another phone as a file
+  without texts. Hold an edited message and tap "Edit history" to see what it
+  said before, as far back as your plan goes. The Aether page also shows your
+  plan, balance, limits and the settings of the bot. Ending a session in Devices
+  closes its access to Aether.
 - **Navigation:** the second tab can show Aether.
 - **Devices:** show only mauve sessions, and see which ones are connected to
   Aether.

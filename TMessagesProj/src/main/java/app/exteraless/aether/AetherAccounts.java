@@ -9,10 +9,9 @@ import org.telegram.messenger.UserConfig;
 
 import java.security.PrivateKey;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
+import java.util.function.LongSupplier;
 
 /**
  * The state of every Telegram account of this phone in Aether, and the only place that changes it.
@@ -31,6 +30,9 @@ public final class AetherAccounts {
     /** States are stored under the server's names. */
     private static final String REVOKED = "revoked";
 
+    /** How long a key may fail before it counts as broken, milliseconds. */
+    private static final long MAX_DOUBT = 60_000;
+
     private static AetherAccounts instance;
 
     private static final class Attempt {
@@ -47,22 +49,25 @@ public final class AetherAccounts {
     private final AetherKeys keys;
     private final Runnable onChange;
     private final int appVersion;
+    private final LongSupplier clock;
 
     private final Map<Long, Attempt> attempts = new HashMap<>();
     // Android Keystore is slow, and the screens ask for the state often
     private final Map<Long, PrivateKey> loadedKeys = new HashMap<>();
-    /** Accounts whose last request couldn't be signed, or its signature was refused. */
-    private final Set<Long> doubted = new HashSet<>();
+    /** Since when requests of an account can't be signed, or their signatures are refused. */
+    private final Map<Long, Long> doubted = new HashMap<>();
 
     AetherAccounts(SharedPreferences preferences, AetherKeys keys, Runnable onChange) {
-        this(preferences, keys, onChange, BuildConfig.VERSION_CODE);
+        this(preferences, keys, onChange, BuildConfig.VERSION_CODE, () -> System.nanoTime() / 1_000_000);
     }
 
-    AetherAccounts(SharedPreferences preferences, AetherKeys keys, Runnable onChange, int appVersion) {
+    /** @param clock milliseconds, never goes back */
+    AetherAccounts(SharedPreferences preferences, AetherKeys keys, Runnable onChange, int appVersion, LongSupplier clock) {
         this.preferences = preferences;
         this.keys = keys;
         this.onChange = onChange;
         this.appVersion = appVersion;
+        this.clock = clock;
     }
 
     public static synchronized AetherAccounts get() {
@@ -115,6 +120,12 @@ public final class AetherAccounts {
     /** Whether Aether knows this phone, even if it doesn't serve it right now. */
     synchronized boolean isBound(long userId) {
         return isBound(settledState(userId));
+    }
+
+    /** Whether the server refuses a phone that it knows, for a reason that may pass any moment. */
+    synchronized boolean isShutOut(long userId) {
+        AetherState state = state(userId);
+        return state == AetherState.NO_CONNECTION || state == AetherState.BLOCKED;
     }
 
     /** Whether the app was closed while it connected, and nobody knows how that ended. */
@@ -214,8 +225,10 @@ public final class AetherAccounts {
                 break;
             case BAD_SIGNATURE:
             case KEY:
-                // Once may be a clock that is being corrected, or Keystore that is busy
-                if (!doubted.add(userId)) {
+                // It may be a clock that is being corrected, or Keystore that is busy. Several requests may
+                // leave at once, so their number says nothing
+                Long since = doubted.putIfAbsent(userId, clock.getAsLong());
+                if (since != null && clock.getAsLong() - since >= MAX_DOUBT) {
                     loseAccess(userId);
                 }
                 break;

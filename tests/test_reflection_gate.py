@@ -301,3 +301,15 @@ def test_both_gates_close_the_same_packages(loader):
         denied = source.read().split("DENIED_CLASSES = {", 1)[1].split("};", 1)[0]
     packages = {name for name in re.findall(r'"([^"]+)"', denied) if name.endswith(".")}
     assert packages == set(loader._JAVA_CLASS_DENIED_PREFIXES)
+
+
+def test_the_java_gate_knows_the_aether_databases():
+    """A copy made by the app's own code goes around the Python gate, so this one has to refuse it too."""
+    path = os.path.join(corpus.PYTHON_ROOT, "extera_utils", "audit_gate.py")
+    with open(path, encoding="utf-8") as source:
+        names = re.search(r"_AETHER_DATABASES = \(([^)]*)\)", source.read()).group(1)
+    path = os.path.join(corpus.JAVA_ROOT, "app", "exteraless", "plugins", "PluginSinkGate.java")
+    with open(path, encoding="utf-8") as source:
+        java = re.search(r"AETHER_DATABASES = \{([^}]*)\}", source.read())
+    assert java, "PluginSinkGate names no database of Aether"
+    assert set(re.findall(r'"([^"]+)"', java.group(1))) == set(re.findall(r'"([^"]+)"', names))

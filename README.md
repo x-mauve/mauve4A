@@ -48,6 +48,7 @@ notice something missing, open an issue or write to the [channel](https://t.me/m
 * A Material 3 music player with a customizable cover, mini player, queue
   and synced lyrics
 * Ghost mode, local last seen and read dates, message filters
+* Deleted messages and edit history in private chats, from your Aether account
 * A custom AI service instead of Telegram's built-in editor and summaries
 * Monet themes, including the Inugram style
 * QR login for other devices from the side menu
