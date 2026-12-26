@@ -195,16 +195,26 @@ Until Task 3 nothing calls it.
 
 ### Task 5: Release build
 
-- [ ] **Step 1: Check the build values.** `AETHER_NATIVE_SERVER_KEYS` reaches a release build made by CI: either its default in `TMessagesProj/build.gradle` has the production key, or the repository's `LOCAL_PROPERTIES` secret does. Only the owner can see the secret; ask. Without the key the released app has no Aether and nothing else shows it.
-- [ ] **Step 2: Build** `./gradlew :TMessagesProj:assembleRelease -x :TMessagesProj:uploadCrashlyticsMappingFileRelease`. Without `-x` the build sends the mapping file to Firebase. Expected: SUCCESSFUL.
-- [ ] **Step 3: Install it over the previous mauve release** on a phone or, with `NATIVE_TARGET=x86_64`, on Waydroid. The debug and release signatures differ, so don't uninstall the owner's app to make room: ask first. Expected: the update keeps accounts and settings, the AyuGram tables and attachments are gone, connecting works.
-- [ ] **Step 4: Search the log** of that session (`adb logcat -d`) for the pairing code, the device id, a known chat id and a word from a deleted message. Expected: nothing.
+- [x] **Step 1: Check the build values.** `AETHER_NATIVE_SERVER_KEYS` reaches a release build made by CI: either its default in `TMessagesProj/build.gradle` has the production key, or the repository's `LOCAL_PROPERTIES` secret does. Only the owner can see the secret; ask. Without the key the released app has no Aether and nothing else shows it.
+  The default has the key, and it is in the dex. `LOCAL_PROPERTIES` was last changed on 2026-10-26, before Aether Native existed, and an empty value falls back to the default.
+- [x] **Step 2: Build** `./gradlew :TMessagesProj:assembleRelease -x :TMessagesProj:uploadCrashlyticsMappingFileRelease`. Without `-x` the build sends the mapping file to Firebase. Expected: SUCCESSFUL.
+- [x] **Step 3: Install it over the previous mauve release** on a phone or, with `NATIVE_TARGET=x86_64`, on Waydroid. The debug and release signatures differ, so don't uninstall the owner's app to make room: ask first. Expected: the update keeps accounts and settings, the AyuGram tables and attachments are gone, connecting works.
+  On Waydroid over a debug build of the same signature. The step from the published `1.0.0-preview.1` was done on a clean emulator with made-up AyuGram rows and files, without an account.
+- [x] **Step 4: Search the log** of that session (`adb logcat -d`) for the pairing code, the device id, a known chat id and a word from a deleted message. Expected: nothing.
 
 ---
 
 ### Task 6: Manual checks
 
 Write the result of every line into the report. A failure becomes its own fix with its own commit, or an open question in Notion when it is the owner's call.
+
+**Shortened by the owner on 2026-12-26.** Most of these checks happen after the release, in everyday use, and what they find is fixed in Mauve 1.1. The lines stay open because none was done in full. Checked before the release, on Waydroid against production:
+
+- connecting, disconnecting and connecting again, with Orbit connected all the time;
+- messages deleted by the other side and by oneself, with the tick and without, a second Delete, restoring one chat and all, export, an erased list and its import;
+- deletions made without a connection to Aether, a restart meanwhile, Try again; Clear cache;
+- the dialogs for deleting in a group, a channel and Saved Messages have no tick of Aether;
+- every screen in the light theme in English and in the dark theme in Russian, next to its board.
 
 - [ ] **Connecting:** a new account; a blocked bot; an account without Aether; Aether without a Business connection; a sixth device; the network off in the middle; the app killed in the middle; a second Telegram account next to the first; the code message isn't left in the chat with the bot.
 - [ ] **States:** revoke this phone in the bot, then return to mauve: Revoked, old deleted messages still visible, Connect again works.
@@ -220,9 +230,9 @@ Write the result of every line into the report. A failure becomes its own fix wi
 
 ### Task 7: Closing
 
-- [ ] **Step 1: Changelog.** Read the whole `[Unreleased]` as one text: one Aether entry under Added, the AyuGram list of the spec's "What goes away with AyuGram" under Removed, nothing about fixes to things that were never released.
-- [ ] **Step 2: Documents.** `README.md` mentions Aether if it describes the features AyuGram gave; `AGENTS.md` lists the package `app/exteraless/aether/` only if it lists its neighbors by name.
-- [ ] **Step 3: Leftovers.** `git grep -in "TODO\|FIXME" -- '*aether*'` is empty; every string in `strings_oe_aether.xml` is used and exists in both languages; `git log mauve-1.0..` has no commit that changes the APK without its version code.
-- [ ] **Step 4: Commit** `Describe Aether in the changelog`
-- [ ] **Step 5: Delete the temporary design spec.** Only when nothing on the canvas is left to fix: move to the main spec what is still worth knowing (the table of colors and the one of differences), change its section Design so that it doesn't name the file, then `git rm -r docs/superpowers/tmp`. **Commit** `Remove the temporary design of Aether`
+- [x] **Step 1: Changelog.** Read the whole `[Unreleased]` as one text: one Aether entry under Added, the AyuGram list of the spec's "What goes away with AyuGram" under Removed, nothing about fixes to things that were never released.
+- [x] **Step 2: Documents.** `README.md` mentions Aether if it describes the features AyuGram gave; `AGENTS.md` lists the package `app/exteraless/aether/` only if it lists its neighbors by name.
+- [x] **Step 3: Leftovers.** `git grep -in "TODO\|FIXME" -- '*aether*'` is empty; every string in `strings_oe_aether.xml` is used and exists in both languages; `git log mauve-1.0..` has no commit that changes the APK without its version code.
+- [x] **Step 4: Commit** `Describe Aether in the changelog`
+- [x] **Step 5: Delete the temporary design spec.** Only when nothing on the canvas is left to fix: move to the main spec what is still worth knowing (the table of colors and the one of differences), change its section Design so that it doesn't name the file, then `git rm -r docs/superpowers/tmp`. **Commit** `Remove the temporary design of Aether`
 - [ ] **Step 6: Hand over** with superpowers:finishing-a-development-branch. Merging and pushing are the owner's decision.
