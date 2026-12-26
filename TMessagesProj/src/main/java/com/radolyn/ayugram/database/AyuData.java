@@ -105,6 +105,8 @@ public class AyuData {
             database.execSQL("DROP TABLE IF EXISTS `DeletedMessageReaction`");
             database.execSQL("DROP TABLE IF EXISTS `DeletedMessage`");
             database.execSQL("DROP TABLE IF EXISTS `EditedMessage`");
+            // The emptied chats had only these messages to show
+            database.execSQL("DELETE FROM `DeletedDialog`");
         }
     };
 
