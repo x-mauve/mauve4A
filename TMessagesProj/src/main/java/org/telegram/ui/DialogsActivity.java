@@ -3246,6 +3246,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
 
             @Override
+            public void openSearchField(String text, boolean animated) {
+                fragmentSearchFieldWatcher.toggleSearch(true);
+                setSearchFieldText(text);
+            }
+
+            @Override
+            public void setSearchFieldText(String text) {
+                fragmentSearchField.editText.setText(text);
+                fragmentSearchField.editText.setSelection(fragmentSearchField.editText.length());
+            }
+
+            @Override
             protected boolean onSearchChangedIgnoreTitles() {
                 return rightSlidingDialogContainer != null && rightSlidingDialogContainer.hasFragment();
             }
@@ -14741,11 +14753,19 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
     }
 
+    private int searchPagesHeaderHeight = -1;
+
+    /** The height of the header covering the search pages, when it is not this fragment's own action bar (embedded fragment). */
+    public void setSearchPagesHeaderHeight(int height) {
+        searchPagesHeaderHeight = height;
+        checkUi_searchPagesPaddings(true);
+    }
+
     private void checkUi_searchPagesPaddings(boolean doNotRequestLayout) {
         if (searchViewPager != null && actionBar != null) {
             final int bottom = AndroidUtilities.navigationBarHeight;
             final int top = dp(ADDITIONAL_LIST_HEIGHT_DP)
-                + actionBar.getMeasuredHeight()
+                + (searchPagesHeaderHeight >= 0 ? searchPagesHeaderHeight : actionBar.getMeasuredHeight())
                 + (searchTabsView != null ? dp(50) : 0)
                 + (topPanelLayout != null ? (int) topPanelLayout.getAnimatedHeightWithPadding(dp(7)) : 0);
 
