@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0-preview.2] - 2026-12-26
+
 ### Added
 
 - **Privacy:** Preferences → Privacy can ask for the screen lock of your device
