@@ -23,6 +23,7 @@ import java.util.Set;
 
 import app.exteraless.ai.ui.AiSettingsActivity;
 import app.exteraless.icons.IconPacksActivity;
+import app.exteraless.aether.ui.AetherActivity;
 import app.exteraless.orbit.ui.OrbitActivity;
 import app.exteraless.pillstack.pills.weather.WeatherSettingsActivity;
 import app.exteraless.settings.OpenExteraGlyphActivity;
@@ -30,7 +31,6 @@ import app.exteraless.pillstack.PillStackSettingsActivity;
 import app.exteraless.plugins.ui.PluginsActivity;
 import app.exteraless.settings.OpenExteraAppNavigationActivity;
 import app.exteraless.settings.OpenExteraAppearanceActivity;
-import app.exteraless.settings.OpenExteraAyuMomentsActivity;
 import app.exteraless.settings.OpenExteraChatsActivity;
 import app.exteraless.settings.OpenExteraGeneralActivity;
 import app.exteraless.settings.OpenExteraOtherActivity;
@@ -56,9 +56,6 @@ public class SettingsHelper {
 
     static {
         SEARCH_TITLE_ALIASES.put("OEGeneral:botPrivacyAccount", "OEBotPrivacyAccount");
-        SEARCH_TITLE_ALIASES.put("OEAyu:ayuGhost", "GhostMode");
-        SEARCH_TITLE_ALIASES.put("OEAyu:ayuDisableAll", "OEGeneralAyuMomentsDisableAll");
-        SEARCH_TITLE_ALIASES.put("OEAyu:ayuClearDatabase", "ClearMessageDatabase");
         SEARCH_TITLE_ALIASES.put("OEAppearance:appNavigation", "OEAppearanceNavigation");
         SEARCH_TITLE_ALIASES.put("OEChats:hideStories", "OEAppearanceStories");
         SEARCH_TITLE_ALIASES.put("OEChats:hideActionBarStatus", "OEAppearanceHideActionBarStatus");
@@ -80,9 +77,11 @@ public class SettingsHelper {
         SEARCH_TITLE_ALIASES.put("OEPrivacy:privateChats", "OEPrivateChats");
         SEARCH_TITLE_ALIASES.put("OEPrivacy:hideSavedMessages", "OEHideSavedMessages");
         SEARCH_TITLE_ALIASES.put("OEPrivacy:protectPrivacy", "OEProtectPrivacy");
+        SEARCH_TITLE_ALIASES.put("OEPrivacy:ayuGhost", "GhostMode");
         SEARCH_TITLE_ALIASES.put("OEGeneral:translateInSheet", "OEChatsTranslateInSheet");
         SEARCH_TITLE_ALIASES.put("OpenExtera:channel", "ProfileChannel");
         SEARCH_TITLE_ALIASES.put("OpenExtera:orbit", "OEOrbitFull");
+        SEARCH_TITLE_ALIASES.put("OpenExtera:aether", "OEAether");
         SEARCH_TITLE_ALIASES.put("OEGeneral:downloadSpeed", "OEGeneralSpeedHeader");
         SEARCH_TITLE_ALIASES.put("OEAppearance:md3Styles", "OEAppearanceMaterialDesign3");
         SEARCH_TITLE_ALIASES.put("OEAppearance:md3Loading", "OEAppearanceNewLoadingStyle");
@@ -101,11 +100,14 @@ public class SettingsHelper {
         SEARCH_TITLE_ALIASES.put("OEChats:videoMessagesCamera", "CameraInVideoMessages");
         SEARCH_TITLE_ALIASES.put("OEChats:voskModels", "VoskModelsShort");
         MOVED_ROWS.put("chats:translateInSheet", "general");
+        MOVED_ROWS.put("other:ayuMoments", "ayumoments");
         MOVED_ROWS.put("other:unlimitedPinnedDialogs", "chats");
         MOVED_ROWS.put("other:UnlimitedPinnedDialogs", "chats");
         MOVED_ROWS.put("other:UnlimitedFavoredStickers", "chats");
         MOVED_ROWS.put("general:unlimitedPinnedDialogs", "chats");
         MOVED_ROWS.put("general:UnlimitedPinnedDialogs", "chats");
+        moveRows("ayumoments", "aether_deleted", "TranslucentDeletedMessages", "UseDeletedIcon", "CustomDeletedMark",
+                "DeletedMarkColor", "ReplyToDeletedAsQuote");
         moveRows("general", "orbit_mark", "showClientMark", "showExtraBadges");
         moveRows("general", "orbit_data", "eraseOrbitData");
         moveRows("chats", "menus", "bottomButton", "adminShortcuts", "chatMenu", "messageMenu",
@@ -154,9 +156,15 @@ public class SettingsHelper {
         }
     }
 
+    /** Links to the other rows of AyuMoments open Privacy at the top. */
+    private static final Set<String> AYU_ROWS_IN_PRIVACY = new HashSet<>(Arrays.asList(
+            "ayuGhost", "AskBeforeOpeningStory", "SaveLocalLastSeen", "OEAyuSaveReadDate", "RegexFilters",
+            "ForwardProtectedAsCopy"));
+
     private static final Set<String> EXTERALESS_SCREENS = new HashSet<>(Arrays.asList(
             "settings", "general", "appearance", "chats", "plugins", "pillstack", "other",
-            "ayumoments", "navigation", "menus", "media", "hiding", "orbit", "privacy"));
+            "ayumoments", "navigation", "menus", "media", "hiding", "orbit", "aether", "aether_settings",
+            "aether_deleted", "aether_removed", "privacy"));
 
     public static boolean isDeepLink(String path) {
         if (path == null) {
@@ -192,8 +200,6 @@ public class SettingsHelper {
                 return HOST_EXTERALESS + "/hiding";
             case "exteraless_other":
                 return HOST_EXTERALESS + "/other";
-            case "exteraless_ayumoments":
-                return HOST_EXTERALESS + "/ayumoments";
             case "exteraless_privacy":
                 return HOST_EXTERALESS + "/privacy";
             case "pillstack":
@@ -214,6 +220,11 @@ public class SettingsHelper {
             case "orbit_mark":
             case "orbit_data":
                 return !app.exteraless.orbit.Orbit.isConfigured();
+            case "aether":
+            case "aether_settings":
+            case "aether_deleted":
+            case "aether_removed":
+                return !app.exteraless.aether.Aether.isConfigured();
             case "exteraless_ai":
                 return !app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.AI);
             case "pillstack":
@@ -313,7 +324,8 @@ public class SettingsHelper {
                     fragment = neko_fragment = new OpenExteraOtherActivity();
                     break;
                 case "ayumoments":
-                    fragment = neko_fragment = new OpenExteraAyuMomentsActivity();
+                    fragment = neko_fragment = new OpenExteraPrivacyActivity();
+                    row = AYU_ROWS_IN_PRIVACY.contains(row) ? row : null;
                     break;
                 case "pillstack":
                     fragment = neko_fragment = new PillStackSettingsActivity();
@@ -326,6 +338,12 @@ public class SettingsHelper {
                     break;
                 case "orbit":
                     fragment = new OrbitActivity();
+                    break;
+                case "aether":
+                case "aether_settings":
+                case "aether_deleted":
+                case "aether_removed":
+                    fragment = AetherActivity.forLink(screen);
                     break;
                 case "orbit_backup":
                 case "orbit_mark":
@@ -389,7 +407,8 @@ public class SettingsHelper {
                     fragment = neko_fragment = new OpenExteraOtherActivity();
                     break;
                 case "exteraless_ayumoments":
-                    fragment = neko_fragment = new OpenExteraAyuMomentsActivity();
+                    fragment = neko_fragment = new OpenExteraPrivacyActivity();
+                    row = AYU_ROWS_IN_PRIVACY.contains(row) ? row : null;
                     break;
                 case "pillstack":
                     fragment = neko_fragment = new PillStackSettingsActivity();
@@ -508,6 +527,12 @@ public class SettingsHelper {
                 () -> callback.presentFragment(OrbitActivity.forLink(screen))));
     }
 
+    /** @param title of a row in Aether → Deleted messages */
+    private static void addDeletedResult(ArrayList<SettingsSearchResult> items, int guid, int title, Callback callback) {
+        items.add(new SettingsSearchResult(guid, getString(title), getString(R.string.OEAether), getString(R.string.OEAetherDeletedMessages),
+                R.drawable.aether_deleted_24, () -> callback.presentFragment(AetherActivity.forLink("aether_deleted"))));
+    }
+
     public static ArrayList<SettingsSearchResult> onCreateSearchArray(Callback callback) {
         ArrayList<SettingsSearchResult> items = new ArrayList<>();
         ArrayList<BaseNekoXSettingsActivity> fragments = new ArrayList<>();
@@ -524,7 +549,6 @@ public class SettingsHelper {
         exteralessFragments.add(new OpenExteraChatsActivity(OpenExteraChatsActivity.SCREEN_HIDING));
         exteralessFragments.add(new OpenExteraPlayerActivity());
         exteralessFragments.add(new OpenExteraOtherActivity());
-        exteralessFragments.add(new OpenExteraAyuMomentsActivity());
         if (app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.PILLSTACK)) {
             exteralessFragments.add(new PillStackSettingsActivity());
         }
@@ -559,6 +583,10 @@ public class SettingsHelper {
                         callback.presentFragment(new OrbitActivity());
                         return;
                     }
+                    if (fragment instanceof OpenExteraSettingsActivity && "aether".equals(key)) {
+                        callback.presentFragment(new AetherActivity());
+                        return;
+                    }
                     callback.presentFragment(fragment);
                     AndroidUtilities.runOnUIThread(() -> fragment.scrollToRow(key, null));
                 };
@@ -579,6 +607,21 @@ public class SettingsHelper {
             addOrbitResult(items, 29012, R.string.OEOrbitShowMarks, R.drawable.msg_exteraless_seal, "orbit_mark", callback);
             addOrbitResult(items, 29013, R.string.OEOrbitShowBadges, R.drawable.msg_fave, "orbit_mark", callback);
             addOrbitResult(items, 29014, R.string.OEOrbitDeleteAll, R.drawable.msg_delete, "orbit_data", callback);
+        }
+
+        if (app.exteraless.aether.Aether.isConfigured()) {
+            items.add(new SettingsSearchResult(29020, getString(R.string.OEAetherSettings), e_title, getString(R.string.OEAether),
+                    R.drawable.aether_settings_24, () -> callback.presentFragment(AetherActivity.forLink("aether_settings"))));
+            items.add(new SettingsSearchResult(29021, getString(R.string.OEAetherDeletedMessages), e_title, getString(R.string.OEAether),
+                    R.drawable.aether_deleted_24, () -> callback.presentFragment(AetherActivity.forLink("aether_deleted"))));
+            addDeletedResult(items, 29022, R.string.TranslucentDeletedMessages, callback);
+            addDeletedResult(items, 29023, R.string.CustomDeletedMark, callback);
+            addDeletedResult(items, 29024, R.string.DeletedMarkColor, callback);
+            addDeletedResult(items, 29025, R.string.ReplyToDeletedAsQuote, callback);
+            addDeletedResult(items, 29026, R.string.OEAetherClear, callback);
+            addDeletedResult(items, 29027, R.string.OEAetherMarkIcon, callback);
+            items.add(new SettingsSearchResult(29028, getString(R.string.OEAetherRemoved), getString(R.string.OEAether), getString(R.string.OEAetherDeletedMessages),
+                    R.drawable.aether_removed_24, () -> callback.presentFragment(AetherActivity.forLink("aether_removed"))));
         }
 
         String n_title = getString(R.string.Language);

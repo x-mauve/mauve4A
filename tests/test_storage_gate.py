@@ -387,3 +387,38 @@ def test_message_database_name_outside_the_app_files_is_an_ordinary_file(gate):
         check(gate, "sqlite3.connect", other)
     gate.granted.add("files")
     check(gate, "sqlite3.connect", other)
+
+
+AETHER_DATABASES = ("mauve-aether", "mauve-aether-wal", "mauve-removed-messages")
+AETHER_SETTINGS = ("mauve_aether_accounts.xml", "mauve_aether_overview.xml", "mauve_aether_revocations.xml")
+
+
+@pytest.mark.parametrize("name", AETHER_DATABASES)
+def test_aether_databases_are_sealed(gate, name):
+    gate.granted.update({"files", "messages.read"})
+    database = str(gate.root / "databases" / name)
+    for uri in (database, "file:" + database + "?mode=ro"):
+        with pytest.raises(PermissionError):
+            check(gate, "sqlite3.connect", uri)
+    with pytest.raises(PermissionError):
+        check(gate, "open", database, "wb", os.O_WRONLY)
+
+
+@pytest.mark.parametrize("name", AETHER_DATABASES)
+def test_reading_aether_databases_needs_access_to_messages(gate, name):
+    gate.granted.add("files")
+    database = str(gate.root / "databases" / name)
+    with pytest.raises(PermissionError):
+        check(gate, "open", database, "rb", os.O_RDONLY)
+    gate.granted.add("messages.read")
+    check(gate, "open", database, "rb", os.O_RDONLY)
+
+
+@pytest.mark.parametrize("name", AETHER_SETTINGS)
+def test_aether_settings_are_sealed(gate, name):
+    gate.granted.update({"files", "messages.read"})
+    settings = str(gate.root / "shared_prefs" / name)
+    with pytest.raises(PermissionError):
+        check(gate, "open", settings, "r", os.O_RDONLY)
+    with pytest.raises(PermissionError):
+        check(gate, "open", settings, "w", os.O_WRONLY)

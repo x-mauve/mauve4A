@@ -94,8 +94,12 @@ import org.telegram.ui.Components.voip.CellFlickerDrawable;
 import org.telegram.utils.glass.BaseFragmentSimpleGlass;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
+
+import app.exteraless.aether.AetherSessions;
 
 public class SessionsActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate {
 
@@ -108,6 +112,8 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
     private FlickerLoadingView globalFlickerLoadingView;
 
     private ArrayList<TLObject> sessions = new ArrayList<>();
+    /** What the rows show: all sessions or only those of mauve. Changes together with the rows. */
+    private ArrayList<TLObject> visibleSessions = new ArrayList<>();
     private ArrayList<TLObject> passwordSessions = new ArrayList<>();
     private ArrayList<TL_account.TL_connectedBot> bots = new ArrayList<>();
     private TLRPC.TL_authorization currentSession;
@@ -128,6 +134,8 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
     private int passwordSessionsEndRow;
     private int passwordSessionsDetailRow;
     private int otherSessionsSectionRow;
+    private int onlyMauveRow;
+    private int onlyMauveDetailRow;
     private int otherSessionsStartRow;
     private int otherSessionsEndRow;
     private int botSessionsStartRow;
@@ -148,6 +156,12 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
     private boolean fragmentOpened;
     private Delegate delegate;
 
+    private boolean onlyMauve;
+    /** False while another screen only counts the sessions. */
+    private boolean opened;
+    private boolean aetherAsked;
+    private Set<String> aetherRefs = Collections.emptySet();
+
     public SessionsActivity(int type) {
         currentType = type;
     }
@@ -160,6 +174,11 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
     @Override
     public boolean onFragmentCreate() {
         super.onFragmentCreate();
+        // The same screen may be opened again
+        opened = true;
+        onlyMauve = false;
+        aetherAsked = false;
+        aetherRefs = Collections.emptySet();
         updateRows();
         loadSessions(false);
         if (currentType == 0) {
@@ -262,8 +281,18 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
         itemAnimator.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
         itemAnimator.setDelayAnimations(false);
         listView.setItemAnimator(itemAnimator);
-        listView.setOnItemClickListener((view, position) -> {
-            if (position == ttlRow) {
+        listView.setOnItemClickListener((view, touchedPosition) -> {
+            // The rows may have moved since the finger went down
+            final int position = listView.getChildAdapterPosition(view);
+            if (position == RecyclerView.NO_POSITION) {
+                return;
+            }
+            if (position == onlyMauveRow) {
+                onlyMauve = !onlyMauve;
+                ((CheckBoxCell) view).setChecked(onlyMauve, true);
+                updateRows();
+                listAdapter.notifyDataSetChanged();
+            } else if (position == ttlRow) {
                 if (getParentActivity() == null) {
                     return;
                 }
@@ -365,6 +394,9 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
                             }
                             ConnectionsManager.getInstance(currentAccount).sendRequest(new TLRPC.TL_auth_resetAuthorizations(), (response, error) -> {
                                 AndroidUtilities.runOnUIThread(() -> {
+                                    if (error == null && response instanceof TLRPC.TL_boolTrue) {
+                                        AetherSessions.onEndedAllOthers(currentAccount);
+                                    }
                                     if (getParentActivity() == null) {
                                         return;
                                     }
@@ -405,6 +437,9 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
                     if (currentType == 0) {
                         ConnectionsManager.getInstance(currentAccount).sendRequest(new TLRPC.TL_auth_resetAuthorizations(), (response, error) -> {
                             AndroidUtilities.runOnUIThread(() -> {
+                                if (error == null && response instanceof TLRPC.TL_boolTrue) {
+                                    AetherSessions.onEndedAllOthers(currentAccount);
+                                }
                                 if (getParentActivity() == null) {
                                     return;
                                 }
@@ -470,13 +505,16 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
                         authorization = currentSession;
                         isCurrentSession = true;
                     } else if (position >= otherSessionsStartRow && position < otherSessionsEndRow) {
-                        authorization = (TLRPC.TL_authorization) sessions.get(position - otherSessionsStartRow);
+                        authorization = (TLRPC.TL_authorization) visibleSessions.get(position - otherSessionsStartRow);
                     } else {
                         authorization = (TLRPC.TL_authorization) passwordSessions.get(position - passwordSessionsStartRow);
                     }
                     showSessionBottomSheet(authorization, isCurrentSession);
                     return;
                 }
+                // Not by the position later: the list may change while the dialog is open
+                final TLObject session = position >= otherSessionsStartRow && position < otherSessionsEndRow
+                        ? visibleSessions.get(position - otherSessionsStartRow) : passwordSessions.get(position - passwordSessionsStartRow);
                 AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
                 final boolean[] param = new boolean[1];
                 String buttonText;
@@ -485,7 +523,7 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
                     builder.setTitle(getString(R.string.AreYouSureSessionTitle));
                     buttonText = getString(R.string.Terminate);
                 } else {
-                    final TLRPC.TL_webAuthorization authorization = (TLRPC.TL_webAuthorization) sessions.get(position - otherSessionsStartRow);
+                    final TLRPC.TL_webAuthorization authorization = (TLRPC.TL_webAuthorization) session;
 
                     builder.setMessage(LocaleController.formatString("TerminateWebSessionText", R.string.TerminateWebSessionText, authorization.domain));
                     builder.setTitle(getString(R.string.TerminateWebSessionTitle));
@@ -526,12 +564,7 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
                     progressDialog.show();
 
                     if (currentType == 0) {
-                        final TLRPC.TL_authorization authorization;
-                        if (position >= otherSessionsStartRow && position < otherSessionsEndRow) {
-                            authorization = (TLRPC.TL_authorization) sessions.get(position - otherSessionsStartRow);
-                        } else {
-                            authorization = (TLRPC.TL_authorization) passwordSessions.get(position - passwordSessionsStartRow);
-                        }
+                        final TLRPC.TL_authorization authorization = (TLRPC.TL_authorization) session;
                         TL_account.resetAuthorization req = new TL_account.resetAuthorization();
                         req.hash = authorization.hash;
                         ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
@@ -543,6 +576,9 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
                             if (error == null) {
                                 sessions.remove(authorization);
                                 passwordSessions.remove(authorization);
+                                if (response instanceof TLRPC.TL_boolTrue) {
+                                    AetherSessions.onEnded(currentAccount, authorization);
+                                }
                                 updateRows();
                                 if (listAdapter != null) {
                                     listAdapter.notifyDataSetChanged();
@@ -550,7 +586,7 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
                             }
                         }));
                     } else {
-                        final TLRPC.TL_webAuthorization authorization = (TLRPC.TL_webAuthorization) sessions.get(position - otherSessionsStartRow);
+                        final TLRPC.TL_webAuthorization authorization = (TLRPC.TL_webAuthorization) session;
                         TL_account.resetWebAuthorization req = new TL_account.resetWebAuthorization();
                         req.hash = authorization.hash;
                         ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
@@ -594,6 +630,9 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
                             if (error == null) {
                                 sessions.remove(authorization);
                                 passwordSessions.remove(authorization);
+                                if (response instanceof TLRPC.TL_boolTrue) {
+                                    AetherSessions.onEnded(currentAccount, authorization);
+                                }
                                 updateRows();
                                 if (listAdapter != null) {
                                     listAdapter.notifyDataSetChanged();
@@ -631,6 +670,9 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
                     if (error == null) {
                         sessions.remove(authorization);
                         passwordSessions.remove(authorization);
+                        if (response instanceof TLRPC.TL_boolTrue) {
+                            AetherSessions.onEnded(currentAccount, authorization);
+                        }
                         updateRows();
                         if (listAdapter != null) {
                             listAdapter.notifyDataSetChanged();
@@ -700,6 +742,7 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
                     }
                     ttlDays = res.authorization_ttl_days;
                     updateRows();
+                    loadAetherSessions();
                     if (delegate != null) {
                         delegate.sessionsLoaded();
                     }
@@ -752,6 +795,27 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
         }
     }
 
+    /** Asks once per opening which sessions have a key of Aether. */
+    private void loadAetherSessions() {
+        if (!opened || aetherAsked || !AetherSessions.isConnected(currentAccount)) {
+            return;
+        }
+        aetherAsked = true;
+        AetherSessions.loadConnected(currentAccount, currentSession, refs -> {
+            aetherRefs = refs;
+            if (!loading) {
+                updateRows();
+            }
+            if (listAdapter != null) {
+                listAdapter.notifyDataSetChanged();
+            }
+        });
+    }
+
+    private boolean isAetherConnected(TLRPC.TL_authorization session) {
+        return session != null && AetherSessions.isConnected(session, getUserConfig().getClientUserId(), aetherRefs);
+    }
+
     private static TLRPC.TL_authorization createLocalSession() {
         final TLRPC.TL_authorization session = new TLRPC.TL_authorization();
         session.flags = 1;
@@ -789,6 +853,8 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
         passwordSessionsEndRow = -1;
         passwordSessionsDetailRow = -1;
         otherSessionsSectionRow = -1;
+        onlyMauveRow = -1;
+        onlyMauveDetailRow = -1;
         otherSessionsStartRow = -1;
         otherSessionsEndRow = -1;
         botSessionsStartRow = -1;
@@ -800,6 +866,8 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
         ttlHeaderRow = -1;
         ttlRow = -1;
         ttlDivideRow = -1;
+        visibleSessions = onlyMauve ? AetherSessions.onlyMauve(sessions, getUserConfig().getClientUserId(), AetherSessions.appIds(), aetherRefs)
+                : new ArrayList<>(sessions);
 
         if (currentType == 0 && getMessagesController().config.qrLoginCamera.get()) {
             qrCodeRow = rowCount++;
@@ -840,15 +908,21 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
         }
         if (!sessions.isEmpty()) {
             otherSessionsSectionRow = rowCount++;
-            if (bots != null && !bots.isEmpty()) {
+            if (currentType == TYPE_DEVICES && AetherSessions.isAvailable()) {
+                onlyMauveRow = rowCount++;
+                onlyMauveDetailRow = rowCount++;
+            }
+            if (!onlyMauve && bots != null && !bots.isEmpty()) {
                 botSessionsStartRow = rowCount;
                 rowCount += bots.size();
                 botSessionsEndRow = rowCount;
             }
             otherSessionsStartRow = rowCount;
-            otherSessionsEndRow = rowCount + sessions.size();
-            rowCount += sessions.size();
-            otherSessionsTerminateDetail = rowCount++;
+            otherSessionsEndRow = rowCount + visibleSessions.size();
+            rowCount += visibleSessions.size();
+            if (!visibleSessions.isEmpty()) {
+                otherSessionsTerminateDetail = rowCount++;
+            }
         } else if (bots != null && !bots.isEmpty()) {
             otherSessionsSectionRow = rowCount++;
             botSessionsStartRow = rowCount;
@@ -870,6 +944,7 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
     private final int VIEW_TYPE_SESSION = 4;
     private final int VIEW_TYPE_SCANQR = 5;
     private final int VIEW_TYPE_SETTINGS = 6;
+    private final int VIEW_TYPE_ONLY_MAUVE = 7;
 
     private class ListAdapter extends RecyclerListView.SelectionAdapter {
 
@@ -883,7 +958,7 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
         @Override
         public boolean isEnabled(RecyclerView.ViewHolder holder) {
             int position = holder.getAdapterPosition();
-            return position == terminateAllSessionsRow || position >= otherSessionsStartRow && position < otherSessionsEndRow || position >= botSessionsStartRow && position < botSessionsEndRow || position >= passwordSessionsStartRow && position < passwordSessionsEndRow || position == currentSessionRow || position == ttlRow;
+            return position == terminateAllSessionsRow || position == onlyMauveRow || position >= otherSessionsStartRow && position < otherSessionsEndRow || position >= botSessionsStartRow && position < botSessionsEndRow || position >= passwordSessionsStartRow && position < passwordSessionsEndRow || position == currentSessionRow || position == ttlRow;
         }
 
         @Override
@@ -909,6 +984,12 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
                     break;
                 case VIEW_TYPE_SETTINGS:
                     view = new TextSettingsCell(mContext);
+                    break;
+                case VIEW_TYPE_ONLY_MAUVE:
+                    CheckBoxCell checkBoxCell = new CheckBoxCell(mContext, CheckBoxCell.TYPE_CHECK_BOX_DEFAULT, 21, resourceProvider);
+                    // The cell is made for dialogs
+                    ThemeBind.textColor(checkBoxCell.getTextView(), Theme.key_windowBackgroundWhiteBlackText, resourceProvider);
+                    view = checkBoxCell;
                     break;
                 case VIEW_TYPE_SESSION:
                 default:
@@ -942,7 +1023,7 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
                     privacyCell.setFixedSize(0);
                     if (position == terminateAllSessionsDetailRow) {
                         if (currentType == 0) {
-                            privacyCell.setText(getString(R.string.ClearOtherSessionsHelp));
+                            privacyCell.setText(withAetherNote(R.string.ClearOtherSessionsHelp, R.string.OEAetherTerminateNote));
                         } else {
                             privacyCell.setText(getString(R.string.ClearOtherWebSessionsHelp));
                         }
@@ -951,14 +1032,16 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
                             if (sessions.isEmpty()) {
                                 privacyCell.setText("");
                             } else {
-                                privacyCell.setText(getString(R.string.SessionsListInfo));
+                                privacyCell.setText(withAetherNote(R.string.SessionsListInfo, R.string.OEAetherSessionsNote));
                             }
                         } else {
                             privacyCell.setText(getString(R.string.TerminateWebSessionInfo));
                         }
                     } else if (position == passwordSessionsDetailRow) {
                         privacyCell.setText(getString(R.string.LoginAttemptsInfo));
-                    } else if (position == qrCodeDividerRow || position == ttlDivideRow || position == noOtherSessionsRow) {
+                    } else if (position == onlyMauveDetailRow && visibleSessions.isEmpty()) {
+                        privacyCell.setText(getString(R.string.OEAetherNoMauveSessions));
+                    } else if (position == qrCodeDividerRow || position == ttlDivideRow || position == noOtherSessionsRow || position == onlyMauveDetailRow) {
                         privacyCell.setText("");
                         privacyCell.setFixedSize(12);
                     }
@@ -993,13 +1076,20 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
                     }
                     textSettingsCell.setTextAndValue(getString(R.string.IfInactiveFor), value, true, false);
                     break;
+                case VIEW_TYPE_ONLY_MAUVE:
+                    ((CheckBoxCell) holder.itemView).setText(getString(R.string.OEAetherOnlyMauve), "", onlyMauve, false);
+                    break;
                 case VIEW_TYPE_SESSION:
                 default:
                     SessionCell sessionCell = (SessionCell) holder.itemView;
+                    boolean aetherConnected = false;
                     if (position == currentSessionRow) {
+                        aetherConnected = isAetherConnected(currentSession);
                         sessionCell.setSession(currentSession != null ? currentSession : createLocalSession(), !sessions.isEmpty() || !passwordSessions.isEmpty() || qrCodeRow != -1);
                     } else if (position >= otherSessionsStartRow && position < otherSessionsEndRow) {
-                        sessionCell.setSession(sessions.get(position - otherSessionsStartRow), position != otherSessionsEndRow - 1);
+                        TLObject session = visibleSessions.get(position - otherSessionsStartRow);
+                        aetherConnected = session instanceof TLRPC.TL_authorization && isAetherConnected((TLRPC.TL_authorization) session);
+                        sessionCell.setSession(session, position != otherSessionsEndRow - 1);
                     } else if (position >= botSessionsStartRow && position < botSessionsEndRow) {
                         final int index = position - botSessionsStartRow;
                         if (bots == null || index < 0 || index >= bots.size()) return;
@@ -1008,8 +1098,13 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
                     } else if (position >= passwordSessionsStartRow && position < passwordSessionsEndRow) {
                         sessionCell.setSession(passwordSessions.get(position - passwordSessionsStartRow), position != passwordSessionsEndRow - 1);
                     }
+                    sessionCell.setAetherConnected(aetherConnected);
                     break;
             }
+        }
+
+        private String withAetherNote(int text, int note) {
+            return AetherSessions.isConnected(currentAccount) ? getString(text) + " " + getString(note) : getString(text);
         }
 
         @Override
@@ -1039,7 +1134,7 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
             } else if (position == currentSessionRow) {
                 return Objects.hash(0, 11);
             } else if (position >= otherSessionsStartRow && position < otherSessionsEndRow) {
-                TLObject session = sessions.get(position - otherSessionsStartRow);
+                TLObject session = visibleSessions.get(position - otherSessionsStartRow);
                 if (session instanceof TLRPC.TL_authorization) {
                     return Objects.hash(1, ((TLRPC.TL_authorization) session).hash);
                 } else if (session instanceof TLRPC.TL_webAuthorization) {
@@ -1059,6 +1154,10 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
                 return Objects.hash(0, 12);
             } else if (position == ttlRow) {
                 return Objects.hash(0, 13);
+            } else if (position == onlyMauveRow) {
+                return Objects.hash(0, 14);
+            } else if (position == onlyMauveDetailRow) {
+                return Objects.hash(0, 15);
             }
             return Objects.hash(0, -1);
         }
@@ -1067,7 +1166,7 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
         public int getItemViewType(int position) {
             if (position == terminateAllSessionsRow) {
                 return VIEW_TYPE_TEXT;
-            } else if (position == terminateAllSessionsDetailRow || position == otherSessionsTerminateDetail || position == passwordSessionsDetailRow || position == qrCodeDividerRow || position == ttlDivideRow || position == noOtherSessionsRow) {
+            } else if (position == terminateAllSessionsDetailRow || position == otherSessionsTerminateDetail || position == passwordSessionsDetailRow || position == qrCodeDividerRow || position == ttlDivideRow || position == noOtherSessionsRow || position == onlyMauveDetailRow) {
                 return VIEW_TYPE_INFO;
             } else if (position == currentSessionSectionRow || position == otherSessionsSectionRow || position == passwordSessionsSectionRow || position == ttlHeaderRow) {
                 return VIEW_TYPE_HEADER;
@@ -1077,6 +1176,8 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
                 return VIEW_TYPE_SCANQR;
             } else if (position == ttlRow) {
                 return VIEW_TYPE_SETTINGS;
+            } else if (position == onlyMauveRow) {
+                return VIEW_TYPE_ONLY_MAUVE;
             }
             return VIEW_TYPE_TEXT;
         }

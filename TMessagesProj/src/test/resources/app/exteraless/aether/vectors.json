@@ -1,0 +1,63 @@
+{
+  "comment": "Frozen test vectors of Aether Native's signatures (internal/native/sign). Never recomputed: Mauve's tests read a copy. The one key pair signs the requests as a device and the answers as the server, under the key id below.",
+  "key": {
+    "kid": "test1",
+    "private_pkcs8": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgixRmOyEbDbixV2QQ6UYPbdrTJZSla5YQDIDKBliadeahRANCAAST0qnb+/lulpMtiU4D7bpfWJp7zxHRFnadQkx+jVLUqGYtMtoGcQqsfqgWcR908JR8z1s/GlzY+O7yZEr/W4Gn",
+    "public_spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEk9Kp2/v5bpaTLYlOA+26X1iae88R0RZ2nUJMfo1S1KhmLTLaBnEKrH6oFnEfdPCUfM9bPxpc2Pju8mRK/1uBpw=="
+  },
+  "requests": [
+    {
+      "body": "",
+      "key_id": "q8Zr3mN0aT5vXyB2cD4eFg",
+      "method": "GET",
+      "name": "get without a body",
+      "nonce": "AAECAwQFBgcICQoLDA0ODw",
+      "path": "/native/v1/devices/self",
+      "signature": "MEUCIQC0yu0oE3T3hC+iO2zaHcY5H3woS5aNoW8U1O6+Z4RFTQIgSQv8Eg4rNsXz2e5my6aiAFsn2YoHzR+3vjPR7K+Uni0=",
+      "signed": "GET\n/native/v1/devices/self\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n1764633600\nAAECAwQFBgcICQoLDA0ODw\nq8Zr3mN0aT5vXyB2cD4eFg",
+      "time": "1764633600"
+    },
+    {
+      "body": "{\"cursor\":\"AAAAAAAAACoQERITFBUWFxgZGhscHR4f\"}",
+      "key_id": "q8Zr3mN0aT5vXyB2cD4eFg",
+      "method": "POST",
+      "name": "post with a body",
+      "nonce": "EBESExQVFhcYGRobHB0eHw",
+      "path": "/native/v1/sync",
+      "signature": "MEQCIDgwn+jC/0xDKBuhmYpvXOoWhkqrRLkKjD/Y2IGQiux1AiAxQSKu3EgTXIGFLq5wzWoBhfKD5QGeTMp4+8FSvoW4Rw==",
+      "signed": "POST\n/native/v1/sync\nbe74a517a54e83f203a04cfb2fa245fcbe65dcc7c18027aa75940314bb8919a1\n1764633601\nEBESExQVFhcYGRobHB0eHw\nq8Zr3mN0aT5vXyB2cD4eFg",
+      "time": "1764633601"
+    },
+    {
+      "body": "{\"public_key\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEk9Kp2/v5bpaTLYlOA+26X1iae88R0RZ2nUJMfo1S1KhmLTLaBnEKrH6oFnEfdPCUfM9bPxpc2Pju8mRK/1uBpw==\",\"name\":\"Pixel 8\",\"client_version\":\"1.4.0\",\"session_ref\":\"0123456789abcdef\",\"language\":\"ru\"}",
+      "key_id": "",
+      "method": "POST",
+      "name": "register a device",
+      "nonce": "ICEiIyQlJicoKSorLC0uLw",
+      "path": "/native/v1/devices",
+      "signature": "MEYCIQCxYS3bz8bb66P+n6ZAeCiqlBSpNVVDemc/uvj0kvZQPAIhAO2w1+leTscWZiCSnqIfUhtqwMcWRlwv5q5CMpW0UqZJ",
+      "signed": "POST\n/native/v1/devices\n61417cbdda0e6eb7d12784962304f92696d16cc92687aa14bc0419e54b287bc5\n1764633602\nICEiIyQlJicoKSorLC0uLw\n",
+      "time": "1764633602"
+    }
+  ],
+  "responses": [
+    {
+      "body": "{\"ok\":true,\"data\":{\"device_id\":\"q8Zr3mN0aT5vXyB2cD4eFg\",\"state\":\"active\"}}",
+      "name": "ok",
+      "nonce": "AAECAwQFBgcICQoLDA0ODw",
+      "path": "/native/v1/devices/self",
+      "signature": "MEUCIQDe7SEv3/prBm1XdKaRGrcIGQriBfs1KRm8e7E8sil/4wIgJsIDLckfy/3kxEO0rSqPw5UAIUqSLxvJxoh1SJ7ENZM=",
+      "signed": "200\n/native/v1/devices/self\nAAECAwQFBgcICQoLDA0ODw\n367954b21752b2f47418cda9511e0a180a8e287a58d1767fd553e6f1042302bc",
+      "status": 200
+    },
+    {
+      "body": "{\"ok\":false,\"error\":{\"code\":\"unsigned\",\"message\":\"the request is not signed\"}}",
+      "name": "refusal",
+      "nonce": "",
+      "path": "/native/v1/devices/self",
+      "signature": "MEUCICbG5/phP271VfJTTn311Bsa+LAfuSAiyz+BmiiMKzEfAiEA2qbgmGSrF1I1S5WHoDGFMxIGjbFl9qypgepbyvlO+5o=",
+      "signed": "401\n/native/v1/devices/self\n\n906d2456ff103c1d6a89b4af2f170bd0a24a85f05d5ef080e4f3c965e41809a3",
+      "status": 401
+    }
+  ]
+}

@@ -232,8 +232,6 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
     private int chatMenuToBeginningRow = -1;
     private int chatMenuGoToMessageRow = -1;
     private int chatMenuHideTitleRow = -1;
-    private int chatMenuViewDeletedRow = -1;
-    private int chatMenuClearDeletedRow = -1;
     private int chatMenuDeleteOwnRow = -1;
     private int messageMenuGroupRow = -1;
     private int menuCopyPhotoRow = -1;
@@ -578,15 +576,12 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
             chatMenuToBeginningRow = addRow();
             chatMenuGoToMessageRow = addRow();
             chatMenuHideTitleRow = addRow();
-            chatMenuViewDeletedRow = addRow();
-            chatMenuClearDeletedRow = addRow();
             chatMenuDeleteOwnRow = addRow();
         } else {
             chatMenuAdminsRow = chatMenuRecentActionsRow = chatMenuStatisticsRow = -1;
             chatMenuPermissionsRow = chatMenuMembersRow = chatMenuBoostRow = -1;
             chatMenuLinkedChatRow = chatMenuToBeginningRow = chatMenuGoToMessageRow = -1;
-            chatMenuHideTitleRow = chatMenuViewDeletedRow = chatMenuClearDeletedRow = -1;
-            chatMenuDeleteOwnRow = -1;
+            chatMenuHideTitleRow = chatMenuDeleteOwnRow = -1;
         }
         groupedMessageMenuRow = addRow("groupedMessageMenu");
         messageMenuGroupRow = addRow("messageMenu");
@@ -970,8 +965,6 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
                 NaConfig.INSTANCE.getChatMenuItemToBeginning().Bool(),
                 NaConfig.INSTANCE.getChatMenuItemGoToMessage().Bool(),
                 NaConfig.INSTANCE.getChatMenuItemHideTitle().Bool(),
-                NaConfig.INSTANCE.getChatMenuItemViewDeleted().Bool(),
-                NaConfig.INSTANCE.getChatMenuItemClearDeleted().Bool(),
                 NaConfig.INSTANCE.getChatMenuItemDeleteOwnMessages().Bool());
     }
 
@@ -1082,8 +1075,6 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
         NaConfig.INSTANCE.getChatMenuItemToBeginning().setConfigBool(enable);
         NaConfig.INSTANCE.getChatMenuItemGoToMessage().setConfigBool(enable);
         NaConfig.INSTANCE.getChatMenuItemHideTitle().setConfigBool(enable);
-        NaConfig.INSTANCE.getChatMenuItemViewDeleted().setConfigBool(enable);
-        NaConfig.INSTANCE.getChatMenuItemClearDeleted().setConfigBool(enable);
         NaConfig.INSTANCE.getChatMenuItemDeleteOwnMessages().setConfigBool(enable);
         rebuildChats();
         reloadList();
@@ -2065,7 +2056,6 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
                 || position == chatMenuMembersRow || position == chatMenuBoostRow
                 || position == chatMenuLinkedChatRow || position == chatMenuToBeginningRow
                 || position == chatMenuGoToMessageRow || position == chatMenuHideTitleRow
-                || position == chatMenuViewDeletedRow || position == chatMenuClearDeletedRow
                 || position == chatMenuDeleteOwnRow) {
             return chatMenuGroupRow;
         } else if (position == mediaMenuForwardRow || position == mediaMenuNoQuoteForwardRow
@@ -2171,8 +2161,6 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
         if (position == chatMenuToBeginningRow) return NaConfig.INSTANCE.getChatMenuItemToBeginning();
         if (position == chatMenuGoToMessageRow) return NaConfig.INSTANCE.getChatMenuItemGoToMessage();
         if (position == chatMenuHideTitleRow) return NaConfig.INSTANCE.getChatMenuItemHideTitle();
-        if (position == chatMenuViewDeletedRow) return NaConfig.INSTANCE.getChatMenuItemViewDeleted();
-        if (position == chatMenuClearDeletedRow) return NaConfig.INSTANCE.getChatMenuItemClearDeleted();
         if (position == chatMenuDeleteOwnRow) return NaConfig.INSTANCE.getChatMenuItemDeleteOwnMessages();
         if (position == menuReactionsRow) return NaConfig.INSTANCE.getShowReactions();
         if (position == menuReplyInPrivateRow) return NaConfig.INSTANCE.getShowReplyInPrivate();
@@ -2735,10 +2723,6 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
                 cell.setText(getString(R.string.ToTheMessage), "", NaConfig.INSTANCE.getChatMenuItemGoToMessage().Bool(), true, true);
             } else if (position == chatMenuHideTitleRow) {
                 cell.setText(getString(R.string.HideTitle), "", NaConfig.INSTANCE.getChatMenuItemHideTitle().Bool(), true, true);
-            } else if (position == chatMenuViewDeletedRow) {
-                cell.setText(getString(R.string.ViewDeleted), "", NaConfig.INSTANCE.getChatMenuItemViewDeleted().Bool(), true, true);
-            } else if (position == chatMenuClearDeletedRow) {
-                cell.setText(getString(R.string.ClearDeleted), "", NaConfig.INSTANCE.getChatMenuItemClearDeleted().Bool(), true, true);
             } else if (position == chatMenuDeleteOwnRow) {
                 cell.setText(getString(R.string.DeleteAllFromSelf), "", NaConfig.INSTANCE.getChatMenuItemDeleteOwnMessages().Bool(), true, true);
             } else if (position == menuReactionsRow) {

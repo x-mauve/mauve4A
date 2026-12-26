@@ -22,6 +22,8 @@ import org.telegram.ui.Components.LayoutHelper;
 
 import java.util.HashSet;
 
+import app.exteraless.services.ui.ServiceButtonsCell;
+
 /** The copy in Orbit and the settings of this device side by side, each with a button that keeps it. */
 public final class OrbitChoiceCell extends LinearLayout implements Theme.Colorable {
 
@@ -38,7 +40,7 @@ public final class OrbitChoiceCell extends LinearLayout implements Theme.Colorab
         local = new Column(context, R.drawable.orbit_phone_24, R.string.OEOrbitOnDevice, R.string.OEOrbitUseLocal);
         boolean rtl = LocaleController.isRTL;
         // Equally high, so both buttons end up on one level
-        addView(rtl ? local : cloud, LayoutHelper.createLinear(0, LayoutHelper.MATCH_PARENT, 1f, 0, 0, OrbitButtonsCell.GAP, 0));
+        addView(rtl ? local : cloud, LayoutHelper.createLinear(0, LayoutHelper.MATCH_PARENT, 1f, 0, 0, ServiceButtonsCell.GAP, 0));
         addView(rtl ? cloud : local, LayoutHelper.createLinear(0, LayoutHelper.MATCH_PARENT, 1f));
         updateColors();
     }
@@ -63,14 +65,14 @@ public final class OrbitChoiceCell extends LinearLayout implements Theme.Colorab
     @Override
     public void setEnabled(boolean enabled) {
         super.setEnabled(enabled);
-        OrbitButtonsCell.setEnabled(cloud.button, enabled);
-        OrbitButtonsCell.setEnabled(local.button, enabled);
+        ServiceButtonsCell.setEnabled(cloud.button, enabled);
+        ServiceButtonsCell.setEnabled(local.button, enabled);
     }
 
     @Override
     public void updateColors() {
-        OrbitButtonsCell.setSoftColors(cloud.button, resourcesProvider);
-        OrbitButtonsCell.setSoftColors(local.button, resourcesProvider);
+        ServiceButtonsCell.setSoftColors(cloud.button, resourcesProvider);
+        ServiceButtonsCell.setSoftColors(local.button, resourcesProvider);
     }
 
     @Override
@@ -106,10 +108,10 @@ public final class OrbitChoiceCell extends LinearLayout implements Theme.Colorab
             addView(dateView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
             addView(new View(context), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 0, 1f));
-            button = OrbitButtonsCell.createButton(context);
+            button = ServiceButtonsCell.createButton(context);
             button.setText(getString(R.string.OEOrbitUseThis));
             button.setContentDescription(getString(action));
-            addView(button, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, OrbitButtonsCell.HEIGHT, 0, 12, 0, 0));
+            addView(button, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, ServiceButtonsCell.HEIGHT, 0, 12, 0, 0));
         }
 
         private TextView createText(Context context, int size, int colorKey) {

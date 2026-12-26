@@ -118,10 +118,6 @@
     <string name="OEDetailsPlatform">Платформа</string>
     <string name="OEDetailsResolution">Разрешение</string>
     <string name="ReplyToDeletedAsQuote">Ответ на удалённое цитатой</string>
-    <string name="ReplyToDeletedAsQuoteInfo">Если сообщение уже удалено, его текст уйдёт в ваше сообщение цитатой — обычный ответ сервер потеряет.</string>
-    <string name="SaveDeletedInPrivateChats">Сохранять удалённые в личных чатах</string>
-    <string name="SaveDeletedInGroups">Сохранять удалённые в группах</string>
-    <string name="SaveDeletedInChannels">Сохранять удалённые в каналах</string>
     <string name="ForwardProtectedAsCopy">Пересылка из защищённых чатов</string>
     <string name="ForwardProtectedAsCopyInfo">Отправляет копию вместо пересылки. Медиа должно быть уже загружено, автор в копии не указывается.</string>
     <string name="OEChatsLeftButtonActionHint">Это же действие можно сменить, зажав саму кнопку в чате.</string>

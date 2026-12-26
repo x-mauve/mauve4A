@@ -43,7 +43,6 @@ import java.util.List;
 import me.vkryl.core.BitwiseUtils;
 
 import tw.nekomimi.nekogram.DialogConfig;
-import xyz.nextalone.nagram.NaConfig;
 
 public class ChatObject {
 
@@ -1969,11 +1968,7 @@ public class ChatObject {
     }
 
     public static boolean isNotInChat(TLRPC.Chat chat) {
-        if (!NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool()) {
-            return chat == null || chat instanceof TLRPC.TL_chatEmpty || isForbidden(chat) || chat.left || chat.kicked || chat.deactivated;
-        }
-
-        return chat == null || chat.left;
+        return chat == null || chat instanceof TLRPC.TL_chatEmpty || isForbidden(chat) || chat.left || chat.kicked || chat.deactivated;
     }
 
     public static boolean isInChat(TLRPC.Chat chat) {

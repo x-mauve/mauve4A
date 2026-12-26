@@ -13,7 +13,6 @@ import android.widget.LinearLayout;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
-import com.radolyn.ayugram.messages.AyuSavePreferences;
 import com.radolyn.ayugram.utils.AyuGhostPreferences;
 
 import org.json.JSONException;
@@ -36,6 +35,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 
+import app.exteraless.appearance.AppearanceConfig;
+import app.exteraless.appearance.SecondTab;
 import kotlin.text.StringsKt;
 import tw.nekomimi.nekogram.DialogConfig;
 import tw.nekomimi.nekogram.NekoConfig;
@@ -233,7 +234,6 @@ public final class SettingsBackupHelper {
         String[] preservePrefixes = {
                 AyuGhostPreferences.ghostReadExclusionPrefix,
                 AyuGhostPreferences.ghostTypingExclusionPrefix,
-                AyuSavePreferences.saveExclusionPrefix,
                 LocalNameHelper.chatNameOverridePrefix,
                 LocalNameHelper.userNameOverridePrefix,
                 DialogConfig.customForumTabPrefix,
@@ -302,6 +302,9 @@ public final class SettingsBackupHelper {
                 } else {
                     editor.putString(key, value.getAsString());
                 }
+            }
+            if ("nkmrcfg".equals(spName) && SecondTab.replacesAether(element.getValue().getAsJsonObject())) {
+                editor.putBoolean(AppearanceConfig.aetherTab.getKey(), false);
             }
             editor.commit();
         }

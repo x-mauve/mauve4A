@@ -1,13 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="XChannel">کانال Nagram X</string>
-    <string name="EnableSaveDeletedMessages">نمایش پیام‌های حذف شده</string>
     <string name="DeletedMessage">حذف شده</string>
-    <string name="EnableSaveEditsHistory">ذخیره تاریخچه ویرایش پیام‌ها</string>
-    <string name="EditsHistoryMenuText">تاریخچه ویرایش</string>
-    <string name="DeleteKeepLocally">نگهداری در حافظه محلی</string>
-    <string name="ClearMessageDatabase">پاک کردن پایگاه داده پیام‌ها</string>
-    <string name="ClearMessageDatabaseNotification">پایگاه داده پاک شد.</string>
     <string name="CustomDeletedMark">نماد سفارشی پیام حذف شده</string>
     <string name="HidePremiumSection">پنهان کردن بخش پریمیوم در تنظیمات</string>
     <string name="HideHelpSection">پنهان کردن بخش راهنما در تنظیمات</string>
@@ -54,8 +48,6 @@
     <string name="PreferredTranslateTargetLang">لیست سفارشی زبان‌های مقصد</string>
     <string name="PreferredTranslateTargetLangExample">مثال: fa, ar, en</string>
     <string name="PreferredTranslateTargetLangName">زبان‌های ترجیحی</string>
-    <string name="ClearDeleted">پاک کردن حذف‌شده‌ها</string>
-    <string name="ClearDeletedAlertMessage">آیا مطمئنید که می‌خواهید تمام پیام‌های حذف شده در این گفتگو را پاک کنید؟</string>
     <string name="ForwardsRestrictedInfoAyuDeleted">ارسال پیام ممنوع است.</string>
     <string name="RegexFiltersNotice">برای ویرایش ضربه بزنید.</string>
     <string name="RegexFiltersImport">وارد کردن</string>
@@ -75,13 +67,6 @@
     <string name="ShadowBanChannelRemoved">از **فیلترهای کانال** حذف شد.</string>
     <string name="botCommandConfirmTitle">ارسال دستور</string>
     <string name="botCommandConfirmText">آیا می‌خواهید این دستور را ارسال کنید؟\n\n%s</string>
-    <string name="MessageSavingSaveMedia">ذخیره رسانه‌ها</string>
-    <string name="MessageSavingSaveMediaHint">برای اطلاعات بیشتر کلیک کنید.</string>
-    <string name="MessageSavingSaveMediaInPrivateChats">... در گفتگوهای خصوصی</string>
-    <string name="MessageSavingSaveMediaInPublicChannels">... در کانال‌های عمومی</string>
-    <string name="MessageSavingSaveMediaInPrivateChannels">... در کانال‌های خصوصی</string>
-    <string name="MessageSavingSaveMediaInPublicGroups">... در گروه‌های عمومی</string>
-    <string name="MessageSavingSaveMediaInPrivateGroups">... در گروه‌های خصوصی</string>
     <string name="TelegramUIAutoTranslate">ترجمه خودکار همه گفتگوها</string>
     <string name="Translated">ترجمه شده</string>
     <string name="ProviderRealMicrosoftTranslator">مترجم مایکروسافت</string>
@@ -89,7 +74,6 @@
     <string name="SettingsOnly">فقط در تنظیمات</string>
     <string name="ChatsOnly">فقط در گفتگوها</string>
     <string name="InstantViewTranslation">ترجمه در نمای فوری</string>
-    <string name="SaveDeletedMessageForBot">ذخیره پیام‌های حذف شده ربات‌ها</string>
     <string name="HideArchive">حذف \"گفتگوهای بایگانی شده\" از لیست گفتگوها</string>
     <string name="ConfirmAllLinks">تایید قبل از باز کردن لینک‌های داخلی</string>
     <string name="ConfirmAllLinksDescription">لینک‌های داخلی تلگرام مانند t.me که در دکمه‌های ربات‌ها قرار دارند.</string>
@@ -100,7 +84,6 @@
     <string name="UseEditedIcon">نمایش نماد به جای \"ویرایش شده\"</string>
     <string name="SilentMessageByDefault">ارسال بی‌صدا به طور پیش‌فرض</string>
     <string name="FolderNameAsTitle">نمایش نام پوشه به عنوان عنوان</string>
-    <string name="SaveDeletedMessageForBotUser">ذخیره پیام‌های ربات</string>
     <string name="TranslatorKeepMarkdown">حفظ قالب‌بندی متن</string>
     <string name="TranslatorOptions">گزینه‌ها</string>
     <string name="GoogleTranslateExp">استفاده از مترجم جدید گوگل</string>
@@ -197,7 +180,6 @@
     <string name="OpenAiCredentialsNotSet">اطلاعات API پیکربندی نشده است.</string>
     <string name="ApiNotSupportedOnAndroidVersion">این ارائه‌دهنده API در نسخه اندروید شما پشتیبانی نمی‌شود (نیازمند اندروید ۸.۰ به بالا).</string>
     <string name="AppIconTelegramOriginal">اصلی</string>
-    <string name="BurnTtlMessage">سوزاندن</string>
     <string name="StreamMkvNax">نمایش MKV به عنوان ویدیو</string>
     <string name="StreamAllVideoNax">پخش آنلاین همه ویدیوها</string>
     <string name="MonoCode">کد</string>
@@ -229,7 +211,6 @@
     <string name="SwitchStyle">سبک دکمه سوییچ</string>
     <string name="SliderStyle">سبک اسلایدر</string>
     <string name="StyleModern">مدرن</string>
-    <string name="SaveDeletedExclusionMenu">ذخیره حذف شده‌ها</string>
     <string name="SaveDeletedExcluded">مستثنی کردن</string>
     <string name="MarkdownParser">تجزیه‌کننده مارک‌داون</string>
     <string name="KeepTranslatorPreferences">حفظ تنظیمات مترجم</string>
@@ -270,7 +251,6 @@
     <string name="BlockChannelsUnavailable">برخی از کانال‌ها به‌طور موقت در دسترس نیستند.</string>
     <string name="FixLinkPreview">رفع مشکل پیش‌نمایش لینک</string>
     <string name="NoQuoteForwardShort">بدون نقل قول</string>
-    <string name="ViewDeleted">مشاهده موارد حذف‌شده</string>
     <string name="PasskeyLogin">ورود با رمز عبور</string>
     <string name="PasskeyInfo2">این ویژگی فقط با برنامه‌های مدیریت رمز عبوری کار می‌کند که به کاربر اجازه می‌دهند تنظیمات اعتماد را برای برنامه‌های دارای امتیاز بالا، مانند **Bitwarden** و **KeePassDX**، مدیریت کند.</string>
     <string name="PasskeyUnsupportedTitle">مدیریت گذرواژه پشتیبانی نشده</string>

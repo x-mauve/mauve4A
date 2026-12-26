@@ -179,14 +179,12 @@ import java.util.stream.Collectors;
 
 import static tw.nekomimi.nekogram.settings.NekoChatSettingsActivity.getDeleteMenuChecks;
 import tw.nekomimi.nekogram.helpers.PasscodeHelper;
+import app.exteraless.aether.AetherChats;
+import app.exteraless.aether.ui.RemoveFromMauveCheck;
 import tw.nekomimi.nekogram.helpers.ScheduleTimeHelper;
 import tw.nekomimi.nekogram.NekoConfig;
 import xyz.nextalone.nagram.NaConfig;
 
-import com.radolyn.ayugram.AyuConstants;
-import com.radolyn.ayugram.messages.AyuMessagesController;
-import com.radolyn.ayugram.messages.AyuSavePreferences;
-import com.radolyn.ayugram.utils.AyuState;
 
 public class AlertsCreator {
 
@@ -2643,23 +2641,36 @@ public class AlertsCreator {
     }
 
     public static void createClearOrDeleteDialogAlert(BaseFragment fragment, boolean clear, TLRPC.Chat chat, TLRPC.User user, boolean secret, boolean canDeleteHistory, MessagesStorage.BooleanCallback onProcessRunnable) {
-        createClearOrDeleteDialogAlert(fragment, clear, false, chat, user, secret, false, false, canDeleteHistory, onProcessRunnable, fragment != null ? fragment.getResourceProvider() : null);
+        createClearOrDeleteDialogAlert(fragment, clear, false, chat, user, secret, false, false, canDeleteHistory, removeCheck(fragment, chat, secret ? null : user), onProcessRunnable, fragment != null ? fragment.getResourceProvider() : null);
     }
 
     public static void createClearOrDeleteDialogAlert(BaseFragment fragment, boolean clear, TLRPC.Chat chat, TLRPC.User user, boolean secret, boolean checkDeleteForAll, boolean forceDeleteForAll, boolean canDeleteHistory, MessagesStorage.BooleanCallback onProcessRunnable) {
-        createClearOrDeleteDialogAlert(fragment, clear, false, chat, user, secret, checkDeleteForAll, forceDeleteForAll, canDeleteHistory, onProcessRunnable, fragment != null ? fragment.getResourceProvider() : null);
+        createClearOrDeleteDialogAlert(fragment, clear, false, chat, user, secret, checkDeleteForAll, forceDeleteForAll, canDeleteHistory, removeCheck(fragment, chat, secret ? null : user), onProcessRunnable, fragment != null ? fragment.getResourceProvider() : null);
     }
 
+    private static int checksHeight(View first, View second) {
+        return (first != null ? first.getMeasuredHeight() : 0) + (second != null ? second.getMeasuredHeight() : 0);
+    }
+
+    /** Null when Aether has nothing to do with the chat. */
+    private static RemoveFromMauveCheck removeCheck(BaseFragment fragment, TLRPC.Chat chat, TLRPC.User user) {
+        return fragment != null && chat == null && user != null ? RemoveFromMauveCheck.forChats(fragment.getCurrentAccount(), user.id) : null;
+    }
+
+    /** @param removeCheck null also when the person has already chosen in the dialog before */
     public static void createClearOrDeleteDialogAlert(
         BaseFragment fragment,
         boolean clear, boolean second,
         TLRPC.Chat chat, TLRPC.User user,
         boolean secret, boolean checkDeleteForAll, boolean forceDeleteForAll, boolean canDeleteHistory,
-        MessagesStorage.BooleanCallback onProcessRunnable,
+        RemoveFromMauveCheck removeCheck,
+        MessagesStorage.BooleanCallback onProcess,
         Theme.ResourcesProvider resourcesProvider
     ) {
         if (fragment == null || fragment.getParentActivity() == null || (chat == null && user == null))
             return;
+
+        final MessagesStorage.BooleanCallback onProcessRunnable = removeCheck != null ? removeCheck.wrap(onProcess) : onProcess;
 
         final int account = fragment.getCurrentAccount();
 
@@ -2668,6 +2679,7 @@ public class AlertsCreator {
         long selfUserId = UserConfig.getInstance(account).getClientUserId();
 
         CheckBoxCell[] cell = new CheckBoxCell[1];
+        final CheckBoxCell removeCell = removeCheck != null ? removeCheck.createCell(context, resourcesProvider) : null;
 
         TextView messageTextView = new TextView(context) {
             @Override
@@ -2687,8 +2699,8 @@ public class AlertsCreator {
             @Override
             protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
                 super.onMeasure(widthMeasureSpec, heightMeasureSpec);
-                if (cell[0] != null) {
-                    setMeasuredDimension(getMeasuredWidth(), getMeasuredHeight() + cell[0].getMeasuredHeight() + dp(7));
+                if (cell[0] != null || removeCell != null) {
+                    setMeasuredDimension(getMeasuredWidth(), getMeasuredHeight() + checksHeight(cell[0], removeCell) + dp(7));
                 }
             }
         };
@@ -2761,7 +2773,7 @@ public class AlertsCreator {
             cell[0].setPadding(LocaleController.isRTL ? dp(16) : dp(8), dp(10), LocaleController.isRTL ? dp(8) : dp(16), dp(10));
             cell[0].setChecked(deleteForAll[0] = true, false);
             cell[0].setMultiline(true);
-            frameLayout.addView(cell[0], LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.BOTTOM | Gravity.LEFT, 0, 0, 0, 0));
+            frameLayout.addView(cell[0], LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.BOTTOM | Gravity.LEFT, 0, 0, 0, removeCell != null ? 48 : 0));
             cell[0].setOnClickListener(v -> {
                 CheckBoxCell cell1 = (CheckBoxCell) v;
                 deleteForAll[0] = !deleteForAll[0];
@@ -2785,7 +2797,7 @@ public class AlertsCreator {
             }
             cell[0].setMultiline(true);
             cell[0].setPadding(LocaleController.isRTL ? dp(16) : dp(8), dp(10), LocaleController.isRTL ? dp(8) : dp(16), dp(10));
-            frameLayout.addView(cell[0], LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.BOTTOM | Gravity.LEFT, 0, 0, 0, 0));
+            frameLayout.addView(cell[0], LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.BOTTOM | Gravity.LEFT, 0, 0, 0, removeCell != null ? 48 : 0));
             final Runnable updateText = () -> {
                 if (!deleteChatForAllFinal || !ChatObject.isChannel(chat)) return;
 
@@ -2817,6 +2829,10 @@ public class AlertsCreator {
                 cell[0].setChecked(deleteForAll[0] = true, false);
                 updateText.run();
             }
+        }
+
+        if (removeCell != null) {
+            frameLayout.addView(removeCell, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.BOTTOM | Gravity.LEFT, 0, 0, 0, 0));
         }
 
         if (user != null) {
@@ -2927,12 +2943,12 @@ public class AlertsCreator {
         builder.setPositiveButton(actionText, (dialogInterface, i) -> {
             if (!clearingCache && !second && !secret) {
                 if (UserObject.isUserSelf(user)) {
-                    createClearOrDeleteDialogAlert(fragment, clear, true, chat, user, false, checkDeleteForAll, deleteForAll[0], canDeleteHistory, onProcessRunnable, resourcesProvider);
+                    createClearOrDeleteDialogAlert(fragment, clear, true, chat, user, false, checkDeleteForAll, deleteForAll[0], canDeleteHistory, null, onProcessRunnable, resourcesProvider);
                     return;
                 } else if (user != null && deleteForAll[0]) {
                     MessagesStorage.getInstance(fragment.getCurrentAccount()).getMessagesCount(user.id, (count) -> {
                         if (count >= 50) {
-                            createClearOrDeleteDialogAlert(fragment, clear, true, chat, user, false, checkDeleteForAll, deleteForAll[0], canDeleteHistory, onProcessRunnable, resourcesProvider);
+                            createClearOrDeleteDialogAlert(fragment, clear, true, chat, user, false, checkDeleteForAll, deleteForAll[0], canDeleteHistory, null, onProcessRunnable, resourcesProvider);
                         } else {
                             if (onProcessRunnable != null) {
                                 onProcessRunnable.run(deleteForAll[0]);
@@ -3059,7 +3075,8 @@ public class AlertsCreator {
         }
     }
 
-    public static void createClearOrDeleteDialogsAlert(BaseFragment fragment, boolean clear, boolean canDeleteHistory, int canClearCacheCount, int count, boolean hasDialogsToRevoke, MessagesStorage.BooleanCallback onProcessRunnable, Theme.ResourcesProvider resourcesProvider) {
+    public static void createClearOrDeleteDialogsAlert(BaseFragment fragment, boolean clear, boolean canDeleteHistory, int canClearCacheCount, int count, boolean hasDialogsToRevoke, RemoveFromMauveCheck removeCheck, MessagesStorage.BooleanCallback onProcess, Theme.ResourcesProvider resourcesProvider) {
+        final MessagesStorage.BooleanCallback onProcessRunnable = removeCheck != null ? removeCheck.wrap(onProcess) : onProcess;
         int account = fragment.getCurrentAccount();
 
         Context context = fragment.getParentActivity();
@@ -3067,6 +3084,7 @@ public class AlertsCreator {
         long selfUserId = UserConfig.getInstance(account).getClientUserId();
 
         CheckBoxCell[] cell = new CheckBoxCell[1];
+        final CheckBoxCell removeCell = removeCheck != null ? removeCheck.createCell(context, resourcesProvider) : null;
         boolean[] deleteForAll = new boolean[1];
         TextView messageTextView = new TextView(context);
         ThemeBind.textColor(messageTextView, Theme.key_dialogTextBlack);
@@ -3076,8 +3094,8 @@ public class AlertsCreator {
             @Override
             protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
                 super.onMeasure(widthMeasureSpec, heightMeasureSpec);
-                if (cell[0] != null) {
-                    setMeasuredDimension(getMeasuredWidth(), getMeasuredHeight() + cell[0].getMeasuredHeight() + dp(7));
+                if (cell[0] != null || removeCell != null) {
+                    setMeasuredDimension(getMeasuredWidth(), getMeasuredHeight() + checksHeight(cell[0], removeCell) + dp(7));
                 }
             }
         };
@@ -3100,7 +3118,7 @@ public class AlertsCreator {
                 cell[0].setBackgroundDrawable(Theme.getSelectorDrawable(false));
                 cell[0].setText(LocaleController.getString(R.string.DeleteMessagesForBothSidesWherePossible), "", deleteForAll[0], false);
                 cell[0].setPadding(LocaleController.isRTL ? dp(16) : dp(8), 0, LocaleController.isRTL ? dp(8) : dp(16), 0);
-                frameLayout.addView(cell[0], LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.BOTTOM | Gravity.LEFT, 0, 0, 0, 0));
+                frameLayout.addView(cell[0], LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.BOTTOM | Gravity.LEFT, 0, 0, 0, removeCell != null ? 48 : 0));
                 cell[0].setOnClickListener(v -> {
                     CheckBoxCell cell1 = (CheckBoxCell) v;
                     deleteForAll[0] = !deleteForAll[0];
@@ -3122,6 +3140,10 @@ public class AlertsCreator {
         frameLayout.addView(textView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP, 24, 11, 24, 0));
         frameLayout.addView(messageTextView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP, 24, 57, 24, 1));
 
+        if (removeCell != null) {
+            frameLayout.addView(removeCell, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.BOTTOM | Gravity.LEFT, 0, 0, 0, 0));
+        }
+
         String actionText = canDeleteHistory ? LocaleController.getString("Delete", R.string.Delete)
                 : canClearCacheCount != 0 ? LocaleController.getString("ClearHistoryCache", R.string.ClearHistoryCache)
                 : LocaleController.getString("ClearHistory", R.string.ClearHistory);
@@ -3140,6 +3162,11 @@ public class AlertsCreator {
     }
 
     public static void createClearDaysDialogAlert(BaseFragment fragment, int days, TLRPC.User user, TLRPC.Chat chat, boolean canDeleteHistory, MessagesStorage.BooleanCallback onProcessRunnable, Theme.ResourcesProvider resourcesProvider) {
+        createClearDaysDialogAlert(fragment, days, user, chat, canDeleteHistory, null, onProcessRunnable, resourcesProvider);
+    }
+
+    /** @param removeCheck only shown here, its answer is for the caller to use */
+    public static void createClearDaysDialogAlert(BaseFragment fragment, int days, TLRPC.User user, TLRPC.Chat chat, boolean canDeleteHistory, RemoveFromMauveCheck removeCheck, MessagesStorage.BooleanCallback onProcessRunnable, Theme.ResourcesProvider resourcesProvider) {
         if (fragment == null || fragment.getParentActivity() == null || (user == null && chat == null)) {
             return;
         }
@@ -3150,6 +3177,7 @@ public class AlertsCreator {
         long selfUserId = UserConfig.getInstance(account).getClientUserId();
 
         CheckBoxCell[] cell = new CheckBoxCell[1];
+        final CheckBoxCell removeCell = removeCheck != null ? removeCheck.createCell(context, resourcesProvider) : null;
 
         TextView messageTextView = new TextView(context) {
             @Override
@@ -3167,9 +3195,7 @@ public class AlertsCreator {
             @Override
             protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
                 super.onMeasure(widthMeasureSpec, heightMeasureSpec);
-                if (cell[0] != null) {
-                    setMeasuredDimension(getMeasuredWidth(), getMeasuredHeight() + cell[0].getMeasuredHeight());
-                }
+                setMeasuredDimension(getMeasuredWidth(), getMeasuredHeight() + checksHeight(cell[0], removeCell));
             }
         };
         builder.setView(frameLayout);
@@ -3224,7 +3250,7 @@ public class AlertsCreator {
             }
 
             cell[0].setPadding(LocaleController.isRTL ? dp(16) : dp(8), 0, LocaleController.isRTL ? dp(8) : dp(16), 0);
-            frameLayout.addView(cell[0], LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.BOTTOM | Gravity.LEFT, 0, 0, 0, 0));
+            frameLayout.addView(cell[0], LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.BOTTOM | Gravity.LEFT, 0, 0, 0, removeCell != null ? 48 : 0));
 
             cell[0].setChecked(false, false);
             cell[0].setOnClickListener(v -> {
@@ -3232,6 +3258,10 @@ public class AlertsCreator {
                 deleteForAll[0] = !deleteForAll[0];
                 cell1.setChecked(deleteForAll[0], true);
             });
+        }
+
+        if (removeCell != null) {
+            frameLayout.addView(removeCell, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.BOTTOM | Gravity.LEFT, 0, 0, 0, 0));
         }
 
         String deleteText = LocaleController.getString(R.string.Delete);
@@ -7725,23 +7755,6 @@ public class AlertsCreator {
             count = selectedMessages[0].size() + selectedMessages[1].size();
         }
 
-        // --- AyuGram hook
-        FrameLayout ayuFrameLayout = null;
-        boolean hasAyuDeletedMessages = false;
-        if (selectedMessage != null) {
-            hasAyuDeletedMessages = selectedMessage.isAyuDeleted();
-        } else {
-            for (SparseArray<MessageObject> message : selectedMessages) {
-                for (int j = 0; j < message.size(); ++j) {
-                    MessageObject msg = message.valueAt(j);
-                    if (msg != null && msg.isAyuDeleted()) {
-                        hasAyuDeletedMessages = true;
-                    }
-                }
-            }
-        }
-        // --- AyuGram hook
-
         long dialogId;
         if (encryptedChat != null) {
             dialogId = DialogObject.makeEncryptedDialogId(encryptedChat.id);
@@ -7750,6 +7763,33 @@ public class AlertsCreator {
         } else {
             dialogId = -chat.id;
         }
+
+        final ArrayList<Integer> alreadyDeleted = new ArrayList<>();
+        boolean staysInChat = false;
+        final ArrayList<MessageObject> toDelete = new ArrayList<>();
+        if (selectedGroup != null) {
+            toDelete.addAll(selectedGroup.messages);
+        } else if (selectedMessage != null) {
+            toDelete.add(selectedMessage);
+        } else {
+            for (SparseArray<MessageObject> selected : selectedMessages) {
+                for (int a = 0; a < selected.size(); a++) {
+                    toDelete.add(selected.valueAt(a));
+                }
+            }
+        }
+        for (MessageObject messageObject : toDelete) {
+            if (messageObject.isAyuDeleted()) {
+                alreadyDeleted.add(messageObject.getId());
+            } else {
+                staysInChat |= AetherChats.keepsInPlace(currentAccount, messageObject);
+            }
+        }
+        if (!alreadyDeleted.isEmpty() && alreadyDeleted.size() == count) {
+            RemoveFromMauveCheck.confirm(fragment, dialogId, alreadyDeleted, onDelete, hideDim, resourcesProvider);
+            return;
+        }
+        final RemoveFromMauveCheck removeCheck = staysInChat ? RemoveFromMauveCheck.forChats(currentAccount, dialogId) : null;
 
         if (scheduled) {
             final int schedule_date, schedule_repeat_period;
@@ -7899,6 +7939,7 @@ public class AlertsCreator {
             revokeTimeLimit = MessagesController.getInstance(currentAccount).revokeTimeLimit;
         }
         boolean hasDeleteForAllCheck = false;
+        FrameLayout checksLayout = null;
         boolean hasNotOut = false;
         int myMessagesCount = 0;
         boolean canDeleteInbox = encryptedChat == null && user != null && canRevokeInbox && revokeTimeLimit == 0x7fffffff;
@@ -8027,8 +8068,7 @@ public class AlertsCreator {
                 return;
             } else if (!hasNotOut && myMessagesCount > 0 && hasNonDiceMessages) {
                 hasDeleteForAllCheck = true;
-                FrameLayout frameLayout = new FrameLayout(activity);
-                ayuFrameLayout = frameLayout;
+                FrameLayout frameLayout = checksLayout = new FrameLayout(activity);
                 CheckBoxCell cell = new CheckBoxCell(activity, 1, resourcesProvider);
                 cell.setBackgroundDrawable(Theme.getSelectorDrawable(false));
                 if (chat != null && hasNotOut) {
@@ -8085,13 +8125,11 @@ public class AlertsCreator {
             }
             if (myMessagesCount > 0 && hasNonDiceMessages && (user == null || !UserObject.isDeleted(user))) {
                 hasDeleteForAllCheck = true;
-                FrameLayout frameLayout = new FrameLayout(activity);
-                ayuFrameLayout = frameLayout;
+                FrameLayout frameLayout = checksLayout = new FrameLayout(activity);
                 CheckBoxCell cell = new CheckBoxCell(activity, 1, resourcesProvider);
                 cell.setBackgroundDrawable(Theme.getSelectorDrawable(false));
                 deleteForAll[0] = NaConfig.INSTANCE.getDeleteChatForBothSides().Bool();
                 if (canDeleteInbox) {
-                    cell.setVisibility(hasAyuDeletedMessages ? View.GONE : View.VISIBLE);
                     cell.setText(LocaleController.formatString("DeleteMessagesOptionAlso", R.string.DeleteMessagesOptionAlso, UserObject.getFirstName(user)), "", deleteForAll[0], false);
                 } else if (chat != null && (hasNotOut || myMessagesCount == count)) {
                     cell.setText(LocaleController.getString(R.string.DeleteForAll), "", deleteForAll[0], false);
@@ -8110,37 +8148,26 @@ public class AlertsCreator {
             }
         }
 
-        // --- AyuGram hook
-        final boolean[] keepLocally = {false};
-        if (NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool() && (selectedMessage == null || !selectedMessage.isEphemeral())) {
-            if (ayuFrameLayout == null) {
-                ayuFrameLayout = new FrameLayout(activity);
-                builder.setView(ayuFrameLayout);
+        if (removeCheck != null) {
+            if (checksLayout == null) {
+                checksLayout = new FrameLayout(activity);
+                builder.setView(checksLayout);
                 builder.setCustomViewOffset(9);
             }
-
-            CheckBoxCell cell = new CheckBoxCell(activity, 1, resourcesProvider);
-            cell.setBackgroundDrawable(Theme.getSelectorDrawable(false));
-            cell.setText(LocaleController.getString(R.string.DeleteKeepLocally), "", false, false);
-            cell.setVisibility(hasAyuDeletedMessages ? View.GONE : View.VISIBLE);
-            cell.setTag(4);
-
-            cell.setPadding(LocaleController.isRTL ? AndroidUtilities.dp(16) : AndroidUtilities.dp(8), 0, LocaleController.isRTL ? AndroidUtilities.dp(8) : AndroidUtilities.dp(16), 0);
-            ayuFrameLayout.addView(cell, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.TOP | Gravity.LEFT, 0, 48 * ayuFrameLayout.getChildCount(), 0, 0));
-
-            cell.setOnClickListener(v -> {
-                CheckBoxCell cell1 = (CheckBoxCell) v;
-                keepLocally[0] = !keepLocally[0];
-                cell1.setChecked(keepLocally[0], true);
-            });
+            removeCheck.addTo(checksLayout, resourcesProvider, count - alreadyDeleted.size() > 1, topicId == 0);
         }
-        // --- AyuGram hook
 
         AlertDialog.OnButtonClickListener deleteAction = (dialogInterface, i) -> {
-            if (keepLocally[0]) {
-                AyuState.setHideSelection(true, 1);
+            if (!alreadyDeleted.isEmpty()) {
+                AetherChats.removeDeleted(currentAccount, dialogId, alreadyDeleted);
             }
-
+            if (removeCheck != null && removeCheck.isChecked()) {
+                final ArrayList<Integer> removed = new ArrayList<>();
+                for (MessageObject messageObject : toDelete) {
+                    removed.add(messageObject.getId());
+                }
+                AetherChats.remove(currentAccount, dialogId, removed);
+            }
             ArrayList<Integer> ids = null;
             long thisDialogId = dialogId;
             if (isSavedMessages) {
@@ -8153,21 +8180,15 @@ public class AlertsCreator {
                 if (selectedGroup != null) {
                     for (int a = 0; a < selectedGroup.messages.size(); a++) {
                         MessageObject messageObject = selectedGroup.messages.get(a);
+                        if (messageObject.isAyuDeleted()) {
+                            continue;
+                        }
                         if (messageObject.isEphemeral()) {
                             ephemeralMessages.add(messageObject);
                             continue;
                         }
 
                         ids.add(messageObject.getId());
-                        // --- AyuGram hook
-                        if (!keepLocally[0]) {
-                            AyuState.permitDeleteMessage(dialogId, messageObject.getId());
-                        } else {
-                            var prefs = new AyuSavePreferences(messageObject.messageOwner, currentAccount);
-                            prefs.setDialogId(dialogId);
-                            AyuMessagesController.getInstance().onMessageDeleted(prefs);
-                        }
-                        // --- AyuGram hook
                         if (encryptedChat != null && messageObject.messageOwner.random_id != 0 && messageObject.type != 10) {
                             if (random_ids == null) {
                                 random_ids = new ArrayList<>();
@@ -8180,38 +8201,17 @@ public class AlertsCreator {
                         ephemeralMessages.add(selectedMessage);
                     } else {
                         ids.add(selectedMessage.getId());
-                        // --- AyuGram hook
-                    if (!keepLocally[0]) {
-                        AyuState.permitDeleteMessage(dialogId, selectedMessage.getId());
-                    } else {
-                        var prefs = new AyuSavePreferences(selectedMessage.messageOwner, currentAccount);
-                        prefs.setDialogId(dialogId);
-                        AyuMessagesController.getInstance().onMessageDeleted(prefs);
-                    }
-
-                    if (encryptedChat != null && selectedMessage.messageOwner.random_id != 0 && selectedMessage.type != 10) {
-                        random_ids = new ArrayList<>();
-                        random_ids.add(selectedMessage.messageOwner.random_id);}
+                        if (encryptedChat != null && selectedMessage.messageOwner.random_id != 0 && selectedMessage.type != 10) {
+                            random_ids = new ArrayList<>();
+                            random_ids.add(selectedMessage.messageOwner.random_id);
+                        }
                     }
                 }
                 if (mergeDialogId != 0 && selectedMessage.messageOwner.peer_id != null && selectedMessage.messageOwner.peer_id.chat_id == -mergeDialogId) {
                     thisDialogId = mergeDialogId;
                 }
-                // --- AyuGram hook
-                if (NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool()) {
-                    ArrayList<Integer> finalIds = ids;
-                    AndroidUtilities.runOnUIThread(() -> {
-                        // invalidating views
-                        NotificationCenter.getInstance(currentAccount).postNotificationName(AyuConstants.MESSAGES_DELETED_NOTIFICATION, dialogId, finalIds);
-                    });
-                }
-                // --- AyuGram hook
                 if (!ids.isEmpty()) {
-                    if (keepLocally[0]) {
-                        AyuState.keepDeletedMessages(thisDialogId, ids);
-                    }
                     MessagesController.getInstance(currentAccount).deleteMessages(ids, random_ids, encryptedChat, thisDialogId, topicId, deleteForAll[0], mode);
-                    AyuState.releaseKeptMessages(thisDialogId);
                 }
                 for (MessageObject msg: ephemeralMessages) {
                     MessagesController.getInstance(currentAccount).deleteEphemeralMessage(thisDialogId, topicId, msg);
@@ -8220,16 +8220,9 @@ public class AlertsCreator {
                 for (int a = 1; a >= 0; a--) {
                     ids = new ArrayList<>();
                     for (int b = 0; b < selectedMessages[a].size(); b++) {
-                        ids.add(selectedMessages[a].keyAt(b));
-                        // --- AyuGram hook
-                        if (!keepLocally[0]) {
-                            AyuState.permitDeleteMessage(dialogId, selectedMessages[a].keyAt(b));
-                        } else {
-                            var prefs = new AyuSavePreferences(selectedMessages[a].valueAt(b).messageOwner, currentAccount);
-                            prefs.setDialogId(dialogId);
-                            AyuMessagesController.getInstance().onMessageDeleted(prefs);
+                        if (!selectedMessages[a].valueAt(b).isAyuDeleted()) {
+                            ids.add(selectedMessages[a].keyAt(b));
                         }
-                        // --- AyuGram hook
                     }
                     ArrayList<Long> random_ids = null;
                     if (encryptedChat != null) {
@@ -8241,21 +8234,8 @@ public class AlertsCreator {
                             }
                         }
                     }
-                    // --- AyuGram hook
-                    if (NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool()) {
-                        ArrayList<Integer> finalIds = ids;
-                        AndroidUtilities.runOnUIThread(() -> {
-                            // invalidating views
-                            NotificationCenter.getInstance(currentAccount).postNotificationName(AyuConstants.MESSAGES_DELETED_NOTIFICATION, dialogId, finalIds);
-                        });
-                    }
-                    // --- AyuGram hook
                     long targetDialogId = (a == 1 && mergeDialogId != 0) ? mergeDialogId : thisDialogId;
-                    if (keepLocally[0]) {
-                        AyuState.keepDeletedMessages(targetDialogId, ids);
-                    }
                     MessagesController.getInstance(currentAccount).deleteMessages(ids, random_ids, encryptedChat, targetDialogId, topicId, deleteForAll[0], mode);
-                    AyuState.releaseKeptMessages(targetDialogId);
                     selectedMessages[a].clear();
                 }
             }
@@ -8299,7 +8279,7 @@ public class AlertsCreator {
                 builder.setMessage(replaceTags(LocaleController.formatString("DeleteMessagesText", R.string.DeleteMessagesText, LocaleController.formatPluralString("messages", myMessagesCount), UserObject.getFirstName(user))));
             }
         } else {
-            if (chat != null && chat.megagroup && !scheduled && !hasAyuDeletedMessages) {
+            if (chat != null && chat.megagroup && !scheduled) {
                 if (count == 1) {
                     builder.setMessage(LocaleController.getString(selectedMessage != null && selectedMessage.isEphemeral() ?
                         R.string.AreYouSureDeleteSingleMessage :

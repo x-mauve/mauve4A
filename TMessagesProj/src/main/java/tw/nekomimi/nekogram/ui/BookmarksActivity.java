@@ -31,9 +31,6 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.radolyn.ayugram.database.entities.DeletedMessageFull;
-import com.radolyn.ayugram.messages.AyuMessagesController;
-import com.radolyn.ayugram.proprietary.AyuMessageUtils;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ChatObject;
@@ -77,7 +74,6 @@ import tw.nekomimi.nekogram.helpers.MessageHelper;
 import tw.nekomimi.nekogram.llm.LlmConfig;
 import tw.nekomimi.nekogram.translate.Translator;
 import tw.nekomimi.nekogram.ui.cells.NekoMessageCell;
-import xyz.nextalone.nagram.NaConfig;
 import xyz.nextalone.nagram.helper.BookmarksHelper;
 
 public class BookmarksActivity extends NekoDelegateFragment {
@@ -193,10 +189,6 @@ public class BookmarksActivity extends NekoDelegateFragment {
         }
     }
 
-    private static boolean hasAyuDeletedContent(DeletedMessageFull messageFull) {
-        return messageFull != null && messageFull.message != null && (!TextUtils.isEmpty(messageFull.message.text) || !TextUtils.isEmpty(messageFull.message.mediaPath) || messageFull.message.documentSerialized != null);
-    }
-
     private void updateBookmarks() {
         updateBookmarks(null);
     }
@@ -215,16 +207,6 @@ public class BookmarksActivity extends NekoDelegateFragment {
                     messageObject = new MessageObject(accountId, message, false, true);
                     if (messageObject.messageOwner.media != null) {
                         messageObject.messageOwner.media.ttl_seconds = 0;
-                    }
-                } else if (NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool()) {
-                    DeletedMessageFull deleted = AyuMessagesController.getInstance().getMessage(userId, dialogId, messageId);
-                    if (hasAyuDeletedContent(deleted)) {
-                        var base = deleted.message;
-                        var tl = new TLRPC.TL_message();
-                        AyuMessageUtils.map(base, tl, accountId);
-                        AyuMessageUtils.mapMedia(base, tl, accountId);
-                        tl.ayuDeleted = true;
-                        messageObject = new MessageObject(accountId, tl, false, true);
                     }
                 }
                 if (messageObject == null) {

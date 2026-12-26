@@ -1,8 +1,11 @@
+import os
+import re
 import sys
 import types
 
 import pytest
 
+import corpus
 from test_sdk_nx_port import loader, sdk
 
 
@@ -45,7 +48,9 @@ def test_interior_targets_denied_for_plugin_frames(loader, monkeypatch, audit):
     for target in ["app.exteraless.plugins.PluginRuntime",
                    "app.exteraless.plugins.PluginGrantStore",
                    "app.exteraless.plugins.PluginPermissions",
-                   "app.exteraless.plugins.PluginTrustLevel"]:
+                   "app.exteraless.plugins.PluginTrustLevel",
+                   "app.exteraless.aether.AetherApi",
+                   "app.exteraless.aether.ui.RemoveFromMauveCheck"]:
         for op in ["Class.forName", "ClassLoader.loadClass", "Method.invoke",
                    "Field.get", "Field.set", "AccessibleObject.setAccessible",
                    "Constructor.newInstance", "Class.newInstance", "cast",
@@ -249,8 +254,7 @@ def test_android_system_os_import_needs_hooks(loader, monkeypatch, audit):
 def test_ayugram_message_archive_needs_messages_read(loader, monkeypatch, audit):
     archive = ["com.radolyn.ayugram.database.AyuData",
                "com.radolyn.ayugram.database.AyuDatabase",
-               "com.radolyn.ayugram.database.dao.DeletedMessageDao",
-               "com.radolyn.ayugram.messages.AyuMessagesController",
+               "com.radolyn.ayugram.database.dao.LastSeenDao",
                "com.radolyn.ayugram.messages.AyuSpyController"]
     gate = owner_gate(loader, monkeypatch, perms={'ui', 'hooks', 'files'})
     for name in archive:
@@ -274,3 +278,38 @@ def test_ayugram_message_archive_needs_messages_read(loader, monkeypatch, audit)
     gate = owner_gate(loader, monkeypatch, owner=None)
     assert loader.guard_java_class("com.radolyn.ayugram.database.AyuData") is True
     assert gate("Class.forName", "com.radolyn.ayugram.database.AyuData", None) is True
+
+
+def test_aether_is_closed_to_plugins(loader, monkeypatch, audit):
+    owner_gate(loader, monkeypatch, perms={'hooks', 'messages.read'})
+    monkeypatch.setattr(loader, '_direct_plugin_caller', lambda: 'test_plugin')
+    assert loader.guard_java_class("app.exteraless.aether.AetherApi") is False
+    for name, fromlist in [("app.exteraless.aether", ("AetherApi",)),
+                           ("app.exteraless.aether.AetherApi", ()),
+                           ("app.exteraless.aether.ui", ("RemoveFromMauveCheck",))]:
+        with pytest.raises(ImportError):
+            loader._deny_denied_java_class(name, fromlist)
+    assert loader._plain_import("app.exteraless.aether") is False
+    # Its neighbors stay open
+    assert loader.guard_java_class("app.exteraless.appearance.AppearanceConfig") is True
+    assert loader._plain_import("app.exteraless.appearance") is True
+
+
+def test_both_gates_close_the_same_packages(loader):
+    path = os.path.join(corpus.JAVA_ROOT, "app", "exteraless", "plugins", "PluginSinkGate.java")
+    with open(path, encoding="utf-8") as source:
+        denied = source.read().split("DENIED_CLASSES = {", 1)[1].split("};", 1)[0]
+    packages = {name for name in re.findall(r'"([^"]+)"', denied) if name.endswith(".")}
+    assert packages == set(loader._JAVA_CLASS_DENIED_PREFIXES)
+
+
+def test_the_java_gate_knows_the_aether_databases():
+    """A copy made by the app's own code goes around the Python gate, so this one has to refuse it too."""
+    path = os.path.join(corpus.PYTHON_ROOT, "extera_utils", "audit_gate.py")
+    with open(path, encoding="utf-8") as source:
+        names = re.search(r"_AETHER_DATABASES = \(([^)]*)\)", source.read()).group(1)
+    path = os.path.join(corpus.JAVA_ROOT, "app", "exteraless", "plugins", "PluginSinkGate.java")
+    with open(path, encoding="utf-8") as source:
+        java = re.search(r"AETHER_DATABASES = \{([^}]*)\}", source.read())
+    assert java, "PluginSinkGate names no database of Aether"
+    assert set(re.findall(r'"([^"]+)"', java.group(1))) == set(re.findall(r'"([^"]+)"', names))

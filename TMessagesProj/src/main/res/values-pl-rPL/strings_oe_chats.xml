@@ -102,10 +102,6 @@
     <string name="OEDetailsDuration">Czas trwania</string>
     <string name="OEDetailsDatacenter">Centrum danych</string>
     <string name="ReplyToDeletedAsQuote">Odpowiedź na usunięte jako cytat</string>
-    <string name="ReplyToDeletedAsQuoteInfo">Gdy wiadomość została już usunięta, jej tekst trafi do twojej wiadomości jako cytat — zwykła odpowiedź przepadnie.</string>
-    <string name="SaveDeletedInPrivateChats">Zapisuj usunięte w czatach prywatnych</string>
-    <string name="SaveDeletedInGroups">Zapisuj usunięte w grupach</string>
-    <string name="SaveDeletedInChannels">Zapisuj usunięte w kanałach</string>
     <string name="ForwardProtectedAsCopy">Przekazywanie z chronionych czatów</string>
     <string name="ForwardProtectedAsCopyInfo">Wysyła kopię zamiast przekazania. Media muszą być już pobrane, a kopia nie zawiera autora.</string>
     <string name="OEChatsLeftButtonActionHint">Możesz to też zmienić, przytrzymując przycisk na czacie.</string>

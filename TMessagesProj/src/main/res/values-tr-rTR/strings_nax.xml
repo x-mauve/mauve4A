@@ -1,13 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="XChannel">Nagram X Kanalı</string>
-    <string name="EnableSaveDeletedMessages">Silinen Mesajları Kaydet</string>
     <string name="DeletedMessage">silindi</string>
-    <string name="EnableSaveEditsHistory">Düzenleme Geçmişini Kaydet</string>
-    <string name="EditsHistoryMenuText">Düzenleme Geçmişi</string>
-    <string name="DeleteKeepLocally">Yerelde tut</string>
-    <string name="ClearMessageDatabase">Mesaj Veritabanını Temizle</string>
-    <string name="ClearMessageDatabaseNotification">Mesaj veritabanı temizlendi.</string>
     <string name="CustomDeletedMark">Özel Silindi İşareti</string>
     <string name="HidePremiumSection">Ayarlarda Premium\'u Gizle</string>
     <string name="HideHelpSection">Ayarlarda Yardımı Gizle</string>
@@ -54,8 +48,6 @@
     <string name="PreferredTranslateTargetLang">Özel tercih edilen dil listesi</string>
     <string name="PreferredTranslateTargetLangExample">örn. ja, tr, zh_cn</string>
     <string name="PreferredTranslateTargetLangName">Tercih Edilen Diller</string>
-    <string name="ClearDeleted">Silinenleri Temizle</string>
-    <string name="ClearDeletedAlertMessage">Bu sohbetteki silinmiş tüm mesajları temizlemek istediğinizden emin misiniz?</string>
     <string name="ForwardsRestrictedInfoAyuDeleted">İletmeye izin verilmiyor.</string>
     <string name="RegexFiltersNotice">Düzenlemek için dokunun.</string>
     <string name="RegexFiltersImport">İçe Aktar</string>
@@ -75,13 +67,6 @@
     <string name="ShadowBanChannelRemoved">**Kullanıcı filtrelerinden** kaldırıldı.</string>
     <string name="botCommandConfirmTitle">Komutu Gönder</string>
     <string name="botCommandConfirmText">Bu komutu göndermek istiyor musunuz?\n\n%s</string>
-    <string name="MessageSavingSaveMedia">Medyayı Kaydet</string>
-    <string name="MessageSavingSaveMediaHint">Daha fazlası için tıklayın.</string>
-    <string name="MessageSavingSaveMediaInPrivateChats">… Özel Sohbetlerde</string>
-    <string name="MessageSavingSaveMediaInPublicChannels">… Herkese Açık Kanallarda</string>
-    <string name="MessageSavingSaveMediaInPrivateChannels">… Gizli Kanallarda</string>
-    <string name="MessageSavingSaveMediaInPublicGroups">… Herkese Açık Gruplarda</string>
-    <string name="MessageSavingSaveMediaInPrivateGroups">… Gizli Gruplarda</string>
     <string name="TelegramUIAutoTranslate">Tüm Sohbetleri Çevir</string>
     <string name="Translated">çevrildi</string>
     <string name="ProviderRealMicrosoftTranslator">Microsoft Translator</string>
@@ -89,7 +74,6 @@
     <string name="SettingsOnly">Sadece ayarlarda</string>
     <string name="ChatsOnly">Sadece sohbetlerde</string>
     <string name="InstantViewTranslation">Anında Görünüm</string>
-    <string name="SaveDeletedMessageForBot">Bot Sohbetlerinde Kaydet</string>
     <string name="HideArchive">\"Arşivlenmiş Sohbetler\"i Sohbet Listesinden Kaldır</string>
     <string name="ConfirmAllLinks">Satır İçi Bağlantıları Açmadan Önce Sor</string>
     <string name="ConfirmAllLinksDescription">Bot satır içi (inline) butonlarındaki t.me bağlantıları gibi Telegram dahili bağlantıları da dahildir.</string>
@@ -100,7 +84,6 @@
     <string name="UseEditedIcon">\"düzenlendi\" Yerine Simge Göster</string>
     <string name="SilentMessageByDefault">Sessiz Gönder</string>
     <string name="FolderNameAsTitle">Klasör Adını Başlık Olarak Kullan</string>
-    <string name="SaveDeletedMessageForBotUser">Bot Mesajlarını Kaydet</string>
     <string name="TranslatorKeepMarkdown">Markdown Biçimini Koru</string>
     <string name="TranslatorOptions">Seçenekler</string>
     <string name="GoogleTranslateExp">Yeni Google Çeviri\'yi Kullan</string>
@@ -197,7 +180,6 @@
     <string name="OpenAiCredentialsNotSet">API kimlik bilgileri yapılandırılmadı.</string>
     <string name="ApiNotSupportedOnAndroidVersion">Bu API sağlayıcısı Android sürümünüzde desteklenmiyor (Android 8.0+ gerektirir).</string>
     <string name="AppIconTelegramOriginal">Orijinal</string>
-    <string name="BurnTtlMessage">Yak</string>
     <string name="StreamMkvNax">MKV\'yi Video Olarak Göster</string>
     <string name="StreamAllVideoNax">Tüm Videoları Akışla (Stream)</string>
     <string name="MonoCode">Kod</string>
@@ -228,7 +210,6 @@
     <string name="SwitchStyle">Anahtar Stili</string>
     <string name="SliderStyle">Kaydırıcı Stili</string>
     <string name="StyleModern">Modern</string>
-    <string name="SaveDeletedExclusionMenu">Silinenleri Kaydet</string>
     <string name="SaveDeletedExcluded">Hariç Tut</string>
     <string name="MarkdownParser">Markdown Ayrıştırıcı</string>
     <string name="KeepTranslatorPreferences">Çevirmen Tercihlerini Koru</string>
@@ -269,7 +250,6 @@
     <string name="BlockChannelsUnavailable">Bazı kanallar geçici olarak kullanılamıyor.</string>
     <string name="FixLinkPreview">Bağlantı Önizlemesini Düzelt</string>
     <string name="NoQuoteForwardShort">Alıntısız</string>
-    <string name="ViewDeleted">Silinenleri Görüntüle</string>
     <string name="PasskeyLogin">Geçiş Anahtarı (Passkey) ile Giriş</string>
     <string name="PasskeyInfo2">Bu özellik yalnızca kullanıcının ayrıcalıklı uygulamalar için güven ayarlarını yönetmesine olanak tanıyan **Bitwarden** ve **KeePassDX** gibi parola yöneticileriyle çalışır.</string>
     <string name="PasskeyUnsupportedTitle">Desteklenmeyen parola yöneticisi</string>

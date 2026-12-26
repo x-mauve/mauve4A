@@ -83,6 +83,7 @@ public final class PluginSinkGate {
             "app.exteraless.plugins.menus.MenusController",
             "libcore.io.",
             "sun.nio.fs.",
+            "app.exteraless.aether.",
     };
 
     private static final String[] RAW_IO_CLASSES = {
@@ -1348,6 +1349,9 @@ public final class PluginSinkGate {
 
     private static final String MESSAGE_DATABASE = "cache4.db";
 
+    /** Room keeps them in databases/. The same names as in audit_gate.py. */
+    private static final String[] AETHER_DATABASES = {"mauve-aether", "mauve-removed-messages"};
+
     private static final int AT_FDCWD = -100;
 
     private static volatile String appDataDirName;
@@ -1382,6 +1386,10 @@ public final class PluginSinkGate {
         if (permission == null || Boolean.TRUE.equals(INSIDE.get())) {
             return false;
         }
+        if (event.startsWith("SQLiteDatabase.") && isAetherDatabase(new java.io.File(path)) && !directFromPython()) {
+            // A plugin's call may be what makes the app open its own database for the first time
+            return false;
+        }
         String pluginId = enterCheck();
         if (pluginId == null) {
             if (!PluginPermissions.HOOKS.equals(permission) || PluginPermissions.isUnsafeMode()) {
@@ -1406,7 +1414,22 @@ public final class PluginSinkGate {
         }
     }
 
+    private static boolean isAetherDatabase(java.io.File file) {
+        for (String database : AETHER_DATABASES) {
+            // Its -wal and -shm hold the same texts
+            if (file.getName().startsWith(database)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static boolean mayNameAppSecret(String raw) {
+        for (String database : AETHER_DATABASES) {
+            if (raw.contains(database)) {
+                return true;
+            }
+        }
         return raw.endsWith(SESSION_FILE) || raw.contains(MESSAGE_DATABASE)
                 || raw.contains("/proc/") || raw.contains("/fd/") || !raw.startsWith("/");
     }
@@ -1423,16 +1446,17 @@ public final class PluginSinkGate {
     private static String appSecretPermission(String path) {
         java.io.File file = new java.io.File(path);
         String name = file.getName();
+        boolean aether = isAetherDatabase(file);
         String permission = SESSION_FILE.equals(name) ? PluginPermissions.HOOKS
-                : name.startsWith(MESSAGE_DATABASE) ? PluginPermissions.MESSAGES_READ : null;
+                : aether || name.startsWith(MESSAGE_DATABASE) ? PluginPermissions.MESSAGES_READ : null;
         if (permission == null) {
             return null;
         }
         java.io.File dir = file.getParentFile();
-        if (dir != null && isAccountDir(dir.getName())) {
+        if (!aether && dir != null && isAccountDir(dir.getName())) {
             dir = dir.getParentFile();
         }
-        if (dir == null || !"files".equals(dir.getName())) {
+        if (dir == null || !(aether ? "databases" : "files").equals(dir.getName())) {
             return null;
         }
         String dataDir = appDataDirName();

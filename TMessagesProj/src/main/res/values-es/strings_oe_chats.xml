@@ -102,10 +102,6 @@
     <string name="OEDetailsDuration">Duración</string>
     <string name="OEDetailsDatacenter">Centro de datos</string>
     <string name="ReplyToDeletedAsQuote">Responder a eliminados con cita</string>
-    <string name="ReplyToDeletedAsQuoteInfo">Si el mensaje ya está eliminado, su texto va dentro del tuyo como cita — el servidor perdería la respuesta.</string>
-    <string name="SaveDeletedInPrivateChats">Guardar eliminados en chats privados</string>
-    <string name="SaveDeletedInGroups">Guardar eliminados en grupos</string>
-    <string name="SaveDeletedInChannels">Guardar eliminados en canales</string>
     <string name="ForwardProtectedAsCopy">Reenviar desde chats protegidos</string>
     <string name="ForwardProtectedAsCopyInfo">Envía una copia en vez de un reenvío. El archivo debe estar descargado y la copia no lleva autor.</string>
     <string name="OEChatsLeftButtonActionHint">También puedes cambiarlo manteniendo pulsado el botón en un chat.</string>

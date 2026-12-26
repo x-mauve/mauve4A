@@ -18,6 +18,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Locale;
 
+import app.exteraless.aether.AetherSessions;
+
 public class UnconfirmedAuthController {
 
     private final int currentAccount;
@@ -401,6 +403,10 @@ public class UnconfirmedAuthController {
                 req.hash = hash;
                 ConnectionsManager.getInstance(currentAccount).sendRequest(req, (res, err) -> {
                     AndroidUtilities.runOnUIThread(() -> {
+                        // Without a hash this was no login, and Telegram has ended nothing
+                        if (res instanceof TLRPC.TL_boolTrue && err == null && hash != 0) {
+                            AetherSessions.onLoginDenied(currentAccount, date);
+                        }
                         if (whenDone != null) {
                             whenDone.run(res instanceof TLRPC.TL_boolTrue && err == null || debug);
                             debug = false;

@@ -8,6 +8,7 @@ import android.view.View;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.TextCheckCell;
@@ -18,7 +19,11 @@ import org.telegram.ui.Components.BulletinFactory;
 import app.exteraless.OpenExteraConfig;
 import app.exteraless.privacy.DeviceLock;
 import app.exteraless.privatechats.SavedMessages;
+import tw.nekomimi.nekogram.config.ConfigItem;
+import tw.nekomimi.nekogram.filters.RegexFiltersSettingActivity;
 import tw.nekomimi.nekogram.settings.BaseNekoSettingsActivity;
+import tw.nekomimi.nekogram.settings.GhostModeActivity;
+import xyz.nextalone.nagram.NaConfig;
 
 /** Privacy settings of mauve, opened from Preferences. */
 public class OpenExteraPrivacyActivity extends BaseNekoSettingsActivity {
@@ -27,6 +32,12 @@ public class OpenExteraPrivacyActivity extends BaseNekoSettingsActivity {
     private int hideSavedMessagesRow;
     private int openSavedMessagesRow;
     private int savedMessagesInfoRow;
+    private int ghostRow;
+    private int askStoryRow;
+    private int saveLastSeenRow;
+    private int saveReadDateRow;
+    private int regexRow;
+    private int forwardProtectedRow;
     private int protectRow;
     private int protectInfoRow;
 
@@ -41,6 +52,15 @@ public class OpenExteraPrivacyActivity extends BaseNekoSettingsActivity {
         hideSavedMessagesRow = addRow("hideSavedMessages");
         openSavedMessagesRow = SavedMessages.isHidden() ? addRow() : -1;
         savedMessagesInfoRow = addRow();
+        ghostRow = addRow("ayuGhost");
+        askStoryRow = addRow(NaConfig.INSTANCE.getAskBeforeOpeningStory().getKey());
+        addRow();
+        saveLastSeenRow = addRow(NaConfig.INSTANCE.getSaveLocalLastSeen().getKey());
+        saveReadDateRow = addRow(NaConfig.INSTANCE.getSaveReadDate().getKey());
+        addRow();
+        regexRow = addRow(NaConfig.INSTANCE.getRegexFiltersEnabled().getKey());
+        forwardProtectedRow = addRow(NaConfig.INSTANCE.getForwardProtectedAsCopy().getKey());
+        addRow();
         protectRow = addRow("protectPrivacy");
         protectInfoRow = addRow();
     }
@@ -103,9 +123,36 @@ public class OpenExteraPrivacyActivity extends BaseNekoSettingsActivity {
             toggleSavedMessages((TextCheckCell) view);
         } else if (position == openSavedMessagesRow) {
             SavedMessages.open(this);
+        } else if (position == ghostRow) {
+            presentFragment(new GhostModeActivity());
+        } else if (position == regexRow && !isOnSwitch(view, x)) {
+            presentFragment(new RegexFiltersSettingActivity());
+        } else if (configAt(position) != null) {
+            ((TextCheckCell) view).setChecked(configAt(position).toggleConfigBool());
         } else if (position == protectRow) {
             toggleProtection((TextCheckCell) view);
         }
+    }
+
+    private ConfigItem configAt(int position) {
+        if (position == askStoryRow) {
+            return NaConfig.INSTANCE.getAskBeforeOpeningStory();
+        } else if (position == saveLastSeenRow) {
+            return NaConfig.INSTANCE.getSaveLocalLastSeen();
+        } else if (position == saveReadDateRow) {
+            return NaConfig.INSTANCE.getSaveReadDate();
+        } else if (position == regexRow) {
+            return NaConfig.INSTANCE.getRegexFiltersEnabled();
+        } else if (position == forwardProtectedRow) {
+            return NaConfig.INSTANCE.getForwardProtectedAsCopy();
+        }
+        return null;
+    }
+
+    private static boolean isOnSwitch(View view, float x) {
+        return LocaleController.isRTL
+                ? x <= AndroidUtilities.dp(76)
+                : x >= view.getMeasuredWidth() - AndroidUtilities.dp(76);
     }
 
     private void toggleProtection(TextCheckCell cell) {
@@ -149,7 +196,21 @@ public class OpenExteraPrivacyActivity extends BaseNekoSettingsActivity {
         public void onBindViewHolder(RecyclerView.ViewHolder holder, int position, boolean partial) {
             if (holder.getItemViewType() == TYPE_CHECK) {
                 TextCheckCell cell = (TextCheckCell) holder.itemView;
-                if (position == protectRow) {
+                if (position == askStoryRow) {
+                    cell.setTextAndValueAndCheck(getString(R.string.AskBeforeOpeningStory),
+                            getString(R.string.AskBeforeOpeningStoryInfo), configAt(position).Bool(), true, false);
+                } else if (position == saveLastSeenRow) {
+                    cell.setTextAndCheck(getString(R.string.SaveLocalLastSeen), configAt(position).Bool(), true);
+                } else if (position == saveReadDateRow) {
+                    cell.setTextAndValueAndCheck(getString(R.string.OEAyuSaveReadDate),
+                            getString(R.string.OEAyuSaveReadDateInfo), configAt(position).Bool(), true, false);
+                } else if (position == regexRow) {
+                    cell.setTextAndValueAndCheck(getString(R.string.RegexFilters),
+                            getString(R.string.RegexFiltersNotice), configAt(position).Bool(), true, true);
+                } else if (position == forwardProtectedRow) {
+                    cell.setTextAndValueAndCheck(getString(R.string.ForwardProtectedAsCopy),
+                            getString(R.string.ForwardProtectedAsCopyInfo), configAt(position).Bool(), true, false);
+                } else if (position == protectRow) {
                     cell.setTextAndCheck(getString(R.string.OEProtectPrivacy), OpenExteraConfig.protectPrivacy(), false);
                 } else {
                     cell.setTextAndCheck(getString(R.string.OEHideSavedMessages),
@@ -157,7 +218,8 @@ public class OpenExteraPrivacyActivity extends BaseNekoSettingsActivity {
                 }
             } else if (holder.getItemViewType() == TYPE_SETTINGS) {
                 ((TextSettingsCell) holder.itemView).setText(getString(position == privateChatsRow
-                        ? R.string.OEPrivateChats : R.string.OEOpenSavedMessages), false);
+                        ? R.string.OEPrivateChats : position == ghostRow
+                        ? R.string.GhostMode : R.string.OEOpenSavedMessages), position == ghostRow);
             } else {
                 TextInfoPrivacyCell cell = (TextInfoPrivacyCell) holder.itemView;
                 if (position == savedMessagesInfoRow) {
@@ -172,10 +234,11 @@ public class OpenExteraPrivacyActivity extends BaseNekoSettingsActivity {
 
         @Override
         public int getItemViewType(int position) {
-            if (position == hideSavedMessagesRow || position == protectRow) {
+            if (position == hideSavedMessagesRow || position == protectRow || configAt(position) != null) {
                 return TYPE_CHECK;
             }
-            return position == privateChatsRow || position == openSavedMessagesRow ? TYPE_SETTINGS : TYPE_INFO_PRIVACY;
+            return position == privateChatsRow || position == openSavedMessagesRow || position == ghostRow
+                    ? TYPE_SETTINGS : TYPE_INFO_PRIVACY;
         }
     }
 }

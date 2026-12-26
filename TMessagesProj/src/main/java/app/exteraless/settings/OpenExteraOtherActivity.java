@@ -76,10 +76,6 @@ public class OpenExteraOtherActivity extends BaseNekoSettingsActivity {
     private int crashReportsRow;
     private int contentCaptureRow;
     private int googleDividerRow;
-    private int nagramHeaderRow;
-    private int nagramSettingsRow;
-    private int ayuMomentsRow;
-    private int nagramDividerRow;
 
     private int appearanceHeaderRow;
     private int legacyVersionRenderRow;
@@ -128,11 +124,6 @@ public class OpenExteraOtherActivity extends BaseNekoSettingsActivity {
         crashReportsRow = addRow("crashReports");
         contentCaptureRow = addRow("contentCapture");
         googleDividerRow = addRow();
-
-        nagramHeaderRow = addRow("nagramHeader");
-        nagramSettingsRow = -1;
-        ayuMomentsRow = addRow("ayuMoments");
-        nagramDividerRow = addRow();
 
         appearanceHeaderRow = addRow("appearanceHeader");
         legacyVersionRenderRow = addRow("legacyVersionRender");
@@ -195,26 +186,12 @@ public class OpenExteraOtherActivity extends BaseNekoSettingsActivity {
         } else if (position == contentCaptureRow) {
             toggleCheck(view, GeneralConfig.contentCapture);
             GeneralHelper.applyContentCapture(getParentActivity());
-        } else if (position == nagramSettingsRow) {
-            boolean enabled = GeneralConfig.showNagramSettings.toggleConfigBool();
-            if (view instanceof TextCheckCell) {
-                ((TextCheckCell) view).setChecked(enabled);
-            }
-            // Строка появляется и исчезает в общем списке настроек, а он уже
-            // построен и на свои уведомления её не пересобирает — поэтому
-            // пересобираем вьюхи стека целиком, как это делают остальные
-            // настройки, меняющие чужие экраны.
-            if (getParentLayout() != null) {
-                getParentLayout().rebuildAllFragmentViews(false, false);
-            }
         } else if (position == legacyVersionRenderRow) {
             toggleCheck(view, GeneralConfig.legacyVersionRender);
             // The About header lives in the Preferences screen below this one
             if (getParentLayout() != null) {
                 getParentLayout().rebuildAllFragmentViews(false, false);
             }
-        } else if (position == ayuMomentsRow) {
-            presentFragment(new OpenExteraAyuMomentsActivity());
         } else if (position == allowExperimentalFeaturesRow) {
             // Включение идёт только через согласие: меняет флаг колбэк шита,
             // и он же перерисовывает ячейку. Выключение — сразу.
@@ -492,8 +469,6 @@ public class OpenExteraOtherActivity extends BaseNekoSettingsActivity {
                     HeaderCell cell = (HeaderCell) holder.itemView;
                     if (position == backupHeaderRow) {
                         cell.setText(getString(R.string.OEGeneralBackupHeader));
-                    } else if (position == nagramHeaderRow) {
-                        cell.setText(getString(R.string.OEGeneralNagramHeader));
                     } else if (position == experimentalHeaderRow) {
                         cell.setText(getString(R.string.Experimental));
                     } else if (position == appearanceHeaderRow) {
@@ -519,11 +494,6 @@ public class OpenExteraOtherActivity extends BaseNekoSettingsActivity {
                         cell.setTextAndValueAndCheck(getString(R.string.OEGeneralLegacyVersionRender),
                                 getString(R.string.OEGeneralLegacyVersionRenderInfo),
                                 GeneralConfig.legacyVersionRender(), true, false);
-                    } else if (position == nagramSettingsRow) {
-                        cell.setTextAndCheck(getString(R.string.OEGeneralNagramSettings),
-                                GeneralConfig.showNagramSettings(), true);
-                        // setIcon после setTextAndCheck — тот сбрасывает отступы текста.
-                        cell.setIcon(R.drawable.msg_settings);
                     } else {
                         cell.setIcon(0);
                         if (position == allowExperimentalFeaturesRow) {
@@ -536,10 +506,7 @@ public class OpenExteraOtherActivity extends BaseNekoSettingsActivity {
                 }
                 case TYPE_TEXT: {
                     TextCell cell = (TextCell) holder.itemView;
-                    if (position == ayuMomentsRow) {
-                        cell.setColors(Theme.key_windowBackgroundWhiteGrayIcon, Theme.key_windowBackgroundWhiteBlackText);
-                        cell.setTextAndIcon(getString(R.string.OEGeneralAyuMoments), R.drawable.ayu_ghost, false);
-                    } else if (position == exportEtgRow) {
+                    if (position == exportEtgRow) {
                         cell.setColors(Theme.key_windowBackgroundWhiteGrayIcon, Theme.key_windowBackgroundWhiteBlackText);
                         cell.setTextAndIcon(getString(R.string.OEGeneralExportEtgSettings), R.drawable.msg_shareout, true);
                     } else if (position == importEtgRow) {
@@ -572,19 +539,18 @@ public class OpenExteraOtherActivity extends BaseNekoSettingsActivity {
 
         @Override
         public int getItemViewType(int position) {
-            if (position == nagramHeaderRow || position == googleHeaderRow
+            if (position == googleHeaderRow
                     || position == experimentalHeaderRow || position == backupHeaderRow
                     || position == appearanceHeaderRow) {
                 return TYPE_HEADER;
-            } else if (position == nagramDividerRow || position == experimentalDividerRow
+            } else if (position == experimentalDividerRow
                     || position == appearanceDividerRow
                     || position == etgDividerRow) {
                 return TYPE_SHADOW;
             } else if (position == googleDividerRow || position == bottomDividerRow) {
                 return TYPE_INFO_PRIVACY;
             } else if (position == exportEtgRow || position == importEtgRow
-                    || position == resetSettingsRow || position == deleteAccountRow
-                    || position == ayuMomentsRow) {
+                    || position == resetSettingsRow || position == deleteAccountRow) {
                 return TYPE_TEXT;
             }
             return TYPE_CHECK;
