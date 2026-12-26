@@ -122,6 +122,12 @@ public final class AetherAccounts {
         return isBound(settledState(userId));
     }
 
+    /** Whether the server refuses a phone that it knows, for a reason that may pass any moment. */
+    synchronized boolean isShutOut(long userId) {
+        AetherState state = state(userId);
+        return state == AetherState.NO_CONNECTION || state == AetherState.BLOCKED;
+    }
+
     /** Whether the app was closed while it connected, and nobody knows how that ended. */
     synchronized boolean hasOpenAttempt(long userId) {
         // Not the settled state: Keystore may be busy right after a start, and the connection is good all the same

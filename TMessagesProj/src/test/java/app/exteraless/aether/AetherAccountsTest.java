@@ -285,6 +285,24 @@ public class AetherAccountsTest {
         assertEquals(AetherState.CONNECTED, accounts.state(USER));
     }
 
+    /** The bot is back in Telegram Business, or the server couldn't read the ban for a moment. */
+    @Test
+    public void isShutOutWhileThatCanPass() {
+        assertFalse(accounts.isShutOut(USER));
+        for (String state : new String[]{"no_connection", "blocked"}) {
+            reach(state);
+            assertTrue(state, accounts.isShutOut(USER));
+            assertTrue(state, start().isShutOut(USER));
+        }
+        for (String state : new String[]{"active", "no_account", "device_limit", "revoked"}) {
+            reach(state);
+            assertFalse(state, accounts.isShutOut(USER));
+        }
+        reach("blocked");
+        keys.unreadable = true;
+        assertFalse(start().isShutOut(USER));
+    }
+
     /** The phone waited at the limit for longer than the server keeps its registration. It never had access. */
     @Test
     public void aForgottenRegistrationIsNotRevoked() {
