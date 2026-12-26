@@ -76,7 +76,7 @@ known gaps; remove entries when a gap is fixed. Details in `tests/README.md`.
 - `TMessagesProj/src/main/java/com/exteragram/messenger/` — exteraGram-compatible
   API surface (config, plugins, badges, preferences) that plugins depend on.
 - `TMessagesProj/src/main/java/app/exteraless/` — exteraless/mauve features
-  (appearance, plugins, pillstack, drawer, badges, updater, etc.).
+  (aether, appearance, plugins, pillstack, drawer, badges, updater, etc.).
 - `TMessagesProj/src/main/python/` and `TMessagesProj/chaquopy/` — Python plugin
   runtime.
 - `TMessagesProj/jni/` — native code.
