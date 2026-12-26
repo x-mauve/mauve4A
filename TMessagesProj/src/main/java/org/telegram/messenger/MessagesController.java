@@ -18323,7 +18323,6 @@ public class MessagesController extends BaseController implements NotificationCe
                 ignorePendingReadReactions(message.dialog_id, message.id, message.reactions);
                 boolean isDialogCreated = createdDialogIds.contains(message.dialog_id);
                 MessageObject obj = new MessageObject(currentAccount, message, usersDict, chatsDict, isDialogCreated, isDialogCreated);
-                getTranslateController().invalidateTranslation(obj);
 
                 LongSparseArray<ArrayList<MessageObject>> array;
                 if (editingMessages == null) {
@@ -19815,6 +19814,10 @@ public class MessagesController extends BaseController implements NotificationCe
                     if (dialogId > 0) {
                         checkUnreadReactions(dialogId, 0, unreadReactions);
                     }
+                    // The storage has filled in the saved translations by now.
+                    for (int a = 0, size2 = arrayList.size(); a < size2; a++) {
+                        arrayList.get(a).updateTranslation(false);
+                    }
                     ArrayList<MessageObject> oldObjects = dialogMessage.get(dialogId);
                     if (oldObjects != null) {
                         for (int i = 0; i < oldObjects.size(); ++i) {
@@ -19840,6 +19843,7 @@ public class MessagesController extends BaseController implements NotificationCe
                     }
                     getMediaDataController().loadReplyMessagesForMessages(arrayList, dialogId, 0, 0,null, 0, null);
                     getNotificationCenter().postNotificationName(NotificationCenter.replaceMessagesObjects, dialogId, arrayList, false);
+                    getTranslateController().onMessagesEdited(dialogId, arrayList);
                 }
             }
 

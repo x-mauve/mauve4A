@@ -36,6 +36,7 @@ import androidx.collection.LongSparseArray;
 
 import app.exteraless.aether.AetherChats;
 import app.exteraless.appearance.LocalPremiumFolderIcons;
+import app.exteraless.chats.EditedTranslation;
 import app.exteraless.feed.FeedController;
 import app.exteraless.privatechats.PrivateChats;
 
@@ -17695,6 +17696,7 @@ public class MessagesStorage extends BaseController {
                                     if (customParams != null) {
                                         customParams.reuse();
                                     }
+                                    EditedTranslation.dropIfOutdated(oldMessage, message);
                                 }
                                 boolean oldMention = cursor.intValue(3) != 0;
                                 int readState = cursor.intValue(4);

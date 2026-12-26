@@ -81,6 +81,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   picked from the menu are no longer lost when the message is sent.
 - **Wide channel posts:** the line above the comments button of an album reaches
   the edge of the post in channels that show author profiles.
+- **Translation:** with automatic translation on, a channel post is no longer
+  translated again when only its reactions or views change.
 
 ## [1.0.0-preview.1] - 2026-12-23
 

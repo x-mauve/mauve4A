@@ -811,25 +811,18 @@ public class TranslateController extends BaseController {
         }
     }
 
-    public void invalidateTranslation(MessageObject messageObject) {
-        if (messageObject == null || messageObject.messageOwner == null) {
-            return;
-        }
-        final long dialogId = messageObject.getDialogId();
+    /** Shows the original text of edited messages that lost their translation and asks for a new one. */
+    public void onMessagesEdited(long dialogId, ArrayList<MessageObject> messages) {
         if (!isFeatureAvailable(dialogId)) {
             return;
         }
-        messageObject.messageOwner.translatedToLanguage = null;
-        messageObject.messageOwner.translatedText = null;
-        messageObject.messageOwner.translatedVoiceTranscription = null;
-        messageObject.messageOwner.translatedPoll = null;
-        messageObject.messageOwner.summaryText = null;
-        messageObject.messageOwner.translatedSummaryText = null;
-        messageObject.messageOwner.translatedSummaryLanguage = null;
-        getMessagesStorage().updateMessageCustomParams(dialogId, messageObject.messageOwner);
-        AndroidUtilities.runOnUIThread(() -> {
-            NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.messageTranslated, messageObject, false, isTranslatingDialog(dialogId));
-        });
+        final boolean translating = isTranslatingDialog(dialogId);
+        for (int i = 0; i < messages.size(); ++i) {
+            final MessageObject messageObject = messages.get(i);
+            if (messageObject.messageOwner.translatedToLanguage == null) {
+                NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.messageTranslated, messageObject, false, translating);
+            }
+        }
     }
 
     public void checkDialogMessage(long dialogId) {
