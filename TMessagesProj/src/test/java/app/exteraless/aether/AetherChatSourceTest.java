@@ -19,7 +19,7 @@ public class AetherChatSourceTest {
     private final FakeAether server = new FakeAether();
     private final AetherApi api = new AetherApi(server.http(() -> 1764633600L));
     private final AetherAccounts accounts = new AetherAccounts(new FakePreferences(), keys, () -> {
-    }, 1);
+    }, 1, () -> 0);
 
     private void connect(String deviceId) {
         accounts.onStarted(ME);

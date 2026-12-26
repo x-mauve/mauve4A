@@ -39,8 +39,8 @@ final class AetherRevocationServer implements AetherRevocations.Server {
     }
 
     private <T> AetherApi.Result<T> report(AetherApi.Result<T> result) {
-        // The account loses its key when signing fails twice. Passes nobody sees may follow each other within
-        // moments, so for them Keystore that is busy for a second would be enough
+        // The account loses its key when signing keeps failing. Nobody asked for these requests, so they are no
+        // reason to take it away
         if (result.isSuccessful() || result.error.kind != AetherError.Kind.KEY && result.error.kind != AetherError.Kind.BAD_SIGNATURE) {
             accounts.report(userId, signer.deviceId, result.error);
         }

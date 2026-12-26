@@ -17,8 +17,10 @@ public class AetherRevocationServerTest {
     private final FakeKeys keys = new FakeKeys();
     private final FakeAether server = new FakeAether();
     private final AetherApi api = new AetherApi(server.http(() -> 1764633600L));
+    /** Every look at the clock is a minute later. */
+    private long now;
     private final AetherAccounts accounts = new AetherAccounts(new FakePreferences(), keys, () -> {
-    }, 1);
+    }, 1, () -> now += 60_000);
 
     private void connect(String deviceId, String state) {
         accounts.onStarted(ME);
