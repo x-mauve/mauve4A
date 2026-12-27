@@ -8,6 +8,7 @@ import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Shader;
+import android.os.Build;
 import android.view.View;
 
 import androidx.annotation.NonNull;
@@ -18,6 +19,11 @@ import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
 import org.telegram.ui.Components.blur3.BlurredBackgroundWithFadeDrawable;
 import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundColorProvider;
+import org.telegram.utils.glass.GlassEngine;
+import org.telegram.utils.glass.fade.GlassFadeBlurredDrawable;
+import org.telegram.utils.glass.fade.GlassFadeDirection;
+import org.telegram.utils.glass.fade.GlassFadeRangeParams;
+import org.telegram.utils.glass.source.GlassSource;
 import org.telegram.utils.glass.source.GlassSourceColor;
 import java.util.HashSet;
 
@@ -58,16 +64,88 @@ public class ChatActivityFadeView extends View implements Theme.Colorable {
         fadeDrawableBottom.setFadeHeight(dp(30), true);
     }
 
+    private GlassFadeBlurredDrawable blurTop, blurBottom;
+    private GlassSourceColor blurTopTint;
+    private int blurHeightTop, blurHeightBottom;
+    private int coveredBottom;
+
+    /** Messages blur towards the chosen edges; without blur the usual fades are drawn there. */
+    public void setupBlur(GlassEngine engine, GlassSource source, boolean top, boolean bottom) {
+        if (top) {
+            blurTop = createBlur(engine, source, GlassFadeDirection.TOP);
+        }
+        if (bottom) {
+            blurBottom = createBlur(engine, source, GlassFadeDirection.BOTTOM);
+        }
+        checkBounds();
+    }
+
+    private GlassFadeBlurredDrawable createBlur(GlassEngine engine, GlassSource source, GlassFadeDirection direction) {
+        final GlassFadeBlurredDrawable drawable = new GlassFadeBlurredDrawable(source);
+        // the source isn't downsampled while liquid glass is off
+        drawable.setInefficientRenderPathsAllowed(true);
+        drawable.setDirection(direction);
+        engine.registerDrawable(this, drawable);
+        return drawable;
+    }
+
+    /** What is under the blur changed without a scroll, e.g. the wallpaper. */
+    public void invalidateBlur() {
+        rebuildBlur(blurTop);
+        rebuildBlur(blurBottom);
+        invalidate();
+    }
+
+    private static void rebuildBlur(GlassFadeBlurredDrawable drawable) {
+        if (drawable != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            drawable.updateColors();
+            drawable.buildDisplayList();
+        }
+    }
+
+    /** The part of the bottom zone behind the keyboard: there is nothing to blur. */
+    public void setCoveredBottom(int height) {
+        if (coveredBottom != height) {
+            coveredBottom = height;
+            checkBounds();
+            invalidate();
+        }
+    }
+
+    private static GlassFadeRangeParams createBlurRange(int height) {
+        return new GlassFadeRangeParams(Math.max(1, height), GlassFadeRangeParams.Gravity.START, 0, 0);
+    }
+
+    private void setBlurHeightTop(int height) {
+        if (blurTop != null && blurHeightTop != height) {
+            blurHeightTop = height;
+            blurTop.setMaskRange(createBlurRange(height));
+            blurTop.setOverlayRange(createBlurRange(height));
+            rebuildBlur(blurTop);
+        }
+    }
+
+    private void setBlurHeightBottom(int height) {
+        if (blurBottom != null && blurHeightBottom != height) {
+            blurHeightBottom = height;
+            blurBottom.setMaskRange(createBlurRange(height));
+            rebuildBlur(blurBottom);
+        }
+    }
+
     public void setFadeHeightTop(int height, boolean opacity) {
         fadeDrawableTop.setFadeHeight(-height, opacity);
+        setBlurHeightTop(height);
     }
 
     public void setFadeHeightTop(int height) {
         fadeDrawableTop.setFadeHeight(-height, true);
+        setBlurHeightTop(height);
     }
 
     public void setFadeHeightBottom(int height) {
         fadeDrawableBottom.setFadeHeight(height, true);
+        setBlurHeightBottom(height);
     }
 
     @Override
@@ -95,6 +173,9 @@ public class ChatActivityFadeView extends View implements Theme.Colorable {
     public void setFadeTopAlpha(int alpha) {
         if (fadeDrawableTop.getAlpha() != alpha) {
             fadeDrawableTop.setAlpha(alpha);
+            if (blurTop != null) {
+                blurTop.setAlpha(alpha);
+            }
             invalidate();
         }
     }
@@ -102,6 +183,13 @@ public class ChatActivityFadeView extends View implements Theme.Colorable {
     private void checkBounds() {
         fadeDrawableTop.setBounds(0, 0, getMeasuredWidth(), fadeZoneTop);
         fadeDrawableBottom.setBounds(0, getMeasuredHeight() - fadeZoneBottom, getMeasuredWidth(), getMeasuredHeight());
+        if (blurTop != null) {
+            blurTop.setBounds(0, 0, getMeasuredWidth(), fadeZoneTop);
+        }
+        if (blurBottom != null) {
+            final int top = getMeasuredHeight() - fadeZoneBottom;
+            blurBottom.setBounds(0, top, getMeasuredWidth(), Math.max(top, getMeasuredHeight() - coveredBottom));
+        }
         overlayShaderTop = overlayShaderBottom = null;
     }
 
@@ -159,6 +247,16 @@ public class ChatActivityFadeView extends View implements Theme.Colorable {
 
     public void setTopFadeColor(int color) {
         fadeDrawableTop.setOverrideFadeColor(color);
+        if (blurTop != null && (blurTopTint == null || blurTopTint.getColor() != color)) {
+            // this header has no glass under the title, the tint keeps it readable
+            if (blurTopTint == null) {
+                blurTopTint = new GlassSourceColor();
+                blurTop.setOverlayAlpha(160);
+            }
+            blurTopTint.setColor(color);
+            blurTop.setOverlayColorSource(blurTopTint);
+            rebuildBlur(blurTop);
+        }
         invalidate();
     }
 
@@ -173,8 +271,9 @@ public class ChatActivityFadeView extends View implements Theme.Colorable {
         if (Theme.isCompactMode(resourcesProvider)) {
             drawCompactFades(canvas);
         } else {
-            fadeDrawableTop.draw(canvas);
-            fadeDrawableBottom.draw(canvas);
+            final boolean blur = canvas.isHardwareAccelerated() && GlassEngine.getCurrentGlassSettings().isBlurEnabled;
+            (blur && blurTop != null ? blurTop : fadeDrawableTop).draw(canvas);
+            (blur && blurBottom != null ? blurBottom : fadeDrawableBottom).draw(canvas);
         }
         drawOverlay(canvas);
     }

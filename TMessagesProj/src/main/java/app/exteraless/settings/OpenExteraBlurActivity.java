@@ -31,14 +31,16 @@ import xyz.nextalone.nagram.NaConfig;
 /** Where blur is used. The first switch turns off everything that needs it. */
 public class OpenExteraBlurActivity extends BaseNekoSettingsActivity {
 
-    /** Rows that used to be in Appearance: links to them still lead there. */
-    private static final Set<String> MOVED_ROWS = new HashSet<>(Arrays.asList(
-            "forceBlur", "glassOutline", "glassMessageMenu", "messageMenuBlur", "disableAvatarBlur"));
+    /** Links to these rows lead to Appearance, where the first of them used to be. */
+    private static final Set<String> LINKED_ROWS = new HashSet<>(Arrays.asList(
+            "forceBlur", "chatTopBlur", "chatBottomBlur", "glassOutline", "glassMessageMenu", "messageMenuBlur", "disableAvatarBlur"));
 
     private int forceBlurRow;
     private int blurDividerRow;
 
     private int chatsHeaderRow;
+    private int chatTopBlurRow;
+    private int chatBottomBlurRow;
     private int messageMenuBlurRow;
     private int glassMessageMenuRow;
     private int chatsDividerRow;
@@ -49,7 +51,7 @@ public class OpenExteraBlurActivity extends BaseNekoSettingsActivity {
     private int interfaceDividerRow;
 
     public static boolean hasRow(String key) {
-        return MOVED_ROWS.contains(key);
+        return LINKED_ROWS.contains(key);
     }
 
     @Override
@@ -60,6 +62,8 @@ public class OpenExteraBlurActivity extends BaseNekoSettingsActivity {
         blurDividerRow = addRow();
 
         chatsHeaderRow = addRow("chatsHeader");
+        chatTopBlurRow = addRow("chatTopBlur");
+        chatBottomBlurRow = addRow("chatBottomBlur");
         messageMenuBlurRow = addRow("messageMenuBlur");
         glassMessageMenuRow = addRow("glassMessageMenu");
         chatsDividerRow = addRow();
@@ -106,7 +110,11 @@ public class OpenExteraBlurActivity extends BaseNekoSettingsActivity {
 
     /** The option of a row that does nothing without blur, null for the other rows. */
     private ConfigItem getBlurOption(int position) {
-        if (position == messageMenuBlurRow) {
+        if (position == chatTopBlurRow) {
+            return AppearanceConfig.chatTopBlur;
+        } else if (position == chatBottomBlurRow) {
+            return AppearanceConfig.chatBottomBlur;
+        } else if (position == messageMenuBlurRow) {
             return AppearanceConfig.messageMenuBlur;
         } else if (position == glassMessageMenuRow) {
             return AppearanceConfig.glassMessageMenu;
@@ -209,6 +217,10 @@ public class OpenExteraBlurActivity extends BaseNekoSettingsActivity {
                     TextCheckCell cell = (TextCheckCell) holder.itemView;
                     if (position == forceBlurRow) {
                         cell.setTextAndCheck(getString(R.string.OEAppearanceForceBlur), isBlurEnabled(), false);
+                    } else if (position == chatTopBlurRow) {
+                        cell.setTextAndCheck(getString(R.string.OEAppearanceChatTopBlur), AppearanceConfig.chatTopBlur.Bool(), true);
+                    } else if (position == chatBottomBlurRow) {
+                        cell.setTextAndCheck(getString(R.string.OEAppearanceChatBottomBlur), AppearanceConfig.chatBottomBlur.Bool(), true);
                     } else if (position == messageMenuBlurRow) {
                         cell.setTextAndValueAndCheck(getString(R.string.OEAppearanceMessageMenuBlur), getString(R.string.OEAppearanceMessageMenuBlurInfo), AppearanceConfig.messageMenuBlur.Bool(), true, true);
                     } else if (position == glassMessageMenuRow) {

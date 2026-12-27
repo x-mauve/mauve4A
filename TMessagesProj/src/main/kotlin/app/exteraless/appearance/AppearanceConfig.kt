@@ -231,6 +231,28 @@ object AppearanceConfig {
         return messageMenuBlur.Bool()
     }
 
+    /** Messages blur towards the header of the chat instead of fading into the wallpaper. */
+    @JvmField
+    val chatTopBlur =
+        addConfig("OEAppearanceChatTopBlur", ConfigItem.configTypeBool, true)
+
+    @JvmStatic
+    fun chatTopBlur(): Boolean {
+        ensureLoaded()
+        return chatTopBlur.Bool()
+    }
+
+    /** The same towards the message field. */
+    @JvmField
+    val chatBottomBlur =
+        addConfig("OEAppearanceChatBottomBlur", ConfigItem.configTypeBool, true)
+
+    @JvmStatic
+    fun chatBottomBlur(): Boolean {
+        ensureLoaded()
+        return chatBottomBlur.Bool()
+    }
+
     @JvmStatic
     fun glassOutlineStyle(): Int {
         ensureLoaded()

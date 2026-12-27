@@ -7918,6 +7918,9 @@ public class ChatActivity extends BaseFragment implements
         chatActivityFadeView = new ChatActivityFadeView(context);
         chatActivityFadeView.setResourcesProvider(themeDelegate);
         chatActivityFadeView.setup(navbarContentDrawableFactory);
+        if (parentChatActivity == null && glassBackgroundSourceFrostedRenderNode != null && !isCompactMode()) {
+            chatActivityFadeView.setupBlur(glassEngine, glassBackgroundSourceFrostedRenderNode, AppearanceConfig.chatTopBlur(), AppearanceConfig.chatBottomBlur());
+        }
         chatActivityFadeView.setFadeHeightTop(dp(48));
         chatActivityFadeView.setFadeHeightBottom(dp(48));
         contentView.addView(chatActivityFadeView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
@@ -53305,6 +53308,9 @@ public class ChatActivity extends BaseFragment implements
         if (glassBackgroundSourceFrostedRenderNode != null) {
             glassBackgroundSourceFrostedRenderNode.invalidateDisplayListForDrawables();
         }
+        if (chatActivityFadeView != null) {
+            chatActivityFadeView.invalidateBlur();
+        }
     }
 
     private void invalidateAllGlassAttachedViews() {
@@ -53746,6 +53752,7 @@ public class ChatActivity extends BaseFragment implements
 
             clipBoundsTmp.set(0, 0, contentView.getMeasuredWidth(), contentView.getMeasuredHeight() - bottomClip2);
             chatActivityFadeView.setClipBounds(hasSideInsets ? null : clipBoundsTmp);
+            chatActivityFadeView.setCoveredBottom(hasSideInsets ? 0 : bottomClip2);
         }
     }
 

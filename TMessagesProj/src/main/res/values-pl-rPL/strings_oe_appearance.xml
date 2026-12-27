@@ -43,6 +43,8 @@
     <string name="OEAppearanceBlurSub">Czaty, menu i szkło</string>
     <string name="OEAppearanceBlurChats">Czaty</string>
     <string name="OEAppearanceBlurInterface">Interfejs</string>
+    <string name="OEAppearanceChatTopBlur">Pod nagłówkiem</string>
+    <string name="OEAppearanceChatBottomBlur">Pod polem wiadomości</string>
     <string name="OEAppearanceForceBlur">Włącz rozmycie</string>
     <string name="OEAppearanceDisableAvatarBlur">Wyłącz rozmycie awatarów</string>
     <string name="OEAppearanceBlurInfo">Efekty rozmycia zostaną zastosowane we wszystkich motywach, nadpisując ich domyślne ustawienia.</string>

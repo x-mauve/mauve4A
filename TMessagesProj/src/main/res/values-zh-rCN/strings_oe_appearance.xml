@@ -43,6 +43,8 @@
     <string name="OEAppearanceBlurSub">聊天、菜单和玻璃效果</string>
     <string name="OEAppearanceBlurChats">聊天</string>
     <string name="OEAppearanceBlurInterface">界面</string>
+    <string name="OEAppearanceChatTopBlur">标题栏下方</string>
+    <string name="OEAppearanceChatBottomBlur">输入框下方</string>
     <string name="OEAppearanceForceBlur">启用模糊</string>
     <string name="OEAppearanceDisableAvatarBlur">关闭头像模糊</string>
     <string name="OEAppearanceBlurInfo">模糊效果将应用于所有主题，并覆盖它们的默认设置。</string>

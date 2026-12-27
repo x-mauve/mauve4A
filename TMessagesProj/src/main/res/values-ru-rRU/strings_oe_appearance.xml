@@ -48,6 +48,8 @@
     <string name="OEAppearanceBlurSub">Чаты, меню и стекло</string>
     <string name="OEAppearanceBlurChats">Чаты</string>
     <string name="OEAppearanceBlurInterface">Интерфейс</string>
+    <string name="OEAppearanceChatTopBlur">Под шапкой чата</string>
+    <string name="OEAppearanceChatBottomBlur">Под полем ввода</string>
     <string name="OEAppearanceForceBlur">Включить размытие</string>
     <string name="OEAppearanceDisableAvatarBlur">Отключить размытие аватарок</string>
     <string name="OEAppearanceBlurInfo">Размытие будет применяться ко всем темам, независимо от их настроек.</string>
