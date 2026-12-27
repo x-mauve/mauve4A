@@ -11,6 +11,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.drawable.ShapeDrawable;
@@ -94,7 +95,9 @@ import org.telegram.ui.Components.blur3.RenderNodeWithHash;
 import org.telegram.ui.Components.blur3.capture.IBlur3Hash;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
 import org.telegram.ui.Components.blur3.drawable.color.impl.BlurredBackgroundProviderImpl;
+import org.telegram.utils.glass.BaseFragmentSimpleGlass;
 import org.telegram.utils.glass.GlassEngine;
+import org.telegram.utils.glass.fade.GlassFadeBlurredDrawable;
 import org.telegram.utils.glass.GlassSettings;
 import org.telegram.utils.glass.source.GlassSourceColor;
 import org.telegram.utils.glass.source.GlassSourceRenderNode;
@@ -194,6 +197,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     private MainTabsLayout tabsView;
     private BlurredBackgroundDrawable tabsViewBackground;
     private View fadeView;
+    private Drawable fadeBackground;
+    private @Nullable GlassFadeBlurredDrawable fadeBlur;
     private SecondTab lastSecondTab = SecondTab.current();
     private boolean lastHideCalls = MainTabsHelper.isCallsTabHidden();
     private boolean lastHideProfile = MainTabsHelper.isProfileTabHidden();
@@ -508,7 +513,14 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         fadeView = new FadeView(context);
         BlurredBackgroundWithFadeDrawable fadeDrawable = new BlurredBackgroundWithFadeDrawable(iBlur3FactoryFade.create(fadeView, null));
         fadeDrawable.setFadeHeight(dp(60), true);
-        fadeView.setBackground(fadeDrawable);
+        fadeView.setBackground(fadeBackground = fadeDrawable);
+        fadeBlur = null;
+        if (iBlur3SourceTabFrosted != null) {
+            fadeBlur = BaseFragmentSimpleGlass.createBottomFadeDrawable(glassEngine, iBlur3SourceTabFrosted, iBlur3SourceColor, fadeView, dp(48), dp(60), dp(60));
+            // the pages come in one node, not downsampled
+            fadeBlur.setInefficientRenderPathsAllowed(true);
+            checkUi_fadeBlur();
+        }
 
         contentView.addView(fadeView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.BOTTOM));
 
@@ -1381,6 +1393,19 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         }
     }
 
+    private void checkUi_fadeBlur() {
+        if (fadeBlur == null) {
+            return;
+        }
+        final Drawable background = MainTabsUiHelper.isNavigationBlurEnabled() ? fadeBlur : fadeBackground;
+        if (fadeView.getBackground() != background) {
+            fadeView.setBackground(background);
+            if (background != fadeBlur) {
+                fadeBlur.setBounds(0, 0, 0, 0);
+            }
+        }
+    }
+
     private void checkUi_fadeView() {
         if (viewPager == null || fadeView == null || NaConfig.INSTANCE.getHideBottomNavigationBar().Bool()) {
             return;
@@ -1707,11 +1732,22 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             source.setSize(width, height);
             source.updateDisplayListIfNeeded();
         }
+        if (source != iBlur3SourceTabFrosted && MainTabsUiHelper.isNavigationBlurEnabled()) {
+            iBlur3SourceTabFrosted.setSize(width, height);
+            iBlur3SourceTabFrosted.updateDisplayListIfNeeded();
+        }
     }
 
     private void blur3_updateFadeColors() {
-        iBlur3SourceColor.setColor(getEstBackgroundColor());
+        final int color = getEstBackgroundColor();
+        final boolean colorChanged = iBlur3SourceColor.getColor() != color;
+        iBlur3SourceColor.setColor(color);
         if (fadeView != null) {
+            checkUi_fadeBlur();
+            if (colorChanged && fadeBlur != null && fadeView.getBackground() == fadeBlur) {
+                fadeBlur.updateColors();
+                fadeBlur.buildDisplayList();
+            }
             fadeView.invalidate();
         }
     }

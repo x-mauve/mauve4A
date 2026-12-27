@@ -4,6 +4,7 @@ import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.ShapeDrawable;
+import android.os.Build;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -16,6 +17,7 @@ import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundProviderBuilder;
 import org.telegram.ui.MainTabsLayout;
+import org.telegram.utils.glass.GlassEngine;
 
 import tw.nekomimi.nekogram.helpers.MainTabsHelper;
 
@@ -138,7 +140,20 @@ public final class MainTabsUiHelper {
                 .setStrokeWidth(AndroidUtilities.dpf2(0.4f), AndroidUtilities.dpf2(0.4f));
     }
 
+    /** The page is blurred under the whole bottom edge, not only under the panel. The M3 panel is opaque. */
+    public static boolean isNavigationBlurEnabled() {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                && AppearanceConfig.navigationBlur()
+                && !isMaterial3NavigationBar()
+                && GlassEngine.getCurrentGlassSettings().isBlurEnabled;
+    }
+
     public static void setBlurBounds(RectF rectF, View view, int bottomInset) {
+        if (isNavigationBlurEnabled()) {
+            final int height = view.getMeasuredHeight();
+            rectF.set(0, height - bottomInset - AndroidUtilities.dp(getTabsViewHeightDp()), view.getMeasuredWidth(), height);
+            return;
+        }
         final int bottom;
         final int top;
         if (isMaterial3NavigationBar()) {

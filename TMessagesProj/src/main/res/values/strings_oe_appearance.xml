@@ -65,6 +65,8 @@
     <string name="OEAppearanceBlurInterface">Interface</string>
     <string name="OEAppearanceChatTopBlur">Under the Header</string>
     <string name="OEAppearanceChatBottomBlur">Under the Message Field</string>
+    <string name="OEAppearanceNavigationBlur">Under the Navigation Bar</string>
+    <string name="OEAppearanceNavigationBlurInfo">For the floating bar, not for Material Design 3.</string>
     <string name="OEAppearanceForceBlur">Enable Blur</string>
     <string name="OEAppearanceDisableAvatarBlur">Disable Avatar Blur</string>
     <string name="OEAppearanceBlurInfo">Blur effects will be applied to all themes, overriding their default settings.</string>

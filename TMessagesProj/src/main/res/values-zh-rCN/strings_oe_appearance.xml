@@ -45,6 +45,8 @@
     <string name="OEAppearanceBlurInterface">界面</string>
     <string name="OEAppearanceChatTopBlur">标题栏下方</string>
     <string name="OEAppearanceChatBottomBlur">输入框下方</string>
+    <string name="OEAppearanceNavigationBlur">导航栏下方</string>
+    <string name="OEAppearanceNavigationBlurInfo">适用于悬浮导航栏，不适用于 Material Design 3。</string>
     <string name="OEAppearanceForceBlur">启用模糊</string>
     <string name="OEAppearanceDisableAvatarBlur">关闭头像模糊</string>
     <string name="OEAppearanceBlurInfo">模糊效果将应用于所有主题，并覆盖它们的默认设置。</string>

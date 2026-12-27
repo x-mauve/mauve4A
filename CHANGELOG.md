@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Chats:** messages blur smoothly under the header and the message field, as in
   profiles. Each side has its own switch in Preferences → Appearance → Blur.
   Needs Android 12.
+- **Navigation:** pages blur smoothly under the floating navigation bar. The switch
+  is on the same page.
 
 ### Changed
 

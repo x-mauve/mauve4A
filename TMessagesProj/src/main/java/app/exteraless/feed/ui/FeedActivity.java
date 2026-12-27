@@ -738,6 +738,14 @@ public class FeedActivity extends BaseFragment implements NotificationCenter.Not
         return chatContainer.chatActivity.getGlassSource();
     }
 
+    @Override
+    public GlassSourceRenderNode getFrostedGlassSource() {
+        if (chatContainer == null || chatContainer.chatActivity == null) {
+            return null;
+        }
+        return chatContainer.chatActivity.getFrostedGlassSource();
+    }
+
     /** Вызывается MainTabsActivity, когда вкладка стала полностью видимой. */
     public void onParentBecomeFullyVisible() {
         reattachCurrentFeedVideoTexture();

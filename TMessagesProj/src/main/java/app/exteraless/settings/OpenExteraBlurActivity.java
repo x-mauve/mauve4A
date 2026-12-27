@@ -23,6 +23,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import app.exteraless.appearance.AppearanceConfig;
+import app.exteraless.appearance.MainTabsUiHelper;
 import tw.nekomimi.nekogram.config.ConfigItem;
 import tw.nekomimi.nekogram.settings.BaseNekoSettingsActivity;
 import tw.nekomimi.nekogram.ui.cells.HeaderCell;
@@ -33,7 +34,7 @@ public class OpenExteraBlurActivity extends BaseNekoSettingsActivity {
 
     /** Links to these rows lead to Appearance, where the first of them used to be. */
     private static final Set<String> LINKED_ROWS = new HashSet<>(Arrays.asList(
-            "forceBlur", "chatTopBlur", "chatBottomBlur", "glassOutline", "glassMessageMenu", "messageMenuBlur", "disableAvatarBlur"));
+            "forceBlur", "chatTopBlur", "chatBottomBlur", "navigationBlur", "glassOutline", "glassMessageMenu", "messageMenuBlur", "disableAvatarBlur"));
 
     private int forceBlurRow;
     private int blurDividerRow;
@@ -46,6 +47,7 @@ public class OpenExteraBlurActivity extends BaseNekoSettingsActivity {
     private int chatsDividerRow;
 
     private int interfaceHeaderRow;
+    private int navigationBlurRow;
     private int glassOutlineRow;
     private int disableAvatarBlurRow;
     private int interfaceDividerRow;
@@ -69,6 +71,7 @@ public class OpenExteraBlurActivity extends BaseNekoSettingsActivity {
         chatsDividerRow = addRow();
 
         interfaceHeaderRow = addRow("interfaceHeader");
+        navigationBlurRow = addRow("navigationBlur");
         glassOutlineRow = addRow("glassOutline");
         disableAvatarBlurRow = addRow("disableAvatarBlur");
         interfaceDividerRow = addRow();
@@ -118,11 +121,16 @@ public class OpenExteraBlurActivity extends BaseNekoSettingsActivity {
             return AppearanceConfig.messageMenuBlur;
         } else if (position == glassMessageMenuRow) {
             return AppearanceConfig.glassMessageMenu;
+        } else if (position == navigationBlurRow) {
+            return AppearanceConfig.navigationBlur;
         }
         return null;
     }
 
     private boolean isRowEnabled(int position) {
+        if (position == navigationBlurRow && MainTabsUiHelper.isMaterial3NavigationBar()) {
+            return false;
+        }
         return getBlurOption(position) == null || isBlurEnabled();
     }
 
@@ -225,6 +233,8 @@ public class OpenExteraBlurActivity extends BaseNekoSettingsActivity {
                         cell.setTextAndValueAndCheck(getString(R.string.OEAppearanceMessageMenuBlur), getString(R.string.OEAppearanceMessageMenuBlurInfo), AppearanceConfig.messageMenuBlur.Bool(), true, true);
                     } else if (position == glassMessageMenuRow) {
                         cell.setTextAndValueAndCheck(getString(R.string.OEAppearanceGlassMessageMenu), getString(R.string.OEAppearanceGlassMessageMenuInfo), AppearanceConfig.glassMessageMenu.Bool(), true, false);
+                    } else if (position == navigationBlurRow) {
+                        cell.setTextAndValueAndCheck(getString(R.string.OEAppearanceNavigationBlur), getString(R.string.OEAppearanceNavigationBlurInfo), AppearanceConfig.navigationBlur.Bool(), true, true);
                     } else if (position == disableAvatarBlurRow) {
                         cell.setTextAndCheck(getString(R.string.OEAppearanceDisableAvatarBlur), NaConfig.INSTANCE.getDisableAvatarBlur().Bool(), false);
                     }

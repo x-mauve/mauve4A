@@ -50,6 +50,8 @@
     <string name="OEAppearanceBlurInterface">Интерфейс</string>
     <string name="OEAppearanceChatTopBlur">Под шапкой чата</string>
     <string name="OEAppearanceChatBottomBlur">Под полем ввода</string>
+    <string name="OEAppearanceNavigationBlur">Под навигацией</string>
+    <string name="OEAppearanceNavigationBlurInfo">Для плавающей панели, не для Material Design 3.</string>
     <string name="OEAppearanceForceBlur">Включить размытие</string>
     <string name="OEAppearanceDisableAvatarBlur">Отключить размытие аватарок</string>
     <string name="OEAppearanceBlurInfo">Размытие будет применяться ко всем темам, независимо от их настроек.</string>

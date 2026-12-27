@@ -253,6 +253,17 @@ object AppearanceConfig {
         return chatBottomBlur.Bool()
     }
 
+    /** The page blurs under the floating navigation bar instead of fading out. */
+    @JvmField
+    val navigationBlur =
+        addConfig("OEAppearanceNavigationBlur", ConfigItem.configTypeBool, true)
+
+    @JvmStatic
+    fun navigationBlur(): Boolean {
+        ensureLoaded()
+        return navigationBlur.Bool()
+    }
+
     @JvmStatic
     fun glassOutlineStyle(): Int {
         ensureLoaded()

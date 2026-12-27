@@ -44,6 +44,8 @@
     <string name="OEAppearanceBlurInterface">الواجهة</string>
     <string name="OEAppearanceChatTopBlur">أسفل رأس الدردشة</string>
     <string name="OEAppearanceChatBottomBlur">أسفل حقل الرسالة</string>
+    <string name="OEAppearanceNavigationBlur">أسفل شريط التنقل</string>
+    <string name="OEAppearanceNavigationBlurInfo">للشريط العائم، وليس لنمط Material Design 3.</string>
     <string name="OEAppearanceForceBlur">تفعيل التمويه</string>
     <string name="OEAppearanceDisableAvatarBlur">تعطيل تمويه الصورة الرمزية</string>
     <string name="OEAppearanceBlurInfo">ستُطبّق تأثيرات التمويه على جميع السمات متجاوزةً إعداداتها الافتراضية.</string>

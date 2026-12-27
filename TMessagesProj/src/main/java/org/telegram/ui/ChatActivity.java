@@ -40837,6 +40837,10 @@ public class ChatActivity extends BaseFragment implements
         return LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS) ? glassBackgroundSourceRenderNode : glassBackgroundSourceFrostedRenderNode;
     }
 
+    public GlassSourceRenderNode getFrostedGlassSource() {
+        return glassBackgroundSourceFrostedRenderNode;
+    }
+
     public void setGlassSourceInvalidationCallback(Runnable callback) {
         glassSourceInvalidationCallback = callback;
     }
