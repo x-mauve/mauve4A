@@ -14,7 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   message too long for the screen scrolls. Preferences → Appearance → Blur turns
   it off; it needs Enable Blur.
 - **Aether:** the chat stays blurred behind the edit history too, with the same
-  switch as the message menu.
+  switch as the message menu. The message slides back to its place when the
+  history opens.
 - **Chats:** messages blur smoothly under the header and the message field, as in
   profiles. Each side has its own switch in Preferences → Appearance → Blur.
   Needs Android 12.

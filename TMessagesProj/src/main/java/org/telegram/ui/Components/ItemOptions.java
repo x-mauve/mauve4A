@@ -240,6 +240,14 @@ public class ItemOptions {
         return this;
     }
 
+    private float scrimOffsetY;
+
+    /** The scrim starts this far below its view and slides to it while the options open. */
+    public ItemOptions setScrimOffsetY(float offset) {
+        this.scrimOffsetY = offset;
+        return this;
+    }
+
     public Context getContext() {
         return context;
     }
@@ -1633,6 +1641,9 @@ public class ItemOptions {
             if (allowMoveScrim) {
                 dimAnimator.setDuration(380);
                 dimAnimator.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
+            } else if (scrimOffsetY != 0) {
+                dimAnimator.setDuration(320);
+                dimAnimator.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
             } else {
                 dimAnimator.setDuration(150);
             }
@@ -2139,6 +2150,7 @@ public class ItemOptions {
         DimView dimViewFinal = dimView;
         dimView = null;
         dimViewFinal.leaving = leaveScrimInPlace && allowMoveScrim;
+        dimViewFinal.closingFrom = dimViewFinal.dimProgress;
         if (dimAnimator != null) {
             dimAnimator.cancel();
         }
@@ -2390,6 +2402,17 @@ public class ItemOptions {
 
         private float moveToX, moveToY;
 
+        /** The progress at which the closing started. */
+        private float closingFrom;
+
+        private float getScrimOffsetY() {
+            if (dimView == this) {
+                return scrimOffsetY * (1f - dimProgress);
+            }
+            // closed before the scrim has arrived: it goes on from where it was
+            return closingFrom > 0 ? scrimOffsetY * (1f - closingFrom) * dimProgress / closingFrom : 0;
+        }
+
         public float dimProgress;
         public void setProgress(float progress) {
             if (dimProgress == progress) return;
@@ -2594,9 +2617,9 @@ public class ItemOptions {
                     }
                 } else {
                     scrimX = point[0];
-                    scrimY = point[1];
+                    scrimY = point[1] + getScrimOffsetY();
                     scrimScale = 1f;
-                    canvas.translate(point[0], point[1]);
+                    canvas.translate(scrimX, scrimY);
                 }
 
                 final float w, h;

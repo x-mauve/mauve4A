@@ -100,6 +100,7 @@ public final class AetherHistoryPopup implements View.OnAttachStateChangeListene
                 .allowCenter(true)
                 // The menu is still open here, so a new snapshot of the screen would have it too
                 .setBackdrop(chat.copyScrimBlurBitmap())
+                .setScrimOffsetY(chat.getScrimOffsetY())
                 .setOnDismiss(this::onClosed)
                 .show();
         shownAt = SystemClock.elapsedRealtime();
