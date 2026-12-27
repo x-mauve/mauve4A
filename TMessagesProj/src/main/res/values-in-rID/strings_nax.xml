@@ -295,7 +295,7 @@
     <string name="PlayOnce">Putar sekali</string>
     <string name="StorageSettings">Penyimpanan</string>
     <string name="MainTabsSettingsHeader">Tab Utama</string>
-    <string name="MainTabsHideTitles">Sembunyikan Judul</string>
+    <string name="MainTabsHideTitles">Mode Ringkas</string>
     <string name="MainTabsHideContacts">Sembunyikan Tab Kontak</string>
     <string name="PasscodeShowMessagePreviewWhenLocked">Tampilkan Pratinjau Pesan</string>
     <string name="PasscodeShowMessagePreviewWhenLockedAbout">Menampilkan isi pemberitahuan meskipun kunci sandi aktif.</string>

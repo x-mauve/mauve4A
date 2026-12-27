@@ -295,7 +295,7 @@
     <string name="PlayOnce">Odtwórz raz</string>
     <string name="StorageSettings">Pamięć</string>
     <string name="MainTabsSettingsHeader">Główne karty</string>
-    <string name="MainTabsHideTitles">Ukryj tytuły</string>
+    <string name="MainTabsHideTitles">Tryb kompaktowy</string>
     <string name="MainTabsHideContacts">Ukryj kartę kontaktów</string>
     <string name="PasscodeShowMessagePreviewWhenLocked">Pokaż podgląd wiadomości</string>
     <string name="PasscodeShowMessagePreviewWhenLockedAbout">Pokazuje treść powiadomień nawet przy aktywnej blokadzie kodem dostępu.</string>

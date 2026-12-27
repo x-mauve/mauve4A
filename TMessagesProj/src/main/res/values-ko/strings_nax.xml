@@ -295,7 +295,7 @@
     <string name="PlayOnce">한 번 재생</string>
     <string name="StorageSettings">저장소</string>
     <string name="MainTabsSettingsHeader">기본 탭</string>
-    <string name="MainTabsHideTitles">제목 숨기기</string>
+    <string name="MainTabsHideTitles">컴팩트 모드</string>
     <string name="MainTabsHideContacts">연락처 탭 숨기기</string>
     <string name="PasscodeShowMessagePreviewWhenLocked">메시지 미리보기 표시</string>
     <string name="PasscodeShowMessagePreviewWhenLockedAbout">암호 잠금이 활성화되어 있어도 알림 내용을 표시합니다.</string>
