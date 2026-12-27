@@ -12545,7 +12545,7 @@ public class ChatActivity extends BaseFragment implements
         return group != null && group == ((ChatMessageCell) child).getCurrentMessagesGroup();
     }
 
-    private MessageMenuLayout createScrimLayout(View message, int menuHeight, int menuTopSpace) {
+    private MessageMenuLayout createScrimLayout(View message, int menuHeight) {
         final MessageObject.GroupedMessages group = message instanceof ChatMessageCell ? ((ChatMessageCell) message).getCurrentMessagesGroup() : null;
         float top = message.getY(), bottom = top + message.getMeasuredHeight();
         for (int i = 0; group != null && i < chatListView.getChildCount(); i++) {
@@ -12557,7 +12557,8 @@ public class ChatActivity extends BaseFragment implements
         }
         final float listY = chatListView.getY();
         return MessageMenuLayout.create(
-            Math.max(0, AndroidUtilities.statusBarHeight + dp(4) - menuTopSpace),
+            // the system doesn't let a popup go above the status bar and would push it down onto the message
+            AndroidUtilities.statusBarHeight,
             contentView.getMeasuredHeight() - windowInsetsStateHolder.getCurrentMaxBottomInset() - dp(8),
             menuHeight,
             (int) (listY + top),
@@ -36520,9 +36521,8 @@ public class ChatActivity extends BaseFragment implements
                 popupY = inBubbleMode ? 0 : AndroidUtilities.statusBarHeight;
             }
             // the message can be moved out from under the menu only when the chat behind it is blurred
-            final int menuTopSpace = reactionsLayout != null && reactionsLayout.getParent() == scrimPopupContainerLayout ? ((LinearLayout.LayoutParams) reactionsLayout.getLayoutParams()).topMargin : 0;
             final MessageMenuLayout menuLayout = menuBackground[0] == null || isInsideContainer || inBubbleMode ? null :
-                createScrimLayout(v, scrimPopupContainerLayout.getMeasuredHeight(), menuTopSpace);
+                createScrimLayout(v, scrimPopupContainerLayout.getMeasuredHeight());
             if (menuLayout != null) {
                 popupY = menuLayout.popupY;
             }
