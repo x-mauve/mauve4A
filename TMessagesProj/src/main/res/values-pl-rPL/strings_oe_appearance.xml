@@ -39,7 +39,10 @@
     <string name="OEAppearanceUseSystemEmoji">Używaj emoji systemowych</string>
     <string name="OEAppearanceSwitchStyle">Przełączniki</string>
     <string name="OEAppearanceSliderStyle">Suwaki</string>
-    <string name="OEAppearanceBlur">Opcje rozmycia</string>
+    <string name="OEAppearanceBlur">Rozmycie</string>
+    <string name="OEAppearanceBlurSub">Czaty, menu i szkło</string>
+    <string name="OEAppearanceBlurChats">Czaty</string>
+    <string name="OEAppearanceBlurInterface">Interfejs</string>
     <string name="OEAppearanceForceBlur">Włącz rozmycie</string>
     <string name="OEAppearanceDisableAvatarBlur">Wyłącz rozmycie awatarów</string>
     <string name="OEAppearanceBlurInfo">Efekty rozmycia zostaną zastosowane we wszystkich motywach, nadpisując ich domyślne ustawienia.</string>
@@ -63,10 +66,8 @@
     <string name="OEAppearanceGlassOutlineHidden">Ukryty</string>
     <string name="OEAppearanceGlassMessageMenu">Szklane menu wiadomości</string>
     <string name="OEAppearanceGlassMessageMenuInfo">Menu wiadomości i pasek reakcji stają się matowym szkłem.</string>
-    <string name="OEAppearanceGlassMessageMenuBlurOff">Szklane menu wymaga rozmycia, które jest obecnie wyłączone.</string>
     <string name="OEAppearanceMessageMenuBlur">Rozmycie za menu wiadomości</string>
     <string name="OEAppearanceMessageMenuBlurInfo">Czat jest rozmyty, gdy menu wiadomości jest otwarte. Sama wiadomość pozostaje ostra.</string>
-    <string name="OEAppearanceMessageMenuBlurOff">Ta opcja wymaga rozmycia, które jest obecnie wyłączone.</string>
     <string name="OEAppearanceIconPacks">Paczki ikon</string>
     <string name="OEAppearanceIconPacksInfo">Dostosuj ikony w całej aplikacji</string>
     <string name="OEAppearancePillStack">Pigułki</string>

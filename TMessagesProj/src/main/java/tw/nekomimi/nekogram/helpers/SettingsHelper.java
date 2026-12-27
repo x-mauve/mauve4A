@@ -33,6 +33,7 @@ import app.exteraless.settings.OpenExteraAppNavigationActivity;
 import app.exteraless.settings.OpenExteraAppearanceActivity;
 import app.exteraless.settings.OpenExteraChatsActivity;
 import app.exteraless.settings.OpenExteraGeneralActivity;
+import app.exteraless.settings.OpenExteraBlurActivity;
 import app.exteraless.settings.OpenExteraDebugActivity;
 import app.exteraless.settings.OpenExteraOtherActivity;
 import app.exteraless.settings.OpenExteraPlayerActivity;
@@ -303,8 +304,8 @@ public class SettingsHelper {
                     }
                     break;
                 case "appearance":
-                    fragment = neko_fragment = "useSystemEmoji".equals(row)
-                            ? new NekoEmojiSettingsActivity() : new OpenExteraAppearanceActivity();
+                    fragment = neko_fragment = "useSystemEmoji".equals(row) ? new NekoEmojiSettingsActivity()
+                            : OpenExteraBlurActivity.hasRow(row) ? new OpenExteraBlurActivity() : new OpenExteraAppearanceActivity();
                     break;
                 case "chats":
                     fragment = neko_fragment = new OpenExteraChatsActivity();
@@ -392,8 +393,8 @@ public class SettingsHelper {
                     }
                     break;
                 case "exteraless_appearance":
-                    fragment = neko_fragment = "useSystemEmoji".equals(row)
-                            ? new NekoEmojiSettingsActivity() : new OpenExteraAppearanceActivity();
+                    fragment = neko_fragment = "useSystemEmoji".equals(row) ? new NekoEmojiSettingsActivity()
+                            : OpenExteraBlurActivity.hasRow(row) ? new OpenExteraBlurActivity() : new OpenExteraAppearanceActivity();
                     break;
                 case "exteraless_chats":
                     fragment = neko_fragment = new OpenExteraChatsActivity();
@@ -543,6 +544,7 @@ public class SettingsHelper {
         exteralessFragments.add(new OpenExteraSettingsActivity());
         exteralessFragments.add(new OpenExteraGeneralActivity());
         exteralessFragments.add(new OpenExteraAppearanceActivity());
+        exteralessFragments.add(new OpenExteraBlurActivity());
         exteralessFragments.add(new OpenExteraPrivacyActivity());
         exteralessFragments.add(new OpenExteraChatsActivity());
         exteralessFragments.add(new OpenExteraChatsActivity(OpenExteraChatsActivity.SCREEN_MENUS));

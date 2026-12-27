@@ -39,7 +39,10 @@
     <string name="OEAppearanceUseSystemEmoji">使用系统表情</string>
     <string name="OEAppearanceSwitchStyle">开关</string>
     <string name="OEAppearanceSliderStyle">滑块</string>
-    <string name="OEAppearanceBlur">模糊选项</string>
+    <string name="OEAppearanceBlur">模糊</string>
+    <string name="OEAppearanceBlurSub">聊天、菜单和玻璃效果</string>
+    <string name="OEAppearanceBlurChats">聊天</string>
+    <string name="OEAppearanceBlurInterface">界面</string>
     <string name="OEAppearanceForceBlur">启用模糊</string>
     <string name="OEAppearanceDisableAvatarBlur">关闭头像模糊</string>
     <string name="OEAppearanceBlurInfo">模糊效果将应用于所有主题，并覆盖它们的默认设置。</string>
@@ -63,10 +66,8 @@
     <string name="OEAppearanceGlassOutlineHidden">隐藏</string>
     <string name="OEAppearanceGlassMessageMenu">玻璃消息菜单</string>
     <string name="OEAppearanceGlassMessageMenuInfo">消息菜单和回应栏将变为磨砂玻璃效果。</string>
-    <string name="OEAppearanceGlassMessageMenuBlurOff">玻璃菜单需要模糊效果，而它当前已关闭。</string>
     <string name="OEAppearanceMessageMenuBlur">消息菜单背景模糊</string>
     <string name="OEAppearanceMessageMenuBlurInfo">打开消息菜单时聊天会变模糊，消息本身保持清晰。</string>
-    <string name="OEAppearanceMessageMenuBlurOff">此选项需要模糊效果，而它当前已关闭。</string>
     <string name="OEAppearanceIconPacks">图标包</string>
     <string name="OEAppearanceIconPacksInfo">自定义应用中的图标</string>
     <string name="OEAppearancePillStack">胶囊栏</string>

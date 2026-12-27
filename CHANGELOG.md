@@ -11,12 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Message menu:** the chat blurs behind the menu, and the message you picked
   stays sharp. The menu opens above the message instead of covering it, and a
-  message too long for the screen scrolls. Preferences → Appearance → Blur Behind
-  Message Menu turns it off; it needs Enable Blur.
+  message too long for the screen scrolls. Preferences → Appearance → Blur turns
+  it off; it needs Enable Blur.
 
 ### Changed
 
-- **Appearance:** Force Blur is now called Enable Blur.
+- **Appearance:** everything about blur is on its own page, Preferences →
+  Appearance → Blur. Force Blur is now called Enable Blur; while it is off, the
+  options that need it are grayed out.
 - **Settings:** the version line at the bottom of Settings is gone. Logs and the
   debug menu moved to Preferences → Other → Debug.
 

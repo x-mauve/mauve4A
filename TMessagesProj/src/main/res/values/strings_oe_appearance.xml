@@ -59,7 +59,10 @@
     <string name="OEAppearanceSliderStyle">Sliders</string>
 
     <!-- Blur &amp; Effects -->
-    <string name="OEAppearanceBlur">Blur Options</string>
+    <string name="OEAppearanceBlur">Blur</string>
+    <string name="OEAppearanceBlurSub">Chats, menus and glass</string>
+    <string name="OEAppearanceBlurChats">Chats</string>
+    <string name="OEAppearanceBlurInterface">Interface</string>
     <string name="OEAppearanceForceBlur">Enable Blur</string>
     <string name="OEAppearanceDisableAvatarBlur">Disable Avatar Blur</string>
     <string name="OEAppearanceBlurInfo">Blur effects will be applied to all themes, overriding their default settings.</string>
@@ -87,10 +90,8 @@
     <string name="OEAppearanceGlassOutlineHidden">Hidden</string>
     <string name="OEAppearanceGlassMessageMenu">Glass Message Menu</string>
     <string name="OEAppearanceGlassMessageMenuInfo">The message menu and the reactions bar become frosted glass.</string>
-    <string name="OEAppearanceGlassMessageMenuBlurOff">Glass menus need blur, which is currently off.</string>
     <string name="OEAppearanceMessageMenuBlur">Blur Behind Message Menu</string>
     <string name="OEAppearanceMessageMenuBlurInfo">The chat blurs while the message menu is open. The message itself stays sharp.</string>
-    <string name="OEAppearanceMessageMenuBlurOff">Blur behind the menu needs blur effects, which are currently off.</string>
     <string name="OEAppearancePowerSaverActive">Power saving is on below %1$d%% battery, so blur and animations are paused. The setting is saved and turns back on once you charge.</string>
     <string name="OEAppearancePowerSaverSettings">Power saving</string>
     <string name="OEAppearanceIconPacks">Icon Packs</string>

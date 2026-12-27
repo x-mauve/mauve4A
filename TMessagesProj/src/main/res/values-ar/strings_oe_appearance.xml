@@ -38,7 +38,10 @@
     <string name="OEAppearanceUseSystemEmoji">استخدام إيموجي النظام</string>
     <string name="OEAppearanceSwitchStyle">المفاتيح</string>
     <string name="OEAppearanceSliderStyle">أشرطة التمرير</string>
-    <string name="OEAppearanceBlur">خيارات التمويه</string>
+    <string name="OEAppearanceBlur">التمويه</string>
+    <string name="OEAppearanceBlurSub">الدردشات والقوائم والزجاج</string>
+    <string name="OEAppearanceBlurChats">الدردشات</string>
+    <string name="OEAppearanceBlurInterface">الواجهة</string>
     <string name="OEAppearanceForceBlur">تفعيل التمويه</string>
     <string name="OEAppearanceDisableAvatarBlur">تعطيل تمويه الصورة الرمزية</string>
     <string name="OEAppearanceBlurInfo">ستُطبّق تأثيرات التمويه على جميع السمات متجاوزةً إعداداتها الافتراضية.</string>
@@ -62,10 +65,8 @@
     <string name="OEAppearanceGlassOutlineHidden">مخفية</string>
     <string name="OEAppearanceGlassMessageMenu">قائمة رسائل زجاجية</string>
     <string name="OEAppearanceGlassMessageMenuInfo">تصبح قائمة الرسالة وشريط التفاعلات من زجاج مصنفر.</string>
-    <string name="OEAppearanceGlassMessageMenuBlurOff">تحتاج القوائم الزجاجية إلى التمويه، وهو معطّل حاليًا.</string>
     <string name="OEAppearanceMessageMenuBlur">تمويه خلف قائمة الرسالة</string>
     <string name="OEAppearanceMessageMenuBlurInfo">تُموَّه الدردشة أثناء فتح قائمة الرسالة، وتبقى الرسالة نفسها واضحة.</string>
-    <string name="OEAppearanceMessageMenuBlurOff">يحتاج هذا الخيار إلى التمويه، وهو معطّل حاليًا.</string>
     <string name="OEAppearanceIconPacks">حزم الأيقونات</string>
     <string name="OEAppearanceIconPacksInfo">تخصيص الأيقونات في جميع أنحاء التطبيق</string>
     <string name="OEAppearancePillStack">شريط الكبسولات</string>
