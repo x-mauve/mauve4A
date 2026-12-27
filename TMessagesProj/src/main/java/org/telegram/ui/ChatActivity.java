@@ -36519,7 +36519,8 @@ public class ChatActivity extends BaseFragment implements
             int popupX = v.getLeft() + (int) x - scrimPopupContainerLayout.getMeasuredWidth() + backgroundPaddings.left - AndroidUtilities.dp(28);
             if (menuEdge != Gravity.NO_GRAVITY) {
                 // shadows of the popup already leave a margin
-                popupX = menuEdge == Gravity.RIGHT ? Math.max(0, chatListView.getMeasuredWidth() - scrimPopupContainerLayout.getMeasuredWidth()) : 0;
+                final int maxPopupX = Math.max(0, chatListView.getMeasuredWidth() - scrimPopupContainerLayout.getMeasuredWidth());
+                popupX = menuEdge == Gravity.RIGHT ? maxPopupX : Math.min(maxPopupX, ((ChatMessageCell) v).getIncomingSideOffset());
             } else if (popupX < AndroidUtilities.dp(6)) {
                 popupX = AndroidUtilities.dp(6);
             } else if (popupX > chatListView.getMeasuredWidth() - AndroidUtilities.dp(6) - scrimPopupContainerLayout.getMeasuredWidth()) {

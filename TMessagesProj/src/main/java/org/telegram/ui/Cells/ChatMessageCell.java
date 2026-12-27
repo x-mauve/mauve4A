@@ -20165,6 +20165,18 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         return isSideMenuEnabled && (currentMessageObject != null && !currentMessageObject.isOutOwner()) && (currentPosition == null) && !isCompactLayout();
     }
 
+    /** Where the bubble of an incoming message starts if something is beside it, like the avatar, 0 if nothing is. */
+    public int getIncomingSideOffset() {
+        if (currentMessageObject == null || currentMessageObject.isOutOwner()) {
+            return 0;
+        }
+        if (isSideMenuLeftMargin()) {
+            return dp(ChatActivity.SIDE_MENU_WIDTH + 3);
+        }
+        // not every cell of an album draws the avatar, but all of them leave room for it
+        return needDrawAvatar() && !currentMessageObject.hasWideChannelPostHeader() ? dp(48 + 3) : 0;
+    }
+
     public int getBackgroundDrawableLeft() {
         MessageObject messageObject = getMessageObject();
         if (messageObject != null && messageObject.isOutOwner()) {
