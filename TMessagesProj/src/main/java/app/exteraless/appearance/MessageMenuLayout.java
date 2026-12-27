@@ -1,6 +1,13 @@
 package app.exteraless.appearance;
 
 import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.Matrix;
+import android.graphics.Paint;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffXfermode;
+import android.graphics.Shader;
 import android.view.MotionEvent;
 import android.view.VelocityTracker;
 import android.view.View;
@@ -76,6 +83,38 @@ public final class MessageMenuLayout {
         }
         scroll = newScroll;
         return true;
+    }
+
+    /** Dissolves the edges of the message that have more of it behind them. Needs a layer to draw into. */
+    public static final class EdgeFade {
+
+        private final Paint paint = new Paint();
+        private final Matrix matrix = new Matrix();
+        private final Shader shader = new LinearGradient(0, 0, 0, 1, 0xFF000000, 0, Shader.TileMode.CLAMP);
+        private final int size;
+
+        public EdgeFade(int size) {
+            this.size = size;
+            paint.setShader(shader);
+            paint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_OUT));
+        }
+
+        public void draw(Canvas canvas, MessageMenuLayout layout, int width, float progress) {
+            draw(canvas, width, layout.viewportTop, size, layout.scroll, progress);
+            draw(canvas, width, layout.viewportBottom, -size, layout.scrollRange - layout.scroll, progress);
+        }
+
+        private void draw(Canvas canvas, int width, int edge, int height, int hidden, float progress) {
+            final int alpha = (int) (0xFF * progress * Math.min(1f, (float) hidden / size));
+            if (alpha <= 0) {
+                return;
+            }
+            matrix.setScale(1, height);
+            matrix.postTranslate(0, edge);
+            shader.setLocalMatrix(matrix);
+            paint.setAlpha(alpha);
+            canvas.drawRect(0, Math.min(edge, edge + height), width, Math.max(edge, edge + height), paint);
+        }
     }
 
     /** Scrolls the message with touches outside the menu and closes the menu on a tap there. */

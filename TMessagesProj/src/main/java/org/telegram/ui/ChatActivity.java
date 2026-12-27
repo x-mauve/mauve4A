@@ -1268,6 +1268,7 @@ public class ChatActivity extends BaseFragment implements
     private int scrimPopupX, scrimPopupY;
     private MessageMenuLayout scrimLayout;
     private MessageMenuLayout.Scroller scrimScroller;
+    private MessageMenuLayout.EdgeFade scrimEdgeFade;
     public ActionBarMenuSubItem[] scrimPopupWindowItems;
     private ActionBarMenuSubItem menuDeleteItem;
     private final Runnable updateDeleteItemRunnable = new Runnable() {
@@ -20562,7 +20563,12 @@ public class ChatActivity extends BaseFragment implements
                     if (scrimScroller != null && scrimScroller.computeScroll()) {
                         postInvalidateOnAnimation();
                     }
-                    canvas.save();
+                    final boolean fadeScrimEdges = scrimLayout != null && scrimLayout.scrollRange > 0;
+                    if (fadeScrimEdges) {
+                        canvas.saveLayer(0, 0, getMeasuredWidth(), getMeasuredHeight(), null);
+                    } else {
+                        canvas.save();
+                    }
                     if (scrimLayout != null) {
                         canvas.translate(0, scrimLayout.getOffset(scrimViewProgress));
                     }
@@ -20866,6 +20872,13 @@ public class ChatActivity extends BaseFragment implements
                             drawChildElement(canvas, listTop, cell, 4);
                         }
                         drawReactionsAfter.clear();
+                    }
+                    if (fadeScrimEdges) {
+                        if (scrimEdgeFade == null) {
+                            scrimEdgeFade = new MessageMenuLayout.EdgeFade(dp(28));
+                        }
+                        canvas.translate(0, -scrimLayout.getOffset(scrimViewProgress));
+                        scrimEdgeFade.draw(canvas, scrimLayout, getMeasuredWidth(), scrimViewProgress);
                     }
                     canvas.restore();
                 }
