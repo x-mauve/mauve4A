@@ -100,13 +100,18 @@ public final class MessageMenuLayout {
         }
 
         public void draw(Canvas canvas, MessageMenuLayout layout, int width, float progress) {
-            draw(canvas, width, layout.viewportTop, size, layout.scroll, progress);
-            draw(canvas, width, layout.viewportBottom, -size, layout.scrollRange - layout.scroll, progress);
+            draw(canvas, width, layout.viewportTop, getHeight(layout.scroll), progress);
+            draw(canvas, width, layout.viewportBottom, -getHeight(layout.scrollRange - layout.scroll), progress);
         }
 
-        private void draw(Canvas canvas, int width, int edge, int height, int hidden, float progress) {
-            final int alpha = (int) (0xFF * progress * Math.min(1f, (float) hidden / size));
-            if (alpha <= 0) {
+        /** Grows with the hidden part: a fade that grew stronger instead would first show the cut and its corners. */
+        private int getHeight(int hidden) {
+            return Math.min(size, hidden * 2);
+        }
+
+        private void draw(Canvas canvas, int width, int edge, int height, float progress) {
+            final int alpha = (int) (0xFF * progress);
+            if (alpha <= 0 || height == 0) {
                 return;
             }
             matrix.setScale(1, height);
