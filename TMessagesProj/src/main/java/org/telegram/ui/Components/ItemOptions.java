@@ -9,6 +9,7 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -16,6 +17,7 @@ import android.graphics.Path;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
@@ -222,6 +224,19 @@ public class ItemOptions {
     public ItemOptions setBlur(boolean b) {
         this.blur = b;
         this.blurForMenu = b;
+        return this;
+    }
+
+    private Bitmap backdrop;
+
+    /**
+     * Shows a ready picture of the screen instead of dimming it. It is there from the first frame:
+     * the screen under it is expected to look the same already.
+     *
+     * @param bitmap as wide as the container, may be scaled down. Null keeps the dimming
+     */
+    public ItemOptions setBackdrop(@Nullable Bitmap bitmap) {
+        this.backdrop = bitmap;
         return this;
     }
 
@@ -2364,6 +2379,7 @@ public class ItemOptions {
 
         private Bitmap blurBitmap;
         private Paint blurPaint;
+        private Paint backdropPaint;
 
         public final float clipTop;
         public final float clipBottom;
@@ -2402,6 +2418,11 @@ public class ItemOptions {
             } else {
                 cachedBitmapPaint = null;
                 cachedBitmap = null;
+            }
+
+            if (backdrop != null) {
+                backdropPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+                backdropPaint.setShader(new BitmapShader(backdrop, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
             }
 
             if (blur || blurForMenu) {
@@ -2487,7 +2508,15 @@ public class ItemOptions {
         protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
 
-            if (blurBitmap != null) {
+            if (backdropPaint != null) {
+                canvas.save();
+                final float scale = (float) getWidth() / backdrop.getWidth();
+                canvas.scale(scale, scale);
+                // dimView is reset when the closing starts
+                backdropPaint.setAlpha(dimView == this ? 0xFF : (int) (0xFF * dimProgress));
+                canvas.drawRect(0, 0, getWidth() / scale, getHeight() / scale, backdropPaint);
+                canvas.restore();
+            } else if (blurBitmap != null) {
                 canvas.save();
                 final float scale = Math.max((float) getWidth() / blurBitmap.getWidth(), (float) getHeight() / blurBitmap.getHeight());
                 canvas.scale(scale, scale);

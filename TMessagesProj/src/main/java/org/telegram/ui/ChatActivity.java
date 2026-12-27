@@ -12591,6 +12591,11 @@ public class ChatActivity extends BaseFragment implements
         scrimBlurMatrix = new Matrix();
     }
 
+    /** A copy of the blurred chat that is on the screen behind the message menu, null if it is only dimmed. */
+    public Bitmap copyScrimBlurBitmap() {
+        return scrimBlurBitmap != null ? scrimBlurBitmap.copy(Bitmap.Config.ARGB_8888, false) : null;
+    }
+
     private void dimBehindView(float value, boolean blur, boolean hidePagedownButtons) {
         boolean enable = value > 0;
         if (scrimView instanceof ChatMessageCell) {
