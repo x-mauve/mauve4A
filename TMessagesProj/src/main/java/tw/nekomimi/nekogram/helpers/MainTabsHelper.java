@@ -11,6 +11,8 @@ import xyz.nextalone.nagram.NaConfig;
 public final class MainTabsHelper {
     public static final int MAIN_TABS_HEIGHT = 56;
     public static final int MAIN_TABS_HEIGHT_IOS = 60;
+    // how much lower the bar gets without titles
+    private static final int HIDDEN_TITLES_HEIGHT_REDUCTION = 4;
     public static final int MAIN_TABS_MARGIN = 8;
     public static final int MAIN_TABS_MARGIN_COMPACT = 4;
     public static final int FILTER_TABS_HEIGHT = 36;
@@ -25,10 +27,8 @@ public final class MainTabsHelper {
     }
 
     public static int getMainTabsHeight() {
-        if (isMainTabsHideTitleStyle()) {
-            return FILTER_TABS_HEIGHT;
-        }
-        return MainTabsUiHelper.isIosNavigationBar() ? MAIN_TABS_HEIGHT_IOS : MAIN_TABS_HEIGHT;
+        final int height = MainTabsUiHelper.isIosNavigationBar() ? MAIN_TABS_HEIGHT_IOS : MAIN_TABS_HEIGHT;
+        return isMainTabsHideTitleStyle() ? height - HIDDEN_TITLES_HEIGHT_REDUCTION : height;
     }
 
     public static int getMainTabsMargin() {

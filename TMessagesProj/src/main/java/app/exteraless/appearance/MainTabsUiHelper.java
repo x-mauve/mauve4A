@@ -189,13 +189,14 @@ public final class MainTabsUiHelper {
         return getMaterial3MainTabIconTopDp() + 1.0f;
     }
 
-    public static float getMainTabCounterCenterY(boolean material3, int height) {
-        if (!material3) {
-            return AndroidUtilities.dpf2(10.0f);
+    public static float getMainTabCounterCenterY(boolean material3, boolean compact, int height) {
+        if (compact) {
+            // the icon is centered without a title, so the counter follows it
+            return height / 2f - AndroidUtilities.dpf2(6.0f);
         }
-        return MainTabsHelper.isMainTabsHideTitleStyle()
-                ? height / 2f - AndroidUtilities.dpf2(6.0f)
-                : AndroidUtilities.dp(getMaterial3MainTabIconTopDp() + 6.0f);
+        return material3
+                ? AndroidUtilities.dp(getMaterial3MainTabIconTopDp() + 6.0f)
+                : AndroidUtilities.dpf2(10.0f);
     }
 
     public static float getSelectedBackgroundScaleX(boolean material3, float factor) {

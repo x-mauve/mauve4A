@@ -24,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Appearance:** everything about blur is on its own page, Preferences →
   Appearance → Blur. Force Blur is now called Enable Blur; while it is off, the
   options that need it are grayed out.
+- **Navigation:** with Hide Titles on, the floating navigation bar is almost as tall
+  as with titles, and the unread counter stays next to the icon.
 - **Settings:** the version line at the bottom of Settings is gone. Logs and the
   debug menu moved to Preferences → Other → Debug.
 
