@@ -1449,6 +1449,11 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
     }
 
     @Override
+    public GlassSourceRenderNode getEdgeBlurSource() {
+        return getBaseSimpleGlass().getEdgeBlurSource();
+    }
+
+    @Override
     public boolean drawEdgeNavigationBar() {
         return !hasMainTabs;
     }

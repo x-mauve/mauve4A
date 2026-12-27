@@ -1946,6 +1946,11 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 	}
 
 	@Override
+	public GlassSourceRenderNode getEdgeBlurSource() {
+		return getBaseSimpleGlass().getEdgeBlurSource();
+	}
+
+	@Override
 	protected boolean useFadeDrawableForActionBar() {
 		return false;
 	}

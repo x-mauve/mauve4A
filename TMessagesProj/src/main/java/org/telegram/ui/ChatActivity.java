@@ -590,6 +590,7 @@ public class ChatActivity extends BaseFragment implements
 
     private final @Nullable GlassSourceRenderNode glassBackgroundSourceRenderNode;
     private final @Nullable GlassSourceRenderNode glassBackgroundSourceFrostedRenderNode;
+    private @Nullable GlassSourceRenderNode edgeBlurSource;
     private @NonNull BlurredBackgroundDrawableViewFactory glassBackgroundDrawableFactory;
     private @NonNull BlurredBackgroundDrawableViewFactory glassBackgroundDrawableFactoryFrosted;
 
@@ -3052,6 +3053,8 @@ public class ChatActivity extends BaseFragment implements
             glassBackgroundSourceFrostedRenderNode = new GlassSourceRenderNode(navbarContentSourceWallpaper);
             glassBackgroundSourceFrostedRenderNode.setScrollableNoiseSuppressor(scrollableViewNoiseSuppressor, DownscaleScrollableNoiseSuppressor.DRAW_FROSTED_GLASS);
             glassBackgroundSourceFrostedRenderNode.setUnderSource(navbarContentSourceWallpaper);
+
+            edgeBlurSource = GlassSourceRenderNode.createEdgeBlur(scrollableViewNoiseSuppressor, navbarContentSourceWallpaper);
 
             glassBackgroundDrawableFactoryFrosted = new BlurredBackgroundDrawableViewFactory(glassBackgroundSourceFrostedRenderNode);
             glassBackgroundDrawableFactoryFrosted.setLiquidGlassEffectAllowed(true);
@@ -7918,8 +7921,8 @@ public class ChatActivity extends BaseFragment implements
         chatActivityFadeView = new ChatActivityFadeView(context);
         chatActivityFadeView.setResourcesProvider(themeDelegate);
         chatActivityFadeView.setup(navbarContentDrawableFactory);
-        if (parentChatActivity == null && glassBackgroundSourceFrostedRenderNode != null && !isCompactMode()) {
-            chatActivityFadeView.setupBlur(glassEngine, glassBackgroundSourceFrostedRenderNode, AppearanceConfig.chatTopBlur(), AppearanceConfig.chatBottomBlur());
+        if (parentChatActivity == null && edgeBlurSource != null && !isCompactMode()) {
+            chatActivityFadeView.setupBlur(glassEngine, edgeBlurSource, AppearanceConfig.chatTopBlur(), AppearanceConfig.chatBottomBlur());
         }
         chatActivityFadeView.setFadeHeightTop(dp(48));
         chatActivityFadeView.setFadeHeightBottom(dp(48));
@@ -40837,8 +40840,8 @@ public class ChatActivity extends BaseFragment implements
         return LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS) ? glassBackgroundSourceRenderNode : glassBackgroundSourceFrostedRenderNode;
     }
 
-    public GlassSourceRenderNode getFrostedGlassSource() {
-        return glassBackgroundSourceFrostedRenderNode;
+    public GlassSourceRenderNode getEdgeBlurSource() {
+        return edgeBlurSource;
     }
 
     public void setGlassSourceInvalidationCallback(Runnable callback) {

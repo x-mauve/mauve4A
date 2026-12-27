@@ -2813,6 +2813,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             iBlur3SourceGlassFrosted = new GlassSourceRenderNode(null);
             iBlur3SourceGlassFrosted.setUnderSource(iBlur3SourceColor);
             iBlur3SourceGlassFrosted.setScrollableNoiseSuppressor(scrollableViewNoiseSuppressor, DownscaleScrollableNoiseSuppressor.DRAW_FROSTED_GLASS);
+            edgeBlurSource = GlassSourceRenderNode.createEdgeBlur(scrollableViewNoiseSuppressor, iBlur3SourceColor);
 
             iBlur3FactoryLiquidGlass = new BlurredBackgroundDrawableViewFactory(iBlur3SourceGlass);
             iBlur3FactoryLiquidGlass.setLiquidGlassEffectAllowed(true);
@@ -15013,6 +15014,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     private final @Nullable DownscaleScrollableNoiseSuppressor scrollableViewNoiseSuppressor;
     private final @Nullable GlassSourceRenderNode iBlur3SourceGlassFrosted;
+    private @Nullable GlassSourceRenderNode edgeBlurSource;
     private final @Nullable GlassSourceRenderNode iBlur3SourceGlass;
     private final @NonNull GlassSourceColor iBlur3SourceColor;
     private final @NonNull BlurredBackgroundDrawableViewFactory iBlur3FactoryFrostedLiquidGlass;
@@ -15096,6 +15098,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Override
     public GlassSourceRenderNode getFrostedGlassSource() {
         return iBlur3SourceGlassFrosted;
+    }
+
+    @Override
+    public GlassSourceRenderNode getEdgeBlurSource() {
+        return edgeBlurSource;
     }
 
     @Override

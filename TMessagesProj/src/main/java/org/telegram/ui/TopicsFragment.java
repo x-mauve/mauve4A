@@ -321,6 +321,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
             scrollableViewNoiseSuppressor = new DownscaleScrollableNoiseSuppressor();
             iBlur3SourceGlassFrosted = new GlassSourceRenderNode(null);
             iBlur3SourceGlass = new GlassSourceRenderNode(null);
+            edgeBlurSource = GlassSourceRenderNode.createEdgeBlur(scrollableViewNoiseSuppressor, iBlur3SourceColor);
             iBlur3FactoryLiquidGlass = new BlurredBackgroundDrawableViewFactory(iBlur3SourceGlass);
             iBlur3FactoryLiquidGlass.setLiquidGlassEffectAllowed(true);
         } else {
@@ -4225,6 +4226,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
 
     private final @Nullable DownscaleScrollableNoiseSuppressor scrollableViewNoiseSuppressor;
     private final @Nullable GlassSourceRenderNode iBlur3SourceGlassFrosted;
+    private @Nullable GlassSourceRenderNode edgeBlurSource;
     private final @Nullable GlassSourceRenderNode iBlur3SourceGlass;
     private final @NonNull GlassSourceColor iBlur3SourceColor;
     private final @NonNull BlurredBackgroundDrawableViewFactory iBlur3FactoryLiquidGlass;
@@ -4268,6 +4270,11 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
     @Override
     public GlassSourceRenderNode getFrostedGlassSource() {
         return iBlur3SourceGlassFrosted;
+    }
+
+    @Override
+    public GlassSourceRenderNode getEdgeBlurSource() {
+        return edgeBlurSource;
     }
 
     @Override

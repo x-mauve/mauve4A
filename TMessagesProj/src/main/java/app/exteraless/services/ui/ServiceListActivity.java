@@ -224,4 +224,9 @@ public abstract class ServiceListActivity extends BaseFragment implements MainTa
     public GlassSourceRenderNode getFrostedGlassSource() {
         return getBaseSimpleGlass().getFrostedGlassSource();
     }
+
+    @Override
+    public GlassSourceRenderNode getEdgeBlurSource() {
+        return getBaseSimpleGlass().getEdgeBlurSource();
+    }
 }

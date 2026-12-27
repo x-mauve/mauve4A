@@ -1934,6 +1934,11 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
     }
 
     @Override
+    public GlassSourceRenderNode getEdgeBlurSource() {
+        return getBaseSimpleGlass().getEdgeBlurSource();
+    }
+
+    @Override
     public void onParentScrollToTop() {
         listView.smoothScrollToPosition(0);
     }

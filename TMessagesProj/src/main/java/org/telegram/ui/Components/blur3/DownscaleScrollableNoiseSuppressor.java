@@ -50,6 +50,15 @@ public class DownscaleScrollableNoiseSuppressor {
     public static final int DRAW_GLASS = -2;
     public static final int DRAW_FROSTED_GLASS = -3;
     public static final int DRAW_FROSTED_GLASS_NO_SATURATION = -4;
+    /** The weak blur of the fades at the edges, as in the simple glass; {@link #enableEdgeBlur} first. */
+    public static final int DRAW_EDGE_BLUR = -5;
+
+    private static final int EDGE_BLUR_DOWNSAMPLE = 4;
+    private boolean edgeBlurEnabled;
+
+    public void enableEdgeBlur() {
+        edgeBlurEnabled = true;
+    }
 
     public void draw(Canvas canvas, int index) {
         if (!canvas.isHardwareAccelerated()) {
@@ -73,7 +82,9 @@ public class DownscaleScrollableNoiseSuppressor {
     public boolean hasLostDisplayLists;
     public void drawInline(Canvas canvas, int index) {
         final int a;
-        if (!isLiquidGlassEnabled && simpleMode) {
+        if (index == DRAW_EDGE_BLUR) {
+            a = DRAW_EDGE_BLUR;
+        } else if (!isLiquidGlassEnabled && simpleMode) {
             a = 0;
         } else if (index == DRAW_GLASS) {
             a = isLiquidGlassEnabled ? 0 : 1;
@@ -93,7 +104,7 @@ public class DownscaleScrollableNoiseSuppressor {
 
             canvas.save();
             canvas.translate(sourcePart.position.left, sourcePart.position.top);
-            final RenderNode rn = getRenderNode(a, b);
+            final RenderNode rn = a == DRAW_EDGE_BLUR ? sourcePart.getEdgeBlurNode() : getRenderNode(a, b);
 
             if (!rn.hasDisplayList()) {
                 hasLostDisplayLists = true;
@@ -106,6 +117,9 @@ public class DownscaleScrollableNoiseSuppressor {
 
     /** How many pixels of the screen are in a pixel of what {@link #drawInline} draws; on the grid of the screen, positions are on a 16 px one. */
     public int getDownsample(int index) {
+        if (index == DRAW_EDGE_BLUR) {
+            return rectRenderNodesCount == 0 ? 1 : EDGE_BLUR_DOWNSAMPLE;
+        }
         if (!isLiquidGlassEnabled || rectRenderNodesCount == 0) {
             return 1;
         }
@@ -300,6 +314,9 @@ public class DownscaleScrollableNoiseSuppressor {
             if (sourcePart.renderNodesForGlass != null) {
                 sourcePart.renderNodesForGlass.onScrolled(dx, dy);
             }
+            if (sourcePart.renderNodesForEdge != null) {
+                sourcePart.renderNodesForEdge.onScrolled(dx, dy);
+            }
         }
     }
 
@@ -421,6 +438,7 @@ public class DownscaleScrollableNoiseSuppressor {
         final RenderNode renderNode = new RenderNode(null);
         final DownscaledRenderNode renderNodesForBlur;
         final @Nullable DownscaledRenderNode renderNodesForGlass;
+        @Nullable DownscaledRenderNode renderNodesForEdge;
         final Rect position = new Rect();
         long lastHash;
 
@@ -454,6 +472,15 @@ public class DownscaleScrollableNoiseSuppressor {
         }
 
 
+        private RenderNode getEdgeBlurNode() {
+            if (renderNodesForEdge == null) {
+                renderNodesForEdge = new DownscaledRenderNode("edge", 0);
+                renderNodesForEdge.setScale(EDGE_BLUR_DOWNSAMPLE, EDGE_BLUR_DOWNSAMPLE);
+                renderNodesForEdge.setPrimaryEffectBlur(dpf2(7));
+            }
+            return renderNodesForEdge.renderNodeRestored[0];
+        }
+
         private void setPosition(RectF position) {
             this.position.left = roundDown(position.left, 16);
             this.position.top = roundDown(position.top, 16);
@@ -467,6 +494,10 @@ public class DownscaleScrollableNoiseSuppressor {
                 renderNodesForBlur.invalidateRenderNodes(renderNodesForGlass.renderNodeRestored[0]);
             } else {
                 renderNodesForBlur.invalidateRenderNodes(renderNode);
+            }
+            if (edgeBlurEnabled) {
+                getEdgeBlurNode();
+                renderNodesForEdge.invalidateRenderNodes(renderNode);
             }
         }
     }

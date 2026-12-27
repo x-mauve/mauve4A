@@ -142,6 +142,22 @@ public class BaseFragmentSimpleGlass {
         return GlassEngine.getCurrentGlassSettings().isBlurEnabled ? frostedGlassSource : null;
     }
 
+    private @Nullable GlassSourceRenderNode edgeBlurSource;
+
+    /** The source of the fades of this screen for a fade outside its views, e.g. under the tabs. */
+    @Nullable
+    public GlassSourceRenderNode getEdgeBlurSource() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || glassCaptureSourceCanvas == null || !GlassEngine.getCurrentGlassSettings().isBlurEnabled) {
+            return null;
+        }
+        if (edgeBlurSource == null) {
+            edgeBlurSource = new GlassSourceRenderNode(glassBackgroundSourceColor);
+            edgeBlurSource.setUnderSource(glassBackgroundSourceColor);
+            edgeBlurSource.setGlassCaptureSourceCanvas(glassCaptureSourceCanvas, GlassCaptureSourceCanvas.SourceIndex.BLURRED);
+        }
+        return edgeBlurSource;
+    }
+
     /** After the capture: what draws {@link #getGlassSource} from outside records it again, it holds the offsets of the capture. */
     public void setOnCaptured(@Nullable Runnable onCaptured) {
         this.onCaptured = onCaptured;

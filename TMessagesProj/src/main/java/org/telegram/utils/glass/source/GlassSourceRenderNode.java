@@ -65,6 +65,16 @@ public final class GlassSourceRenderNode implements GlassSource, BlurredBackgrou
         this.scrollableNoiseSuppressorIndex = index;
     }
 
+    /** The weakly blurred content of a suppressor over what is under it, for the fades at the edges of the screen. */
+    @RequiresApi(api = Build.VERSION_CODES.S)
+    public static GlassSourceRenderNode createEdgeBlur(DownscaleScrollableNoiseSuppressor suppressor, GlassSource underSource) {
+        suppressor.enableEdgeBlur();
+        final GlassSourceRenderNode source = new GlassSourceRenderNode(underSource);
+        source.setScrollableNoiseSuppressor(suppressor, DownscaleScrollableNoiseSuppressor.DRAW_EDGE_BLUR);
+        source.setUnderSource(underSource);
+        return source;
+    }
+
     @RequiresApi(api = Build.VERSION_CODES.S)
     public void setGlassCaptureSourceCanvas(GlassCaptureSourceCanvas glassCaptureSourceCanvas, GlassCaptureSourceCanvas.SourceIndex sourceIndex) {
         this.glassCaptureSourceCanvas = glassCaptureSourceCanvas.getSource(sourceIndex);

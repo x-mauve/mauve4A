@@ -739,11 +739,11 @@ public class FeedActivity extends BaseFragment implements NotificationCenter.Not
     }
 
     @Override
-    public GlassSourceRenderNode getFrostedGlassSource() {
+    public GlassSourceRenderNode getEdgeBlurSource() {
         if (chatContainer == null || chatContainer.chatActivity == null) {
             return null;
         }
-        return chatContainer.chatActivity.getFrostedGlassSource();
+        return chatContainer.chatActivity.getEdgeBlurSource();
     }
 
     /** Вызывается MainTabsActivity, когда вкладка стала полностью видимой. */
