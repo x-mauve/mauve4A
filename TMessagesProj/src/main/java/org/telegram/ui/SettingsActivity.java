@@ -1,10 +1,5 @@
 package org.telegram.ui;
 
-import tw.nekomimi.nekogram.utils.ShareUtil;
-import app.exteraless.debug.EnergyProfiler;
-import app.exteraless.debug.JankProfiler;
-import app.exteraless.debug.PlayerCallsDebug;
-import app.exteraless.debug.PluginToggleTrace;
 import app.exteraless.settings.OpenExteraSettingsActivity;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -20,7 +15,6 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
-import android.app.Activity;
 import android.app.ActivityManager;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -59,7 +53,6 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -77,8 +70,6 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.AuthTokensHelper;
 import org.telegram.messenger.BirthdayController;
-import org.telegram.messenger.BuildVars;
-import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.ChatThemeController;
 import org.telegram.messenger.Emoji;
 import org.telegram.messenger.FileLoader;
@@ -172,13 +163,9 @@ import tw.nekomimi.nekogram.NekoConfig;
 import tw.nekomimi.nekogram.helpers.MainTabsHelper;
 import tw.nekomimi.nekogram.helpers.MonetHelper;
 import tw.nekomimi.nekogram.helpers.PasscodeHelper;
-import tw.nekomimi.nekogram.helpers.remote.UpdateHelper;
 import tw.nekomimi.nekogram.settings.NekoSettingsActivity;
-import tw.nekomimi.nekogram.ui.BottomBuilder;
-import tw.nekomimi.nekogram.utils.AndroidUtil;
 import xyz.nextalone.nagram.NaConfig;
 
-import kotlin.Unit;
 
 public class SettingsActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate, ImageUpdater.ImageUpdaterDelegate, MainTabsActivity.TabFragmentDelegate, FactorAnimator.Target {
 
@@ -212,13 +199,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
     private ImageView cameraImageView;
     private TextView titleView;
     private TextView subtitleView;
-    private TextView versionView;
     public boolean hasMainTabs;
 
     private View navigationBar;
     private View actionBarFadeView;
-
-    private int versionViewPressCount = 0;
 
     public SettingsActivity() {
         this(null);
@@ -526,28 +510,6 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         subtitleView.setEllipsize(TextUtils.TruncateAt.END);
         topView.addView(subtitleView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 168 - 12, 0, 0));
 
-        versionView = new TextView(context);
-        versionView.setTypeface(AndroidUtilities.regular());
-        versionView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
-        ThemeBind.textColor(versionView, Theme.key_windowBackgroundWhiteGrayText4, getResourceProvider());
-        versionView.setPadding(dp(21), dp(10), dp(21), dp(10));
-        versionView.setGravity(Gravity.CENTER);
-        ThemeBind.selectorBackground(versionView, Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector), Theme.RIPPLE_MASK_ALL), null, ThemeBind.of(Theme.key_listSelector), getResourceProvider());
-        versionView.setOnClickListener(v -> showVersionMenu());
-        versionView.setOnLongClickListener(v -> {
-            versionViewPressCount++;
-            if (versionViewPressCount < 2 && !BuildVars.DEBUG_PRIVATE_VERSION) {
-                try {
-                    Toast.makeText(getParentActivity(), getString(R.string.DebugMenuLongPress), Toast.LENGTH_SHORT).show();
-                } catch (Exception e) {
-                    FileLog.e(e);
-                }
-                return true;
-            }
-            presentFragment(new DebugSettingsActivity());
-            return true;
-        });
-
         navigationBar = new View(context);
 //        fragmentView.addView(navigationBar, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.BOTTOM | Gravity.FILL_HORIZONTAL));
 
@@ -624,8 +586,6 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             sb.append(NekoConfig.hidePhone.Bool() ? "@" : " • @").append(username);
         }
         subtitleView.setText(sb);
-
-        versionView.setText(getVersionName());
     }
 
 
@@ -959,15 +919,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(SettingCell.Factory.of(19, IconBackgroundColors.GREEN.top, IconBackgroundColors.GREEN.bottom, R.drawable.settings_policy, getString(R.string.PrivacyPolicy)));
         }
 
-        if (BuildVars.LOGS_ENABLED || BuildVars.DEBUG_PRIVATE_VERSION) {
+        if (items.get(items.size() - 1).viewType != UniversalAdapter.VIEW_TYPE_SHADOW) {
             items.add(UItem.asShadow(null));
-            items.add(UItem.asHeader(getString(R.string.SettingsDebug)));
-            items.add(SettingCell.Factory.of(20, 0xFF55CA47, 0xFF27B434, 0, getString(R.string.DebugSendLogs)));
-            items.add(SettingCell.Factory.of(21, 0xFF55CA47, 0xFF27B434, 0, getString(R.string.DebugSendLastLogs)));
-            items.add(SettingCell.Factory.of(22, 0xFFF45255, 0xFFDF3955, 0, getString(R.string.DebugClearLogs)));
         }
-
-        items.add(UItem.asCustomShadow(versionView));
     }
 
     private void presentSettingFragment(BaseFragment fragment) {
@@ -1083,15 +1037,6 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 Browser.openUrl(getParentActivity(), LocaleController.getString(R.string.PrivacyPolicyUrl));
                 break;
 
-            case 20:
-                ProfileActivity.sendLogs(getParentActivity(), false);
-                break;
-            case 21:
-                ProfileActivity.sendLogs(getParentActivity(), true);
-                break;
-            case 22:
-                FileLog.cleanupLogs();
-                break;
             case 23: {
                 if (MessagesController.getInstance(currentAccount).isFrozen()) {
                     AccountFrozenAlert.show(currentAccount);
@@ -1176,10 +1121,6 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         if (button != null) {
             button.setTextColor(Theme.getColor(Theme.key_text_RedBold));
         }
-    }
-
-    public String getVersionName() {
-        return AndroidUtil.getVersionText();
     }
 
     @Override
@@ -1780,157 +1721,6 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 return item;
             }
         }
-    }
-
-    private void showVersionMenu() {
-        String message = versionView.getText().toString();
-        BottomBuilder builder = new BottomBuilder(getParentActivity(), false);
-        builder.addTitle(message);
-
-        builder.addItem(getString(R.string.Copy), R.drawable.msg_copy_solar, (it) -> {
-            if (AndroidUtilities.addToClipboard(message)) {
-                BulletinFactory.of(SettingsActivity.this).createCopyLinkBulletin().show();
-            }
-            return Unit.INSTANCE;
-        });
-
-        builder.addItem(BuildVars.LOGS_ENABLED ? getString(R.string.DebugMenuDisableLogs) : getString(R.string.DebugMenuEnableLogs), R.drawable.bug_solar, (it) -> {
-            AndroidUtil.toggleLogs();
-            listView.adapter.update(true);
-            return Unit.INSTANCE;
-        });
-
-        if (BuildConfig.DEBUG_TOOLS) {
-            builder.addItem(getString(JankProfiler.isRunning() ? R.string.OEProfilerStop : R.string.OEProfilerStart), R.drawable.msg_speed, (it) -> {
-                final Activity activity = getParentActivity();
-                if (JankProfiler.isRunning()) {
-                    JankProfiler.stop(file -> shareProfilerReport(activity, file));
-                } else if (activity != null) {
-                    JankProfiler.start(activity);
-                    BulletinFactory.of(SettingsActivity.this).createSimpleBulletin(R.raw.info, getString(R.string.OEProfilerStarted)).show();
-                }
-                return Unit.INSTANCE;
-            });
-
-            if (!JankProfiler.isRunning() && JankProfiler.getLastReport() != null) {
-                builder.addItem(getString(R.string.OEProfilerShareLast), R.drawable.msg_share, (it) -> {
-                    shareProfilerReport(getParentActivity(), JankProfiler.getLastReport());
-                    return Unit.INSTANCE;
-                });
-            }
-
-            builder.addItem(getString(EnergyProfiler.isRunning() ? R.string.OEEnergyProfilerStop : R.string.OEEnergyProfilerStart), R.drawable.msg_speed, (it) -> {
-                final Activity activity = getParentActivity();
-                if (EnergyProfiler.isRunning()) {
-                    EnergyProfiler.stop(file -> shareProfilerReport(activity, file));
-                } else if (activity != null) {
-                    EnergyProfiler.start(activity);
-                    BulletinFactory.of(SettingsActivity.this).createSimpleBulletin(R.raw.info, getString(R.string.OEEnergyProfilerStarted)).show();
-                }
-                return Unit.INSTANCE;
-            });
-
-            if (EnergyProfiler.isRunning()) {
-                builder.addItem(getString(R.string.OEEnergyProfilerShareCurrent), R.drawable.msg_share, (it) -> {
-                    final Activity activity = getParentActivity();
-                    EnergyProfiler.shareCurrent(file -> shareProfilerReport(activity, file));
-                    return Unit.INSTANCE;
-                });
-            } else if (EnergyProfiler.getLastReport() != null) {
-                builder.addItem(getString(R.string.OEEnergyProfilerShareLast), R.drawable.msg_share, (it) -> {
-                    shareProfilerReport(getParentActivity(), EnergyProfiler.getLastReport());
-                    return Unit.INSTANCE;
-                });
-            }
-
-            if (PlayerCallsDebug.getMode() != PlayerCallsDebug.LOG) {
-                builder.addItem(getString(R.string.OEPlayerCallsLog), R.drawable.msg_log, (it) -> {
-                    PlayerCallsDebug.setMode(PlayerCallsDebug.LOG);
-                    return Unit.INSTANCE;
-                });
-            }
-            if (PlayerCallsDebug.getMode() != PlayerCallsDebug.BLOCK) {
-                builder.addItem(getString(R.string.OEPlayerCallsBlock), R.drawable.msg_block, (it) -> {
-                    PlayerCallsDebug.setMode(PlayerCallsDebug.BLOCK);
-                    return Unit.INSTANCE;
-                });
-            }
-            if (PlayerCallsDebug.getMode() != PlayerCallsDebug.OFF) {
-                builder.addItem(getString(R.string.OEPlayerCallsOff), R.drawable.msg_cancel, (it) -> {
-                    PlayerCallsDebug.setMode(PlayerCallsDebug.OFF);
-                    return Unit.INSTANCE;
-                });
-            }
-
-            if (PluginToggleTrace.getLog() != null) {
-                builder.addItem(getString(R.string.OEPluginToggleLogShare), R.drawable.msg_share, (it) -> {
-                    shareProfilerReport(getParentActivity(), PluginToggleTrace.getLog());
-                    return Unit.INSTANCE;
-                });
-            }
-        }
-
-        {
-        builder.addItem(getString(R.string.CheckUpdate), R.drawable.msg_search_solar, (it) -> {
-            Browser.openUrl(getContext(), "tg://update");
-            return Unit.INSTANCE;
-        });
-
-        String currentChannel = " - ";
-        switch (NaConfig.INSTANCE.getAutoUpdateChannel().Int()) {
-            case UpdateHelper.UPDATE_OFF:
-                currentChannel += getString(R.string.AutoCheckUpdateOFF);
-                break;
-            case UpdateHelper.UPDATE_CHANNEL_RELEASE:
-                currentChannel += getString(R.string.AutoCheckUpdateRelease);
-                break;
-            case UpdateHelper.UPDATE_CHANNEL_BETA:
-                currentChannel += getString(R.string.AutoCheckUpdateBeta);
-                break;
-        }
-
-        builder.addItem(getString(R.string.AutoCheckUpdateSwitch) + currentChannel, R.drawable.sync_outline_28, (it) -> {
-            BottomBuilder switchBuilder = new BottomBuilder(getParentActivity());
-            switchBuilder.addTitle(getString(R.string.AutoCheckUpdateSwitch));
-            switchBuilder.addRadioItem(getString(R.string.AutoCheckUpdateOFF), NaConfig.INSTANCE.getAutoUpdateChannel().Int() == UpdateHelper.UPDATE_OFF, (radioButtonCell) -> {
-                NaConfig.INSTANCE.getAutoUpdateChannel().setConfigInt(UpdateHelper.UPDATE_OFF);
-                switchBuilder.doRadioCheck(radioButtonCell);
-                AndroidUtilities.runOnUIThread(() -> {
-                    switchBuilder.dismiss();
-                    UpdateHelper.cleanAppUpdate();
-                }, 500);
-                return Unit.INSTANCE;
-            });
-            switchBuilder.addRadioItem(getString(R.string.AutoCheckUpdateRelease), NaConfig.INSTANCE.getAutoUpdateChannel().Int() == UpdateHelper.UPDATE_CHANNEL_RELEASE, (radioButtonCell) -> {
-                NaConfig.INSTANCE.getAutoUpdateChannel().setConfigInt(UpdateHelper.UPDATE_CHANNEL_RELEASE);
-                switchBuilder.doRadioCheck(radioButtonCell);
-                AndroidUtilities.runOnUIThread(() -> {
-                    switchBuilder.dismiss();
-                    Browser.openUrl(getContext(), "tg://update");
-                }, 500);
-                return Unit.INSTANCE;
-            });
-            switchBuilder.addRadioItem(getString(R.string.AutoCheckUpdateBeta), NaConfig.INSTANCE.getAutoUpdateChannel().Int() == UpdateHelper.UPDATE_CHANNEL_BETA, (radioButtonCell) -> {
-                NaConfig.INSTANCE.getAutoUpdateChannel().setConfigInt(UpdateHelper.UPDATE_CHANNEL_BETA);
-                switchBuilder.doRadioCheck(radioButtonCell);
-                AndroidUtilities.runOnUIThread(() -> {
-                    switchBuilder.dismiss();
-                    Browser.openUrl(getContext(), "tg://update");
-                }, 500);
-                return Unit.INSTANCE;
-            });
-            showDialog(switchBuilder.create());
-            return Unit.INSTANCE;
-        });
-        }
-        builder.show();
-    }
-
-    private static void shareProfilerReport(Activity activity, File file) {
-        if (activity == null || activity.isFinishing() || file == null || !file.exists()) {
-            return;
-        }
-        ShareUtil.shareFile(activity, file);
     }
 
     // avatar image updater

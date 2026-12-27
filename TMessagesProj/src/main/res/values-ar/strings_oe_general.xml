@@ -135,4 +135,9 @@
     <string name="OELiteFollowSystemSaver">اتباع موفر البطارية في النظام</string>
     <string name="OELiteFollowSystemSaverInfo">يُفعَّل توفير الطاقة مع تفعيل موفر البطارية في النظام.</string>
     <string name="OEUnknownSettingsOption">لا يوجد مثل هذا الخيار في إعدادات mauve.</string>
+    <string name="OEGeneralDebug">تصحيح الأخطاء</string>
+    <string name="OEDebugLogsHeader">السجلات</string>
+    <string name="OEDebugLogs">كتابة السجلات</string>
+    <string name="OEDebugToolsHeader">تحليل الأداء</string>
+    <string name="OEDebugTelegramMenu">قائمة تصحيح أخطاء تيليجرام</string>
 </resources>

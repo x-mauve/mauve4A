@@ -197,4 +197,9 @@
     <string name="OEClearIncompleteDownloads">Clear Incomplete Downloads</string>
     <string name="OEClearIncompleteDownloadsTitle">Clear incomplete downloads?</string>
     <string name="OEClearIncompleteDownloadsMessage">Active and paused downloads will be cancelled and their incomplete files will be deleted.</string>
+    <string name="OEGeneralDebug">Debug</string>
+    <string name="OEDebugLogsHeader">Logs</string>
+    <string name="OEDebugLogs">Write Logs</string>
+    <string name="OEDebugToolsHeader">Profiling</string>
+    <string name="OEDebugTelegramMenu">Telegram Debug Menu</string>
 </resources>

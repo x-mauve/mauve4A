@@ -190,4 +190,9 @@
     <string name="OEClearIncompleteDownloads">Очистить недокачанные файлы</string>
     <string name="OEClearIncompleteDownloadsTitle">Очистить недокачанные файлы?</string>
     <string name="OEClearIncompleteDownloadsMessage">Активные и приостановленные загрузки будут отменены, а недокачанные файлы удалены.</string>
+    <string name="OEGeneralDebug">Отладка</string>
+    <string name="OEDebugLogsHeader">Логи</string>
+    <string name="OEDebugLogs">Записывать логи</string>
+    <string name="OEDebugToolsHeader">Профилирование</string>
+    <string name="OEDebugTelegramMenu">Отладочное меню Telegram</string>
 </resources>

@@ -85,6 +85,9 @@ public class OpenExteraOtherActivity extends BaseNekoSettingsActivity {
     private int allowExperimentalFeaturesRow;
     private int experimentalDividerRow;
 
+    private int debugRow;
+    private int debugDividerRow;
+
     private int backupHeaderRow;
     private int exportEtgRow;
     private int importEtgRow;
@@ -132,6 +135,9 @@ public class OpenExteraOtherActivity extends BaseNekoSettingsActivity {
         experimentalHeaderRow = addRow("experimentalHeader");
         allowExperimentalFeaturesRow = addRow("allowExperimentalFeatures");
         experimentalDividerRow = addRow();
+
+        debugRow = addRow("debug");
+        debugDividerRow = addRow();
 
         boolean backup = app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.BACKUP_LOCAL);
         backupHeaderRow = backup ? addRow("backupHeader") : -1;
@@ -215,6 +221,8 @@ public class OpenExteraOtherActivity extends BaseNekoSettingsActivity {
                 SharedSettings.experimentalSettingsAllowed.set(false);
                 updateExperimentalFeaturesCell();
             }
+        } else if (position == debugRow) {
+            presentFragment(new OpenExteraDebugActivity());
         } else if (position == exportEtgRow) {
             exportEtgSettings();
         } else if (position == importEtgRow) {
@@ -506,7 +514,10 @@ public class OpenExteraOtherActivity extends BaseNekoSettingsActivity {
                 }
                 case TYPE_TEXT: {
                     TextCell cell = (TextCell) holder.itemView;
-                    if (position == exportEtgRow) {
+                    if (position == debugRow) {
+                        cell.setColors(Theme.key_windowBackgroundWhiteGrayIcon, Theme.key_windowBackgroundWhiteBlackText);
+                        cell.setTextAndIcon(getString(R.string.OEGeneralDebug), R.drawable.bug_solar, false);
+                    } else if (position == exportEtgRow) {
                         cell.setColors(Theme.key_windowBackgroundWhiteGrayIcon, Theme.key_windowBackgroundWhiteBlackText);
                         cell.setTextAndIcon(getString(R.string.OEGeneralExportEtgSettings), R.drawable.msg_shareout, true);
                     } else if (position == importEtgRow) {
@@ -545,11 +556,12 @@ public class OpenExteraOtherActivity extends BaseNekoSettingsActivity {
                 return TYPE_HEADER;
             } else if (position == experimentalDividerRow
                     || position == appearanceDividerRow
+                    || position == debugDividerRow
                     || position == etgDividerRow) {
                 return TYPE_SHADOW;
             } else if (position == googleDividerRow || position == bottomDividerRow) {
                 return TYPE_INFO_PRIVACY;
-            } else if (position == exportEtgRow || position == importEtgRow
+            } else if (position == debugRow || position == exportEtgRow || position == importEtgRow
                     || position == resetSettingsRow || position == deleteAccountRow) {
                 return TYPE_TEXT;
             }

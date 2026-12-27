@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **Appearance:** Force Blur is now called Enable Blur.
+- **Settings:** the version line at the bottom of Settings is gone. Logs and the
+  debug menu moved to Preferences → Other → Debug.
 
 ## [1.0.0-preview.2] - 2026-12-26
 

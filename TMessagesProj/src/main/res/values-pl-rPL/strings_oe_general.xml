@@ -123,4 +123,9 @@
     <string name="OELiteFollowSystemSaver">Zgodnie z systemowym oszczędzaniem baterii</string>
     <string name="OELiteFollowSystemSaverInfo">Oszczędzanie energii włącza się razem z systemowym trybem oszczędzania baterii.</string>
     <string name="OEUnknownSettingsOption">W ustawieniach mauve nie ma takiej opcji.</string>
+    <string name="OEGeneralDebug">Debugowanie</string>
+    <string name="OEDebugLogsHeader">Logi</string>
+    <string name="OEDebugLogs">Zapisuj logi</string>
+    <string name="OEDebugToolsHeader">Profilowanie</string>
+    <string name="OEDebugTelegramMenu">Menu debugowania Telegrama</string>
 </resources>

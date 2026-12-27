@@ -33,6 +33,7 @@ import app.exteraless.settings.OpenExteraAppNavigationActivity;
 import app.exteraless.settings.OpenExteraAppearanceActivity;
 import app.exteraless.settings.OpenExteraChatsActivity;
 import app.exteraless.settings.OpenExteraGeneralActivity;
+import app.exteraless.settings.OpenExteraDebugActivity;
 import app.exteraless.settings.OpenExteraOtherActivity;
 import app.exteraless.settings.OpenExteraPlayerActivity;
 import app.exteraless.settings.OpenExteraPrivacyActivity;
@@ -549,6 +550,7 @@ public class SettingsHelper {
         exteralessFragments.add(new OpenExteraChatsActivity(OpenExteraChatsActivity.SCREEN_HIDING));
         exteralessFragments.add(new OpenExteraPlayerActivity());
         exteralessFragments.add(new OpenExteraOtherActivity());
+        exteralessFragments.add(new OpenExteraDebugActivity());
         if (app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.PILLSTACK)) {
             exteralessFragments.add(new PillStackSettingsActivity());
         }

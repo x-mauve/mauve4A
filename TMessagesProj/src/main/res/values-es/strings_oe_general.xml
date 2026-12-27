@@ -123,4 +123,9 @@
     <string name="OELiteFollowSystemSaver">Seguir el ahorro de batería del sistema</string>
     <string name="OELiteFollowSystemSaverInfo">El ahorro de energía se activa junto con el ahorro de batería del sistema.</string>
     <string name="OEUnknownSettingsOption">No existe esa opción en los ajustes de mauve.</string>
+    <string name="OEGeneralDebug">Depuración</string>
+    <string name="OEDebugLogsHeader">Registros</string>
+    <string name="OEDebugLogs">Guardar registros</string>
+    <string name="OEDebugToolsHeader">Análisis de rendimiento</string>
+    <string name="OEDebugTelegramMenu">Menú de depuración de Telegram</string>
 </resources>
