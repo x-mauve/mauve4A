@@ -24,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Message menu:** the menu opens at the side of its message: on the right for
+  yours, on the left for others.
 - **Appearance:** everything about blur is on its own page, Preferences →
   Appearance → Blur. Force Blur is now called Enable Blur; while it is off, the
   options that need it are grayed out.

@@ -180,6 +180,7 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
     private boolean isTop;
 
     private boolean mirrorX;
+    private int tailGravity = Gravity.NO_GRAVITY;
     private boolean isFlippedVertically;
     private float flipVerticalProgress;
     private long lastUpdate;
@@ -594,6 +595,16 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
         invalidate();
     }
 
+    /** Puts the tail of the bubble at the given side whatever the direction of the language is. */
+    public void setTailGravity(int gravity) {
+        tailGravity = gravity;
+        invalidate();
+    }
+
+    private boolean isMirrored() {
+        return tailGravity != Gravity.NO_GRAVITY ? tailGravity == Gravity.LEFT : LocaleController.isRTL || mirrorX;
+    }
+
     public void setMirrorX(boolean mirrorX) {
         this.mirrorX = mirrorX;
         invalidate();
@@ -710,7 +721,7 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
         }
 
         int s = canvas.save();
-        float pivotX = LocaleController.isRTL || mirrorX ? getWidth() * 0.125f : getWidth() * 0.875f;
+        float pivotX = isMirrored() ? getWidth() * 0.125f : getWidth() * 0.875f;
 
         if (transitionProgress != 1f) {
             float sc = transitionProgress;
@@ -718,7 +729,7 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
         }
 
         float lt = 0, rt = 1;
-        if (LocaleController.isRTL || mirrorX) {
+        if (isMirrored()) {
             rt = Math.max(CLIP_PROGRESS, transitionProgress);
         } else {
             lt = (1f - Math.max(CLIP_PROGRESS, transitionProgress));
@@ -870,7 +881,8 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
                 nextRecentReaction.setScaleY(scale);
                 float additionalOffset = 0;
                 if (type != TYPE_STORY && type != TYPE_STORY_LIKES) {
-                    additionalOffset = - dp(20);
+                    // the list is already moved by the left padding, which depends on the side of the bar
+                    additionalOffset = tailGravity != Gravity.NO_GRAVITY ? dp(8) - getPaddingLeft() : - dp(20);
                 } else {
                     additionalOffset = - dp(8);
                 }
@@ -900,7 +912,7 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
         if (!showCustomEmojiReaction) {
             canvas.clipPath(mPath);
         }
-        canvas.translate((LocaleController.isRTL || mirrorX ? -1 : 1) * getWidth() * (1f - transitionProgress), 0);
+        canvas.translate((isMirrored() ? -1 : 1) * getWidth() * (1f - transitionProgress), 0);
         recyclerListView.setTranslationX(-transitionLeftOffset);
         super.dispatchDraw(canvas);
 
@@ -939,7 +951,7 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
         } else {
             canvas.clipRect(0, AndroidUtilities.lerp(rect.bottom, 0, CubicBezierInterpolator.DEFAULT.getInterpolation(flipVerticalProgress)) - (int) Math.ceil(rect.height() / 2f * (1f - transitionProgress)) - 1, getMeasuredWidth(), AndroidUtilities.lerp(getMeasuredHeight() + dp(8), getPaddingTop() - expandSize(), CubicBezierInterpolator.DEFAULT.getInterpolation(flipVerticalProgress)));
         }
-        float cx = LocaleController.isRTL || mirrorX ? bigCircleOffset : getWidth() - bigCircleOffset;
+        float cx = isMirrored() ? bigCircleOffset : getWidth() - bigCircleOffset;
         cx += bubblesOffset;
         float cy = isTop ? getPaddingTop() - expandSize() : getHeight() - getPaddingBottom() + expandSize();
         int sPad = dp(3);
@@ -967,7 +979,7 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
             }
         }
 
-        cx = LocaleController.isRTL || mirrorX ? bigCircleOffset - bigCircleRadius : getWidth() - bigCircleOffset + bigCircleRadius;
+        cx = isMirrored() ? bigCircleOffset - bigCircleRadius : getWidth() - bigCircleOffset + bigCircleRadius;
         cx += bubblesOffset + miniBubblesOffset;
         cy = isTop ? getPaddingTop() - expandSize() - dp(16) : getHeight() - smallCircleRadius - sPad + expandSize();
         cy = AndroidUtilities.lerp(cy, smallCircleRadius + sPad - expandSize(), CubicBezierInterpolator.DEFAULT.getInterpolation(flipVerticalProgress));

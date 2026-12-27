@@ -527,7 +527,8 @@ public class ActionBarPopupWindow extends PopupWindow {
                         if (rect == null) {
                             rect = new Rect();
                         }
-                        rect.set(AndroidUtilities.rectTmp2.right, AndroidUtilities.rectTmp2.top, AndroidUtilities.rectTmp2.right, AndroidUtilities.rectTmp2.top);
+                        final int fromX = swipeBackLayout != null && swipeBackLayout.stickToRight ? AndroidUtilities.rectTmp2.left : AndroidUtilities.rectTmp2.right;
+                        rect.set(fromX, AndroidUtilities.rectTmp2.top, fromX, AndroidUtilities.rectTmp2.top);
                         AndroidUtilities.lerp(rect, AndroidUtilities.rectTmp2, reactionsEnterProgress, AndroidUtilities.rectTmp2);
                     }
                     backgroundDrawable.setBounds(AndroidUtilities.rectTmp2);
@@ -577,7 +578,7 @@ public class ActionBarPopupWindow extends PopupWindow {
             if (reactionsEnterProgress != 1f) {
                 canvas.saveLayerAlpha((float) AndroidUtilities.rectTmp2.left, (float) AndroidUtilities.rectTmp2.top, AndroidUtilities.rectTmp2.right, AndroidUtilities.rectTmp2.bottom, (int) (255 * reactionsEnterProgress), Canvas.ALL_SAVE_FLAG);
                 float scale = 0.5f + reactionsEnterProgress * 0.5f;
-                canvas.scale(scale, scale, AndroidUtilities.rectTmp2.right, AndroidUtilities.rectTmp2.top);
+                canvas.scale(scale, scale, swipeBackLayout != null && swipeBackLayout.stickToRight ? AndroidUtilities.rectTmp2.left : AndroidUtilities.rectTmp2.right, AndroidUtilities.rectTmp2.top);
                 super.dispatchDraw(canvas);
                 canvas.restore();
             } else {

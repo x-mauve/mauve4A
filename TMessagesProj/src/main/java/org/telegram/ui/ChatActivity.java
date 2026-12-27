@@ -36227,6 +36227,8 @@ public class ChatActivity extends BaseFragment implements
                 }
             });
 
+            // the menu of a message is at the same side of the screen as the message
+            final int menuEdge = optionsView != null || !(v instanceof ChatMessageCell) ? Gravity.NO_GRAVITY : message.isOutOwner() ? Gravity.RIGHT : Gravity.LEFT;
             ReactionsContainerLayout reactionsLayout = null;
             if (optionsView != null) {
                 scrimPopupContainerLayout.addView(optionsView);
@@ -36248,7 +36250,8 @@ public class ChatActivity extends BaseFragment implements
                 if (isReactionsAvailable && (!tags || (!getMessagesController().premiumFeaturesBlocked() && (getUserConfig().isPremium())))) {
                     int pad = 22;
                     int sPad = 24;
-                    reactionsLayout.setPadding(dp(4) + (LocaleController.isRTL ? 0 : sPad), dp(4), dp(4) + (LocaleController.isRTL ? sPad : 0), dp(pad));
+                    final boolean padRight = menuEdge != Gravity.NO_GRAVITY ? menuEdge == Gravity.LEFT : LocaleController.isRTL;
+                    reactionsLayout.setPadding(dp(4) + (padRight ? 0 : sPad), dp(4), dp(4) + (padRight ? sPad : 0), dp(pad));
 
                     ReactionsContainerLayout finalReactionsLayout = reactionsLayout;
                     reactionsLayout.setDelegate(new ReactionsContainerLayout.ReactionsContainerDelegate() {
@@ -36502,6 +36505,9 @@ public class ChatActivity extends BaseFragment implements
                 scrimPopupWindow.setAnimationStyle(0);
             }
             scrimPopupWindow.setFocusable(true);
+            if (menuEdge != Gravity.NO_GRAVITY) {
+                scrimPopupContainerLayout.setEdgeGravity(menuEdge);
+            }
             scrimPopupContainerLayout.measure(View.MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(1000), View.MeasureSpec.AT_MOST), View.MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(1000), View.MeasureSpec.AT_MOST));
             scrimPopupWindow.setInputMethodMode(ActionBarPopupWindow.INPUT_METHOD_NOT_NEEDED);
             scrimPopupWindow.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
@@ -36511,7 +36517,10 @@ public class ChatActivity extends BaseFragment implements
             ItemOptions.setGapBackgroundColor(popupLayout, Theme.multAlpha(getThemedColor(Theme.key_actionBarDefaultSubmenuItem), 0.06f));
 
             int popupX = v.getLeft() + (int) x - scrimPopupContainerLayout.getMeasuredWidth() + backgroundPaddings.left - AndroidUtilities.dp(28);
-            if (popupX < AndroidUtilities.dp(6)) {
+            if (menuEdge != Gravity.NO_GRAVITY) {
+                // shadows of the popup already leave a margin
+                popupX = menuEdge == Gravity.RIGHT ? Math.max(0, chatListView.getMeasuredWidth() - scrimPopupContainerLayout.getMeasuredWidth()) : 0;
+            } else if (popupX < AndroidUtilities.dp(6)) {
                 popupX = AndroidUtilities.dp(6);
             } else if (popupX > chatListView.getMeasuredWidth() - AndroidUtilities.dp(6) - scrimPopupContainerLayout.getMeasuredWidth()) {
                 popupX = chatListView.getMeasuredWidth() - AndroidUtilities.dp(6) - scrimPopupContainerLayout.getMeasuredWidth();

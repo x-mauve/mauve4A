@@ -4,6 +4,7 @@ import static org.telegram.messenger.AndroidUtilities.dp;
 
 import android.content.Context;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -12,6 +13,9 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.ui.ActionBar.ActionBarPopupWindow;
 
 public class ChatScrimPopupContainerLayout extends LinearLayout {
+
+    /** The background of the menu has wider shadows than the reactions, this makes their edges even. */
+    private static final int REACTIONS_EDGE_MARGIN = 4;
 
     private ReactionsContainerLayout reactionsLayout;
     private ActionBarPopupWindow.ActionBarPopupWindowLayout popupWindowLayout;
@@ -22,10 +26,44 @@ public class ChatScrimPopupContainerLayout extends LinearLayout {
     private float bottomViewYOffset;
     private float expandSize;
     private float bottomViewReactionsOffset;
+    private int edgeGravity = Gravity.NO_GRAVITY;
 
     public ChatScrimPopupContainerLayout(Context context) {
         super(context);
         setOrientation(LinearLayout.VERTICAL);
+    }
+
+    /**
+     * Keeps the menu and the reactions at the given side of the window, LEFT or RIGHT. Pages of the menu are
+     * often wider than the menu itself, so the window alone can't be put at the edge of the screen.
+     */
+    public void setEdgeGravity(int gravity) {
+        edgeGravity = gravity;
+        if (popupWindowLayout != null) {
+            stickToEdge(popupWindowLayout, 0);
+            if (popupWindowLayout.getSwipeBack() != null) {
+                popupWindowLayout.getSwipeBack().setStickToRight(gravity == Gravity.RIGHT);
+            }
+        }
+        if (reactionsLayout != null) {
+            stickToEdge(reactionsLayout, dp(REACTIONS_EDGE_MARGIN));
+            reactionsLayout.setTailGravity(gravity == Gravity.RIGHT ? Gravity.LEFT : Gravity.RIGHT);
+        }
+        if (bottomView != null) {
+            stickToEdge(bottomView, 0);
+        }
+        requestLayout();
+    }
+
+    private void stickToEdge(View view, int margin) {
+        final LayoutParams params = (LayoutParams) view.getLayoutParams();
+        params.gravity = edgeGravity;
+        params.leftMargin = edgeGravity == Gravity.LEFT ? margin : 0;
+        params.rightMargin = edgeGravity == Gravity.RIGHT ? margin : 0;
+    }
+
+    private View getMenuContainer() {
+        return popupWindowLayout.getSwipeBack() != null ? popupWindowLayout.getSwipeBack().getChildAt(0) : popupWindowLayout.getChildAt(0);
     }
 
     @Override
@@ -48,7 +86,9 @@ public class ChatScrimPopupContainerLayout extends LinearLayout {
         }
         if (reactionsLayout != null && popupWindowLayout != null) {
             reactionsLayout.getLayoutParams().width = LayoutHelper.WRAP_CONTENT;
-            ((LayoutParams) reactionsLayout.getLayoutParams()).rightMargin = 0;
+            if (edgeGravity == Gravity.NO_GRAVITY) {
+                ((LayoutParams) reactionsLayout.getLayoutParams()).rightMargin = 0;
+            }
             popupLayoutLeftOffset = 0;
             super.onMeasure(widthMeasureSpec, heightMeasureSpec);
 
@@ -61,13 +101,19 @@ public class ChatScrimPopupContainerLayout extends LinearLayout {
             if (popupWidth > maxWidth) {
                 maxWidth = popupWidth;
             }
+            if (edgeGravity != Gravity.NO_GRAVITY) {
+                maxWidth = Math.max(maxWidth, reactionsLayout.getMeasuredWidth() + dp(REACTIONS_EDGE_MARGIN));
+                if (MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED) {
+                    maxWidth = Math.min(maxWidth, MeasureSpec.getSize(widthMeasureSpec));
+                }
+            }
             if (reactionsLayout.showCustomEmojiReaction()) {
                 widthMeasureSpec = MeasureSpec.makeMeasureSpec(maxWidth, MeasureSpec.EXACTLY);
             }
             reactionsLayout.measureHint();
 
             int reactionsLayoutTotalWidth = reactionsLayout.getTotalWidth();
-            View menuContainer = popupWindowLayout.getSwipeBack() != null ? popupWindowLayout.getSwipeBack().getChildAt(0) : popupWindowLayout.getChildAt(0);
+            View menuContainer = getMenuContainer();
             int maxReactionsLayoutWidth = menuContainer.getMeasuredWidth() + dp(16) + dp(16) + dp(36);
             int hintTextWidth = reactionsLayout.getHintTextWidth();
             if (hintTextWidth > maxReactionsLayoutWidth) {
@@ -93,7 +139,9 @@ public class ChatScrimPopupContainerLayout extends LinearLayout {
                 reactionsLayout.getLayoutParams().width = LayoutHelper.WRAP_CONTENT;
             }
             int widthDiff = 0;
-            if (reactionsLayout.getMeasuredWidth() != maxWidth || !reactionsLayout.showCustomEmojiReaction()) {
+            if (edgeGravity != Gravity.NO_GRAVITY) {
+                updatePopupTranslation();
+            } else if (reactionsLayout.getMeasuredWidth() != maxWidth || !reactionsLayout.showCustomEmojiReaction()) {
                 if (popupWindowLayout.getSwipeBack() != null) {
                     widthDiff = popupWindowLayout.getSwipeBack().getMeasuredWidth() - popupWindowLayout.getSwipeBack().getChildAt(0).getMeasuredWidth();
                 }
@@ -115,7 +163,9 @@ public class ChatScrimPopupContainerLayout extends LinearLayout {
                 }
                 updatePopupTranslation();
             }
-            if (bottomView != null) {
+            if (bottomView != null && edgeGravity != Gravity.NO_GRAVITY) {
+                bottomView.getLayoutParams().width = menuContainer.getMeasuredWidth() + dp(16);
+            } else if (bottomView != null) {
                 if (reactionsLayout.showCustomEmojiReaction()) {
                     bottomView.getLayoutParams().width = menuContainer.getMeasuredWidth() + dp(16);
                     updatePopupTranslation();
@@ -129,8 +179,17 @@ public class ChatScrimPopupContainerLayout extends LinearLayout {
                 }
             }
             super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+            if (edgeGravity != Gravity.NO_GRAVITY) {
+                // the tail goes down past the free side of the menu
+                final int padding = edgeGravity == Gravity.RIGHT ? reactionsLayout.getPaddingLeft() : reactionsLayout.getPaddingRight();
+                reactionsLayout.bigCircleOffset = Math.max(reactionsLayout.getMeasuredWidth() - menuContainer.getMeasuredWidth() - dp(16), padding + dp(20));
+            }
         } else {
             super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+            if (edgeGravity != Gravity.NO_GRAVITY && popupWindowLayout != null && bottomView != null) {
+                bottomView.getLayoutParams().width = getMenuContainer().getMeasuredWidth() + dp(16);
+                super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+            }
         }
         if (tooSmall) {
             setMeasuredDimension(getMeasuredWidthAndState() | MEASURED_STATE_TOO_SMALL, getMeasuredHeightAndState());
