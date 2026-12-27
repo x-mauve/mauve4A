@@ -10,7 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **Message menu:** the chat blurs behind the menu, and the message you picked
-  stays sharp. Preferences → Appearance → Blur Behind Message Menu turns it off.
+  stays sharp. The menu opens above the message instead of covering it, and a
+  message too long for the screen scrolls. Preferences → Appearance → Blur Behind
+  Message Menu turns it off; it needs Enable Blur.
 
 ### Changed
 

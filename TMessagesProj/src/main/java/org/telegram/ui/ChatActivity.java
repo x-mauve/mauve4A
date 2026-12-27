@@ -26,6 +26,7 @@ import app.exteraless.components.MessageDetailsPopupWrapper;
 import app.exteraless.player.QueueActions;
 import app.exteraless.appearance.GlassMenuHelper;
 import app.exteraless.appearance.MessageMenuBlur;
+import app.exteraless.appearance.MessageMenuLayout;
 import org.telegram.utils.wallpaper.drawable.MotionBackgroundDrawable;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -1265,6 +1266,8 @@ public class ChatActivity extends BaseFragment implements
     public ActionBarPopupWindow scrimPopupWindow;
     private boolean scrimPopupWindowHideDimOnDismiss = true;
     private int scrimPopupX, scrimPopupY;
+    private MessageMenuLayout scrimLayout;
+    private MessageMenuLayout.Scroller scrimScroller;
     public ActionBarMenuSubItem[] scrimPopupWindowItems;
     private ActionBarMenuSubItem menuDeleteItem;
     private final Runnable updateDeleteItemRunnable = new Runnable() {
@@ -12521,6 +12524,50 @@ public class ChatActivity extends BaseFragment implements
         return instantCameraView instanceof InstantCameraView ? (InstantCameraView) instantCameraView : null;
     }
 
+    private void setScrimLayout(MessageMenuLayout layout) {
+        if (scrimLayout == layout) {
+            return;
+        }
+        scrimLayout = layout;
+        scrimScroller = layout == null ? null : new MessageMenuLayout.Scroller(getContext(), layout, () -> contentView.invalidate(), this::closeMenu);
+        // a moved message shows the text that was off the screen too
+        updateMessagesVisiblePart(false);
+    }
+
+    private boolean isScrimMessage(View child) {
+        if (scrimView == null || child == scrimView) {
+            return scrimView != null;
+        }
+        if (!(scrimView instanceof ChatMessageCell) || !(child instanceof ChatMessageCell)) {
+            return false;
+        }
+        final MessageObject.GroupedMessages group = ((ChatMessageCell) scrimView).getCurrentMessagesGroup();
+        return group != null && group == ((ChatMessageCell) child).getCurrentMessagesGroup();
+    }
+
+    private MessageMenuLayout createScrimLayout(View message, int menuHeight, int menuTopSpace) {
+        final MessageObject.GroupedMessages group = message instanceof ChatMessageCell ? ((ChatMessageCell) message).getCurrentMessagesGroup() : null;
+        float top = message.getY(), bottom = top + message.getMeasuredHeight();
+        for (int i = 0; group != null && i < chatListView.getChildCount(); i++) {
+            final View child = chatListView.getChildAt(i);
+            if (child instanceof ChatMessageCell && ((ChatMessageCell) child).getCurrentMessagesGroup() == group) {
+                top = Math.min(top, child.getY());
+                bottom = Math.max(bottom, child.getY() + child.getMeasuredHeight());
+            }
+        }
+        final float listY = chatListView.getY();
+        return MessageMenuLayout.create(
+            Math.max(0, AndroidUtilities.statusBarHeight + dp(4) - menuTopSpace),
+            contentView.getMeasuredHeight() - windowInsetsStateHolder.getCurrentMaxBottomInset() - dp(8),
+            menuHeight,
+            (int) (listY + top),
+            (int) (listY + bottom),
+            (int) (listY + chatListViewPaddingTop - chatListViewPaddingVisibleOffset),
+            dp(200),
+            dp(120)
+        );
+    }
+
     private void setScrimBlurBitmap(Bitmap bitmap) {
         if (scrimBlurBitmap != null && scrimBlurBitmap != bitmap) {
             scrimBlurBitmap.recycle();
@@ -12566,6 +12613,7 @@ public class ChatActivity extends BaseFragment implements
 
             // the previous blur may still be fading out
             setScrimBlurBitmap(null);
+            setScrimLayout(null);
             if (blur) {
                 ScrimOptions.makeGlobalBlurBitmaps((bitmapBg, bitmapOptions) -> {
                     setScrimBlurBitmap(bitmapBg);
@@ -12604,6 +12652,7 @@ public class ChatActivity extends BaseFragment implements
                         cell.invalidate();
                     }
                     setScrimView(null);
+                    setScrimLayout(null);
                     scrimViewTask = null;
                     scrimViewReaction = null;
                     contentView.invalidate();
@@ -18295,7 +18344,8 @@ public class ChatActivity extends BaseFragment implements
                 messageCell.isBlurred = (top < clipTop && bottom > clipTop) || (bottom > chatListView.getMeasuredHeight() - blurredViewBottomOffset && top < chatListView.getMeasuredHeight() - blurredViewBottomOffset);
             }
 
-            if (bottom <= clipTopFinal || top > clipBottomFinal) {
+            final boolean movedByMenu = scrimLayout != null && isScrimMessage(view);
+            if (!movedByMenu && (bottom <= clipTopFinal || top > clipBottomFinal)) {
                 if (messageCell != null) {
                     if (blurEnabled) {
                         messageCell.setVisibleOnScreen(false, 0, 0);
@@ -18306,7 +18356,7 @@ public class ChatActivity extends BaseFragment implements
                 continue;
             }
             if (messageCell != null) {
-                messageCell.setVisibleOnScreen(true, clipTopFinal - top, bottom - clipBottomFinal);
+                messageCell.setVisibleOnScreen(true, movedByMenu ? 0 : clipTopFinal - top, movedByMenu ? 0 : bottom - clipBottomFinal);
                 if (checkPremiumFloodWait) {
                     if (messageCell.checkLoadCaughtPremiumFloodWait()) {
                         showPremiumFloodWaitBulletin(false);
@@ -18322,6 +18372,10 @@ public class ChatActivity extends BaseFragment implements
             int viewBottom = view.getMeasuredHeight();
             if (viewBottom > height) {
                 viewBottom = viewTop + height;
+            }
+            if (movedByMenu) {
+                viewTop = 0;
+                viewBottom = view.getMeasuredHeight();
             }
             int keyboardOffset = contentView.getKeyboardHeight();
             if (keyboardOffset < AndroidUtilities.dp(20) && chatActivityEnterView.isPopupShowing() || chatActivityEnterView.panelAnimationInProgress()) {
@@ -20318,12 +20372,21 @@ public class ChatActivity extends BaseFragment implements
             return false;
         }
 
+        /** The clip of the message under its open menu, in the coordinates of the moved message. */
+        private float getScrimClipTop(float listTop) {
+            return scrimLayout == null ? listTop : AndroidUtilities.lerp(listTop, scrimLayout.viewportTop, scrimViewProgress) - scrimLayout.getOffset(scrimViewProgress);
+        }
+
+        private float getScrimClipBottom(float listBottom) {
+            return scrimLayout == null ? listBottom : AndroidUtilities.lerp(listBottom, scrimLayout.viewportBottom, scrimViewProgress) - scrimLayout.getOffset(scrimViewProgress);
+        }
+
         private void drawChildElement(Canvas canvas, float listTop, ChatMessageCell cell, int type) {
             int restoreCount = canvas.save();
             float canvasOffsetX = chatListView.getLeft() + cell.getX();
             float canvasOffsetY = chatListView.getY() + cell.getY() + cell.getPaddingTop();
             float alpha = cell.shouldDrawAlphaLayer() ? cell.getAlpha() : 1f;
-            canvas.clipRect(chatListView.getLeft(), listTop, chatListView.getRight(), chatListView.getY() + chatListView.getMeasuredHeight() - blurredViewBottomOffset - windowInsetsStateHolder.getCurrentMaxBottomInset() - inputIslandHeightCurrent - dp(9));
+            canvas.clipRect(chatListView.getLeft(), listTop, chatListView.getRight(), getScrimClipBottom(chatListView.getY() + chatListView.getMeasuredHeight() - blurredViewBottomOffset - windowInsetsStateHolder.getCurrentMaxBottomInset() - inputIslandHeightCurrent - dp(9)));
             canvas.translate(canvasOffsetX, canvasOffsetY);
             cell.setInvalidatesParent(true);
             if (type == 0) {
@@ -20495,7 +20558,14 @@ public class ChatActivity extends BaseFragment implements
                         canvas.drawRect(0, 0, getMeasuredWidth(), getMeasuredHeight(), scrimPaint);
                     }
                 } else {
-                    float listTop = chatListView.getY() + chatListViewPaddingTop - chatListViewPaddingVisibleOffset - AndroidUtilities.dp(4);
+                    if (scrimScroller != null && scrimScroller.computeScroll()) {
+                        postInvalidateOnAnimation();
+                    }
+                    canvas.save();
+                    if (scrimLayout != null) {
+                        canvas.translate(0, scrimLayout.getOffset(scrimViewProgress));
+                    }
+                    float listTop = getScrimClipTop(chatListView.getY() + chatListViewPaddingTop - chatListViewPaddingVisibleOffset - AndroidUtilities.dp(4));
                     MessageObject.GroupedMessages scrimGroup;
                     if (scrimView instanceof ChatMessageCell) {
                         scrimGroup = ((ChatMessageCell) scrimView).getCurrentMessagesGroup();
@@ -20537,11 +20607,11 @@ public class ChatActivity extends BaseFragment implements
                                 b += scrimGroup.transitionParams.cell.getTranslationY();
                             }
 
-                            if (t < chatListViewPaddingTop - chatListViewPaddingVisibleOffset - AndroidUtilities.dp(20)) {
+                            if (scrimLayout == null && t < chatListViewPaddingTop - chatListViewPaddingVisibleOffset - AndroidUtilities.dp(20)) {
                                 t = chatListViewPaddingTop - chatListViewPaddingVisibleOffset - AndroidUtilities.dp(20);
                             }
 
-                            if (b > chatListView.getMeasuredHeight() + AndroidUtilities.dp(20)) {
+                            if (scrimLayout == null && b > chatListView.getMeasuredHeight() + AndroidUtilities.dp(20)) {
                                 b = chatListView.getMeasuredHeight() + AndroidUtilities.dp(20);
                             }
 
@@ -20562,7 +20632,7 @@ public class ChatActivity extends BaseFragment implements
                                     - dp(9)
                                     - (mentionContainer != null ? mentionContainer.clipBottom() : 0);
 
-                            canvas.clipRect(0, listTop + (mentionContainer != null ? mentionContainer.clipTop() : 0), getMeasuredWidth(), viewClipBottom2);
+                            canvas.clipRect(0, listTop + (mentionContainer != null ? mentionContainer.clipTop() : 0), getMeasuredWidth(), getScrimClipBottom(viewClipBottom2));
                             canvas.translate(0, chatListView.getY());
                             scrimGroup.transitionParams.cell.drawBackground(canvas, (int) l, (int) t, (int) r, (int) b, scrimGroup.transitionParams.pinnedTop, scrimGroup.transitionParams.pinnedBotton, selected, 0);
                             canvas.restore();
@@ -20591,7 +20661,7 @@ public class ChatActivity extends BaseFragment implements
                             clipBottom = Math.max(clipBottom, chatActivityEnterView.botCommandsMenuContainer.clipBottom());
                         }
                         viewClipTop += clipTop;
-                        viewClipBottom -= clipBottom;
+                        viewClipBottom = getScrimClipBottom(viewClipBottom - clipBottom);
 
                         if (cell == null || !cell.getTransitionParams().animateBackgroundBoundsInner) {
                             viewClipLeft = Math.max(viewClipLeft, chatListView.getLeft() + child.getX());
@@ -20796,6 +20866,7 @@ public class ChatActivity extends BaseFragment implements
                         }
                         drawReactionsAfter.clear();
                     }
+                    canvas.restore();
                 }
 
                 if (scrimViewReaction == null && scrimViewAlpha < 1f) {
@@ -36448,9 +36519,16 @@ public class ChatActivity extends BaseFragment implements
             } else {
                 popupY = inBubbleMode ? 0 : AndroidUtilities.statusBarHeight;
             }
+            // the message can be moved out from under the menu only when the chat behind it is blurred
+            final int menuTopSpace = reactionsLayout != null && reactionsLayout.getParent() == scrimPopupContainerLayout ? ((LinearLayout.LayoutParams) reactionsLayout.getLayoutParams()).topMargin : 0;
+            final MessageMenuLayout menuLayout = menuBackground[0] == null || isInsideContainer || inBubbleMode ? null :
+                createScrimLayout(v, scrimPopupContainerLayout.getMeasuredHeight(), menuTopSpace);
+            if (menuLayout != null) {
+                popupY = menuLayout.popupY;
+            }
             final int finalPopupX = scrimPopupX = popupX;
             final int finalPopupY = scrimPopupY = popupY;
-            scrimPopupContainerLayout.setMaxHeight(maxY + height - popupY);
+            scrimPopupContainerLayout.setMaxHeight(menuLayout != null ? menuLayout.menuHeight : maxY + height - popupY);
             ReactionsContainerLayout finalReactionsLayout = reactionsLayout;
             Runnable showMenu = () -> {
                 if (scrimPopupWindow == null || fragmentView == null || scrimPopupWindow.isShowing() || !AndroidUtilities.isActivityRunning(getParentActivity())) {
@@ -36483,6 +36561,11 @@ public class ChatActivity extends BaseFragment implements
             }
             dimBehindView(v, true);
             setScrimBlurBitmap(menuBackground[0]);
+            setScrimLayout(menuLayout);
+            if (scrimScroller != null && scrimPopupWindow != null) {
+                scrimPopupWindow.setTouchInterceptor(scrimScroller);
+                scrimPopupWindow.getContentView().getRootView().setOnGenericMotionListener(scrimScroller);
+            }
             hideHints(false);
             if (topUndoView != null) {
                 topUndoView.hide(true, 1);
