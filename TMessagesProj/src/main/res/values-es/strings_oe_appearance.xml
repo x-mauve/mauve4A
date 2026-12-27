@@ -40,7 +40,7 @@
     <string name="OEAppearanceSwitchStyle">Interruptores</string>
     <string name="OEAppearanceSliderStyle">Deslizadores</string>
     <string name="OEAppearanceBlur">Opciones de desenfoque</string>
-    <string name="OEAppearanceForceBlur">Forzar el desenfoque</string>
+    <string name="OEAppearanceForceBlur">Activar el desenfoque</string>
     <string name="OEAppearanceDisableAvatarBlur">Desactivar el desenfoque de los avatares</string>
     <string name="OEAppearanceBlurInfo">Los efectos de desenfoque se aplicarán a todos los temas y anularán sus ajustes predeterminados.</string>
     <string name="OEAppearanceRestartNow">Reiniciar</string>

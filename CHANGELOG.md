@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Message menu:** the chat blurs behind the menu, and the message you picked
   stays sharp. Preferences → Appearance → Blur Behind Message Menu turns it off.
 
+### Changed
+
+- **Appearance:** Force Blur is now called Enable Blur.
+
 ## [1.0.0-preview.2] - 2026-12-26
 
 ### Added

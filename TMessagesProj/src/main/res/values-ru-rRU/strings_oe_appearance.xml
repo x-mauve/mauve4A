@@ -45,7 +45,7 @@
     <string name="OEAppearanceSliderStyle">Слайдеры</string>
 
     <string name="OEAppearanceBlur">Размытие</string>
-    <string name="OEAppearanceForceBlur">Принудительное размытие</string>
+    <string name="OEAppearanceForceBlur">Включить размытие</string>
     <string name="OEAppearanceDisableAvatarBlur">Отключить размытие аватарок</string>
     <string name="OEAppearanceBlurInfo">Размытие будет применяться ко всем темам, независимо от их настроек.</string>
 

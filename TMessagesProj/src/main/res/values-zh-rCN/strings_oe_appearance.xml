@@ -40,7 +40,7 @@
     <string name="OEAppearanceSwitchStyle">开关</string>
     <string name="OEAppearanceSliderStyle">滑块</string>
     <string name="OEAppearanceBlur">模糊选项</string>
-    <string name="OEAppearanceForceBlur">强制模糊</string>
+    <string name="OEAppearanceForceBlur">启用模糊</string>
     <string name="OEAppearanceDisableAvatarBlur">关闭头像模糊</string>
     <string name="OEAppearanceBlurInfo">模糊效果将应用于所有主题，并覆盖它们的默认设置。</string>
     <string name="OEAppearanceRestartNow">重启</string>

@@ -39,7 +39,7 @@
     <string name="OEAppearanceSwitchStyle">المفاتيح</string>
     <string name="OEAppearanceSliderStyle">أشرطة التمرير</string>
     <string name="OEAppearanceBlur">خيارات التمويه</string>
-    <string name="OEAppearanceForceBlur">فرض التمويه</string>
+    <string name="OEAppearanceForceBlur">تفعيل التمويه</string>
     <string name="OEAppearanceDisableAvatarBlur">تعطيل تمويه الصورة الرمزية</string>
     <string name="OEAppearanceBlurInfo">ستُطبّق تأثيرات التمويه على جميع السمات متجاوزةً إعداداتها الافتراضية.</string>
     <string name="OEAppearanceRestartNow">إعادة التشغيل</string>
