@@ -63,6 +63,9 @@
     <string name="OEAppearanceGlassMessageMenu">قائمة رسائل زجاجية</string>
     <string name="OEAppearanceGlassMessageMenuInfo">تصبح قائمة الرسالة وشريط التفاعلات من زجاج مصنفر.</string>
     <string name="OEAppearanceGlassMessageMenuBlurOff">تحتاج القوائم الزجاجية إلى التمويه، وهو معطّل حاليًا.</string>
+    <string name="OEAppearanceMessageMenuBlur">تمويه خلف قائمة الرسالة</string>
+    <string name="OEAppearanceMessageMenuBlurInfo">تُموَّه الدردشة أثناء فتح قائمة الرسالة، وتبقى الرسالة نفسها واضحة.</string>
+    <string name="OEAppearanceMessageMenuBlurOff">يحتاج هذا الخيار إلى التمويه، وهو معطّل حاليًا.</string>
     <string name="OEAppearanceIconPacks">حزم الأيقونات</string>
     <string name="OEAppearanceIconPacksInfo">تخصيص الأيقونات في جميع أنحاء التطبيق</string>
     <string name="OEAppearancePillStack">شريط الكبسولات</string>

@@ -64,6 +64,9 @@
     <string name="OEAppearanceGlassMessageMenu">Menú de mensaje de cristal</string>
     <string name="OEAppearanceGlassMessageMenuInfo">El menú del mensaje y la barra de reacciones pasan a ser cristal esmerilado.</string>
     <string name="OEAppearanceGlassMessageMenuBlurOff">Los menús de cristal necesitan el desenfoque, que ahora está desactivado.</string>
+    <string name="OEAppearanceMessageMenuBlur">Desenfoque tras el menú del mensaje</string>
+    <string name="OEAppearanceMessageMenuBlurInfo">El chat se desenfoca mientras el menú del mensaje está abierto. El mensaje se mantiene nítido.</string>
+    <string name="OEAppearanceMessageMenuBlurOff">Esta opción necesita el desenfoque, que ahora está desactivado.</string>
     <string name="OEAppearanceIconPacks">Paquetes de iconos</string>
     <string name="OEAppearanceIconPacksInfo">Personaliza los iconos de toda la app</string>
     <string name="OEAppearancePillStack">Píldoras</string>

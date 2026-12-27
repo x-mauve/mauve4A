@@ -64,6 +64,9 @@
     <string name="OEAppearanceGlassMessageMenu">Szklane menu wiadomości</string>
     <string name="OEAppearanceGlassMessageMenuInfo">Menu wiadomości i pasek reakcji stają się matowym szkłem.</string>
     <string name="OEAppearanceGlassMessageMenuBlurOff">Szklane menu wymaga rozmycia, które jest obecnie wyłączone.</string>
+    <string name="OEAppearanceMessageMenuBlur">Rozmycie za menu wiadomości</string>
+    <string name="OEAppearanceMessageMenuBlurInfo">Czat jest rozmyty, gdy menu wiadomości jest otwarte. Sama wiadomość pozostaje ostra.</string>
+    <string name="OEAppearanceMessageMenuBlurOff">Ta opcja wymaga rozmycia, które jest obecnie wyłączone.</string>
     <string name="OEAppearanceIconPacks">Paczki ikon</string>
     <string name="OEAppearanceIconPacksInfo">Dostosuj ikony w całej aplikacji</string>
     <string name="OEAppearancePillStack">Pigułki</string>

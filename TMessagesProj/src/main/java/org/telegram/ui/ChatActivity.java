@@ -25,6 +25,7 @@ import app.exteraless.components.ActionRow;
 import app.exteraless.components.MessageDetailsPopupWrapper;
 import app.exteraless.player.QueueActions;
 import app.exteraless.appearance.GlassMenuHelper;
+import app.exteraless.appearance.MessageMenuBlur;
 import org.telegram.utils.wallpaper.drawable.MotionBackgroundDrawable;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -12520,6 +12521,21 @@ public class ChatActivity extends BaseFragment implements
         return instantCameraView instanceof InstantCameraView ? (InstantCameraView) instantCameraView : null;
     }
 
+    private void setScrimBlurBitmap(Bitmap bitmap) {
+        if (scrimBlurBitmap != null && scrimBlurBitmap != bitmap) {
+            scrimBlurBitmap.recycle();
+        }
+        scrimBlurBitmap = bitmap;
+        if (bitmap == null) {
+            scrimBlurBitmapShader = null;
+            scrimBlurBitmapPaint = null;
+            return;
+        }
+        scrimBlurBitmapPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        scrimBlurBitmapPaint.setShader(scrimBlurBitmapShader = new BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+        scrimBlurMatrix = new Matrix();
+    }
+
     private void dimBehindView(float value, boolean blur, boolean hidePagedownButtons) {
         boolean enable = value > 0;
         if (scrimView instanceof ChatMessageCell) {
@@ -12548,12 +12564,11 @@ public class ChatActivity extends BaseFragment implements
             scrimProgressDirection = true;
             animators.add(scrimPaintAlphaAnimator = ValueAnimator.ofFloat(0, value));
 
+            // the previous blur may still be fading out
+            setScrimBlurBitmap(null);
             if (blur) {
                 ScrimOptions.makeGlobalBlurBitmaps((bitmapBg, bitmapOptions) -> {
-                    scrimBlurBitmap = bitmapBg;
-                    scrimBlurBitmapPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                    scrimBlurBitmapPaint.setShader(scrimBlurBitmapShader = new BitmapShader(scrimBlurBitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
-                    scrimBlurMatrix = new Matrix();
+                    setScrimBlurBitmap(bitmapBg);
                     scrimBlur3SourceBitmap.setBitmap(bitmapOptions);
                     Blur3Utils.checkBitmapSourceMatrixScale(scrimBlur3SourceBitmap, fragmentView);
                     scrimBlur3Factory.invalidateAllLinkedViews();
@@ -12584,12 +12599,7 @@ public class ChatActivity extends BaseFragment implements
             @Override
             public void onAnimationEnd(Animator animation) {
                 if (!enable) {
-                    if (scrimBlurBitmap != null) {
-                        scrimBlurBitmapShader = null;
-                        scrimBlurBitmapPaint = null;
-                        scrimBlurBitmap.recycle();
-                        scrimBlurBitmap = null;
-                    }
+                    setScrimBlurBitmap(null);
                     if (cell != null) {
                         cell.invalidate();
                     }
@@ -13689,7 +13699,16 @@ public class ChatActivity extends BaseFragment implements
     }
 
     private void updateScrimSourceBitmap() {
+        updateScrimSourceBitmap(null);
+    }
+
+    private void updateScrimSourceBitmap(Utilities.Callback<Bitmap> onBackground) {
         ScrimOptions.makeGlobalBlurBitmaps((bitmapBg, bitmapOptions) -> {
+            if (onBackground != null) {
+                onBackground.run(bitmapBg);
+            } else {
+                bitmapBg.recycle();
+            }
             scrimBlur3SourceBitmap.setBitmap(bitmapOptions);
             Blur3Utils.checkBitmapSourceMatrixScale(scrimBlur3SourceBitmap, fragmentView);
             scrimBlur3Factory.invalidateAllLinkedViews();
@@ -20785,7 +20804,7 @@ public class ChatActivity extends BaseFragment implements
                         final float s = (float) getMeasuredWidth() / scrimBlurBitmap.getWidth();
                         scrimBlurMatrix.postScale(s, s);
                         scrimBlurBitmapShader.setLocalMatrix(scrimBlurMatrix);
-                        scrimBlurBitmapPaint.setAlpha((int) (0xFF * scrimViewProgress));
+                        scrimBlurBitmapPaint.setAlpha((int) (0xFF * scrimViewProgress * (1f - scrimViewAlpha)));
                         canvas.drawRect(0, 0, getMeasuredWidth(), getMeasuredHeight(), scrimBlurBitmapPaint);
                     } else {
                         scrimPaint.setAlpha((int) (255 * scrimPaintAlpha * (1f - scrimViewAlpha)));
@@ -34943,7 +34962,12 @@ public class ChatActivity extends BaseFragment implements
             }
             MessageSeenView messageSeenView = null;
 
-            updateScrimSourceBitmap();
+            final Bitmap[] menuBackground = new Bitmap[1];
+            if (MessageMenuBlur.isEnabled(currentAccount, themeDelegate)) {
+                updateScrimSourceBitmap(bitmap -> menuBackground[0] = MessageMenuBlur.cropTo(bitmap, contentView));
+            } else {
+                updateScrimSourceBitmap();
+            }
 
             popupLayout.setBackground(scrimBlur3Factory.create(popupLayout, true)
                 .setColorProvider(BlurredBackgroundProviderImpl.messageMenuBackground(resourceProvider))
@@ -36458,6 +36482,7 @@ public class ChatActivity extends BaseFragment implements
                 GlassMenuHelper.captureBlur(scrimBlur3SourceBitmap, scrimBlur3Factory, fragmentView);
             }
             dimBehindView(v, true);
+            setScrimBlurBitmap(menuBackground[0]);
             hideHints(false);
             if (topUndoView != null) {
                 topUndoView.hide(true, 1);

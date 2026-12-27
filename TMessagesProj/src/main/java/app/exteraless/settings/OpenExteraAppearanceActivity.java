@@ -100,6 +100,7 @@ public class OpenExteraAppearanceActivity extends BaseNekoSettingsActivity {
     private int blurHeaderRow;
     private int glassOutlineRow;
     private int glassMessageMenuRow;
+    private int messageMenuBlurRow;
     private int forceBlurRow;
     private int disableAvatarBlurRow;
     private int blurDividerRow;
@@ -259,6 +260,7 @@ public class OpenExteraAppearanceActivity extends BaseNekoSettingsActivity {
         blurHeaderRow = addRow("blurHeader");
         glassOutlineRow = addRow("glassOutline");
         glassMessageMenuRow = addRow("glassMessageMenu");
+        messageMenuBlurRow = addRow("messageMenuBlur");
         forceBlurRow = addRow("forceBlur");
         disableAvatarBlurRow = addRow("disableAvatarBlur");
         blurDividerRow = addRow();
@@ -310,6 +312,25 @@ public class OpenExteraAppearanceActivity extends BaseNekoSettingsActivity {
     private void rebuildAll() {
         if (parentLayout != null) {
             parentLayout.rebuildAllFragmentViews(false, false);
+        }
+    }
+
+    /** Offers to turn blur on when an option that needs it was enabled without it. */
+    private void offerBlur(boolean enabled, int blurOffText) {
+        if (enabled && !LiteMode.isEnabledSetting(LiteMode.FLAG_CHAT_BLUR) && getParentActivity() != null) {
+            BulletinFactory.of(this)
+                    .createSimpleBulletin(R.raw.info,
+                            getString(blurOffText),
+                            getString(R.string.Enable),
+                            () -> {
+                                LiteMode.toggleFlag(LiteMode.FLAG_CHAT_BLUR, true);
+                                notifyRow(forceBlurRow);
+                                rebuildAll();
+                                showPowerSaverNotice();
+                            })
+                    .show();
+        } else if (enabled) {
+            showPowerSaverNotice();
         }
     }
 
@@ -819,21 +840,14 @@ public class OpenExteraAppearanceActivity extends BaseNekoSettingsActivity {
             }
             // Стеклянное меню рисуется поверх
             // блюра, и без него настройка не даёт ничего видимого, поэтому предлагаем включить.
-            if (enabled && !LiteMode.isEnabledSetting(LiteMode.FLAG_CHAT_BLUR) && getParentActivity() != null) {
-                BulletinFactory.of(this)
-                        .createSimpleBulletin(R.raw.info,
-                                getString(R.string.OEAppearanceGlassMessageMenuBlurOff),
-                                getString(R.string.Enable),
-                                () -> {
-                                    LiteMode.toggleFlag(LiteMode.FLAG_CHAT_BLUR, true);
-                                    notifyRow(forceBlurRow);
-                                    rebuildAll();
-                                    showPowerSaverNotice();
-                                })
-                        .show();
-            } else if (enabled) {
-                showPowerSaverNotice();
+            offerBlur(enabled, R.string.OEAppearanceGlassMessageMenuBlurOff);
+            return;
+        } else if (position == messageMenuBlurRow) {
+            boolean enabled = AppearanceConfig.messageMenuBlur.toggleConfigBool();
+            if (view instanceof TextCheckCell) {
+                ((TextCheckCell) view).setChecked(enabled);
             }
+            offerBlur(enabled, R.string.OEAppearanceMessageMenuBlurOff);
             return;
         } else if (position == separateHeadersRow
                 && AppearanceConfig.sectionsSeparatedHeadersForced()) {
@@ -1014,6 +1028,8 @@ public class OpenExteraAppearanceActivity extends BaseNekoSettingsActivity {
                         cell.setTextAndCheck(getString(R.string.OEAppearanceSeparateHeaders), AppearanceConfig.sectionsSeparatedHeaders(), true);
                     } else if (position == glassMessageMenuRow) {
                         cell.setTextAndValueAndCheck(getString(R.string.OEAppearanceGlassMessageMenu), getString(R.string.OEAppearanceGlassMessageMenuInfo), AppearanceConfig.glassMessageMenu.Bool(), true, true);
+                    } else if (position == messageMenuBlurRow) {
+                        cell.setTextAndValueAndCheck(getString(R.string.OEAppearanceMessageMenuBlur), getString(R.string.OEAppearanceMessageMenuBlurInfo), AppearanceConfig.messageMenuBlur.Bool(), true, true);
                     } else if (position == forceBlurRow) {
                         cell.setTextAndCheck(getString(R.string.OEAppearanceForceBlur), LiteMode.isEnabledSetting(LiteMode.FLAG_CHAT_BLUR), true);
                     } else if (position == disableAvatarBlurRow) {

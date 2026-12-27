@@ -64,6 +64,9 @@
     <string name="OEAppearanceGlassMessageMenu">玻璃消息菜单</string>
     <string name="OEAppearanceGlassMessageMenuInfo">消息菜单和回应栏将变为磨砂玻璃效果。</string>
     <string name="OEAppearanceGlassMessageMenuBlurOff">玻璃菜单需要模糊效果，而它当前已关闭。</string>
+    <string name="OEAppearanceMessageMenuBlur">消息菜单背景模糊</string>
+    <string name="OEAppearanceMessageMenuBlurInfo">打开消息菜单时聊天会变模糊，消息本身保持清晰。</string>
+    <string name="OEAppearanceMessageMenuBlurOff">此选项需要模糊效果，而它当前已关闭。</string>
     <string name="OEAppearanceIconPacks">图标包</string>
     <string name="OEAppearanceIconPacksInfo">自定义应用中的图标</string>
     <string name="OEAppearancePillStack">胶囊栏</string>

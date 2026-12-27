@@ -107,6 +107,9 @@
     <string name="OEAppearanceTitleTextCustom">Свой текст</string>
     <string name="OEAppearanceGlassMessageMenuInfo">Меню сообщения и панель реакций становятся матовым стеклом.</string>
     <string name="OEAppearanceGlassMessageMenuBlurOff">Стеклянным меню нужно размытие, а оно сейчас выключено.</string>
+    <string name="OEAppearanceMessageMenuBlur">Размытие за меню сообщения</string>
+    <string name="OEAppearanceMessageMenuBlurInfo">Пока меню сообщения открыто, чат размывается. Само сообщение остаётся чётким.</string>
+    <string name="OEAppearanceMessageMenuBlurOff">Для этого нужно размытие, а оно сейчас выключено.</string>
     <string name="OEAppearancePowerSaverActive">При заряде ниже %1$d%% работает энергосбережение, и размытие с анимациями на паузе. Настройка сохранена и вернётся, когда зарядишь телефон.</string>
     <string name="OEAppearancePowerSaverSettings">Энергосбережение</string>
     <string name="OEBottomNavigationBarMode">Нижняя панель навигации</string>

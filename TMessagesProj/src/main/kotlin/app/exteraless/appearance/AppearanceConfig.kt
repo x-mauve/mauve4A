@@ -220,6 +220,17 @@ object AppearanceConfig {
         return glassMessageMenu.Bool()
     }
 
+    /** Blur the chat behind the message menu instead of dimming it. */
+    @JvmField
+    val messageMenuBlur =
+        addConfig("OEAppearanceMessageMenuBlur", ConfigItem.configTypeBool, true)
+
+    @JvmStatic
+    fun messageMenuBlur(): Boolean {
+        ensureLoaded()
+        return messageMenuBlur.Bool()
+    }
+
     @JvmStatic
     fun glassOutlineStyle(): Int {
         ensureLoaded()
