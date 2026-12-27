@@ -150,8 +150,9 @@ public final class MainTabsUiHelper {
 
     public static void setBlurBounds(RectF rectF, View view, int bottomInset) {
         if (isNavigationBlurEnabled()) {
+            // a bit lower than the screen: the grid of the blur moves within the captured area
             final int height = view.getMeasuredHeight();
-            rectF.set(0, height - bottomInset - AndroidUtilities.dp(getTabsViewHeightDp()), view.getMeasuredWidth(), height);
+            rectF.set(0, height - bottomInset - AndroidUtilities.dp(getTabsViewHeightDp()), view.getMeasuredWidth(), height + AndroidUtilities.dp(8));
             return;
         }
         final int bottom;

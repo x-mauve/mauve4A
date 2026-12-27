@@ -60,6 +60,39 @@ public class DownscaleScrollableNoiseSuppressor {
         edgeBlurEnabled = true;
     }
 
+    private int edgeScrollX, edgeScrollY;
+
+    /** Moves the grid of the edge blur together with the scrolled content, a fixed one makes a slow scroll jerk. */
+    public void setEdgeBlurScroll(int scrollX, int scrollY) {
+        final int x = Math.floorMod(scrollX, EDGE_BLUR_DOWNSAMPLE);
+        final int y = Math.floorMod(scrollY, EDGE_BLUR_DOWNSAMPLE);
+        if (edgeScrollX == x && edgeScrollY == y) {
+            return;
+        }
+        edgeScrollX = x;
+        edgeScrollY = y;
+        for (SourcePart part : rectRenderNodes) {
+            if (part.renderNodesForEdge != null) {
+                part.renderNodesForEdge.setGridOffset(x, y);
+            }
+        }
+    }
+
+    public int getDownsampleOffsetX(int index) {
+        return index == DRAW_EDGE_BLUR ? -edgeScrollX : 0;
+    }
+
+    public int getDownsampleOffsetY(int index) {
+        return index == DRAW_EDGE_BLUR ? -edgeScrollY : 0;
+    }
+
+    private int positionsGeneration;
+
+    /** Changes with the captured areas: what has recorded {@link #drawInline} has to record it again. */
+    public int getPositionsGeneration() {
+        return positionsGeneration;
+    }
+
     public void draw(Canvas canvas, int index) {
         if (!canvas.isHardwareAccelerated()) {
             throw new IllegalStateException();
@@ -262,6 +295,16 @@ public class DownscaleScrollableNoiseSuppressor {
             }
         }
 
+        /** The content goes by the offset on the grid, the result goes back by it. */
+        public void setGridOffset(int x, int y) {
+            renderNodeOriginalWithOffset.setTranslationX((float) x / k);
+            renderNodeOriginalWithOffset.setTranslationY((float) y / k);
+            for (RenderNode renderNode : renderNodeRestored) {
+                renderNode.setTranslationX(-x);
+                renderNode.setTranslationY(-y);
+            }
+        }
+
         public void setScale(int scaleX, int scaleY) {
             this.scaleX = scaleX;
             this.scaleY = scaleY;
@@ -313,9 +356,6 @@ public class DownscaleScrollableNoiseSuppressor {
             sourcePart.renderNodesForBlur.onScrolled(dx, dy);
             if (sourcePart.renderNodesForGlass != null) {
                 sourcePart.renderNodesForGlass.onScrolled(dx, dy);
-            }
-            if (sourcePart.renderNodesForEdge != null) {
-                sourcePart.renderNodesForEdge.onScrolled(dx, dy);
             }
         }
     }
@@ -477,15 +517,20 @@ public class DownscaleScrollableNoiseSuppressor {
                 renderNodesForEdge = new DownscaledRenderNode("edge", 0);
                 renderNodesForEdge.setScale(EDGE_BLUR_DOWNSAMPLE, EDGE_BLUR_DOWNSAMPLE);
                 renderNodesForEdge.setPrimaryEffectBlur(dpf2(7));
+                renderNodesForEdge.setGridOffset(edgeScrollX, edgeScrollY);
             }
             return renderNodesForEdge.renderNodeRestored[0];
         }
 
         private void setPosition(RectF position) {
-            this.position.left = roundDown(position.left, 16);
-            this.position.top = roundDown(position.top, 16);
-            this.position.right = roundUp(position.right, 16);
-            this.position.bottom = roundUp(position.bottom, 16);
+            final int left = roundDown(position.left, 16);
+            final int top = roundDown(position.top, 16);
+            final int right = roundUp(position.right, 16);
+            final int bottom = roundUp(position.bottom, 16);
+            if (this.position.left != left || this.position.top != top || this.position.right != right || this.position.bottom != bottom) {
+                this.position.set(left, top, right, bottom);
+                positionsGeneration++;
+            }
         }
 
         public void invalidate() {
@@ -518,8 +563,15 @@ public class DownscaleScrollableNoiseSuppressor {
         return rectRenderNodesCount;
     }
 
+    private void setRenderNodesCount(int count) {
+        if (rectRenderNodesCount != count) {
+            rectRenderNodesCount = count;
+            positionsGeneration++;
+        }
+    }
+
     public void setupRenderNodes(GlassPositionsArray positions) {
-        rectRenderNodesCount = positions.size();
+        setRenderNodesCount(positions.size());
 
         while (rectRenderNodesCount > rectRenderNodes.size()) {
             rectRenderNodes.add(new SourcePart());
@@ -531,7 +583,7 @@ public class DownscaleScrollableNoiseSuppressor {
     }
 
     public void setupRenderNodes(List<RectF> positions, int count) {
-        rectRenderNodesCount = count;
+        setRenderNodesCount(count);
 
         while (rectRenderNodesCount > rectRenderNodes.size()) {
             rectRenderNodes.add(new SourcePart());

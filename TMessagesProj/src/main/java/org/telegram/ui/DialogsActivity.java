@@ -15032,6 +15032,33 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         iBlur3Positions.add(iBlur3PositionMainTabs);
     }
 
+    private Runnable parentTabsGlassInvalidationCallback;
+    private int parentTabsPositionsGeneration = -1;
+
+    @Override
+    public void setParentTabsGlassInvalidationCallback(Runnable callback) {
+        parentTabsGlassInvalidationCallback = callback;
+    }
+
+    /** The place of the tabs settles after the first frames, the capture has to follow it. */
+    @Override
+    public void setParentGlass(@Nullable RectF position, @Nullable Runnable onCaptured) {
+        super.setParentGlass(position, onCaptured);
+        if (position == null ? !parentGlassPosition.isEmpty() : !parentGlassPosition.equals(position)) {
+            if (position == null) {
+                parentGlassPosition.setEmpty();
+            } else {
+                parentGlassPosition.set(position);
+            }
+            glassEngine.setExternalCapturePosition(position);
+            if (fragmentView != null) {
+                fragmentView.invalidate();
+            }
+        }
+    }
+
+    private final RectF parentGlassPosition = new RectF();
+
     private void invalidateBlurCaptures(int flags) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || scrollableViewNoiseSuppressor == null) {
             return;
@@ -15055,7 +15082,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
             boolean hasBottomBlur = false;
             if (hasMainTabs && MainTabsLayout.isBottomNavigationVisible()) {
-                app.exteraless.appearance.MainTabsUiHelper.setBlurBounds(iBlur3PositionMainTabs, fragmentView, navigationBarHeight);
+                if (parentGlassPosition.isEmpty()) {
+                    app.exteraless.appearance.MainTabsUiHelper.setBlurBounds(iBlur3PositionMainTabs, fragmentView, navigationBarHeight);
+                } else {
+                    iBlur3PositionMainTabs.set(parentGlassPosition);
+                }
                 iBlur3PositionMainTabs.inset(0, LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS) ? 0 : -dp(48));
 
                 hasBottomBlur = true;
@@ -15070,7 +15101,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
             scrollableViewNoiseSuppressor.setupRenderNodes(iBlur3Positions, hasBottomBlur ? 2 : 1);
         }
+        scrollableViewNoiseSuppressor.setEdgeBlurScroll(glassEngine.getScrollOffsetX(), glassEngine.getScrollOffsetY());
         scrollableViewNoiseSuppressor.invalidateResultRenderNodes(iBlur3Capture, fragmentView.getMeasuredWidth(), fragmentView.getMeasuredHeight());
+
+        final int generation = scrollableViewNoiseSuppressor.getPositionsGeneration();
+        if (parentTabsPositionsGeneration != generation && parentTabsGlassInvalidationCallback != null) {
+            parentTabsPositionsGeneration = generation;
+            parentTabsGlassInvalidationCallback.run();
+        }
     }
 
     private int calculateListViewPaddingBottom() {

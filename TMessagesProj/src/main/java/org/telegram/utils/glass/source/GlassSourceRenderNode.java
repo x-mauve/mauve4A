@@ -205,12 +205,18 @@ public final class GlassSourceRenderNode implements GlassSource, BlurredBackgrou
     @Override
     public int getDownsampleOffsetX() {
         final GlassFadeBlurredDrawable.GlassFadeDownsampledSource capture = getDownsampledCapture();
+        if (capture == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && scrollableNoiseSuppressor != null) {
+            return scrollableNoiseSuppressor.getDownsampleOffsetX(scrollableNoiseSuppressorIndex);
+        }
         return capture != null ? capture.getDownsampleOffsetX() : 0;
     }
 
     @Override
     public int getDownsampleOffsetY() {
         final GlassFadeBlurredDrawable.GlassFadeDownsampledSource capture = getDownsampledCapture();
+        if (capture == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && scrollableNoiseSuppressor != null) {
+            return scrollableNoiseSuppressor.getDownsampleOffsetY(scrollableNoiseSuppressorIndex);
+        }
         return capture != null ? capture.getDownsampleOffsetY() : 0;
     }
 
@@ -234,6 +240,11 @@ public final class GlassSourceRenderNode implements GlassSource, BlurredBackgrou
         if (capture != null) {
             capture.drawDownsampled(canvas, boundsRelativeRoot, targetDownsample, targetOriginX, targetOriginY);
         }
+    }
+
+    /** Changes when a node that has recorded this source has to record it again. */
+    public int getCaptureGeneration() {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && scrollableNoiseSuppressor != null ? scrollableNoiseSuppressor.getPositionsGeneration() : 0;
     }
 
     private boolean isBlurDisabled() {

@@ -53726,6 +53726,7 @@ public class ChatActivity extends BaseFragment implements
             scrollableViewNoiseSuppressor.setupRenderNodes(glassPositionsArray);
         }
 
+        scrollableViewNoiseSuppressor.setEdgeBlurScroll(glassEngine.getScrollOffsetX(), glassEngine.getScrollOffsetY());
         final boolean hasChanges = scrollableViewNoiseSuppressor.invalidateResultRenderNodes(contentView.mDrawList, contentView.getWidth(), contentView.getHeight());
         if (hasChanges && glassSourceInvalidationCallback != null) {
             glassSourceInvalidationCallback.run();

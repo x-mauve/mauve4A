@@ -1080,6 +1080,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
                 super.onScrolled(recyclerView, dx, dy);
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && scrollableViewNoiseSuppressor != null) {
                     scrollableViewNoiseSuppressor.onScrolled(dx, dy);
+                    scrollableViewNoiseSuppressor.setEdgeBlurScroll(edgeBlurScrollX += dx, edgeBlurScrollY += dy);
                     blur3_InvalidateBlur();
                 }
             }
@@ -4227,6 +4228,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
     private final @Nullable DownscaleScrollableNoiseSuppressor scrollableViewNoiseSuppressor;
     private final @Nullable GlassSourceRenderNode iBlur3SourceGlassFrosted;
     private @Nullable GlassSourceRenderNode edgeBlurSource;
+    private int edgeBlurScrollX, edgeBlurScrollY;
     private final @Nullable GlassSourceRenderNode iBlur3SourceGlass;
     private final @NonNull GlassSourceColor iBlur3SourceColor;
     private final @NonNull BlurredBackgroundDrawableViewFactory iBlur3FactoryLiquidGlass;

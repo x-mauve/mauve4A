@@ -259,6 +259,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                             hash.addF(fragmentPosition.left);
                             hash.addF(fragmentPosition.top);
                             hash.add(fragment.getClassGuid());
+                            hash.add(pageSource.getCaptureGeneration());
                         }
                     }
                 }
