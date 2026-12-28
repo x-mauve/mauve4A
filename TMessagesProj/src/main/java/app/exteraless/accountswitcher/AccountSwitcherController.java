@@ -57,6 +57,7 @@ public final class AccountSwitcherController implements MainTabsLayout.DragHandl
     private int nearest;
     private int state = IDLE;
     private ValueAnimator animator;
+    private AccountSwitcherCard card;
 
     // the current touch gesture
     private boolean tracking;
@@ -116,6 +117,7 @@ public final class AccountSwitcherController implements MainTabsLayout.DragHandl
             animator.cancel();
             animator = null;
         }
+        releaseCard();
         finishGesture();
         state = IDLE;
         position = start;
@@ -225,6 +227,7 @@ public final class AccountSwitcherController implements MainTabsLayout.DragHandl
             owning = true;
             state = DRAGGING;
             dragStartY = y;
+            card = AccountSwitcherCard.show(tab, accounts, position);
             tab.invalidate();
         } else if (dx > slop) {
             // a horizontal move stays one
@@ -262,11 +265,17 @@ public final class AccountSwitcherController implements MainTabsLayout.DragHandl
 
     private void setPosition(float value) {
         position = value;
+        if (card != null) {
+            card.setPosition(value);
+        }
         tab.invalidate();
     }
 
     private void settle(int target) {
         state = SETTLING;
+        if (card != null) {
+            card.release();
+        }
         animator = ValueAnimator.ofFloat(position, target);
         animator.setDuration(SETTLE_MS);
         animator.setInterpolator(CubicBezierInterpolator.DEFAULT);
@@ -275,6 +284,7 @@ public final class AccountSwitcherController implements MainTabsLayout.DragHandl
             @Override
             public void onAnimationEnd(Animator animation) {
                 animator = null;
+                card = null;
                 state = IDLE;
                 nearest = target;
                 tab.invalidate();
@@ -284,6 +294,13 @@ public final class AccountSwitcherController implements MainTabsLayout.DragHandl
             }
         });
         animator.start();
+    }
+
+    private void releaseCard() {
+        if (card != null) {
+            card.release();
+            card = null;
+        }
     }
 
     private void finishGesture() {
