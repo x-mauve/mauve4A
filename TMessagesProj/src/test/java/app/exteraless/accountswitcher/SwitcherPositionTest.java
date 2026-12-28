@@ -25,6 +25,29 @@ public class SwitcherPositionTest {
     }
 
     @Test
+    public void meetsTheEndsAtTheSpeedOfTheFinger() {
+        final float before = SwitcherPosition.at(0, 72, 3) - SwitcherPosition.at(0, 71.9f, 3);
+        final float after = SwitcherPosition.at(0, 72.1f, 3) - SwitcherPosition.at(0, 72, 3);
+        assertEquals(before, after, before * 0.05f);
+    }
+
+    @Test
+    public void pullsThePageWithoutAWall() {
+        assertEquals(0, SwitcherPosition.pull(0, 0, 2), DELTA);
+        assertEquals(0.5f, SwitcherPosition.pull(0, 36, 2), DELTA);
+        assertEquals(-0.5f, SwitcherPosition.pull(1, -36, 2), DELTA);
+        // goes on past the last account
+        assertTrue(SwitcherPosition.pull(0, 144, 2) > SwitcherPosition.pull(0, 72, 2) + 0.1f);
+        assertTrue(SwitcherPosition.pull(0, 3600, 2) < 1);
+    }
+
+    @Test
+    public void pullsLessWhereThereIsNoAccount() {
+        assertEquals(-0.2f, SwitcherPosition.pull(0, -36, 2), DELTA);
+        assertEquals(0.2f, SwitcherPosition.pull(1, 36, 2), DELTA);
+    }
+
+    @Test
     public void settlesOnTheNearestAccountOrFlings() {
         assertEquals(0, SwitcherPosition.target(0, 0.4f, 0, 3));
         assertEquals(1, SwitcherPosition.target(0, 0.6f, 0, 3));

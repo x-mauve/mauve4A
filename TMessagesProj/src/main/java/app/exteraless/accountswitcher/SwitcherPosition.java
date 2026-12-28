@@ -6,6 +6,8 @@ public final class SwitcherPosition {
     private static final float DP_PER_ACCOUNT = 36;
     private static final float MAX_OVERSHOOT = 0.25f;
     private static final float FLING_DP_PER_SECOND = 600;
+    // how much of the pull is left where there is no account to go to
+    private static final float PULL_PAST_ENDS = 0.4f;
     private static final int DOTS_IN_VIEW = 5;
 
     private SwitcherPosition() {
@@ -25,7 +27,15 @@ public final class SwitcherPosition {
     }
 
     private static float rubberBand(float overshoot) {
-        return MAX_OVERSHOOT * overshoot / (overshoot + 1);
+        // starts at the speed of the finger, so that the end is not felt as a wall
+        return MAX_OVERSHOOT * overshoot / (overshoot + MAX_OVERSHOOT);
+    }
+
+    /** How far the finger pulls the page, from -1 to 1. The page resists more and more but never stops. */
+    public static float pull(int start, float dragUpDp, int count) {
+        final float distance = Math.abs(dragUpDp) / DP_PER_ACCOUNT;
+        final boolean pastEnd = dragUpDp > 0 ? start >= count - 1 : start <= 0;
+        return Math.signum(dragUpDp) * distance / (distance + 1) * (pastEnd ? PULL_PAST_ENDS : 1);
     }
 
     /** The account to settle on when the finger lifts. */

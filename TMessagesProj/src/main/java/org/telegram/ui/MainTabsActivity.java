@@ -453,7 +453,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         final int tabIndex = getCurrentTabIndex();
         final List<Integer> accounts = AccountSwitcher.accounts();
         final AccountSwitchTransition transition = AccountSwitchTransition.capture(viewPager, getEstBackgroundColor(),
-                accounts.indexOf(account) > accounts.indexOf(currentAccount), accountSwitcher.getSwipe());
+                accounts.indexOf(account) > accounts.indexOf(currentAccount), accountSwitcher.getPull());
         final float swipeRest = accountSwitcher.getSwipe() - (accounts.indexOf(account) - accounts.indexOf(currentAccount));
         LaunchActivity.instance.switchToAccount(account, true, obj -> {
             final MainTabsActivity activity = new MainTabsActivity();

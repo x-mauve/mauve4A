@@ -53,7 +53,7 @@ public final class AccountSwitchTransition {
     private static final Interpolator INTERPOLATOR = new CubicBezierInterpolator(0.3, 0.35, 0.15, 1);
 
     private static final float SHRUNK_SCALE = 0.9f;
-    private static final int LEAN_DP = 24;
+    private static final int LEAN_DP = 32;
     private static final int CORNERS_DP = 28;
     private static final int BLUR_DP = 16;
     // the page is fully blurred well before the next account
@@ -91,7 +91,7 @@ public final class AccountSwitchTransition {
         }
     }
 
-    /** Shows how far the swipe went: 0 is a page at rest, 1 a swipe to the next account, -1 to the previous one. */
+    /** Shows how far the swipe pulled the page: 0 is a page at rest, 1 the limit on the way up, -1 on the way down. */
     public static void preview(FrameLayout content, View page, int pageColor, float swipe) {
         if (!SharedConfig.animationsEnabled()) {
             return;
