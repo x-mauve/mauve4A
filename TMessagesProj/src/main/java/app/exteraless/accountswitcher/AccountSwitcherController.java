@@ -2,15 +2,16 @@ package app.exteraless.accountswitcher;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
 
-import android.animation.Animator;
-import android.animation.AnimatorListenerAdapter;
-import android.animation.ValueAnimator;
 import android.graphics.Canvas;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.VelocityTracker;
 import android.view.View;
 import android.view.ViewConfiguration;
+
+import androidx.dynamicanimation.animation.FloatValueHolder;
+import androidx.dynamicanimation.animation.SpringAnimation;
+import androidx.dynamicanimation.animation.SpringForce;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ImageReceiver;
@@ -37,7 +38,10 @@ public final class AccountSwitcherController implements MainTabsLayout.DragHandl
 
     private static final float AVATAR_DP = 30;
     private static final float REST_STRENGTH = 0.55f;
-    private static final long SETTLE_MS = 150;
+    private static final float SPRING_STIFFNESS = 500;
+    private static final float SPRING_DAMPING = 0.6f;
+    // the spring stops within a pixel or so of its range
+    private static final float SPRING_RANGE = 1000;
 
     private static final int IDLE = 0;
     private static final int DRAGGING = 1;
@@ -56,11 +60,13 @@ public final class AccountSwitcherController implements MainTabsLayout.DragHandl
 
     private int start;
     private float position;
+    // of the page, see SwitcherPosition.pull
+    private float pull;
     private int nearest;
     private int state = IDLE;
     // the page has a transition of its own then
     private boolean arriving;
-    private ValueAnimator animator;
+    private SpringAnimation spring;
     private AccountSwitcherCard card;
 
     // the current touch gesture
@@ -71,7 +77,7 @@ public final class AccountSwitcherController implements MainTabsLayout.DragHandl
     private float dragStartY;
     private VelocityTracker velocity;
 
-    /** {@code onSwipe} gets the distance from the current account, in accounts, on every movement. */
+    /** {@code onSwipe} gets the pull of the page on every movement, see {@link SwitcherPosition#pull}. */
     public AccountSwitcherController(View tab, IntConsumer onSwitch, Utilities.Callback<Float> onSwipe) {
         this.tab = tab;
         this.onSwitch = onSwitch;
@@ -118,11 +124,7 @@ public final class AccountSwitcherController implements MainTabsLayout.DragHandl
 
     public void onDetached() {
         attached = false;
-        if (animator != null) {
-            animator.removeAllListeners();
-            animator.cancel();
-            animator = null;
-        }
+        stopSpring();
         releaseCard();
         finishGesture();
         if (state != IDLE && !arriving) {
@@ -131,6 +133,7 @@ public final class AccountSwitcherController implements MainTabsLayout.DragHandl
         arriving = false;
         state = IDLE;
         position = start;
+        pull = 0;
         nearest = start;
         detachAvatars();
     }
@@ -190,7 +193,8 @@ public final class AccountSwitcherController implements MainTabsLayout.DragHandl
         switch (ev.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 finishGesture();
-                tracking = state == IDLE && accounts.size() > 1;
+                // the page can be caught on its way back
+                tracking = (state == IDLE || spring != null && !arriving) && accounts.size() > 1;
                 if (tracking) {
                     downX = ev.getRawX();
                     downY = ev.getRawY();
@@ -233,6 +237,7 @@ public final class AccountSwitcherController implements MainTabsLayout.DragHandl
         final float dy = Math.abs(y - downY);
         final int slop = ViewConfiguration.get(tab.getContext()).getScaledTouchSlop();
         if (dy > slop && dy > dx) {
+            stopSpring();
             tracking = false;
             owning = true;
             state = DRAGGING;
@@ -246,7 +251,8 @@ public final class AccountSwitcherController implements MainTabsLayout.DragHandl
     }
 
     private void drag(float y) {
-        setPosition(SwitcherPosition.at(start, (dragStartY - y) / AndroidUtilities.density, accounts.size()));
+        final float dragUp = (dragStartY - y) / AndroidUtilities.density;
+        setPosition(SwitcherPosition.at(start, dragUp, accounts.size()), SwitcherPosition.pull(start, dragUp, accounts.size()));
         tick(SwitcherPosition.clamp(Math.round(position), accounts.size()));
     }
 
@@ -273,13 +279,14 @@ public final class AccountSwitcherController implements MainTabsLayout.DragHandl
         }
     }
 
-    private void setPosition(float value) {
+    private void setPosition(float value, float pullValue) {
         position = value;
+        pull = pullValue;
         if (card != null) {
             card.setPosition(value);
         }
         if (!arriving) {
-            onSwipe.run(value - start);
+            onSwipe.run(pullValue);
         }
         tab.invalidate();
     }
@@ -287,6 +294,11 @@ public final class AccountSwitcherController implements MainTabsLayout.DragHandl
     /** How far the swipe is from the current account, in accounts. */
     public float getSwipe() {
         return position - start;
+    }
+
+    /** How far the page is pulled, see {@link SwitcherPosition#pull}. */
+    public float getPull() {
+        return pull;
     }
 
     /** Goes on with a swipe that began at the given account's previous screen. */
@@ -322,22 +334,36 @@ public final class AccountSwitcherController implements MainTabsLayout.DragHandl
             });
             return;
         }
-        animator = ValueAnimator.ofFloat(position, target);
-        animator.setDuration(SETTLE_MS);
-        animator.setInterpolator(CubicBezierInterpolator.DEFAULT);
-        animator.addUpdateListener(a -> setPosition((float) a.getAnimatedValue()));
-        animator.addListener(new AnimatorListenerAdapter() {
-            @Override
-            public void onAnimationEnd(Animator animation) {
-                animator = null;
-                card = null;
-                state = IDLE;
-                arriving = false;
-                nearest = target;
-                tab.invalidate();
-            }
+        final float fromPosition = position;
+        final float fromPull = pull;
+        spring = new SpringAnimation(new FloatValueHolder(SPRING_RANGE));
+        spring.setSpring(new SpringForce(0).setStiffness(SPRING_STIFFNESS).setDampingRatio(SPRING_DAMPING));
+        spring.addUpdateListener((animation, value, velocity) -> {
+            final float left = value / SPRING_RANGE;
+            setPosition(target + (fromPosition - target) * left, fromPull * left);
         });
-        animator.start();
+        spring.addEndListener((animation, canceled, value, velocity) -> {
+            if (spring != animation) {
+                return;
+            }
+            spring = null;
+            setPosition(target, 0);
+            card = null;
+            state = IDLE;
+            arriving = false;
+            nearest = target;
+            tab.invalidate();
+        });
+        spring.start();
+    }
+
+    private void stopSpring() {
+        if (spring != null) {
+            final SpringAnimation stopped = spring;
+            // its end listener must not touch a new state
+            spring = null;
+            stopped.cancel();
+        }
     }
 
     private void releaseCard() {

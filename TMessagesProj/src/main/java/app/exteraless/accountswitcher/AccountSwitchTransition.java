@@ -5,6 +5,7 @@ import static org.telegram.messenger.AndroidUtilities.lerp;
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
+import android.animation.TimeAnimator;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.Context;
@@ -14,8 +15,11 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Outline;
 import android.graphics.Paint;
+import android.graphics.RenderEffect;
+import android.graphics.RenderNode;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.view.View;
 import android.view.ViewOutlineProvider;
 import android.view.ViewTreeObserver;
@@ -23,6 +27,7 @@ import android.view.animation.Interpolator;
 import android.widget.FrameLayout;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresApi;
 import androidx.core.graphics.ColorUtils;
 
 import org.telegram.messenger.AndroidUtilities;
@@ -30,6 +35,9 @@ import org.telegram.messenger.FileLog;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.Components.blur3.drawable.color.impl.BlurredBackgroundProviderImpl;
+
+import app.exteraless.appearance.AppearanceConfig;
 
 /**
  * Replaces the page of one account with that of another in the manner of Predictive Back. During the swipe the page
@@ -38,13 +46,18 @@ import org.telegram.ui.Components.LayoutHelper;
  */
 public final class AccountSwitchTransition {
 
-    private static final long DURATION_MS = 360;
-    // no slow start: the pages go on with the movement of the finger
-    private static final Interpolator INTERPOLATOR = new CubicBezierInterpolator(0.05, 0.7, 0.1, 1);
+    private static final long DURATION_MS = 400;
+    // a slower frame pauses the pages instead of making them jump
+    private static final long MAX_FRAME_MS = 32;
+    // the pages stand still while the new screen is created, so they must not leave with a jump
+    private static final Interpolator INTERPOLATOR = new CubicBezierInterpolator(0.3, 0.35, 0.15, 1);
 
     private static final float SHRUNK_SCALE = 0.9f;
-    private static final int LEAN_DP = 24;
+    private static final int LEAN_DP = 32;
     private static final int CORNERS_DP = 28;
+    private static final int BLUR_DP = 16;
+    // the page is fully blurred well before the next account
+    private static final float BLUR_SWIPE = 0.4f;
 
     private final Bitmap picture;
     private final int pageColor;
@@ -64,7 +77,9 @@ public final class AccountSwitchTransition {
     /** Takes a picture of the page before the switch. Null when the switch should not be animated. */
     @Nullable
     public static AccountSwitchTransition capture(View page, int pageColor, boolean up, float swipe) {
-        if (!SharedConfig.animationsEnabled() || page.getWidth() <= 0 || page.getHeight() <= 0) {
+        // a TimeAnimator would ignore that animations are off in the system
+        final boolean enabled = Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled();
+        if (!enabled || !SharedConfig.animationsEnabled() || page.getWidth() <= 0 || page.getHeight() <= 0) {
             return null;
         }
         try {
@@ -76,7 +91,7 @@ public final class AccountSwitchTransition {
         }
     }
 
-    /** Shows how far the swipe went: 0 is a page at rest, 1 a swipe to the next account, -1 to the previous one. */
+    /** Shows how far the swipe pulled the page: 0 is a page at rest, 1 the limit on the way up, -1 on the way down. */
     public static void preview(FrameLayout content, View page, int pageColor, float swipe) {
         if (!SharedConfig.animationsEnabled()) {
             return;
@@ -87,6 +102,7 @@ public final class AccountSwitchTransition {
             content.setBackgroundColor(behindColor(pageColor));
         }
         shape(page, shrink, -Math.signum(swipe) * dp(LEAN_DP) * shrink);
+        blur(page, blurOf(swipe));
     }
 
     /** Covers the new page and starts with its first frame. The views may be created again before that. */
@@ -99,10 +115,43 @@ public final class AccountSwitchTransition {
                 LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
     }
 
+    /** Whether the page is away from its place, by a swipe or after the switch. */
+    public static boolean isMoving(@Nullable View page) {
+        return page != null && page.getScaleX() != 1f;
+    }
+
+    /** Whether the view is the picture of the page of the previous account. */
+    public static boolean isOldPage(View view) {
+        return view instanceof Overlay;
+    }
+
     // the shrunk page must stand out from what is behind it
     private static int behindColor(int pageColor) {
         final boolean dark = ColorUtils.calculateLuminance(pageColor) < 0.2f;
         return ColorUtils.blendARGB(pageColor, dark ? Color.WHITE : Color.BLACK, 0.1f);
+    }
+
+    private static boolean isBlurEnabled() {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                && AppearanceConfig.accountSwitcherBlur()
+                && BlurredBackgroundProviderImpl.checkBlurEnabled(null);
+    }
+
+    private static float blurOf(float swipe) {
+        return Math.min(1, Math.abs(swipe) / BLUR_SWIPE);
+    }
+
+    private static void blur(View page, float amount) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            page.setRenderEffect(isBlurEnabled() ? blurEffect(amount) : null);
+        }
+    }
+
+    @Nullable
+    @RequiresApi(Build.VERSION_CODES.S)
+    private static RenderEffect blurEffect(float amount) {
+        final float radius = dp(BLUR_DP) * amount;
+        return radius < 1 ? null : RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP);
     }
 
     private static void shape(View page, float shrink, float translationY) {
@@ -131,7 +180,11 @@ public final class AccountSwitchTransition {
         private final View page;
         private final Drawable contentBackground;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-        private ValueAnimator animator;
+        // blurs the picture under its sharp corners; null without the blur
+        @Nullable
+        private RenderNode blurred;
+        private TimeAnimator animator;
+        private long elapsed;
         private float progress;
 
         Overlay(Context context, FrameLayout content, View page) {
@@ -141,6 +194,13 @@ public final class AccountSwitchTransition {
             contentBackground = content.getBackground();
             content.setBackgroundColor(behindColor(pageColor));
             paint.setShader(new BitmapShader(picture, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && isBlurEnabled()) {
+                blurred = new RenderNode("oldPage");
+                blurred.setPosition(0, 0, picture.getWidth(), picture.getHeight());
+                blurred.setClipToOutline(true);
+                blurred.beginRecording().drawBitmap(picture, 0, 0, null);
+                blurred.endRecording();
+            }
             setProgress(0);
         }
 
@@ -172,14 +232,19 @@ public final class AccountSwitchTransition {
                 return;
             }
             started = true;
-            animator = ValueAnimator.ofFloat(0, 1);
-            animator.setDuration(DURATION_MS);
-            animator.setInterpolator(INTERPOLATOR);
-            animator.addUpdateListener(a -> setProgress((float) a.getAnimatedValue()));
+            animator = new TimeAnimator();
+            animator.setTimeListener((a, total, delta) -> {
+                elapsed += Math.min(delta, MAX_FRAME_MS);
+                setProgress(INTERPOLATOR.getInterpolation(Math.min(1f, (float) elapsed / DURATION_MS)));
+                if (elapsed >= DURATION_MS) {
+                    a.cancel();
+                }
+            });
             animator.addListener(new AnimatorListenerAdapter() {
                 @Override
                 public void onAnimationEnd(Animator animation) {
                     shape(page, 0, 0);
+                    blur(page, 0);
                     content.setBackground(contentBackground);
                     // not from inside a detach
                     content.post(() -> AndroidUtilities.removeFromParent(Overlay.this));
@@ -191,7 +256,10 @@ public final class AccountSwitchTransition {
         private void setProgress(float progress) {
             this.progress = progress;
             shape(page, 1 - progress, -direction * picture.getHeight() * (1 - progress));
+            blur(page, 1 - progress);
             invalidate();
+            // the navigation bar blurs what is under it
+            content.invalidate();
         }
 
         @Override
@@ -204,7 +272,16 @@ public final class AccountSwitchTransition {
             final float corners = dp(CORNERS_DP) * shrink;
             canvas.translate(0, -swipe * dp(LEAN_DP) + direction * height * progress);
             canvas.scale(scale, scale, width / 2f, height / 2f);
-            canvas.drawRoundRect(0, 0, width, height, corners, corners, paint);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && blurred != null && canvas.isHardwareAccelerated()) {
+                final Outline outline = new Outline();
+                outline.setRoundRect(0, 0, width, height, corners);
+                outline.setAlpha(1f);
+                blurred.setOutline(outline);
+                blurred.setRenderEffect(blurEffect(lerp(blurOf(swipe), 1f, progress)));
+                canvas.drawRenderNode(blurred);
+            } else {
+                canvas.drawRoundRect(0, 0, width, height, corners, corners, paint);
+            }
         }
     }
 }

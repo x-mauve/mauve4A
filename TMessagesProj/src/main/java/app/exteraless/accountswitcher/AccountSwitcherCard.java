@@ -31,6 +31,7 @@ import org.telegram.ui.LaunchActivity;
 
 import java.util.List;
 
+import app.exteraless.appearance.AppearanceConfig;
 import app.exteraless.appearance.MainTabsUiHelper;
 
 /**
@@ -130,7 +131,7 @@ public final class AccountSwitcherCard extends View {
         return new StaticLayout(line, textPaint, textWidth, Layout.Alignment.ALIGN_NORMAL, 1f, 0f, false);
     }
 
-    /** Fades a card in above the tab, replacing one that hasn't left yet. */
+    /** Fades a card in above the bar, at the place picked in the settings, replacing one that hasn't left yet. */
     static AccountSwitcherCard show(View tab, List<Integer> accounts, float position) {
         final LaunchActivity activity = LaunchActivity.instance;
         final View bar = (View) tab.getParent();
@@ -146,10 +147,8 @@ public final class AccountSwitcherCard extends View {
 
         final int[] rootLocation = new int[2];
         final int[] barLocation = new int[2];
-        final int[] tabLocation = new int[2];
         root.getLocationInWindow(rootLocation);
         bar.getLocationInWindow(barLocation);
-        tab.getLocationInWindow(tabLocation);
 
         // the bar's wrapper is padded by the side system bars
         final View wrapper = (View) bar.getParent();
@@ -158,8 +157,10 @@ public final class AccountSwitcherCard extends View {
 
         final AccountSwitcherCard card = new AccountSwitcherCard(tab.getContext(), accounts, maxRight - minLeft);
         card.position = position;
-        final float center = tabLocation[0] - rootLocation[0] + tab.getWidth() / 2f;
-        final float left = Math.max(minLeft, Math.min(maxRight - card.cardWidth, center - card.cardWidth / 2f));
+        final int free = Math.max(0, maxRight - minLeft - card.cardWidth);
+        final int side = AppearanceConfig.accountSwitcherCard();
+        final float left = minLeft + (side == AppearanceConfig.ACCOUNT_CARD_LEFT ? 0
+                : side == AppearanceConfig.ACCOUNT_CARD_RIGHT ? free : free / 2f);
         final float barTop = barLocation[1] - rootLocation[1] + MainTabsUiHelper.getBackgroundInset();
         card.setTranslationX(left);
         card.setTranslationY(barTop - dp(MARGIN + HEIGHT));

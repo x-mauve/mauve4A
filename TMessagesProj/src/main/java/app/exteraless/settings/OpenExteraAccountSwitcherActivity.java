@@ -3,6 +3,7 @@ package app.exteraless.settings;
 import static org.telegram.messenger.LocaleController.getString;
 
 import android.content.Context;
+import android.os.Build;
 import android.view.View;
 import android.widget.FrameLayout;
 
@@ -31,6 +32,9 @@ import app.exteraless.appearance.AppearanceConfig;
 public class OpenExteraAccountSwitcherActivity extends BaseFragment {
 
     private static final int ID_ENABLED = 1;
+    private static final int ID_BLUR = 2;
+    // plus the position
+    private static final int ID_CARD_BASE = 10;
     private static final int ID_ACCOUNT_BASE = 100;
 
     private UniversalRecyclerView listView;
@@ -67,6 +71,19 @@ public class OpenExteraAccountSwitcherActivity extends BaseFragment {
         items.add(UItem.asCheck(ID_ENABLED, getString(R.string.OEAccountSwitcher)).setChecked(enabled));
         items.add(UItem.asShadow(getString(R.string.OEAccountSwitcherInfo)));
 
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            items.add(UItem.asCheck(ID_BLUR, getString(R.string.OEAccountSwitcherBlur))
+                    .setChecked(AppearanceConfig.accountSwitcherBlur())
+                    .setEnabled(enabled));
+            items.add(UItem.asShadow(getString(R.string.OEAccountSwitcherBlurInfo)));
+        }
+
+        items.add(UItem.asHeader(getString(R.string.OEAccountSwitcherCard)));
+        items.add(cardRow(AppearanceConfig.ACCOUNT_CARD_LEFT, R.string.OEAccountSwitcherCardLeft));
+        items.add(cardRow(AppearanceConfig.ACCOUNT_CARD_CENTER, R.string.OEAccountSwitcherCardCenter));
+        items.add(cardRow(AppearanceConfig.ACCOUNT_CARD_RIGHT, R.string.OEAccountSwitcherCardRight));
+        items.add(UItem.asShadow(null));
+
         items.add(UItem.asHeader(getString(R.string.OEAccountSwitcherAccounts)));
         for (int account : AccountSwitcher.visibleAccounts()) {
             items.add(AccountRow.of(ID_ACCOUNT_BASE + account, account)
@@ -76,9 +93,24 @@ public class OpenExteraAccountSwitcherActivity extends BaseFragment {
         items.add(UItem.asShadow(null));
     }
 
+    private static UItem cardRow(int position, int title) {
+        return UItem.asRadio(ID_CARD_BASE + position, getString(title))
+                .setChecked(AppearanceConfig.accountSwitcherCard() == position)
+                .setEnabled(AppearanceConfig.accountSwitcher());
+    }
+
     private void onItemClick(UItem item, View view, int position, float x, float y) {
         if (item.id == ID_ENABLED) {
             AppearanceConfig.accountSwitcher.setConfigBool(!AppearanceConfig.accountSwitcher());
+        } else if (item.id == ID_BLUR) {
+            // read on every swipe, there is nothing to rebuild
+            AppearanceConfig.accountSwitcherBlur.setConfigBool(!AppearanceConfig.accountSwitcherBlur());
+            listView.adapter.update(true);
+            return;
+        } else if (item.id >= ID_CARD_BASE && item.id < ID_ACCOUNT_BASE) {
+            AppearanceConfig.accountSwitcherCard.setConfigInt(item.id - ID_CARD_BASE);
+            listView.adapter.update(true);
+            return;
         } else if (item.id >= ID_ACCOUNT_BASE) {
             final int account = item.id - ID_ACCOUNT_BASE;
             if (!AccountSwitcher.setIncluded(account, !AccountSwitcher.isIncluded(account))) {

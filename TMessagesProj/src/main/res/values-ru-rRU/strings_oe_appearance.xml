@@ -162,6 +162,12 @@
     <string name="OEStartupFolderReset">При запуске и смене аккаунта откроется первая папка</string>
     <string name="OEAccountSwitcher">Переключатель аккаунтов</string>
     <string name="OEAccountSwitcherInfo">Проведите по аватарке на панели навигации вверх или вниз, чтобы сменить аккаунт.</string>
+    <string name="OEAccountSwitcherBlur">Размывать экран</string>
+    <string name="OEAccountSwitcherBlurInfo">Страница размывается во время свайпа. Нужно включённое размытие в разделе «Оформление → Размытие».</string>
+    <string name="OEAccountSwitcherCard">Положение карточки</string>
+    <string name="OEAccountSwitcherCardLeft">Слева</string>
+    <string name="OEAccountSwitcherCardCenter">По центру</string>
+    <string name="OEAccountSwitcherCardRight">Справа</string>
     <string name="OEAccountSwitcherAccounts">Аккаунты</string>
     <string name="OEAccountSwitcherMinimum">Нужно хотя бы два аккаунта.</string>
     <string name="OEAccountSwitcherNeedsCompact">Сначала включите компактный режим.</string>
