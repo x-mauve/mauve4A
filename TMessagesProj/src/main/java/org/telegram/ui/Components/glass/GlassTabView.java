@@ -21,6 +21,7 @@ import android.widget.TextView;
 
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.RawRes;
 import androidx.annotation.StringRes;
 import androidx.core.graphics.ColorUtils;
@@ -48,6 +49,7 @@ import org.telegram.ui.Components.RLottieImageView;
 import org.telegram.ui.Components.ScaleStateListAnimator;
 import org.telegram.ui.MainTabsLayout;
 
+import app.exteraless.accountswitcher.AccountSwitcherController;
 import app.exteraless.appearance.MainTabsUiHelper;
 import app.exteraless.components.ChatActivityEnterViewStaticIconView;
 
@@ -201,6 +203,10 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         }
 
         super.dispatchDraw(canvas);
+
+        if (accountSwitcher != null) {
+            accountSwitcher.draw(canvas, viewWidth / 2f, getHeight() / 2f);
+        }
 
         if (hasCounter > 0) {
             canvas.save();
@@ -563,6 +569,41 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(UserConfig.getInstance(currentAccount).getClientUserId());
         AvatarDrawable avatarDrawable = new AvatarDrawable(user);
         backupImageView.setForUserOrChat(user, avatarDrawable);
+    }
+
+    @Nullable
+    private AccountSwitcherController accountSwitcher;
+
+    /** The avatar tab gets the ring, the dots and a larger avatar; null brings back the plain tab. */
+    public void setAccountSwitcher(@Nullable AccountSwitcherController switcher) {
+        if (accountSwitcher != switcher) {
+            if (accountSwitcher != null && isAttachedToWindow()) {
+                accountSwitcher.onDetached();
+            }
+            accountSwitcher = switcher;
+            if (accountSwitcher != null && isAttachedToWindow()) {
+                accountSwitcher.onAttached();
+            }
+            // the switcher draws the avatars itself, to cross-fade between accounts
+            backupImageView.setVisibility(switcher != null ? INVISIBLE : VISIBLE);
+        }
+        invalidate();
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        if (accountSwitcher != null) {
+            accountSwitcher.onAttached();
+        }
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        super.onDetachedFromWindow();
+        if (accountSwitcher != null) {
+            accountSwitcher.onDetached();
+        }
     }
 
     public static GlassTabView createAttachTab(Context context, Theme.ResourcesProvider resourcesProvider) {

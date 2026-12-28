@@ -41,6 +41,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.math.MathUtils;
 import androidx.core.view.WindowInsetsCompat;
 
+import app.exteraless.accountswitcher.AccountSwitchTransition;
+import app.exteraless.accountswitcher.AccountSwitcher;
+import app.exteraless.accountswitcher.AccountSwitcherController;
 import app.exteraless.aether.Aether;
 import app.exteraless.aether.ui.AetherActivity;
 import app.exteraless.appearance.AppearanceConfig;
@@ -108,6 +111,7 @@ import org.telegram.ui.web.WebBrowserSettings;
 import org.telegram.ui.Wallet.WalletActivity;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.HashSet;
 import java.util.Collections;
 
@@ -376,6 +380,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     @Override
     public void onResume() {
         super.onResume();
+        accountSwipeRest = 0;
         if (miniPlayer != null) {
             miniPlayer.update(true);
         }
@@ -383,8 +388,78 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         checkContactsTabBadge();
         checkOrbitTabBadge();
         checkUnreadCount(true);
+        // accounts may have been added or logged out meanwhile
+        checkAccountSwitcher();
 
         showAccountChangeHint();
+    }
+
+    private AccountSwitcherController accountSwitcher;
+    private AccountSwitchTransition accountTransition;
+    // what is left of the swipe that opened this screen
+    private float accountSwipeRest;
+
+    private void checkAccountSwitcher() {
+        if (tabsView == null) {
+            return;
+        }
+        final GlassTabView tab = tabs[INDEX_PROFILE];
+        if (!AccountSwitcher.isAvailable(currentAccount)) {
+            accountSwitcher = null;
+        } else {
+            if (accountSwitcher == null) {
+                accountSwitcher = new AccountSwitcherController(tab, this::switchAccountBySwipe, this::previewAccountSwitch);
+            }
+            accountSwitcher.reload(currentAccount);
+        }
+        tab.setAccountSwitcher(accountSwitcher);
+        tabsView.setVerticalDragHandler(accountSwitcher != null ? tab : null, accountSwitcher);
+    }
+
+    private void previewAccountSwitch(float swipe) {
+        AccountSwitchTransition.preview(contentView, viewPager, getEstBackgroundColor(), swipe);
+    }
+
+    private void switchAccountBySwipe(int account) {
+        if (LaunchActivity.instance == null) {
+            return;
+        }
+        final int tabIndex = getCurrentTabIndex();
+        final List<Integer> accounts = AccountSwitcher.accounts();
+        final AccountSwitchTransition transition = AccountSwitchTransition.capture(viewPager, getEstBackgroundColor(),
+                accounts.indexOf(account) > accounts.indexOf(currentAccount), accountSwitcher.getSwipe());
+        final float swipeRest = accountSwitcher.getSwipe() - (accounts.indexOf(account) - accounts.indexOf(currentAccount));
+        LaunchActivity.instance.switchToAccount(account, true, obj -> {
+            final MainTabsActivity activity = new MainTabsActivity();
+            activity.openOnTab(tabIndex);
+            activity.accountTransition = transition;
+            activity.accountSwipeRest = swipeRest;
+            return activity;
+        });
+    }
+
+    private int getCurrentTabIndex() {
+        final int position = viewPager.getCurrentPosition();
+        // two tabs share this position, the account says which one is there
+        if (position == getPositionCallsOrSettings()) {
+            return MainTabsHelper.isCallsTabShown(currentAccount) ? INDEX_CALLS : INDEX_SETTINGS;
+        }
+        for (int index = 0; index < tabs.length; index++) {
+            if (indexToPosition(index) == position) {
+                return index;
+            }
+        }
+        return INDEX_CHATS;
+    }
+
+    // Call before the views are created. Back still leads to the chats.
+    private void openOnTab(int index) {
+        // the other account may show calls where this one had settings, or the reverse
+        final boolean calls = MainTabsHelper.isCallsTabShown(currentAccount);
+        if (index == INDEX_SETTINGS && calls || index == INDEX_CALLS && !calls) {
+            index = INDEX_CHATS;
+        }
+        initialFragmentPosition = indexToPosition(index);
     }
 
     private void checkOrbitTabBadge() {
@@ -491,6 +566,11 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         }
         checkUi_callTabVisible(MainTabsHelper.isCallsTabShown(currentAccount), false);
         checkUi_secondTabVisible(false);
+        accountSwitcher = null;
+        checkAccountSwitcher();
+        if (accountSwitcher != null && accountSwipeRest != 0) {
+            accountSwitcher.arrive(accountSwipeRest);
+        }
 
         selectTab(viewPager.getCurrentPosition(), false);
 
@@ -561,6 +641,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         updateLayout();
         checkUnreadCount(false);
+        if (accountTransition != null) {
+            accountTransition.attach(contentView, viewPager);
+        }
         return contentView;
     }
 
@@ -1341,6 +1424,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             if (tabs != null && tabs[INDEX_PROFILE] != null) {
                 tabs[INDEX_PROFILE].updateUserAvatar(currentAccount);
             }
+            checkAccountSwitcher();
         } else if (id == NotificationCenter.feedTabVisibleToggled || id == NotificationCenter.secondTabDidChange
                 || id == NotificationCenter.orbitConfigDidLoad) {
             if (SecondTab.current() != lastSecondTab) {
@@ -1793,6 +1877,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
     private boolean processLongClick(View button, int index) {
         if (index == INDEX_PROFILE) {
+            if (accountSwitcher != null) {
+                accountSwitcher.onLongPress();
+            }
             openAccountSelector(button);
             return true;
         }

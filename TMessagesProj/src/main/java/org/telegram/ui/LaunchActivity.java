@@ -1359,8 +1359,15 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             actionBarLayout.removeFragmentFromStack(0);
         }
         MainTabsActivity mainTabsActivity = dialogsActivityProvider.provide(null);
-        actionBarLayout.addFragmentToStack(mainTabsActivity, INavigationLayout.FORCE_ATTACH_VIEW_AS_FIRST);
+        // the rebuild creates the views of the top screen; creating them here too would only be thrown away
+        final boolean onlyScreen = actionBarLayout.getFragmentStack().isEmpty();
+        actionBarLayout.addFragmentToStack(mainTabsActivity, onlyScreen
+                ? INavigationLayout.FORCE_NOT_ATTACH_VIEW : INavigationLayout.FORCE_ATTACH_VIEW_AS_FIRST);
         actionBarLayout.rebuildFragments(INavigationLayout.REBUILD_FLAG_REBUILD_LAST);
+        if (onlyScreen && mainTabsActivity.getFragmentView() == null) {
+            // the rebuild waits for a running transition
+            actionBarLayout.showLastFragment();
+        }
         if (AndroidUtilities.isTablet()) {
             layersActionBarLayout.rebuildFragments(INavigationLayout.REBUILD_FLAG_REBUILD_LAST);
             rightActionBarLayout.rebuildFragments(INavigationLayout.REBUILD_FLAG_REBUILD_LAST);
