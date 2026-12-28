@@ -51,4 +51,5 @@
     <string name="OEPrivacyMessagesHeader">Сообщения</string>
     <string name="OEPrivacyProtectionHeader">Защита</string>
     <string name="OESaveLastSeenInfo">Видна вместо «был(а) недавно», если за последние 7 дней mauve узнал точное время.</string>
+    <string name="OEPrivateChatsListHeader">Папки</string>
 </resources>

@@ -64,9 +64,9 @@ info: OEProtectPrivacyInfo
 
 `CHANGELOG.md`, `[Unreleased]` → Changed: `- **Privacy:** Preferences → Privacy is split into groups with headers, and shows whether Ghost Mode is on and how many private folders are in the list.` (wrap like its neighbors)
 
-- [ ] Rows, headers and values
-- [ ] Strings in six languages
-- [ ] Changelog, version code, build, commit `Group the Privacy settings under headers`
+- [x] Rows, headers and values
+- [x] Strings in six languages
+- [x] Changelog, version code, build, commit `Group the Privacy settings under headers`
 
 ## Task 2: Preview and icons on the Private Chats page
 
@@ -105,10 +105,10 @@ Read colors while drawing, so a theme change applies. Allocate nothing in `onDra
 
 `CHANGELOG.md`, Changed: `- **Private chats:** the Private Chats page has a preview of how a folder opens, icons, and the number of chats in each folder without a phrase.`
 
-- [ ] Preview cell
-- [ ] Rows, icons and values
-- [ ] Strings in six languages
-- [ ] Changelog, version code, build, commit `Add a preview and icons to the Private Chats page`
+- [x] Preview cell
+- [x] Rows, icons and values
+- [x] Strings in six languages
+- [x] Changelog, version code, build, commit `Add a preview and icons to the Private Chats page`
 
 ## Report back
 

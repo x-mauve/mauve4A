@@ -51,4 +51,5 @@
     <string name="OEPrivacyMessagesHeader">消息</string>
     <string name="OEPrivacyProtectionHeader">保护</string>
     <string name="OESaveLastSeenInfo">如果 mauve 在过去 7 天内见过确切时间，则显示该时间而非“最近上线”。</string>
+    <string name="OEPrivateChatsListHeader">文件夹</string>
 </resources>

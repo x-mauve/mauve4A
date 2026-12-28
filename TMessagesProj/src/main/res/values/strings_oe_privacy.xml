@@ -51,4 +51,5 @@
     <string name="OEPrivacyMessagesHeader">Messages</string>
     <string name="OEPrivacyProtectionHeader">Protection</string>
     <string name="OESaveLastSeenInfo">Shown instead of \"last seen recently\" if mauve has seen the exact time in the past 7 days.</string>
+    <string name="OEPrivateChatsListHeader">Folders</string>
 </resources>
