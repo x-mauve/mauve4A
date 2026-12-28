@@ -30,6 +30,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Privacy:** Preferences → Privacy is split into groups with headers, and shows
+  whether Ghost Mode is on and how many private folders are in the list.
+- **Private chats:** the Private Chats page has a preview of how a folder opens,
+  icons, and the number of chats in each folder without a phrase.
 - **Message menu:** the menu opens at the side of its message: on the right for
   yours, on the left for others.
 - **Appearance:** everything about blur is on its own page, Preferences →

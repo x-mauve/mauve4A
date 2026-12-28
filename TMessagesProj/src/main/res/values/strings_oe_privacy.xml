@@ -45,4 +45,11 @@
     <string name="OEProtectPrivacyInfo">Asks for the screen lock of your device every time you open this page: a fingerprint, a face, or the PIN.</string>
     <string name="OEProtectPrivacyPrompt">Confirm it\'s you</string>
     <string name="OEProtectPrivacyNoLock">Set a screen lock in the Android settings first</string>
+    <string name="OEPrivacyHiddenHeader">Hidden Chats</string>
+    <string name="OEPrivacyStealthHeader">Stealth</string>
+    <string name="OEPrivacyDatesHeader">Dates</string>
+    <string name="OEPrivacyMessagesHeader">Messages</string>
+    <string name="OEPrivacyProtectionHeader">Protection</string>
+    <string name="OESaveLastSeenInfo">Shown instead of \"last seen recently\" if mauve has seen the exact time in the past 7 days.</string>
+    <string name="OEPrivateChatsListHeader">Folders</string>
 </resources>

@@ -45,4 +45,11 @@
     <string name="OEProtectPrivacyInfo">يطلب قفل شاشة جهازك في كل مرة تفتح فيها هذه الصفحة: بصمة الإصبع أو الوجه أو رمز PIN.</string>
     <string name="OEProtectPrivacyPrompt">أكّد هويتك</string>
     <string name="OEProtectPrivacyNoLock">عيّن قفل الشاشة في إعدادات Android أولاً</string>
+    <string name="OEPrivacyHiddenHeader">الدردشات المخفية</string>
+    <string name="OEPrivacyStealthHeader">التخفي</string>
+    <string name="OEPrivacyDatesHeader">التواريخ</string>
+    <string name="OEPrivacyMessagesHeader">الرسائل</string>
+    <string name="OEPrivacyProtectionHeader">الحماية</string>
+    <string name="OESaveLastSeenInfo">يظهر بدلًا من «آخر ظهور مؤخرًا» إذا كان mauve قد رأى الوقت الدقيق خلال الأيام السبعة الماضية.</string>
+    <string name="OEPrivateChatsListHeader">المجلدات</string>
 </resources>

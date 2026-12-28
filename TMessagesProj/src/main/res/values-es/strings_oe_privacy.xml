@@ -45,4 +45,11 @@
     <string name="OEProtectPrivacyInfo">Pide el bloqueo de pantalla del dispositivo cada vez que abres esta página: huella, rostro o PIN.</string>
     <string name="OEProtectPrivacyPrompt">Confirma que eres tú</string>
     <string name="OEProtectPrivacyNoLock">Primero configura un bloqueo de pantalla en los ajustes de Android</string>
+    <string name="OEPrivacyHiddenHeader">Chats ocultos</string>
+    <string name="OEPrivacyStealthHeader">Discreción</string>
+    <string name="OEPrivacyDatesHeader">Fechas</string>
+    <string name="OEPrivacyMessagesHeader">Mensajes</string>
+    <string name="OEPrivacyProtectionHeader">Protección</string>
+    <string name="OESaveLastSeenInfo">Se muestra en lugar de «últ. vez recientemente» si mauve ha visto la hora exacta en los últimos 7 días.</string>
+    <string name="OEPrivateChatsListHeader">Carpetas</string>
 </resources>
