@@ -411,9 +411,39 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     }
 
     private void switchAccountBySwipe(int account) {
-        if (LaunchActivity.instance != null) {
-            LaunchActivity.instance.switchToAccount(account, true);
+        if (LaunchActivity.instance == null) {
+            return;
         }
+        final int tabIndex = getCurrentTabIndex();
+        LaunchActivity.instance.switchToAccount(account, true, obj -> {
+            final MainTabsActivity activity = new MainTabsActivity();
+            activity.openOnTab(tabIndex);
+            return activity;
+        });
+    }
+
+    private int getCurrentTabIndex() {
+        final int position = viewPager.getCurrentPosition();
+        // two tabs share this position, the account says which one is there
+        if (position == getPositionCallsOrSettings()) {
+            return MainTabsHelper.isCallsTabShown(currentAccount) ? INDEX_CALLS : INDEX_SETTINGS;
+        }
+        for (int index = 0; index < tabs.length; index++) {
+            if (indexToPosition(index) == position) {
+                return index;
+            }
+        }
+        return INDEX_CHATS;
+    }
+
+    // Call before the views are created. Back still leads to the chats.
+    private void openOnTab(int index) {
+        // the other account may show calls where this one had settings, or the reverse
+        final boolean calls = MainTabsHelper.isCallsTabShown(currentAccount);
+        if (index == INDEX_SETTINGS && calls || index == INDEX_CALLS && !calls) {
+            index = INDEX_CHATS;
+        }
+        initialFragmentPosition = indexToPosition(index);
     }
 
     private void checkOrbitTabBadge() {

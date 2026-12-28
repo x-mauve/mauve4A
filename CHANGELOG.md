@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Navigation:** swipe the avatar in the navigation bar up or down to switch
+  accounts. Preferences → App Navigation → Account Switcher turns it on and picks
+  the accounts. Needs Compact Mode and two accounts.
 - **Message menu:** the chat blurs behind the menu, and the message you picked
   stays sharp. The menu opens above the message instead of covering it, and a
   message too long for the screen scrolls. Preferences → Appearance → Blur turns
