@@ -2,6 +2,7 @@ package app.exteraless.accountswitcher;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
 
+import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Canvas;
@@ -25,6 +26,7 @@ import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.AvatarDrawable;
+import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.LaunchActivity;
 
 import java.util.List;
@@ -46,6 +48,7 @@ public final class AccountSwitcherCard extends View {
     private static final long FADE_IN_MS = 150;
     private static final long FADE_OUT_MS = 200;
     private static final long LINGER_MS = 600;
+    private static final long SETTLE_MS = 150;
 
     private final ImageReceiver[] avatars;
     private final StaticLayout[] names;
@@ -59,6 +62,7 @@ public final class AccountSwitcherCard extends View {
     private final int textWidth;
     private final int cardWidth;
     private float position;
+    private ValueAnimator settling;
 
     private final Runnable hide = () -> animate().alpha(0).setDuration(FADE_OUT_MS)
             .withEndAction(() -> AndroidUtilities.removeFromParent(this)).start();
@@ -170,6 +174,15 @@ public final class AccountSwitcherCard extends View {
         invalidate();
     }
 
+    /** Finishes the movement by itself: the tab that led it goes away with the old screen. */
+    void settle(int target) {
+        settling = ValueAnimator.ofFloat(position, target);
+        settling.setDuration(SETTLE_MS);
+        settling.setInterpolator(CubicBezierInterpolator.DEFAULT);
+        settling.addUpdateListener(a -> setPosition((float) a.getAnimatedValue()));
+        settling.start();
+    }
+
     /** The finger is gone: stays a moment, then fades away. */
     void release() {
         removeCallbacks(hide);
@@ -188,6 +201,9 @@ public final class AccountSwitcherCard extends View {
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
         removeCallbacks(hide);
+        if (settling != null) {
+            settling.cancel();
+        }
         for (ImageReceiver avatar : avatars) {
             avatar.onDetachedFromWindow();
         }

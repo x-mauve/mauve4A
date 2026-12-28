@@ -41,6 +41,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.math.MathUtils;
 import androidx.core.view.WindowInsetsCompat;
 
+import app.exteraless.accountswitcher.AccountSwitchTransition;
 import app.exteraless.accountswitcher.AccountSwitcher;
 import app.exteraless.accountswitcher.AccountSwitcherController;
 import app.exteraless.aether.Aether;
@@ -110,6 +111,7 @@ import org.telegram.ui.web.WebBrowserSettings;
 import org.telegram.ui.Wallet.WalletActivity;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.HashSet;
 import java.util.Collections;
 
@@ -378,6 +380,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     @Override
     public void onResume() {
         super.onResume();
+        accountSwipeRest = 0;
         if (miniPlayer != null) {
             miniPlayer.update(true);
         }
@@ -392,6 +395,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     }
 
     private AccountSwitcherController accountSwitcher;
+    private AccountSwitchTransition accountTransition;
+    // what is left of the swipe that opened this screen
+    private float accountSwipeRest;
 
     private void checkAccountSwitcher() {
         if (tabsView == null) {
@@ -402,7 +408,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             accountSwitcher = null;
         } else {
             if (accountSwitcher == null) {
-                accountSwitcher = new AccountSwitcherController(tab, this::switchAccountBySwipe);
+                accountSwitcher = new AccountSwitcherController(tab, this::switchAccountBySwipe, this::previewAccountSwitch);
             }
             accountSwitcher.reload(currentAccount);
         }
@@ -410,14 +416,24 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsView.setVerticalDragHandler(accountSwitcher != null ? tab : null, accountSwitcher);
     }
 
+    private void previewAccountSwitch(float swipe) {
+        AccountSwitchTransition.preview(contentView, viewPager, getEstBackgroundColor(), swipe);
+    }
+
     private void switchAccountBySwipe(int account) {
         if (LaunchActivity.instance == null) {
             return;
         }
         final int tabIndex = getCurrentTabIndex();
+        final List<Integer> accounts = AccountSwitcher.accounts();
+        final AccountSwitchTransition transition = AccountSwitchTransition.capture(viewPager, getEstBackgroundColor(),
+                accounts.indexOf(account) > accounts.indexOf(currentAccount), accountSwitcher.getSwipe());
+        final float swipeRest = accountSwitcher.getSwipe() - (accounts.indexOf(account) - accounts.indexOf(currentAccount));
         LaunchActivity.instance.switchToAccount(account, true, obj -> {
             final MainTabsActivity activity = new MainTabsActivity();
             activity.openOnTab(tabIndex);
+            activity.accountTransition = transition;
+            activity.accountSwipeRest = swipeRest;
             return activity;
         });
     }
@@ -552,6 +568,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         checkUi_secondTabVisible(false);
         accountSwitcher = null;
         checkAccountSwitcher();
+        if (accountSwitcher != null && accountSwipeRest != 0) {
+            accountSwitcher.arrive(accountSwipeRest);
+        }
 
         selectTab(viewPager.getCurrentPosition(), false);
 
@@ -622,6 +641,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         updateLayout();
         checkUnreadCount(false);
+        if (accountTransition != null) {
+            accountTransition.attach(contentView, viewPager);
+        }
         return contentView;
     }
 

@@ -1,0 +1,210 @@
+package app.exteraless.accountswitcher;
+
+import static org.telegram.messenger.AndroidUtilities.dp;
+import static org.telegram.messenger.AndroidUtilities.lerp;
+
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.ValueAnimator;
+import android.annotation.SuppressLint;
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapShader;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Outline;
+import android.graphics.Paint;
+import android.graphics.Shader;
+import android.graphics.drawable.Drawable;
+import android.view.View;
+import android.view.ViewOutlineProvider;
+import android.view.ViewTreeObserver;
+import android.view.animation.Interpolator;
+import android.widget.FrameLayout;
+
+import androidx.annotation.Nullable;
+import androidx.core.graphics.ColorUtils;
+
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.FileLog;
+import org.telegram.messenger.SharedConfig;
+import org.telegram.ui.Components.CubicBezierInterpolator;
+import org.telegram.ui.Components.LayoutHelper;
+
+/**
+ * Replaces the page of one account with that of another in the manner of Predictive Back. During the swipe the page
+ * shrinks a little and leans along it. After the switch a picture of the old page leaves the same way, and the new
+ * page comes from the opposite side and grows to the full size. The navigation bar above the pages stays still.
+ */
+public final class AccountSwitchTransition {
+
+    private static final long DURATION_MS = 360;
+    // no slow start: the pages go on with the movement of the finger
+    private static final Interpolator INTERPOLATOR = new CubicBezierInterpolator(0.05, 0.7, 0.1, 1);
+
+    private static final float SHRUNK_SCALE = 0.9f;
+    private static final int LEAN_DP = 24;
+    private static final int CORNERS_DP = 28;
+
+    private final Bitmap picture;
+    private final int pageColor;
+    // -1 when the pages move up, 1 when they move down
+    private final int direction;
+    // where the finger left the page, from -1 to 1 as in preview()
+    private final float swipe;
+    private boolean started;
+
+    private AccountSwitchTransition(Bitmap picture, int pageColor, int direction, float swipe) {
+        this.picture = picture;
+        this.pageColor = pageColor;
+        this.direction = direction;
+        this.swipe = Math.max(-1, Math.min(1, swipe));
+    }
+
+    /** Takes a picture of the page before the switch. Null when the switch should not be animated. */
+    @Nullable
+    public static AccountSwitchTransition capture(View page, int pageColor, boolean up, float swipe) {
+        if (!SharedConfig.animationsEnabled() || page.getWidth() <= 0 || page.getHeight() <= 0) {
+            return null;
+        }
+        try {
+            return new AccountSwitchTransition(AndroidUtilities.snapshotView(page), pageColor, up ? -1 : 1, swipe);
+        } catch (Throwable e) {
+            // no memory for the picture, or a view that can't be drawn into one
+            FileLog.e(e);
+            return null;
+        }
+    }
+
+    /** Shows how far the swipe went: 0 is a page at rest, 1 a swipe to the next account, -1 to the previous one. */
+    public static void preview(FrameLayout content, View page, int pageColor, float swipe) {
+        if (!SharedConfig.animationsEnabled()) {
+            return;
+        }
+        final float shrink = Math.min(1, Math.abs(swipe));
+        content.setBackground(null);
+        if (shrink > 0) {
+            content.setBackgroundColor(behindColor(pageColor));
+        }
+        shape(page, shrink, -Math.signum(swipe) * dp(LEAN_DP) * shrink);
+    }
+
+    /** Covers the new page and starts with its first frame. The views may be created again before that. */
+    public void attach(FrameLayout content, View page) {
+        if (started) {
+            return;
+        }
+        final Overlay overlay = new Overlay(content.getContext(), content, page);
+        content.addView(overlay, content.indexOfChild(page) + 1,
+                LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+    }
+
+    // the shrunk page must stand out from what is behind it
+    private static int behindColor(int pageColor) {
+        final boolean dark = ColorUtils.calculateLuminance(pageColor) < 0.2f;
+        return ColorUtils.blendARGB(pageColor, dark ? Color.WHITE : Color.BLACK, 0.1f);
+    }
+
+    private static void shape(View page, float shrink, float translationY) {
+        final float scale = lerp(1f, SHRUNK_SCALE, shrink);
+        page.setScaleX(scale);
+        page.setScaleY(scale);
+        page.setTranslationY(translationY);
+        if (shrink <= 0) {
+            page.setClipToOutline(false);
+            page.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
+            return;
+        }
+        page.setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, Outline outline) {
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), dp(CORNERS_DP) * shrink);
+            }
+        });
+        page.setClipToOutline(true);
+    }
+
+    @SuppressLint("ViewConstructor")
+    private final class Overlay extends View implements ViewTreeObserver.OnPreDrawListener {
+
+        private final FrameLayout content;
+        private final View page;
+        private final Drawable contentBackground;
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        private ValueAnimator animator;
+        private float progress;
+
+        Overlay(Context context, FrameLayout content, View page) {
+            super(context);
+            this.content = content;
+            this.page = page;
+            contentBackground = content.getBackground();
+            content.setBackgroundColor(behindColor(pageColor));
+            paint.setShader(new BitmapShader(picture, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+            setProgress(0);
+        }
+
+        @Override
+        protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            getViewTreeObserver().addOnPreDrawListener(this);
+        }
+
+        @Override
+        protected void onDetachedFromWindow() {
+            super.onDetachedFromWindow();
+            getViewTreeObserver().removeOnPreDrawListener(this);
+            if (animator != null) {
+                animator.cancel();
+            }
+        }
+
+        @Override
+        public boolean onPreDraw() {
+            getViewTreeObserver().removeOnPreDrawListener(this);
+            // the first frame of a new screen is slow, the animation must not lose its start to it
+            postOnAnimation(this::start);
+            return true;
+        }
+
+        private void start() {
+            if (started || !isAttachedToWindow()) {
+                return;
+            }
+            started = true;
+            animator = ValueAnimator.ofFloat(0, 1);
+            animator.setDuration(DURATION_MS);
+            animator.setInterpolator(INTERPOLATOR);
+            animator.addUpdateListener(a -> setProgress((float) a.getAnimatedValue()));
+            animator.addListener(new AnimatorListenerAdapter() {
+                @Override
+                public void onAnimationEnd(Animator animation) {
+                    shape(page, 0, 0);
+                    content.setBackground(contentBackground);
+                    // not from inside a detach
+                    content.post(() -> AndroidUtilities.removeFromParent(Overlay.this));
+                }
+            });
+            animator.start();
+        }
+
+        private void setProgress(float progress) {
+            this.progress = progress;
+            shape(page, 1 - progress, -direction * picture.getHeight() * (1 - progress));
+            invalidate();
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            final int width = picture.getWidth();
+            final int height = picture.getHeight();
+            // from where the swipe left the page
+            final float shrink = lerp(Math.abs(swipe), 1f, progress);
+            final float scale = lerp(1f, SHRUNK_SCALE, shrink);
+            final float corners = dp(CORNERS_DP) * shrink;
+            canvas.translate(0, -swipe * dp(LEAN_DP) + direction * height * progress);
+            canvas.scale(scale, scale, width / 2f, height / 2f);
+            canvas.drawRoundRect(0, 0, width, height, corners, corners, paint);
+        }
+    }
+}

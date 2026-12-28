@@ -14,6 +14,7 @@ import android.view.ViewConfiguration;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ImageReceiver;
+import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.AnimatedFloat;
@@ -44,6 +45,7 @@ public final class AccountSwitcherController implements MainTabsLayout.DragHandl
 
     private final View tab;
     private final IntConsumer onSwitch;
+    private final Utilities.Callback<Float> onSwipe;
     private final AnimatedFloat strength;
 
     private List<Integer> accounts = new ArrayList<>();
@@ -56,6 +58,8 @@ public final class AccountSwitcherController implements MainTabsLayout.DragHandl
     private float position;
     private int nearest;
     private int state = IDLE;
+    // the page has a transition of its own then
+    private boolean arriving;
     private ValueAnimator animator;
     private AccountSwitcherCard card;
 
@@ -67,9 +71,11 @@ public final class AccountSwitcherController implements MainTabsLayout.DragHandl
     private float dragStartY;
     private VelocityTracker velocity;
 
-    public AccountSwitcherController(View tab, IntConsumer onSwitch) {
+    /** {@code onSwipe} gets the distance from the current account, in accounts, on every movement. */
+    public AccountSwitcherController(View tab, IntConsumer onSwitch, Utilities.Callback<Float> onSwipe) {
         this.tab = tab;
         this.onSwitch = onSwitch;
+        this.onSwipe = onSwipe;
         strength = new AnimatedFloat(tab, 0, 200, CubicBezierInterpolator.EASE_OUT);
     }
 
@@ -119,6 +125,10 @@ public final class AccountSwitcherController implements MainTabsLayout.DragHandl
         }
         releaseCard();
         finishGesture();
+        if (state != IDLE && !arriving) {
+            onSwipe.run(0f);
+        }
+        arriving = false;
         state = IDLE;
         position = start;
         nearest = start;
@@ -268,13 +278,49 @@ public final class AccountSwitcherController implements MainTabsLayout.DragHandl
         if (card != null) {
             card.setPosition(value);
         }
+        if (!arriving) {
+            onSwipe.run(value - start);
+        }
         tab.invalidate();
+    }
+
+    /** How far the swipe is from the current account, in accounts. */
+    public float getSwipe() {
+        return position - start;
+    }
+
+    /** Goes on with a swipe that began at the given account's previous screen. */
+    public void arrive(float swipe) {
+        if (state != IDLE || accounts.isEmpty()) {
+            return;
+        }
+        arriving = true;
+        position = Math.max(0, Math.min(accounts.size() - 1, start + swipe));
+        settle(start);
     }
 
     private void settle(int target) {
         state = SETTLING;
         if (card != null) {
             card.release();
+        }
+        if (target != start) {
+            // the switch itself takes time, so it can't wait for an animation; the next screen finishes the movement
+            if (card != null) {
+                card.settle(target);
+            }
+            // not from inside the touch event, whose views the switch removes
+            tab.post(() -> {
+                if (!attached || state != SETTLING) {
+                    return;
+                }
+                onSwitch.accept(accounts.get(target));
+                if (attached && state == SETTLING) {
+                    // refused
+                    settle(start);
+                }
+            });
+            return;
         }
         animator = ValueAnimator.ofFloat(position, target);
         animator.setDuration(SETTLE_MS);
@@ -286,11 +332,9 @@ public final class AccountSwitcherController implements MainTabsLayout.DragHandl
                 animator = null;
                 card = null;
                 state = IDLE;
+                arriving = false;
                 nearest = target;
                 tab.invalidate();
-                if (target != start) {
-                    onSwitch.accept(accounts.get(target));
-                }
             }
         });
         animator.start();
