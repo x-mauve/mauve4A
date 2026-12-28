@@ -1,6 +1,6 @@
 # Mauve Keyring: visual spec
 
-Status: waiting for the owner's approval.
+Status: approved by the owner on 2026-12-28.
 
 Behavior: `2026-12-28-mauve-keyring-design.md`. This file says how the current part of
 the "Mauve Keyring" canvas becomes Android screens.

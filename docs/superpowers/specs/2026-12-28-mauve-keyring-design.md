@@ -1,6 +1,6 @@
 # Mauve Keyring
 
-Status: waiting for the owner's approval.
+Status: approved by the owner on 2026-12-28.
 
 Look, sizes and texts: `2026-12-28-mauve-keyring-visual.md` next to this file.
 Mockups: the "Mauve Keyring" design canvas, pages "v1 · Фразы" and
@@ -77,8 +77,8 @@ It ships in mauve 1.0.
    longer waits, and would leave the phrase in the chat.
 3. **Logging out of a Telegram account removes its phrase**, settings and history. The
    phrase still works in Aether.
-4. **After "not accepted" Keyring stops for that account** until the phrase is replaced
-   or the same phrase is accepted when typed by hand. The pill is hidden too.
+4. **After "not accepted" Keyring stops for that account** until the phrase is replaced,
+   by hand or through the offer after typing the right one. The pill is hidden too.
 5. **The page lists every account on the phone**, also those without Aether. Keyring
    can't tell, and asking the server isn't worth a request.
 6. **Keyring doesn't depend on Aether Native.** Until Native v2 a phrase can't be turned
@@ -164,8 +164,9 @@ bot is open on the screen, and the message is less than a minute old.
 ### Offering to save
 
 - While the bot waits, mauve remembers the text the person sends to it, in memory only.
-- After "accepted" a sheet offers to save it, if the account has no phrase or a different
-  one. A different one is offered as a replacement.
+- After "accepted" a sheet offers to save it, if the account has no phrase. If the saved one
+  was rejected before, the sheet offers to replace it. Otherwise nothing is offered: mauve
+  can't compare the two without a confirmation.
 - The text is forgotten after "not accepted", after a minute, and when the chat is closed.
 - Nothing is offered while paused or after "Don't offer for this account". Adding a phrase
   by hand clears that choice.
