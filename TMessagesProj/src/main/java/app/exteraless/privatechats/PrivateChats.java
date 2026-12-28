@@ -22,6 +22,7 @@ import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.DispatchQueue;
 import org.telegram.messenger.FeedWidgetProvider;
 import org.telegram.messenger.FileLog;
+import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.MessagesStorage;
@@ -38,6 +39,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -46,7 +48,7 @@ import java.util.function.Supplier;
 import java.util.function.ToLongFunction;
 
 /**
- * Chats that show up only in a private folder, opened with a secret phrase. Lists,
+ * Chats that show up only in a private folder, opened with an ID that its owner chose. Lists,
  * counters and everything else that shows chats ask this class what to leave out.
  */
 public final class PrivateChats {
@@ -56,7 +58,10 @@ public final class PrivateChats {
 
     // Left out of the cloud backup and of the settings export on purpose
     private static final String PREFS_NAME = "mauve_private_chats";
+    // A file of its own: a damaged file is read as an empty one
+    private static final String COPY_PREFS_NAME = "mauve_private_chats_copy";
     private static final String KEY_FOLDERS = "folders_";
+    private static final String KEY_DAMAGED = "damaged_";
     private static final String KEY_SECRET_CHATS = "secret_chats_";
     private static final String KEY_SHOWN_IN_SAVED = "shown_in_saved_";
 
@@ -77,6 +82,8 @@ public final class PrivateChats {
     // Phrase checks are slow on purpose and shouldn't wait for other background work
     private static DispatchQueue phraseQueue;
     private static Runnable pendingUnlock;
+    /** How many times the screen went off. A check that was running then must not open the folder. */
+    private static int closings;
     private static final Runnable idleCheck = PrivateChats::checkIdle;
 
     private final int account;
@@ -115,9 +122,11 @@ public final class PrivateChats {
 
     private static final class PrefsStorage implements PrivateFolderStore.Storage {
         private final String key;
+        private final String damagedKey;
 
         PrefsStorage(long userId) {
             key = KEY_FOLDERS + userId;
+            damagedKey = KEY_DAMAGED + userId;
         }
 
         @Override
@@ -129,6 +138,21 @@ public final class PrivateChats {
         public void write(String json) {
             prefs().edit().putString(key, json).apply();
         }
+
+        @Override
+        public String readCopy() {
+            return copyPrefs().getString(key, null);
+        }
+
+        @Override
+        public void writeCopy(String json) {
+            copyPrefs().edit().putString(key, json).apply();
+        }
+
+        @Override
+        public void keepDamaged(String text) {
+            prefs().edit().putString(damagedKey, text).apply();
+        }
     }
 
     private static final Data EMPTY = new Data(0, new PrivateFolderStore(new PrivateFolderStore.Storage() {
@@ -139,6 +163,19 @@ public final class PrivateChats {
 
         @Override
         public void write(String json) {
+        }
+
+        @Override
+        public String readCopy() {
+            return null;
+        }
+
+        @Override
+        public void writeCopy(String json) {
+        }
+
+        @Override
+        public void keepDamaged(String text) {
         }
     }, () -> {}), Collections.emptyMap());
 
@@ -152,6 +189,10 @@ public final class PrivateChats {
 
     private static SharedPreferences prefs() {
         return ApplicationLoader.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+    }
+
+    private static SharedPreferences copyPrefs() {
+        return ApplicationLoader.applicationContext.getSharedPreferences(COPY_PREFS_NAME, Context.MODE_PRIVATE);
     }
 
     /** Loads on first use and synchronously: in a cold process that is the first push. */
@@ -171,6 +212,10 @@ public final class PrivateChats {
                         readSecretChats(userId));
                 loaded.shownInSaved = prefs().getBoolean(KEY_SHOWN_IN_SAVED + userId, false);
                 data = loaded;
+                if (loaded.store.wasRestored()) {
+                    // The list of secret chats was in the same file
+                    onHiddenChatsChanged();
+                }
             }
             return data;
         }
@@ -180,8 +225,31 @@ public final class PrivateChats {
         return !data().store.hiddenPeers().isEmpty() || SavedMessages.isHidden();
     }
 
-    public boolean hasFolders() {
-        return !data().store.isEmpty();
+    /** Only the folders that the user keeps in the list. */
+    public List<PrivateFolder> listedFolders() {
+        return data().store.listed();
+    }
+
+    /** By the ID that the user chose, null when no folder has it. */
+    public PrivateFolder findFolder(String id) {
+        return data().store.findByHandle(id);
+    }
+
+    /** Folders made before IDs open by their phrase alone. */
+    public boolean hasOldFolders() {
+        return data().store.hasOldFolders();
+    }
+
+    /** Null when none is open. */
+    public PrivateFolder openFolder() {
+        final String folderId = session.openFolderId();
+        return folderId == null ? null : data().store.folder(folderId);
+    }
+
+    /** The name of the open folder, or a title that suits any. */
+    public String openFolderTitle() {
+        final PrivateFolder folder = openFolder();
+        return folder == null || folder.name == null ? LocaleController.getString(R.string.OEPrivateChatsFolder) : folder.name;
     }
 
     /** In a private folder, or hidden Saved Messages. Safe on any thread. */
@@ -274,8 +342,13 @@ public final class PrivateChats {
                 && !ChatObject.isCommunity(account, dialogId);
     }
 
-    public static boolean isLongEnough(String phrase) {
-        return PhraseKey.isLongEnough(phrase);
+    /** Also true for chats of other private folders: a chat can be in several. */
+    public boolean canAdd(long dialogId) {
+        return isOpen() && canHide(account, dialogId) && !isInOpenFolder(dialogId);
+    }
+
+    public static boolean canBeOldPhrase(String phrase) {
+        return PhraseKey.canBeOldPhrase(phrase);
     }
 
     /** The same list when nothing in it is hidden, a filtered copy otherwise. */
@@ -315,41 +388,93 @@ public final class PrivateChats {
         return result;
     }
 
-    /**
-     * Opens the folder with this phrase. Checks in the background and answers on the
-     * UI thread. A newer call replaces one that hasn't started yet, which then gets
-     * no answer.
-     */
-    public void unlock(String phrase, Consumer<Boolean> done) {
+    /** Opens a folder without a phrase. False if it has one now, or is gone. */
+    public boolean open(PrivateFolder folder) {
+        final PrivateFolder current = data().store.folder(folder.id);
+        if (current == null || current.hasPhrase()) {
+            return false;
+        }
+        open(current.id);
+        return true;
+    }
+
+    /** Opens the folder if this is its phrase. Checks in the background and answers on the UI thread. */
+    public void unlock(PrivateFolder folder, String phrase, Consumer<Boolean> done) {
         final Data current = data();
+        final int before = closings;
+        onPhraseQueue(() -> current.store.checkPhrase(folder.id, phrase), right -> {
+            if (right) {
+                openChecked(current, folder.id, before);
+            }
+            done.accept(right);
+        });
+    }
+
+    /**
+     * Opens the folder without an ID that has this phrase. Checks in the background and
+     * answers on the UI thread. A newer call replaces one that hasn't started yet, which
+     * then gets no answer.
+     */
+    public void unlockOld(String phrase, Consumer<Boolean> done) {
+        final Data current = data();
+        final int before = closings;
         if (pendingUnlock != null) {
             phraseQueue().cancelRunnable(pendingUnlock);
         }
-        pendingUnlock = onPhraseQueue(() -> current.store.unlock(phrase), folderId -> {
-            final boolean found = folderId != null && current == data;
-            if (found) {
-                open(folderId);
+        pendingUnlock = onPhraseQueue(() -> current.store.unlockOld(phrase), folderId -> {
+            if (folderId != null) {
+                openChecked(current, folderId, before);
             }
-            done.accept(found);
+            done.accept(folderId != null);
         });
     }
 
-    /** Creates a folder and opens it. */
-    public void create(String phrase, Runnable done) {
+    /** Creates a folder and opens it. False when the ID is taken. */
+    public void add(String id, Consumer<Boolean> done) {
         final Data current = data();
-        onPhraseQueue(() -> current.store.create(phrase), folderId -> {
-            if (current == data) {
-                open(folderId);
+        final int before = closings;
+        onPhraseQueue(() -> current.store.add(id), folderId -> {
+            if (folderId != null) {
+                openChecked(current, folderId, before);
             }
-            done.run();
+            done.accept(folderId != null);
         });
     }
 
-    /** Of the open folder. False when another folder has this phrase. */
-    public void changePhrase(String phrase, Consumer<Boolean> done) {
+    /** The account or the folder may have gone during the check, or the screen may have been turned off. */
+    private void openChecked(Data checked, String folderId, int before) {
+        if (checked == data && checked.store.folder(folderId) != null && before == closings) {
+            open(folderId);
+        }
+    }
+
+    /** Of the open folder. False when the ID is taken or the folder has closed. */
+    public void setId(String id, Consumer<Boolean> done) {
         final Data current = data();
         final String folderId = session.openFolderId();
-        onPhraseQueue(() -> current.store.changePhrase(folderId, phrase), done);
+        onPhraseQueue(() -> current.store.setHandle(folderId, id), done);
+    }
+
+    /** Of the open folder. A blank name removes it. */
+    public void setName(String name) {
+        data().store.setName(session.openFolderId(), name);
+    }
+
+    /** Of the open folder. */
+    public void setListed(boolean listed) {
+        data().store.setListed(session.openFolderId(), listed);
+    }
+
+    /** Of the open folder. False when it has closed or has no ID. */
+    public void setPhrase(String phrase, Consumer<Boolean> done) {
+        final Data current = data();
+        final String folderId = session.openFolderId();
+        onPhraseQueue(() -> current.store.setPhrase(folderId, phrase), done);
+    }
+
+    /** Of the open folder. False when it has closed or has no ID. */
+    public boolean removePhrase() {
+        return data().store.removePhrase(session.openFolderId());
     }
 
     /** Deletes the open folder; its chats return to the usual lists. */
@@ -426,6 +551,7 @@ public final class PrivateChats {
     }
 
     public static void closeOpenFolder() {
+        closings++;
         if (openInstance != null) {
             openInstance.close();
         }

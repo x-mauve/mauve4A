@@ -84,6 +84,8 @@ import org.telegram.ui.LaunchActivity;
 import org.telegram.utils.glass.BaseFragmentSimpleGlass;
 import org.telegram.utils.glass.GlassEngine;
 
+import app.exteraless.privatechats.PrivateChats;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 
@@ -2195,6 +2197,8 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
 
     @Override
     public boolean dispatchTouchEvent(@NonNull MotionEvent ev) {
+        // Touches of this window don't reach the activity
+        PrivateChats.onUserActivity();
         if (dismissed) {
             return false;
         }
@@ -2870,6 +2874,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
 
     @Override
     public boolean dispatchKeyEvent(@NonNull KeyEvent event) {
+        PrivateChats.onUserActivity();
         return super.dispatchKeyEvent(event);
     }
 

@@ -1,5 +1,8 @@
 # Private chats
 
+> `2026-12-24-private-chats-ids-design.md` changes how folders are opened, listed and
+> prepared for sync. Where the two differ, the newer one wins.
+
 ## Intent
 
 Keep some chats out of sight of anyone who picks up the unlocked phone. Typing a

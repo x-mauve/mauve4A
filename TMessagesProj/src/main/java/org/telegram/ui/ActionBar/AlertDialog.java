@@ -38,6 +38,7 @@ import android.text.TextPaint;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -82,6 +83,8 @@ import org.telegram.ui.Components.spoilers.SpoilersTextView;
 import org.telegram.ui.LaunchActivity;
 import org.telegram.ui.Stars.BalanceCloud;
 import org.telegram.ui.Stars.StarsIntroActivity;
+
+import app.exteraless.privatechats.PrivateChats;
 
 import java.util.ArrayList;
 import java.util.Map;
@@ -1519,6 +1522,19 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
         super.onCreate(savedInstanceState);
         inflateContent(true);
         NotificationCenter.getGlobalInstance().addWeakObserver(this, NotificationCenter.emojiLoaded);
+    }
+
+    // Touches and keys of this window don't reach the activity
+    @Override
+    public boolean dispatchTouchEvent(@NonNull MotionEvent ev) {
+        PrivateChats.onUserActivity();
+        return super.dispatchTouchEvent(ev);
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(@NonNull KeyEvent event) {
+        PrivateChats.onUserActivity();
+        return super.dispatchKeyEvent(event);
     }
 
     @Override

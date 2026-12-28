@@ -15,7 +15,9 @@ import app.exteraless.drawer.DrawerContainer;
 import app.exteraless.drawer.MainMenuHelper;
 import app.exteraless.drawer.MainMenuItem;
 import app.exteraless.drawer.MainMenuLayout;
+import app.exteraless.privatechats.FolderEntrance;
 import app.exteraless.privatechats.PrivateChats;
+import app.exteraless.privatechats.PrivateFolder;
 import app.exteraless.privatechats.PrivateScreen;
 import app.exteraless.privatechats.PrivateScreens;
 import app.exteraless.privatechats.SavedMessages;
@@ -80,6 +82,7 @@ import android.util.StateSet;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.VelocityTracker;
 import android.view.View;
@@ -88,6 +91,7 @@ import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.animation.Interpolator;
+import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -3545,13 +3549,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                         showSearch(true, false, true);
                     }
                 }
+                if (findPrivateFolder(text) != null) {
+                    // The ID of a private folder must not reach the server, and the Search key opens the folder
+                    return;
+                }
                 final PrivateChats privateChats = PrivateChats.getInstance(currentAccount);
-                if (!isMainFolderList() || searchString != null || !privateChats.hasFolders() || !PrivateChats.isLongEnough(text)) {
+                if (!isMainFolderList() || searchString != null || !privateChats.hasOldFolders() || !PrivateChats.canBeOldPhrase(text)) {
                     search(text);
                     return;
                 }
-                // The phrase of a private folder must not reach the search, and with it the server
-                privateChats.unlock(text, found -> {
+                // The phrase that opens an old private folder must not reach the search, and with it the server
+                privateChats.unlockOld(text, found -> {
                     if (!TextUtils.equals(text, editText.getText())) {
                         return;
                     }
@@ -3598,6 +3606,20 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
         });
         fragmentSearchFieldWatcher.setDoNotCloseAfterFieldEmpty();
+        fragmentSearchField.editText.setOnEditorActionListener((v, actionId, event) -> {
+            // A hardware Enter comes with an event, once for the press and once for the release
+            final boolean enter = event != null && event.getAction() == KeyEvent.ACTION_DOWN
+                    && (event.getKeyCode() == KeyEvent.KEYCODE_ENTER || event.getKeyCode() == KeyEvent.KEYCODE_NUMPAD_ENTER);
+            final PrivateFolder folder = enter || actionId == EditorInfo.IME_ACTION_SEARCH ? findPrivateFolder(v.getText().toString()) : null;
+            if (folder == null) {
+                return false;
+            }
+            FolderEntrance.enter(this, folder, () -> {
+                actionBar.closeSearchField();
+                PrivateScreens.openFolder(this);
+            });
+            return true;
+        });
 
         if (isPrivateScreen()) {
             addPrivateChatsItem = menu.addItem(5, R.drawable.msg_add);
@@ -3690,7 +3712,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 actionBar.setBackButtonDrawable(backDrawable = new BackDrawable(false));
             }
             if (folderId != 0) {
-                actionBar.setTitle(actionBarTitleNax = getString(isPrivateScreen() ? R.string.OEPrivateChatsFolder : R.string.ArchivedChats));
+                actionBar.setTitle(actionBarTitleNax = isPrivateScreen() ? PrivateChats.getInstance(currentAccount).openFolderTitle() : getString(R.string.ArchivedChats));
             } else if (communityId != 0) {
                 actionBar.setTitle(DialogObject.getName(community));
                 actionBar.setAdditionalTextLeft(dp(28));
@@ -7207,6 +7229,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 && (filter.flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) != 0;
     }
 
+    /** By its ID, and only in the search of the main chat list. */
+    private PrivateFolder findPrivateFolder(String id) {
+        return isMainFolderList() && searchString == null ? PrivateChats.getInstance(currentAccount).findFolder(id) : null;
+    }
+
+    /** Whoever sees the ID of a private folder in the search field can tell that there is one. */
+    private void clearPrivateFolderId() {
+        if (actionBar != null && fragmentSearchField != null && findPrivateFolder(fragmentSearchField.editText.getText().toString()) != null) {
+            actionBar.closeSearchField();
+        }
+    }
+
     private boolean isMainFolderList() {
         return initialDialogsType == DIALOGS_TYPE_DEFAULT && !onlySelect && folderId == 0 && communityId == 0;
     }
@@ -7740,6 +7774,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onPause() {
         super.onPause();
+        clearPrivateFolderId();
         if (isArchiveWithFolders()) {
             // Hand the filter slots back to the main list.
             getMessagesController().setArchiveFilterMode(false);
@@ -11198,6 +11233,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Override
     protected void onDialogDismiss(Dialog dialog) {
         super.onDialogDismiss(dialog);
+        clearPrivateFolderId();
         if (folderId == 0 && communityId == 0 && permissionDialog != null && dialog == permissionDialog && getParentActivity() != null) {
             askForPermissons(false);
         }

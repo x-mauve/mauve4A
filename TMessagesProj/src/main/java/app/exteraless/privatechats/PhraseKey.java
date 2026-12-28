@@ -11,7 +11,9 @@ import javax.crypto.spec.SecretKeySpec;
 /** Turns a secret phrase into a key, and a key into the check value that is stored instead of it. */
 final class PhraseKey {
 
-    static final int MIN_LENGTH = 8;
+    static final int MIN_LENGTH = 4;
+    /** Of the folders made before IDs. Their phrases are looked for in ordinary searches. */
+    static final int OLD_MIN_LENGTH = 8;
 
     private static final String HMAC = "HmacSHA256";
     private static final String CHECK_CONTEXT = "mauve.private-chats.check.v1";
@@ -21,6 +23,11 @@ final class PhraseKey {
 
     /** Keyboards capitalize the first letter and add a space after the last word. */
     static String normalize(String text) {
+        return Normalizer.normalize(trim(text).toLowerCase(Locale.ROOT), Normalizer.Form.NFC);
+    }
+
+    /** Unlike String.trim() it also drops no-break and other Unicode spaces. */
+    static String trim(String text) {
         int start = 0;
         int end = text.length();
         while (start < end && isSpace(text.charAt(start))) {
@@ -29,15 +36,23 @@ final class PhraseKey {
         while (end > start && isSpace(text.charAt(end - 1))) {
             end--;
         }
-        return Normalizer.normalize(text.substring(start, end).toLowerCase(Locale.ROOT), Normalizer.Form.NFC);
+        return text.substring(start, end);
     }
 
     static boolean isLongEnough(String text) {
+        return length(text) >= MIN_LENGTH;
+    }
+
+    static boolean canBeOldPhrase(String text) {
+        return length(text) >= OLD_MIN_LENGTH;
+    }
+
+    private static int length(String text) {
         if (text == null) {
-            return false;
+            return 0;
         }
         final String phrase = normalize(text);
-        return phrase.codePointCount(0, phrase.length()) >= MIN_LENGTH;
+        return phrase.codePointCount(0, phrase.length());
     }
 
     /** PBKDF2 by hand: the platform's PBKDF2WithHmacSHA256 needs API 26. */

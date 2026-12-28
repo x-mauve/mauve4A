@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Needs Android 12.
 - **Navigation:** pages blur smoothly under the floating navigation bar. The switch
   is on the same page.
+- **Private chats:** Preferences → Privacy → Private Chats now lists your folders.
+  Each has an ID that opens it, an optional name, and a phrase only if you want one.
+  Turn off Show in list, and only the ID leads to the folder. Folders you already have
+  stay out of the list and open by their phrase until you give them an ID.
+- **Private chats:** a chat can be in several private folders. "Add chats" also shows
+  chats that are already in your other private folders.
 
 ### Changed
 
@@ -34,6 +40,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   next to the icon.
 - **Settings:** the version line at the bottom of Settings is gone. Logs and the
   debug menu moved to Preferences → Other → Debug.
+- **Private chats:** to open a folder, type its ID in the chat search and tap Search on
+  the keyboard. If the folder has a phrase, mauve asks for it next.
+
+### Fixed
+
+- **Private chats:** chats stay hidden if the file with your private folders gets
+  damaged. mauve keeps a copy and restores the folders from it.
+- **Private chats:** a folder no longer closes after 5 minutes while you are using a
+  dialog or a menu that slides up from the bottom.
 
 ## [1.0.0-preview.2] - 2026-12-26
 
