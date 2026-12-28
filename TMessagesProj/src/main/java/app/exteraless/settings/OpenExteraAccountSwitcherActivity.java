@@ -108,7 +108,7 @@ public class OpenExteraAccountSwitcherActivity extends BaseFragment {
      * The row that leads here. It is grayed out without Compact Mode but stays clickable, to say why;
      * a disabled list item would swallow the tap.
      */
-    public static final class EntryRow extends UItem.UItemFactory<TextCell> {
+    public static final class EntryRow extends UItem.UItemFactory<EntryCell> {
 
         static {
             UItem.UItemFactory.setup(new EntryRow());
@@ -124,18 +124,32 @@ public class OpenExteraAccountSwitcherActivity extends BaseFragment {
         }
 
         @Override
-        public TextCell createView(Context context, RecyclerListView listView, int currentAccount, int classGuid, Theme.ResourcesProvider resourcesProvider) {
-            return new TextCell(context, resourcesProvider);
+        public EntryCell createView(Context context, RecyclerListView listView, int currentAccount, int classGuid, Theme.ResourcesProvider resourcesProvider) {
+            return new EntryCell(context, resourcesProvider);
         }
 
         @Override
         public void bindView(View view, UItem item, boolean divider, UniversalAdapter adapter, UniversalRecyclerView listView) {
-            final TextCell cell = (TextCell) view;
+            final EntryCell cell = (EntryCell) view;
+            cell.grayed = item.accent;
             cell.setTextAndValue(item.text, item.textValue, divider);
             cell.setColors(Theme.key_windowBackgroundWhiteGrayIcon,
                     item.accent ? Theme.key_windowBackgroundWhiteGrayText : Theme.key_windowBackgroundWhiteBlackText);
-            cell.getValueTextView().setTextColor(Theme.getColor(
-                    item.accent ? Theme.key_windowBackgroundWhiteGrayText : Theme.key_windowBackgroundWhiteValueText));
+        }
+    }
+
+    private static final class EntryCell extends TextCell {
+
+        private boolean grayed;
+
+        EntryCell(Context context, Theme.ResourcesProvider resourcesProvider) {
+            super(context, resourcesProvider);
+        }
+
+        // the cell repaints its value on every theme update, this is where it asks for the color
+        @Override
+        protected int processColor(int color) {
+            return grayed ? Theme.getColor(Theme.key_windowBackgroundWhiteGrayText) : color;
         }
     }
 
