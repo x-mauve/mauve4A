@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Accounts:** switching to another account is faster.
 - **Privacy:** Preferences → Privacy is split into groups with headers, and shows
   whether Ghost Mode is on and how many private folders are in the list.
 - **Private chats:** the Private Chats page has a preview of how a folder opens,
