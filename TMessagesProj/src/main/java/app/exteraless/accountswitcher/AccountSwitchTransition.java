@@ -5,6 +5,7 @@ import static org.telegram.messenger.AndroidUtilities.lerp;
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
+import android.animation.TimeAnimator;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.Context;
@@ -45,9 +46,11 @@ import app.exteraless.appearance.AppearanceConfig;
  */
 public final class AccountSwitchTransition {
 
-    private static final long DURATION_MS = 360;
-    // no slow start: the pages go on with the movement of the finger
-    private static final Interpolator INTERPOLATOR = new CubicBezierInterpolator(0.05, 0.7, 0.1, 1);
+    private static final long DURATION_MS = 400;
+    // a slower frame pauses the pages instead of making them jump
+    private static final long MAX_FRAME_MS = 32;
+    // the pages stand still while the new screen is created, so they must not leave with a jump
+    private static final Interpolator INTERPOLATOR = new CubicBezierInterpolator(0.3, 0.35, 0.15, 1);
 
     private static final float SHRUNK_SCALE = 0.9f;
     private static final int LEAN_DP = 24;
@@ -74,7 +77,9 @@ public final class AccountSwitchTransition {
     /** Takes a picture of the page before the switch. Null when the switch should not be animated. */
     @Nullable
     public static AccountSwitchTransition capture(View page, int pageColor, boolean up, float swipe) {
-        if (!SharedConfig.animationsEnabled() || page.getWidth() <= 0 || page.getHeight() <= 0) {
+        // a TimeAnimator would ignore that animations are off in the system
+        final boolean enabled = Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled();
+        if (!enabled || !SharedConfig.animationsEnabled() || page.getWidth() <= 0 || page.getHeight() <= 0) {
             return null;
         }
         try {
@@ -178,7 +183,8 @@ public final class AccountSwitchTransition {
         // blurs the picture under its sharp corners; null without the blur
         @Nullable
         private RenderNode blurred;
-        private ValueAnimator animator;
+        private TimeAnimator animator;
+        private long elapsed;
         private float progress;
 
         Overlay(Context context, FrameLayout content, View page) {
@@ -226,10 +232,14 @@ public final class AccountSwitchTransition {
                 return;
             }
             started = true;
-            animator = ValueAnimator.ofFloat(0, 1);
-            animator.setDuration(DURATION_MS);
-            animator.setInterpolator(INTERPOLATOR);
-            animator.addUpdateListener(a -> setProgress((float) a.getAnimatedValue()));
+            animator = new TimeAnimator();
+            animator.setTimeListener((a, total, delta) -> {
+                elapsed += Math.min(delta, MAX_FRAME_MS);
+                setProgress(INTERPOLATOR.getInterpolation(Math.min(1f, (float) elapsed / DURATION_MS)));
+                if (elapsed >= DURATION_MS) {
+                    a.cancel();
+                }
+            });
             animator.addListener(new AnimatorListenerAdapter() {
                 @Override
                 public void onAnimationEnd(Animator animation) {
