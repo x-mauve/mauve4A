@@ -169,4 +169,9 @@
     <string name="OEStartupFolderDontOpen">Don\'t Open by Default</string>
     <string name="OEStartupFolderSet">**%1$s** will open at startup and on account switch</string>
     <string name="OEStartupFolderReset">The first folder will open at startup and on account switch</string>
+    <string name="OEAccountSwitcher">Account Switcher</string>
+    <string name="OEAccountSwitcherInfo">Swipe the avatar in the navigation bar up or down to switch accounts.</string>
+    <string name="OEAccountSwitcherAccounts">Accounts</string>
+    <string name="OEAccountSwitcherMinimum">At least two accounts are needed.</string>
+    <string name="OEAccountSwitcherNeedsCompact">Turn on Compact Mode first.</string>
 </resources>

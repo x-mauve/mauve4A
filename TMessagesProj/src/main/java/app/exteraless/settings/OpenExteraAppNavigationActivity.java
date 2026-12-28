@@ -12,6 +12,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
+import app.exteraless.accountswitcher.AccountSwitcher;
 import app.exteraless.aether.Aether;
 import app.exteraless.appearance.AppearanceConfig;
 import app.exteraless.appearance.AvatarCornersSeekBar;
@@ -45,6 +46,7 @@ import org.telegram.ui.MainTabsLayout;
 
 import tw.nekomimi.nekogram.NekoConfig;
 import tw.nekomimi.nekogram.config.ConfigItem;
+import tw.nekomimi.nekogram.helpers.MainTabsHelper;
 import tw.nekomimi.nekogram.helpers.SettingsHelper;
 import xyz.nextalone.nagram.NaConfig;
 
@@ -73,6 +75,7 @@ public class OpenExteraAppNavigationActivity extends BaseFragment {
     private static final int ID_HIDE_CALLS_TAB = -109;
     private static final int ID_HIDE_PROFILE_TAB = -110;
     private static final int ID_ALWAYS_DOWNLOADS = -111;
+    private static final int ID_ACCOUNT_SWITCHER = -112;
 
     /** Кнопка «добавить разделитель». */
     private static final int ID_ADD_DIVIDER = -200;
@@ -147,6 +150,15 @@ public class OpenExteraAppNavigationActivity extends BaseFragment {
         }
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        // the switcher's own page changes its row
+        if (listView != null && listView.adapter != null) {
+            listView.adapter.update(false);
+        }
+    }
+
     // ---- содержимое ----
 
     private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
@@ -172,6 +184,12 @@ public class OpenExteraAppNavigationActivity extends BaseFragment {
         if (hasBottomTabs()) {
             items.add(UItem.asCheck(ID_HIDE_TAB_TITLES, getString(R.string.MainTabsHideTitles))
                     .setChecked(NaConfig.INSTANCE.getMainTabsHideTitles().Bool()));
+            if (AccountSwitcher.visibleAccounts().size() >= 2) {
+                items.add(OpenExteraAccountSwitcherActivity.EntryRow.of(ID_ACCOUNT_SWITCHER,
+                        getString(R.string.OEAccountSwitcher),
+                        getString(AppearanceConfig.accountSwitcher() ? R.string.NotificationsOn : R.string.NotificationsOff),
+                        !MainTabsHelper.isMainTabsHideTitleStyle()));
+            }
             items.add(UItem.asButton(ID_SECOND_TAB, getString(R.string.OESecondTab), secondTabName(SecondTab.chosen())));
             items.add(UItem.asCheck(ID_HIDE_CALLS_TAB, getString(R.string.MainTabsHideCallsSettings))
                     .setChecked(NaConfig.INSTANCE.getMainTabsHideCallsSettings().Bool()));
@@ -269,14 +287,14 @@ public class OpenExteraAppNavigationActivity extends BaseFragment {
     private static final int[] LINK_IDS = {
             ID_TABLET_MODE, ID_BACK_ANIMATION, ID_PREDICTIVE_INTENSITY, ID_BOTTOM_NAVIGATION_BAR,
             ID_HIDE_TAB_TITLES, ID_SECOND_TAB, ID_HIDE_CALLS_TAB, ID_HIDE_PROFILE_TAB,
-            ID_DRAWER, ID_IMMERSIVE, ID_ALWAYS_DOWNLOADS,
+            ID_DRAWER, ID_IMMERSIVE, ID_ALWAYS_DOWNLOADS, ID_ACCOUNT_SWITCHER,
             // Links made before the second tab became a choice
             ID_SECOND_TAB
     };
     private static final String[] LINK_KEYS = {
             "tabletMode", "backAnimation", "predictiveBackIntensity", "bottomNavigationBar",
             "MainTabsHideTitles", "secondTab", "MainTabsHideCallsSettings", "MainTabsHideProfile",
-            "navigationDrawer", "immersiveDrawerAnimation", "AlwaysShowDownloadIcon",
+            "navigationDrawer", "immersiveDrawerAnimation", "AlwaysShowDownloadIcon", "accountSwitcher",
             "MainTabsHideContacts"
     };
 
@@ -399,6 +417,16 @@ public class OpenExteraAppNavigationActivity extends BaseFragment {
         }
         if (id == ID_HIDE_TAB_TITLES || id == ID_HIDE_CALLS_TAB || id == ID_HIDE_PROFILE_TAB) {
             toggleMainTab(mainTabConfig(id));
+            return;
+        }
+        if (id == ID_ACCOUNT_SWITCHER) {
+            if (MainTabsHelper.isMainTabsHideTitleStyle()) {
+                presentFragment(new OpenExteraAccountSwitcherActivity());
+            } else {
+                BulletinFactory.of(this)
+                        .createErrorBulletin(getString(R.string.OEAccountSwitcherNeedsCompact))
+                        .show();
+            }
             return;
         }
         if (id == ID_ALWAYS_DOWNLOADS) {

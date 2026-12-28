@@ -160,4 +160,9 @@
     <string name="OEStartupFolderDontOpen">Не открывать по умолчанию</string>
     <string name="OEStartupFolderSet">**%1$s** будет открываться при запуске и смене аккаунта</string>
     <string name="OEStartupFolderReset">При запуске и смене аккаунта откроется первая папка</string>
+    <string name="OEAccountSwitcher">Переключатель аккаунтов</string>
+    <string name="OEAccountSwitcherInfo">Проведите по аватарке на панели навигации вверх или вниз, чтобы сменить аккаунт.</string>
+    <string name="OEAccountSwitcherAccounts">Аккаунты</string>
+    <string name="OEAccountSwitcherMinimum">Нужно хотя бы два аккаунта.</string>
+    <string name="OEAccountSwitcherNeedsCompact">Сначала включите компактный режим.</string>
 </resources>
