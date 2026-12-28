@@ -275,6 +275,17 @@ object AppearanceConfig {
         return accountSwitcher.Bool()
     }
 
+    /** The page blurs during the swipe, the navigation bar and the card stay sharp. */
+    @JvmField
+    val accountSwitcherBlur =
+        addConfig("OEAppearanceAccountSwitcherBlur", ConfigItem.configTypeBool, false)
+
+    @JvmStatic
+    fun accountSwitcherBlur(): Boolean {
+        ensureLoaded()
+        return accountSwitcherBlur.Bool()
+    }
+
     /** Comma-separated user IDs left out of the switcher, so that new accounts are in it. */
     @JvmField
     val accountSwitcherExcluded =

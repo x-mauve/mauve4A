@@ -14,8 +14,11 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Outline;
 import android.graphics.Paint;
+import android.graphics.RenderEffect;
+import android.graphics.RenderNode;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.view.View;
 import android.view.ViewOutlineProvider;
 import android.view.ViewTreeObserver;
@@ -23,6 +26,7 @@ import android.view.animation.Interpolator;
 import android.widget.FrameLayout;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresApi;
 import androidx.core.graphics.ColorUtils;
 
 import org.telegram.messenger.AndroidUtilities;
@@ -30,6 +34,9 @@ import org.telegram.messenger.FileLog;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.Components.blur3.drawable.color.impl.BlurredBackgroundProviderImpl;
+
+import app.exteraless.appearance.AppearanceConfig;
 
 /**
  * Replaces the page of one account with that of another in the manner of Predictive Back. During the swipe the page
@@ -45,6 +52,9 @@ public final class AccountSwitchTransition {
     private static final float SHRUNK_SCALE = 0.9f;
     private static final int LEAN_DP = 24;
     private static final int CORNERS_DP = 28;
+    private static final int BLUR_DP = 16;
+    // the page is fully blurred well before the next account
+    private static final float BLUR_SWIPE = 0.4f;
 
     private final Bitmap picture;
     private final int pageColor;
@@ -87,6 +97,7 @@ public final class AccountSwitchTransition {
             content.setBackgroundColor(behindColor(pageColor));
         }
         shape(page, shrink, -Math.signum(swipe) * dp(LEAN_DP) * shrink);
+        blur(page, blurOf(swipe));
     }
 
     /** Covers the new page and starts with its first frame. The views may be created again before that. */
@@ -115,6 +126,29 @@ public final class AccountSwitchTransition {
         return ColorUtils.blendARGB(pageColor, dark ? Color.WHITE : Color.BLACK, 0.1f);
     }
 
+    private static boolean isBlurEnabled() {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                && AppearanceConfig.accountSwitcherBlur()
+                && BlurredBackgroundProviderImpl.checkBlurEnabled(null);
+    }
+
+    private static float blurOf(float swipe) {
+        return Math.min(1, Math.abs(swipe) / BLUR_SWIPE);
+    }
+
+    private static void blur(View page, float amount) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            page.setRenderEffect(isBlurEnabled() ? blurEffect(amount) : null);
+        }
+    }
+
+    @Nullable
+    @RequiresApi(Build.VERSION_CODES.S)
+    private static RenderEffect blurEffect(float amount) {
+        final float radius = dp(BLUR_DP) * amount;
+        return radius < 1 ? null : RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP);
+    }
+
     private static void shape(View page, float shrink, float translationY) {
         final float scale = lerp(1f, SHRUNK_SCALE, shrink);
         page.setScaleX(scale);
@@ -141,6 +175,9 @@ public final class AccountSwitchTransition {
         private final View page;
         private final Drawable contentBackground;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        // blurs the picture under its sharp corners; null without the blur
+        @Nullable
+        private RenderNode blurred;
         private ValueAnimator animator;
         private float progress;
 
@@ -151,6 +188,13 @@ public final class AccountSwitchTransition {
             contentBackground = content.getBackground();
             content.setBackgroundColor(behindColor(pageColor));
             paint.setShader(new BitmapShader(picture, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && isBlurEnabled()) {
+                blurred = new RenderNode("oldPage");
+                blurred.setPosition(0, 0, picture.getWidth(), picture.getHeight());
+                blurred.setClipToOutline(true);
+                blurred.beginRecording().drawBitmap(picture, 0, 0, null);
+                blurred.endRecording();
+            }
             setProgress(0);
         }
 
@@ -190,6 +234,7 @@ public final class AccountSwitchTransition {
                 @Override
                 public void onAnimationEnd(Animator animation) {
                     shape(page, 0, 0);
+                    blur(page, 0);
                     content.setBackground(contentBackground);
                     // not from inside a detach
                     content.post(() -> AndroidUtilities.removeFromParent(Overlay.this));
@@ -201,6 +246,7 @@ public final class AccountSwitchTransition {
         private void setProgress(float progress) {
             this.progress = progress;
             shape(page, 1 - progress, -direction * picture.getHeight() * (1 - progress));
+            blur(page, 1 - progress);
             invalidate();
             // the navigation bar blurs what is under it
             content.invalidate();
@@ -216,7 +262,16 @@ public final class AccountSwitchTransition {
             final float corners = dp(CORNERS_DP) * shrink;
             canvas.translate(0, -swipe * dp(LEAN_DP) + direction * height * progress);
             canvas.scale(scale, scale, width / 2f, height / 2f);
-            canvas.drawRoundRect(0, 0, width, height, corners, corners, paint);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && blurred != null && canvas.isHardwareAccelerated()) {
+                final Outline outline = new Outline();
+                outline.setRoundRect(0, 0, width, height, corners);
+                outline.setAlpha(1f);
+                blurred.setOutline(outline);
+                blurred.setRenderEffect(blurEffect(lerp(blurOf(swipe), 1f, progress)));
+                canvas.drawRenderNode(blurred);
+            } else {
+                canvas.drawRoundRect(0, 0, width, height, corners, corners, paint);
+            }
         }
     }
 }
