@@ -147,10 +147,15 @@ public final class AccountSwitcherCard extends View {
         bar.getLocationInWindow(barLocation);
         tab.getLocationInWindow(tabLocation);
 
-        final AccountSwitcherCard card = new AccountSwitcherCard(tab.getContext(), accounts, root.getWidth() - dp(MARGIN * 2));
+        // the bar's wrapper is padded by the side system bars
+        final View wrapper = (View) bar.getParent();
+        final int minLeft = dp(MARGIN) + (wrapper != null ? wrapper.getPaddingLeft() : 0);
+        final int maxRight = root.getWidth() - dp(MARGIN) - (wrapper != null ? wrapper.getPaddingRight() : 0);
+
+        final AccountSwitcherCard card = new AccountSwitcherCard(tab.getContext(), accounts, maxRight - minLeft);
         card.position = position;
         final float center = tabLocation[0] - rootLocation[0] + tab.getWidth() / 2f;
-        final float left = Math.max(dp(MARGIN), Math.min(root.getWidth() - dp(MARGIN) - card.cardWidth, center - card.cardWidth / 2f));
+        final float left = Math.max(minLeft, Math.min(maxRight - card.cardWidth, center - card.cardWidth / 2f));
         final float barTop = barLocation[1] - rootLocation[1] + MainTabsUiHelper.getBackgroundInset();
         card.setTranslationX(left);
         card.setTranslationY(barTop - dp(MARGIN + HEIGHT));
