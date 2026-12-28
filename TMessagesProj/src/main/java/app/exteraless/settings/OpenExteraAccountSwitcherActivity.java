@@ -7,7 +7,6 @@ import android.view.View;
 import android.widget.FrameLayout;
 
 import org.telegram.messenger.R;
-import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.BaseFragment;
@@ -166,16 +165,20 @@ public class OpenExteraAccountSwitcherActivity extends BaseFragment {
         public void bindView(View view, UItem item, boolean divider, UniversalAdapter adapter, UniversalRecyclerView listView) {
             final CheckBoxCell cell = (CheckBoxCell) view;
             final TLRPC.User user = (TLRPC.User) item.object;
-            cell.setUserOrChat(user);
+            BackupImageView image = null;
             for (int i = 0; i < cell.getChildCount(); i++) {
                 if (cell.getChildAt(i) instanceof BackupImageView) {
-                    final BackupImageView image = (BackupImageView) cell.getChildAt(i);
-                    final AvatarDrawable avatar = new AvatarDrawable();
-                    avatar.setInfo(item.intValue, user);
+                    image = (BackupImageView) cell.getChildAt(i);
+                    // before the first load, which setUserOrChat starts
                     image.getImageReceiver().setCurrentAccount(item.intValue);
-                    image.setForUserOrChat(user, avatar);
-                    image.setContentDescription(UserObject.getUserName(user));
                 }
+            }
+            cell.setUserOrChat(user);
+            if (image != null) {
+                // the placeholder color depends on the account too
+                final AvatarDrawable avatar = new AvatarDrawable();
+                avatar.setInfo(item.intValue, user);
+                image.setForUserOrChat(user, avatar);
             }
             cell.setChecked(item.checked, cell.itemId == item.id);
             cell.itemId = item.id;
