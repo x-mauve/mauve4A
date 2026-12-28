@@ -173,6 +173,10 @@
     <string name="OEAccountSwitcherInfo">Swipe the avatar in the navigation bar up or down to switch accounts.</string>
     <string name="OEAccountSwitcherBlur">Blur the Screen</string>
     <string name="OEAccountSwitcherBlurInfo">The page blurs while you swipe. Needs Enable Blur in Appearance → Blur.</string>
+    <string name="OEAccountSwitcherCard">Card Position</string>
+    <string name="OEAccountSwitcherCardLeft">Left</string>
+    <string name="OEAccountSwitcherCardCenter">Center</string>
+    <string name="OEAccountSwitcherCardRight">Right</string>
     <string name="OEAccountSwitcherAccounts">Accounts</string>
     <string name="OEAccountSwitcherMinimum">At least two accounts are needed.</string>
     <string name="OEAccountSwitcherNeedsCompact">Turn on Compact Mode first.</string>

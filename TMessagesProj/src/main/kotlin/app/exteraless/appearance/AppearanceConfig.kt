@@ -286,6 +286,21 @@ object AppearanceConfig {
         return accountSwitcherBlur.Bool()
     }
 
+    const val ACCOUNT_CARD_LEFT = 0
+    const val ACCOUNT_CARD_CENTER = 1
+    const val ACCOUNT_CARD_RIGHT = 2
+
+    /** Where the card with the account pops up. In the center by default: the finger covers the right side. */
+    @JvmField
+    val accountSwitcherCard =
+        addConfig("OEAppearanceAccountSwitcherCard", ConfigItem.configTypeInt, ACCOUNT_CARD_CENTER)
+
+    @JvmStatic
+    fun accountSwitcherCard(): Int {
+        ensureLoaded()
+        return accountSwitcherCard.Int()
+    }
+
     /** Comma-separated user IDs left out of the switcher, so that new accounts are in it. */
     @JvmField
     val accountSwitcherExcluded =
