@@ -99,6 +99,16 @@ public final class AccountSwitchTransition {
                 LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
     }
 
+    /** Whether the page is away from its place, by a swipe or after the switch. */
+    public static boolean isMoving(@Nullable View page) {
+        return page != null && page.getScaleX() != 1f;
+    }
+
+    /** Whether the view is the picture of the page of the previous account. */
+    public static boolean isOldPage(View view) {
+        return view instanceof Overlay;
+    }
+
     // the shrunk page must stand out from what is behind it
     private static int behindColor(int pageColor) {
         final boolean dark = ColorUtils.calculateLuminance(pageColor) < 0.2f;
@@ -192,6 +202,8 @@ public final class AccountSwitchTransition {
             this.progress = progress;
             shape(page, 1 - progress, -direction * picture.getHeight() * (1 - progress));
             invalidate();
+            // the navigation bar blurs what is under it
+            content.invalidate();
         }
 
         @Override

@@ -94,7 +94,9 @@ import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.Premium.LimitReachedBottomSheet;
 import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
 import org.telegram.ui.Components.blur3.BlurredBackgroundWithFadeDrawable;
+import org.telegram.ui.Components.blur3.DownscaleScrollableNoiseSuppressor;
 import org.telegram.ui.Components.blur3.RenderNodeWithHash;
+import org.telegram.ui.Components.blur3.capture.IBlur3Capture;
 import org.telegram.ui.Components.blur3.capture.IBlur3Hash;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
 import org.telegram.ui.Components.blur3.drawable.color.impl.BlurredBackgroundProviderImpl;
@@ -210,9 +212,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     public MainTabsActivity() {
         super();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            iBlur3SourceTabGlass = createTabSource(TabFragmentDelegate::getGlassSource);
-            iBlur3SourceTabFrosted = createTabSource(TabFragmentDelegate::getFrostedGlassSource);
-            iBlur3SourceTabEdge = createTabSource(TabFragmentDelegate::getEdgeBlurSource);
+            iBlur3SourceTabGlass = createTabSource(TabFragmentDelegate::getGlassSource, DownscaleScrollableNoiseSuppressor.DRAW_GLASS);
+            iBlur3SourceTabFrosted = createTabSource(TabFragmentDelegate::getFrostedGlassSource, DownscaleScrollableNoiseSuppressor.DRAW_FROSTED_GLASS);
+            iBlur3SourceTabEdge = createTabSource(TabFragmentDelegate::getEdgeBlurSource, DownscaleScrollableNoiseSuppressor.DRAW_EDGE_BLUR);
         } else {
             iBlur3SourceTabGlass = null;
             iBlur3SourceTabFrosted = null;
@@ -235,13 +237,18 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
     /** The pages under the tabs: an intermediate node over one or two of them, one of their sources. */
     @RequiresApi(api = Build.VERSION_CODES.S)
-    private GlassSourceRenderNode createTabSource(PageSource pageSources) {
+    private GlassSourceRenderNode createTabSource(PageSource pageSources, int movingPagesIndex) {
         final GlassSourceRenderNode source = new GlassSourceRenderNode(null);
         source.setupRenderer(new RenderNodeWithHash.Renderer() {
             @Override
             public void renderNodeCalculateHash(IBlur3Hash hash) {
                 hash.add(getThemedColor(Theme.key_windowBackgroundWhite));
                 hash.add(SharedConfig.chatBlurEnabled());
+                if (movingPagesBlur != null) {
+                    hash.add(System.identityHashCode(movingPagesBlur));
+                    hash.add(movingPagesBlur.getPositionsGeneration());
+                    return;
+                }
 
                 for (int a = 0, N = fragmentsArr.size(); a < N; a++) {
                     final FragmentState state = fragmentsArr.valueAt(a);
@@ -275,6 +282,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                 final int height = fragmentView.getMeasuredHeight();
 
                 canvas.drawColor(getThemedColor(Theme.key_windowBackgroundWhite));
+                if (movingPagesBlur != null) {
+                    movingPagesBlur.drawInline(canvas, movingPagesIndex);
+                    return;
+                }
 
                 for (int a = 0, N = fragmentsArr.size(); a < N; a++) {
                     final FragmentState state = fragmentsArr.valueAt(a);
@@ -308,6 +319,19 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     @Override
     protected FrameLayout createContentView(Context context) {
         return new FrameLayout(context) {
+            private final IBlur3Capture movingPages = (canvas, position) -> {
+                canvas.drawColor(getEstBackgroundColor());
+                if (getBackground() != null) {
+                    getBackground().draw(canvas);
+                }
+                for (int i = 0; i < getChildCount(); i++) {
+                    final View child = getChildAt(i);
+                    if (child == viewPager || AccountSwitchTransition.isOldPage(child)) {
+                        drawChild(canvas, child, getDrawingTime());
+                    }
+                }
+            };
+
             @Override
             protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
                 super.onLayout(changed, left, top, right, bottom);
@@ -327,6 +351,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                 }
 
                 super.dispatchDraw(canvas);
+                // only here: the pages are drawn already and can be drawn once more
+                blur3_updateMovingPages(canvas.isHardwareAccelerated() ? movingPages : null);
                 blur3_invalidateBlur();
                 blur3_updateFadeColors();
             }
@@ -1815,6 +1841,29 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                 fragment.setParentGlass(tabsCapturePosition, onFragmentGlassCaptured);
             }
         }
+    }
+
+    /** The pages as they look during the account switch. Their own captures know neither the scale nor the old page. */
+    private @Nullable DownscaleScrollableNoiseSuppressor movingPagesBlur;
+
+    private void blur3_updateMovingPages(@Nullable IBlur3Capture capture) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || capture == null) {
+            return;
+        }
+        if (!AccountSwitchTransition.isMoving(viewPager) || getActiveTabSource() == null) {
+            movingPagesBlur = null;
+            return;
+        }
+        if (movingPagesBlur == null) {
+            movingPagesBlur = new DownscaleScrollableNoiseSuppressor();
+            movingPagesBlur.enableEdgeBlur();
+        }
+        final int updateLayoutHeight = updateLayoutWrapper != null && updateLayoutWrapper.isUpdateLayoutVisible() ? dp(UpdateLayoutWrapper.HEIGHT) : 0;
+        final RectF position = new RectF();
+        MainTabsUiHelper.setBlurBounds(position, contentView, navigationBarHeight + updateLayoutHeight);
+        position.inset(0, -dp(1));
+        movingPagesBlur.setupRenderNodes(Collections.singletonList(position), 1);
+        movingPagesBlur.invalidateResultRenderNodes(capture, contentView.getWidth(), contentView.getHeight());
     }
 
     private void blur3_invalidateBlur() {
