@@ -41,6 +41,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.math.MathUtils;
 import androidx.core.view.WindowInsetsCompat;
 
+import app.exteraless.accountswitcher.AccountSwitcher;
+import app.exteraless.accountswitcher.AccountSwitcherController;
 import app.exteraless.aether.Aether;
 import app.exteraless.aether.ui.AetherActivity;
 import app.exteraless.appearance.AppearanceConfig;
@@ -383,8 +385,28 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         checkContactsTabBadge();
         checkOrbitTabBadge();
         checkUnreadCount(true);
+        // accounts may have been added or logged out meanwhile
+        checkAccountSwitcher();
 
         showAccountChangeHint();
+    }
+
+    private AccountSwitcherController accountSwitcher;
+
+    private void checkAccountSwitcher() {
+        if (tabsView == null) {
+            return;
+        }
+        final GlassTabView tab = tabs[INDEX_PROFILE];
+        if (!AccountSwitcher.isAvailable(currentAccount)) {
+            accountSwitcher = null;
+        } else {
+            if (accountSwitcher == null) {
+                accountSwitcher = new AccountSwitcherController(tab);
+            }
+            accountSwitcher.reload(currentAccount);
+        }
+        tab.setAccountSwitcher(accountSwitcher);
     }
 
     private void checkOrbitTabBadge() {
@@ -491,6 +513,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         }
         checkUi_callTabVisible(MainTabsHelper.isCallsTabShown(currentAccount), false);
         checkUi_secondTabVisible(false);
+        accountSwitcher = null;
+        checkAccountSwitcher();
 
         selectTab(viewPager.getCurrentPosition(), false);
 
@@ -1341,6 +1365,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             if (tabs != null && tabs[INDEX_PROFILE] != null) {
                 tabs[INDEX_PROFILE].updateUserAvatar(currentAccount);
             }
+            checkAccountSwitcher();
         } else if (id == NotificationCenter.feedTabVisibleToggled || id == NotificationCenter.secondTabDidChange
                 || id == NotificationCenter.orbitConfigDidLoad) {
             if (SecondTab.current() != lastSecondTab) {
