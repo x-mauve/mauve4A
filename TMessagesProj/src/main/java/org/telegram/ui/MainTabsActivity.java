@@ -402,11 +402,18 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             accountSwitcher = null;
         } else {
             if (accountSwitcher == null) {
-                accountSwitcher = new AccountSwitcherController(tab);
+                accountSwitcher = new AccountSwitcherController(tab, this::switchAccountBySwipe);
             }
             accountSwitcher.reload(currentAccount);
         }
         tab.setAccountSwitcher(accountSwitcher);
+        tabsView.setVerticalDragHandler(accountSwitcher != null ? tab : null, accountSwitcher);
+    }
+
+    private void switchAccountBySwipe(int account) {
+        if (LaunchActivity.instance != null) {
+            LaunchActivity.instance.switchToAccount(account, true);
+        }
     }
 
     private void checkOrbitTabBadge() {
@@ -1818,6 +1825,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
     private boolean processLongClick(View button, int index) {
         if (index == INDEX_PROFILE) {
+            if (accountSwitcher != null) {
+                accountSwitcher.onLongPress();
+            }
             openAccountSelector(button);
             return true;
         }

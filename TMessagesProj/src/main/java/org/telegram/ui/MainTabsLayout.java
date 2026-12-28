@@ -715,10 +715,59 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
         view.setPivotY(pivotY);
     }
 
+    /** Takes over gestures that begin on one tab, for a swipe across the bar. */
+    public interface DragHandler {
+        /** Sees every event of such a gesture. Returns true from the moment the gesture is its own. */
+        boolean onDrag(MotionEvent ev);
+    }
+
+    private View dragTab;
+    private DragHandler dragHandler;
+    private boolean dragCandidate;
+    private boolean dragOwned;
+
+    public void setVerticalDragHandler(@Nullable View tab, @Nullable DragHandler handler) {
+        dragTab = tab;
+        dragHandler = handler;
+    }
+
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            dragOwned = false;
+            dragCandidate = dragTab != null && isInside(dragTab, ev.getX(), ev.getY());
+        }
+        // the long press slide keeps its gesture
+        if (dragCandidate && !isInLongPress) {
+            final boolean owns = dragHandler != null && dragHandler.onDrag(ev);
+            if (owns && !dragOwned) {
+                dragOwned = true;
+                cancelTouch(ev);
+            }
+            if (owns || dragOwned) {
+                return true;
+            }
+        }
         clickHelper.onTouchEvent(this, ev);
         return super.dispatchTouchEvent(ev);
+    }
+
+    // The tab must not click or long press once the gesture is a drag
+    private void cancelTouch(MotionEvent ev) {
+        final MotionEvent cancel = MotionEvent.obtain(ev);
+        cancel.setAction(MotionEvent.ACTION_CANCEL);
+        clickHelper.onTouchEvent(this, cancel);
+        super.dispatchTouchEvent(cancel);
+        cancel.recycle();
+        if (getParent() != null) {
+            getParent().requestDisallowInterceptTouchEvent(true);
+        }
+    }
+
+    private static boolean isInside(View view, float x, float y) {
+        return view.getVisibility() == View.VISIBLE
+                && x >= view.getX() && x < view.getX() + view.getWidth()
+                && y >= view.getY() && y < view.getY() + view.getHeight();
     }
 
 

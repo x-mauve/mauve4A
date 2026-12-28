@@ -2,32 +2,48 @@ package app.exteraless.accountswitcher;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.ValueAnimator;
 import android.graphics.Canvas;
+import android.view.HapticFeedbackConstants;
+import android.view.MotionEvent;
+import android.view.VelocityTracker;
 import android.view.View;
+import android.view.ViewConfiguration;
 
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ImageReceiver;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.AnimatedFloat;
 import org.telegram.ui.Components.AvatarDrawable;
 import org.telegram.ui.Components.CubicBezierInterpolator;
+import org.telegram.ui.MainTabsLayout;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntConsumer;
+
+import tw.nekomimi.nekogram.NekoConfig;
 
 /**
- * The account switcher of one profile tab: draws the avatar with its ring and dots.
+ * The account switcher of one profile tab: follows the vertical swipe, draws the avatar with its ring and dots,
+ * and reports the account to switch to once the finger lifts. Switching rebuilds the whole screen, so it can't
+ * happen while the finger still moves.
  */
-public final class AccountSwitcherController {
+public final class AccountSwitcherController implements MainTabsLayout.DragHandler {
 
     private static final float AVATAR_DP = 30;
     private static final float REST_STRENGTH = 0.55f;
+    private static final long SETTLE_MS = 150;
 
     private static final int IDLE = 0;
     private static final int DRAGGING = 1;
     private static final int SETTLING = 2;
 
     private final View tab;
+    private final IntConsumer onSwitch;
     private final AnimatedFloat strength;
 
     private List<Integer> accounts = new ArrayList<>();
@@ -38,10 +54,21 @@ public final class AccountSwitcherController {
 
     private int start;
     private float position;
+    private int nearest;
     private int state = IDLE;
+    private ValueAnimator animator;
 
-    public AccountSwitcherController(View tab) {
+    // the current touch gesture
+    private boolean tracking;
+    private boolean owning;
+    private float downX;
+    private float downY;
+    private float dragStartY;
+    private VelocityTracker velocity;
+
+    public AccountSwitcherController(View tab, IntConsumer onSwitch) {
         this.tab = tab;
+        this.onSwitch = onSwitch;
         strength = new AnimatedFloat(tab, 0, 200, CubicBezierInterpolator.EASE_OUT);
     }
 
@@ -70,6 +97,7 @@ public final class AccountSwitcherController {
         }
         start = Math.max(0, accounts.indexOf(currentAccount));
         position = start;
+        nearest = start;
         if (attached) {
             attachAvatars();
         }
@@ -83,8 +111,15 @@ public final class AccountSwitcherController {
 
     public void onDetached() {
         attached = false;
+        if (animator != null) {
+            animator.removeAllListeners();
+            animator.cancel();
+            animator = null;
+        }
+        finishGesture();
         state = IDLE;
         position = start;
+        nearest = start;
         detachAvatars();
     }
 
@@ -129,5 +164,134 @@ public final class AccountSwitcherController {
         avatars[index].setImageCoords(cx - size / 2f, cy - size / 2f, size, size);
         avatars[index].setAlpha(alpha);
         avatars[index].draw(canvas);
+    }
+
+    /** A long press opened the account menu: the same touch must not become a swipe. */
+    public void onLongPress() {
+        if (state == IDLE) {
+            tracking = false;
+        }
+    }
+
+    @Override
+    public boolean onDrag(MotionEvent ev) {
+        switch (ev.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                finishGesture();
+                tracking = state == IDLE && accounts.size() > 1;
+                if (tracking) {
+                    downX = ev.getRawX();
+                    downY = ev.getRawY();
+                    velocity = VelocityTracker.obtain();
+                    velocity.addMovement(ev);
+                }
+                return false;
+            case MotionEvent.ACTION_POINTER_DOWN:
+                tracking = false;
+                if (state == DRAGGING) {
+                    settle(start);
+                }
+                return owning;
+            case MotionEvent.ACTION_MOVE:
+                if (velocity != null) {
+                    velocity.addMovement(ev);
+                }
+                if (state == DRAGGING) {
+                    drag(ev.getRawY());
+                } else if (tracking) {
+                    checkDragStart(ev.getRawX(), ev.getRawY());
+                }
+                return owning;
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL: {
+                final boolean owned = owning;
+                if (state == DRAGGING) {
+                    settle(ev.getActionMasked() == MotionEvent.ACTION_UP ? releaseTarget(ev) : start);
+                }
+                finishGesture();
+                return owned;
+            }
+            default:
+                return owning;
+        }
+    }
+
+    private void checkDragStart(float x, float y) {
+        final float dx = Math.abs(x - downX);
+        final float dy = Math.abs(y - downY);
+        final int slop = ViewConfiguration.get(tab.getContext()).getScaledTouchSlop();
+        if (dy > slop && dy > dx) {
+            tracking = false;
+            owning = true;
+            state = DRAGGING;
+            dragStartY = y;
+            tab.invalidate();
+        } else if (dx > slop) {
+            // a horizontal move stays one
+            tracking = false;
+        }
+    }
+
+    private void drag(float y) {
+        setPosition(SwitcherPosition.at(start, (dragStartY - y) / AndroidUtilities.density, accounts.size()));
+        tick(SwitcherPosition.clamp(Math.round(position), accounts.size()));
+    }
+
+    private int releaseTarget(MotionEvent ev) {
+        float velocityUp = 0;
+        if (velocity != null) {
+            velocity.addMovement(ev);
+            velocity.computeCurrentVelocity(1000);
+            velocityUp = -velocity.getYVelocity() / AndroidUtilities.density;
+        }
+        final int target = SwitcherPosition.target(start, position, velocityUp, accounts.size());
+        // a fling reaches an account the finger never did
+        tick(target);
+        return target;
+    }
+
+    private void tick(int account) {
+        if (nearest == account) {
+            return;
+        }
+        nearest = account;
+        if (!NekoConfig.disableVibration.Bool()) {
+            tab.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
+        }
+    }
+
+    private void setPosition(float value) {
+        position = value;
+        tab.invalidate();
+    }
+
+    private void settle(int target) {
+        state = SETTLING;
+        animator = ValueAnimator.ofFloat(position, target);
+        animator.setDuration(SETTLE_MS);
+        animator.setInterpolator(CubicBezierInterpolator.DEFAULT);
+        animator.addUpdateListener(a -> setPosition((float) a.getAnimatedValue()));
+        animator.addListener(new AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(Animator animation) {
+                animator = null;
+                state = IDLE;
+                nearest = target;
+                tab.invalidate();
+                if (target != start) {
+                    onSwitch.accept(accounts.get(target));
+                }
+            }
+        });
+        animator.start();
+    }
+
+    private void finishGesture() {
+        tracking = false;
+        owning = false;
+        if (velocity != null) {
+            velocity.recycle();
+            velocity = null;
+        }
     }
 }
