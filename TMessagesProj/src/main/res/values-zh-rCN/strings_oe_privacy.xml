@@ -45,4 +45,10 @@
     <string name="OEProtectPrivacyInfo">每次打开此页面时都需要验证设备的屏幕锁定方式：指纹、面容或 PIN 码。</string>
     <string name="OEProtectPrivacyPrompt">确认是您本人</string>
     <string name="OEProtectPrivacyNoLock">请先在 Android 设置中设置屏幕锁定</string>
+    <string name="OEPrivacyHiddenHeader">隐藏的聊天</string>
+    <string name="OEPrivacyStealthHeader">隐身</string>
+    <string name="OEPrivacyDatesHeader">日期</string>
+    <string name="OEPrivacyMessagesHeader">消息</string>
+    <string name="OEPrivacyProtectionHeader">保护</string>
+    <string name="OESaveLastSeenInfo">如果 mauve 在过去 7 天内见过确切时间，则显示该时间而非“最近上线”。</string>
 </resources>

@@ -45,4 +45,10 @@
     <string name="OEProtectPrivacyInfo">Przy każdym otwarciu tej strony prosi o blokadę ekranu urządzenia: odcisk palca, twarz lub kod PIN.</string>
     <string name="OEProtectPrivacyPrompt">Potwierdź, że to Ty</string>
     <string name="OEProtectPrivacyNoLock">Najpierw ustaw blokadę ekranu w ustawieniach Androida</string>
+    <string name="OEPrivacyHiddenHeader">Ukryte czaty</string>
+    <string name="OEPrivacyStealthHeader">Dyskrecja</string>
+    <string name="OEPrivacyDatesHeader">Daty</string>
+    <string name="OEPrivacyMessagesHeader">Wiadomości</string>
+    <string name="OEPrivacyProtectionHeader">Ochrona</string>
+    <string name="OESaveLastSeenInfo">Widoczna zamiast „ostatnio widziany(-a) niedawno”, jeśli mauve poznał dokładny czas w ciągu ostatnich 7 dni.</string>
 </resources>
