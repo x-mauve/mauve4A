@@ -26,7 +26,21 @@ public final class PrivateScreens {
 
     private static final long RETRY_DELAY_MS = 200;
 
+    private static boolean folderIdTyped;
+
     private PrivateScreens() {
+    }
+
+    /** Whether the search field holds the ID of a private folder. */
+    public static void setFolderIdTyped(boolean typed) {
+        if (folderIdTyped != typed) {
+            folderIdTyped = typed;
+            updateSecureFlag();
+        }
+    }
+
+    public static boolean mustHideFromCapture() {
+        return folderIdTyped || PrivateChats.isAnyOpen();
     }
 
     public static void openFolder(BaseFragment from) {

@@ -3549,7 +3549,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                         showSearch(true, false, true);
                     }
                 }
-                if (findPrivateFolder(text) != null) {
+                final boolean isFolderId = findPrivateFolder(text) != null;
+                PrivateScreens.setFolderIdTyped(isFolderId);
+                if (isFolderId) {
                     // The ID of a private folder must not reach the server, and the Search key opens the folder
                     return;
                 }

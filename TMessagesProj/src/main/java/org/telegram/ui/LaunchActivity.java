@@ -502,7 +502,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
         flagSecureReason = new FlagSecureReason(getWindow(), () -> SharedConfig.passcodeHash.length() > 0 && !SharedConfig.allowScreenCapture, true);
         flagSecureReason.attach();
-        privateFolderSecureReason = new FlagSecureReason(getWindow(), PrivateChats::isAnyOpen, true);
+        privateFolderSecureReason = new FlagSecureReason(getWindow(), PrivateScreens::mustHideFromCapture, true);
         privateFolderSecureReason.attach();
 
         super.onCreate(savedInstanceState);
@@ -7209,7 +7209,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     }
 
     public void updatePrivateFolderSecureFlag() {
-        if (privateFolderSecureReason != null) {
+        // The system may take the picture for Recents after onPause, from a frame drawn before it,
+        // so the flag stays until the app is back
+        if (privateFolderSecureReason != null && (isResumed || PrivateScreens.mustHideFromCapture())) {
             privateFolderSecureReason.invalidate();
         }
     }
@@ -7563,6 +7565,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         // Before the screens resume, so an expired folder doesn't flash
         PrivateChats.checkIdle();
         isResumed = true;
+        updatePrivateFolderSecureFlag();
         app.exteraless.plugins.PluginsController.getInstance().executeOnAppEvent(app.exteraless.plugins.PluginsConstants.EVENT_APP_RESUME);
         app.exteraless.plugins.PluginDenialNotice.flush();
         app.exteraless.crash.CrashReportDialog.showIfPending(this);
