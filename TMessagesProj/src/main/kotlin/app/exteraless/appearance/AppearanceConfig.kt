@@ -264,6 +264,22 @@ object AppearanceConfig {
         return navigationBlur.Bool()
     }
 
+    /** Swiping the avatar in the compact navigation bar switches accounts. */
+    @JvmField
+    val accountSwitcher =
+        addConfig("OEAppearanceAccountSwitcher", ConfigItem.configTypeBool, false)
+
+    @JvmStatic
+    fun accountSwitcher(): Boolean {
+        ensureLoaded()
+        return accountSwitcher.Bool()
+    }
+
+    /** Comma-separated user IDs left out of the switcher, so that new accounts are in it. */
+    @JvmField
+    val accountSwitcherExcluded =
+        addConfig("OEAppearanceAccountSwitcherExcluded", ConfigItem.configTypeString, "")
+
     @JvmStatic
     fun glassOutlineStyle(): Int {
         ensureLoaded()
