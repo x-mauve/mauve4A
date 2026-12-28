@@ -237,13 +237,10 @@ public class OpenExteraPrivacyActivity extends BaseNekoSettingsActivity {
                         ? R.string.OEPrivacyStealthHeader : position == datesHeaderRow
                         ? R.string.OEPrivacyDatesHeader : position == messagesHeaderRow
                         ? R.string.OEPrivacyMessagesHeader : R.string.OEPrivacyProtectionHeader));
-            } else {
+            } else if (holder.getItemViewType() == TYPE_INFO_PRIVACY) {
                 TextInfoPrivacyCell cell = (TextInfoPrivacyCell) holder.itemView;
-                if (position == savedMessagesInfoRow) {
-                    cell.setText(getString(R.string.OEHideSavedMessagesInfo));
-                } else {
-                    cell.setText(position == protectInfoRow ? getString(R.string.OEProtectPrivacyInfo) : null);
-                }
+                cell.setText(getString(position == savedMessagesInfoRow
+                        ? R.string.OEHideSavedMessagesInfo : R.string.OEProtectPrivacyInfo));
                 cell.setBackground(Theme.getThemedDrawable(mContext,
                         R.drawable.greydivider_bottom, Theme.key_windowBackgroundGrayShadow));
             }
@@ -278,8 +275,10 @@ public class OpenExteraPrivacyActivity extends BaseNekoSettingsActivity {
             if (position == hideSavedMessagesRow || position == protectRow || configAt(position) != null) {
                 return TYPE_CHECK;
             }
-            return position == privateChatsRow || position == openSavedMessagesRow || position == ghostRow
-                    ? TYPE_SETTINGS : TYPE_INFO_PRIVACY;
+            if (position == privateChatsRow || position == openSavedMessagesRow || position == ghostRow) {
+                return TYPE_SETTINGS;
+            }
+            return position == savedMessagesInfoRow || position == protectInfoRow ? TYPE_INFO_PRIVACY : TYPE_SHADOW;
         }
     }
 }
