@@ -177,7 +177,7 @@ public class OpenExteraPrivateChatsActivity extends BaseNekoSettingsActivity {
 
         private void bindText(TextCell cell, int position) {
             if (position == newFolderRow) {
-                cell.setTextAndIcon(getString(R.string.OEPrivateChatsNewFolder), R.drawable.msg_addfolder, true);
+                cell.setTextAndIcon(getString(R.string.OEPrivateChatsNewFolder), R.drawable.msg_add, true);
             } else if (position == openByIdRow) {
                 cell.setTextAndIcon(getString(R.string.OEPrivateChatsOpenById), R.drawable.msg_search, false);
             } else {
