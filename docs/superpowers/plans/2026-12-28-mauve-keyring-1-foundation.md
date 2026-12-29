@@ -37,11 +37,11 @@ See `2026-12-28-mauve-keyring-0-overview.md`.
 
 **Interfaces:** as in the overview. `Keyring.snapshot(account)` lists the activated accounts in the order of the account list, the given one as `current`, with `saved = false`.
 
-- [ ] **Step 1: Write the failing test** `hasPhrasesLooksAtEveryAccount`: false when nobody has one; true when only one of `others` has.
-- [ ] **Step 2: Run it.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** Every setter of `Keyring` posts `keyringDidChange` on the UI thread, also when called from another one.
-- [ ] **Step 4: Run it.** Expected: PASS.
-- [ ] **Step 5: Commit** `Add the shared classes of Keyring`
+- [x] **Step 1: Write the failing test** `hasPhrasesLooksAtEveryAccount`: false when nobody has one; true when only one of `others` has.
+- [x] **Step 2: Run it.** Expected: compilation fails.
+- [x] **Step 3: Implement.** Every setter of `Keyring` posts `keyringDidChange` on the UI thread, also when called from another one.
+- [x] **Step 4: Run it.** Expected: PASS.
+- [x] **Step 5: Commit** `Add the shared classes of Keyring`
 
 ### Task 2: The phrase and the file
 
@@ -49,7 +49,7 @@ See `2026-12-28-mauve-keyring-0-overview.md`.
 - Create: `keyring/KeyringPhrase.java`, `keyring/KeyringFile.java`
 - Test: `test/keyring/KeyringPhraseTest.java`, `test/keyring/KeyringFileTest.java`
 
-- [ ] **Step 1: Write the failing tests of the phrase.** The first line is the frozen example of Aether (`internal/archivekey/testdata/vectors.json`).
+- [x] **Step 1: Write the failing tests of the phrase.** The first line is the frozen example of Aether (`internal/archivekey/testdata/vectors.json`).
 
 ```java
 @Test public void hasTheFormOfAether() {
@@ -71,12 +71,12 @@ See `2026-12-28-mauve-keyring-0-overview.md`.
 @Test public void doesNotTellItselfInToString()
 ```
 
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** White space is exactly U+0009–000D, 0020, 0085, 00A0, 1680, 2000–200A, 2028, 2029, 202F, 205F, 3000. Cut first, then NFC. `PhraseKey` of private chats lowers the case, so don't use it.
-- [ ] **Step 4: Run them.** Expected: PASS.
-- [ ] **Step 5: Write the failing tests of the file:** `readsWhatWasWritten`; `isNullBeforeTheFirstWrite`; `aFailedCheckKeepsTheOldFile` (the check throws, `read()` gives the old data, no temporary file is left); `aLeftTemporaryFileIsIgnored`; `aBrokenFileIsAnIOException`; `makesItsDirectory`.
-- [ ] **Step 6: Implement:** temporary file next to it, `flush`, `getFD().sync()`, read back, `check`, rename. Run. Expected: PASS.
-- [ ] **Step 7: Commit** twice: `Add the form of an archive phrase`, `Add a file that is never half written`
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement.** White space is exactly U+0009–000D, 0020, 0085, 00A0, 1680, 2000–200A, 2028, 2029, 202F, 205F, 3000. Cut first, then NFC. `PhraseKey` of private chats lowers the case, so don't use it.
+- [x] **Step 4: Run them.** Expected: PASS.
+- [x] **Step 5: Write the failing tests of the file:** `readsWhatWasWritten`; `isNullBeforeTheFirstWrite`; `aFailedCheckKeepsTheOldFile` (the check throws, `read()` gives the old data, no temporary file is left); `aLeftTemporaryFileIsIgnored`; `aBrokenFileIsAnIOException`; `makesItsDirectory`.
+- [x] **Step 6: Implement:** temporary file next to it, `flush`, `getFD().sync()`, read back, `check`, rename. Run. Expected: PASS.
+- [x] **Step 7: Commit** twice: `Add the form of an archive phrase`, `Add a file that is never half written`
 
 ### Task 3: Texts
 
@@ -84,19 +84,19 @@ See `2026-12-28-mauve-keyring-0-overview.md`.
 - Create: `res/values/strings_oe_keyring.xml`, `res/values-ru-rRU/strings_oe_keyring.xml`
 - Test: `test/keyring/KeyringStringsTest.java`
 
-- [ ] **Step 1: Write the failing test,** which reads both XML files: the same keys in both; the same placeholders in every pair; all five forms for `OEKeyringPhrases` and `OEKeyringCloses`.
-- [ ] **Step 2: Add every text** of the visual spec's "Texts", word for word, in the order of its tables. Escape apostrophes. The Russian forms of the plurals, in the order one, two, few, many, other: «фраза, фразы, фразы, фраз, фразы», «секунду, секунды, секунды, секунд, секунды».
-- [ ] **Step 3: Run it.** Expected: PASS.
-- [ ] **Step 4: Commit** `Add the texts of Keyring`
+- [x] **Step 1: Write the failing test,** which reads both XML files: the same keys in both; the same placeholders in every pair; all five forms for `OEKeyringPhrases` and `OEKeyringCloses`.
+- [x] **Step 2: Add every text** of the visual spec's "Texts", word for word, in the order of its tables. Escape apostrophes. The Russian forms of the plurals, in the order one, two, few, many, other: «фраза, фразы, фразы, фраз, фразы», «секунду, секунды, секунды, секунд, секунды».
+- [x] **Step 3: Run it.** Expected: PASS.
+- [x] **Step 4: Commit** `Add the texts of Keyring`
 
 ### Task 4: Icons
 
 **Files:**
 - Create in `res/drawable/`: every new drawable of the visual spec's "Icons"
 
-- [ ] **Step 1: Create them** from the paths on the boards: 24 × 24, stroke 1.7, round caps and joins, black, tinted by the app. `keyring_logo` is 72 × 72 with its own colors. In `tabs_keyring_active_24` the arrows are cut out of the head, so any background shows through.
-- [ ] **Step 2: Compile.** Expected: BUILD SUCCESSFUL.
-- [ ] **Step 3: Commit** `Add the icons of Keyring`
+- [x] **Step 1: Create them** from the paths on the boards: 24 × 24, stroke 1.7, round caps and joins, black, tinted by the app. `keyring_logo` is 72 × 72 with its own colors. In `tabs_keyring_active_24` the arrows are cut out of the head, so any background shows through.
+- [x] **Step 2: Compile.** Expected: BUILD SUCCESSFUL.
+- [x] **Step 3: Commit** `Add the icons of Keyring`
 
 ### Task 5: The second tab
 
@@ -109,11 +109,11 @@ See `2026-12-28-mauve-keyring-0-overview.md`.
 - Produces: `SecondTab.KEYRING`; `AppearanceConfig.keyringTab`, key `OEAppearanceKeyringTab`, false by default; `SecondTab.replacesKeyring(JsonObject backup)`; `KeyringActivity(Bundle args)` with `hasMainTabs`; `resolve(feedShown, hidden, keyringPreferred, keyringConfigured, aetherPreferred, aetherConfigured, orbitPreferred, orbitConfigured)`
 - `choose(KEYRING)` sets its key and leaves the others alone, so a build without Keyring falls back to the pick before. Every other tab clears it. `choose(NONE)` touches none.
 
-- [ ] **Step 1: Write the failing tests.** The old ones get `false, true` for Keyring and keep their answers. New: `keyringTakesThePlaceWhenChosen`; `withoutKeyringThePreviousChoiceIsBack` (Aether, then Orbit, then Contacts); `feedAndHiddenWinOverKeyring`; `aBackupWithoutTheKeyDropsKeyring`.
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement,** following every place that names `AETHER`: `INDEX_KEYRING = 8`, after Aether in the display order; the menus of a long press get "Show Keyring in this tab"; the setting lists Keyring after Aether.
-- [ ] **Step 4: Run them.** Expected: PASS.
-- [ ] **Step 5: Commit** `Let Keyring take the second tab`
+- [x] **Step 1: Write the failing tests.** The old ones get `false, true` for Keyring and keep their answers. New: `keyringTakesThePlaceWhenChosen`; `withoutKeyringThePreviousChoiceIsBack` (Aether, then Orbit, then Contacts); `feedAndHiddenWinOverKeyring`; `aBackupWithoutTheKeyDropsKeyring`.
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement,** following every place that names `AETHER`: `INDEX_KEYRING = 8`, after Aether in the display order; the menus of a long press get "Show Keyring in this tab"; the setting lists Keyring after Aether.
+- [x] **Step 4: Run them.** Expected: PASS.
+- [x] **Step 5: Commit** `Let Keyring take the second tab`
 
 ### Task 6: Mauve Services and search
 
@@ -121,11 +121,11 @@ See `2026-12-28-mauve-keyring-0-overview.md`.
 - Modify: `java/app/exteraless/settings/OpenExteraSettingsActivity.java` (50, 81–87, 119–132, 256, 313, 433); `java/tw/nekomimi/nekogram/helpers/SettingsHelper.java` (86, 168, 225, 344, 590, 616)
 - Move: `java/app/exteraless/orbit/ui/OrbitChipsCell.java` to `java/app/exteraless/services/ui/ServiceChipsCell.java`
 
-- [ ] **Step 1: The row** after Aether: `tabs_keyring_24`, `OEKeyringName`, `OEKeyringServiceInfo`. Its value is `OEKeyringPaused` when paused, else the number of phrases, else `OEKeyringNotSetUp`. It follows `keyringDidChange`.
-- [ ] **Step 2: Links and search:** `keyring` opens the page and counts as switched off when `Keyring.isAvailable()` is false.
-- [ ] **Step 3: Move the chips cell** with `git mv` and a rename, no other change.
-- [ ] **Step 4: Compile and run** `--tests 'app.exteraless.*'`. Expected: PASS.
-- [ ] **Step 5: Commit** twice: `Add Keyring to Mauve Services`, `Share the chips of Orbit with other services`
+- [x] **Step 1: The row** after Aether: `tabs_keyring_24`, `OEKeyringName`, `OEKeyringServiceInfo`. Its value is `OEKeyringPaused` when paused, else the number of phrases, else `OEKeyringNotSetUp`. It follows `keyringDidChange`.
+- [x] **Step 2: Links and search:** `keyring` opens the page and counts as switched off when `Keyring.isAvailable()` is false.
+- [x] **Step 3: Move the chips cell** with `git mv` and a rename, no other change.
+- [x] **Step 4: Compile and run** `--tests 'app.exteraless.*'`. Expected: PASS.
+- [x] **Step 5: Commit** twice: `Add Keyring to Mauve Services`, `Share the chips of Orbit with other services`
 
 ### Task 7: Look at it
 
