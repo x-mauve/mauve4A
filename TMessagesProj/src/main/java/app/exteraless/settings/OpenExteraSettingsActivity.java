@@ -10,6 +10,7 @@ import android.view.ViewGroup;
 
 import androidx.recyclerview.widget.RecyclerView;
 
+import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.Theme;
@@ -25,6 +26,9 @@ import app.exteraless.aether.Aether;
 import app.exteraless.aether.AetherAccounts;
 import app.exteraless.aether.AetherState;
 import app.exteraless.aether.ui.AetherActivity;
+import app.exteraless.keyring.Keyring;
+import app.exteraless.keyring.KeyringSnapshot;
+import app.exteraless.keyring.ui.KeyringActivity;
 import app.exteraless.orbit.Orbit;
 import app.exteraless.orbit.OrbitConnections;
 import app.exteraless.orbit.ui.OrbitActivity;
@@ -48,6 +52,7 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity impleme
     private int servicesHeaderRow;
     private int orbitRow;
     private int aetherRow;
+    private int keyringRow;
     private int servicesDividerRow;
 
     private int categoriesHeaderRow;
@@ -82,9 +87,10 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity impleme
             servicesHeaderRow = addRow("servicesHeader");
             orbitRow = Orbit.isConfigured() ? addRow("orbit") : -1;
             aetherRow = Aether.isConfigured() ? addRow("aether") : -1;
+            keyringRow = Keyring.isAvailable() ? addRow("keyring") : -1;
             servicesDividerRow = addRow();
         } else {
-            servicesHeaderRow = orbitRow = aetherRow = servicesDividerRow = -1;
+            servicesHeaderRow = orbitRow = aetherRow = keyringRow = servicesDividerRow = -1;
         }
 
         categoriesHeaderRow = addRow("categoriesHeader");
@@ -117,6 +123,7 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity impleme
     public boolean onFragmentCreate() {
         NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.orbitStateDidChange);
         NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.aetherStateDidChange);
+        NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.keyringDidChange);
         return super.onFragmentCreate();
     }
 
@@ -124,12 +131,14 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity impleme
     public void onFragmentDestroy() {
         NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.orbitStateDidChange);
         NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.aetherStateDidChange);
+        NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.keyringDidChange);
         super.onFragmentDestroy();
     }
 
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
-        int row = id == NotificationCenter.orbitStateDidChange ? orbitRow : aetherRow;
+        int row = id == NotificationCenter.orbitStateDidChange ? orbitRow
+                : id == NotificationCenter.keyringDidChange ? keyringRow : aetherRow;
         if (listAdapter != null && row >= 0) {
             listAdapter.notifyItemChanged(row);
         }
@@ -256,6 +265,8 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity impleme
             presentFragment(new OrbitActivity());
         } else if (position == aetherRow) {
             presentFragment(new AetherActivity());
+        } else if (position == keyringRow) {
+            presentFragment(new KeyringActivity());
         } else if (position == generalRow) {
             presentFragment(new OpenExteraGeneralActivity());
         } else if (position == appearanceRow) {
@@ -318,7 +329,31 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity impleme
                 getString(orbit ? R.string.OEOrbit : R.string.OEAether),
                 getString(orbit ? R.string.OEServicesOrbitInfo : R.string.OEServicesAetherInfo),
                 getString(connected ? R.string.OEOrbitConnected : R.string.OEOrbitNotConnected))),
-                orbit && aetherRow >= 0);
+                orbit ? aetherRow >= 0 : keyringRow >= 0);
+    }
+
+    private void bindKeyring(ServiceRowCell cell) {
+        cell.bind(ServiceRowCell.Factory.roomy(ServiceRowCell.Factory.asLink(keyringRow,
+                R.drawable.tabs_keyring_24,
+                getString(R.string.OEKeyringName),
+                getString(R.string.OEKeyringServiceInfo),
+                keyringValue())),
+                false);
+    }
+
+    private CharSequence keyringValue() {
+        KeyringSnapshot snapshot = Keyring.get().snapshot(currentAccount);
+        if (snapshot.paused()) {
+            return getString(R.string.OEKeyringPaused);
+        }
+        int phrases = snapshot.current().saved() ? 1 : 0;
+        for (KeyringSnapshot.Account account : snapshot.others()) {
+            if (account.saved()) {
+                phrases++;
+            }
+        }
+        return phrases > 0 ? LocaleController.formatPluralString("OEKeyringPhrases", phrases)
+                : getString(R.string.OEKeyringNotSetUp);
     }
 
     private class ListAdapter extends BaseListAdapter {
@@ -366,7 +401,11 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity impleme
                     break;
                 }
                 case TYPE_SERVICE: {
-                    bindService((ServiceRowCell) holder.itemView, position == orbitRow);
+                    if (position == keyringRow) {
+                        bindKeyring((ServiceRowCell) holder.itemView);
+                    } else {
+                        bindService((ServiceRowCell) holder.itemView, position == orbitRow);
+                    }
                     break;
                 }
                 case TYPE_TEXT: {
@@ -430,7 +469,7 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity impleme
         public int getItemViewType(int position) {
             if (position == aboutRow) {
                 return TYPE_ABOUT;
-            } else if (position == orbitRow || position == aetherRow) {
+            } else if (position == orbitRow || position == aetherRow || position == keyringRow) {
                 return TYPE_SERVICE;
             } else if (position == servicesHeaderRow || position == categoriesHeaderRow
                     || position == linksHeaderRow || position == developersHeaderRow) {
