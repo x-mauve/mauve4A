@@ -1,4 +1,4 @@
-package app.exteraless.orbit.ui;
+package app.exteraless.services.ui;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
 
@@ -23,14 +23,14 @@ import org.telegram.ui.ActionBar.Theme;
 import java.util.HashSet;
 
 /** Labels that only tell something, as many in a line as fit. */
-public final class OrbitChipsCell extends ViewGroup implements Theme.Colorable {
+public final class ServiceChipsCell extends ViewGroup implements Theme.Colorable {
 
     private static final int HEIGHT = 36;
     private static final int GAP = 8;
 
     private final Theme.ResourcesProvider resourcesProvider;
 
-    public OrbitChipsCell(Context context, Theme.ResourcesProvider resourcesProvider) {
+    public ServiceChipsCell(Context context, Theme.ResourcesProvider resourcesProvider) {
         super(context);
         this.resourcesProvider = resourcesProvider;
         setPadding(dp(18), dp(16), dp(18), dp(16));

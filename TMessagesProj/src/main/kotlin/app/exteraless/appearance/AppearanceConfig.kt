@@ -610,6 +610,16 @@ object AppearanceConfig {
         return aetherTab.Bool()
     }
 
+    /** Keyring as the second tab, before [aetherTab], and apart from it for the same reason. */
+    @JvmField
+    val keyringTab = addConfig("OEAppearanceKeyringTab", ConfigItem.configTypeBool, false)
+
+    @JvmStatic
+    fun keyringTab(): Boolean {
+        ensureLoaded()
+        return keyringTab.Bool()
+    }
+
     /** Счётчик непрочитанных постов на вкладке ленты. */
     @JvmField
     val showFeedUnreadCounter =

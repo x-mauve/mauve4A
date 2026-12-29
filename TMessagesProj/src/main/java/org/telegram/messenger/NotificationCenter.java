@@ -421,6 +421,7 @@ public class NotificationCenter {
     public static final int orbitConfigDidLoad = totalEvents++;
     public static final int orbitStateDidChange = totalEvents++;
     public static final int aetherStateDidChange = totalEvents++;
+    public static final int keyringDidChange = totalEvents++;
     public static final int aetherMessagesDidLoad = totalEvents++;
     public static final int aetherSyncDidChange = totalEvents++;
     public static final int aetherRemovedDidChange = totalEvents++;

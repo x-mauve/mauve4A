@@ -24,6 +24,7 @@ import java.util.Set;
 import app.exteraless.ai.ui.AiSettingsActivity;
 import app.exteraless.icons.IconPacksActivity;
 import app.exteraless.aether.ui.AetherActivity;
+import app.exteraless.keyring.ui.KeyringActivity;
 import app.exteraless.orbit.ui.OrbitActivity;
 import app.exteraless.pillstack.pills.weather.WeatherSettingsActivity;
 import app.exteraless.settings.OpenExteraGlyphActivity;
@@ -84,6 +85,7 @@ public class SettingsHelper {
         SEARCH_TITLE_ALIASES.put("OpenExtera:channel", "ProfileChannel");
         SEARCH_TITLE_ALIASES.put("OpenExtera:orbit", "OEOrbitFull");
         SEARCH_TITLE_ALIASES.put("OpenExtera:aether", "OEAether");
+        SEARCH_TITLE_ALIASES.put("OpenExtera:keyring", "OEKeyringName");
         SEARCH_TITLE_ALIASES.put("OEGeneral:downloadSpeed", "OEGeneralSpeedHeader");
         SEARCH_TITLE_ALIASES.put("OEAppearance:md3Styles", "OEAppearanceMaterialDesign3");
         SEARCH_TITLE_ALIASES.put("OEAppearance:md3Loading", "OEAppearanceNewLoadingStyle");
@@ -166,7 +168,7 @@ public class SettingsHelper {
     private static final Set<String> EXTERALESS_SCREENS = new HashSet<>(Arrays.asList(
             "settings", "general", "appearance", "chats", "plugins", "pillstack", "other",
             "ayumoments", "navigation", "menus", "media", "hiding", "orbit", "aether", "aether_settings",
-            "aether_deleted", "aether_removed", "privacy"));
+            "aether_deleted", "aether_removed", "keyring", "privacy"));
 
     public static boolean isDeepLink(String path) {
         if (path == null) {
@@ -227,6 +229,8 @@ public class SettingsHelper {
             case "aether_deleted":
             case "aether_removed":
                 return !app.exteraless.aether.Aether.isConfigured();
+            case "keyring":
+                return !app.exteraless.keyring.Keyring.isAvailable();
             case "exteraless_ai":
                 return !app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.AI);
             case "pillstack":
@@ -346,6 +350,9 @@ public class SettingsHelper {
                 case "aether_deleted":
                 case "aether_removed":
                     fragment = AetherActivity.forLink(screen);
+                    break;
+                case "keyring":
+                    fragment = new KeyringActivity();
                     break;
                 case "orbit_backup":
                 case "orbit_mark":
@@ -589,6 +596,10 @@ public class SettingsHelper {
                     }
                     if (fragment instanceof OpenExteraSettingsActivity && "aether".equals(key)) {
                         callback.presentFragment(new AetherActivity());
+                        return;
+                    }
+                    if (fragment instanceof OpenExteraSettingsActivity && "keyring".equals(key)) {
+                        callback.presentFragment(new KeyringActivity());
                         return;
                     }
                     callback.presentFragment(fragment);

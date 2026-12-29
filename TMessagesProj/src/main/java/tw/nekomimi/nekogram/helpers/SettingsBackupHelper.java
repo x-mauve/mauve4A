@@ -306,6 +306,9 @@ public final class SettingsBackupHelper {
             if ("nkmrcfg".equals(spName) && SecondTab.replacesAether(element.getValue().getAsJsonObject())) {
                 editor.putBoolean(AppearanceConfig.aetherTab.getKey(), false);
             }
+            if ("nkmrcfg".equals(spName) && SecondTab.replacesKeyring(element.getValue().getAsJsonObject())) {
+                editor.putBoolean(AppearanceConfig.keyringTab.getKey(), false);
+            }
             editor.commit();
         }
         app.exteraless.utils.FaveStickersBackup.restore(configJson.get(app.exteraless.utils.FaveStickersBackup.KEY));

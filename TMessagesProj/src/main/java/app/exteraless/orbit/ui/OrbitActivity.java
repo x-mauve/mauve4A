@@ -55,6 +55,7 @@ import app.exteraless.orbit.OrbitConnector;
 import app.exteraless.orbit.OrbitDevice;
 import app.exteraless.orbit.ui.OrbitPageRows.Row;
 import app.exteraless.services.ui.ServiceButtonsCell;
+import app.exteraless.services.ui.ServiceChipsCell;
 import app.exteraless.services.ui.ServiceRowCell;
 import app.exteraless.settings.OpenExteraSettingsActivity;
 import app.exteraless.updater.SupportedVersions;
@@ -88,7 +89,7 @@ public class OrbitActivity extends OrbitListActivity {
     private OrbitChoiceCell choiceView;
     private TextView choiceNoteView;
     private TextView outdatedNoteView;
-    private OrbitChipsCell comingSoonView;
+    private ServiceChipsCell comingSoonView;
     private FrameLayout connectView;
     private TextView connectButton;
     private TextView signInNoteView;
@@ -395,7 +396,7 @@ public class OrbitActivity extends OrbitListActivity {
         choiceNoteView = createNote(context);
         outdatedNoteView = createNote(context);
         outdatedNoteView.setText(getString(R.string.OEOrbitOutdatedNote));
-        comingSoonView = new OrbitChipsCell(context, getResourceProvider());
+        comingSoonView = new ServiceChipsCell(context, getResourceProvider());
         comingSoonView.addChip(R.drawable.orbit_lock_24, getString(R.string.OEOrbitSoonEncryption));
         comingSoonView.addChip(R.drawable.orbit_restore_24, getString(R.string.OEOrbitSoonUpdates));
         comingSoonView.addChip(R.drawable.orbit_crash_24, getString(R.string.OEOrbitSoonCrashes));
