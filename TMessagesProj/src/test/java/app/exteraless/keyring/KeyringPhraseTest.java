@@ -21,6 +21,26 @@ public class KeyringPhraseTest {
         assertEquals("Ёлка и café", KeyringPhrase.of("\u00a0Е\u0308лка и cafe\u0301 ").toText());
     }
 
+    /** The other frozen spellings of the same file. */
+    @Test
+    public void spellsLikeAether() {
+        String[][] spellings = {
+                {"plain", "plain"},
+                {"  spaces inside  stay  ", "spaces inside  stay"},
+                {"\t\013\f\u0085\u1680\u2000\u200a\u2028\u2029\u202f\u205f\u3000\u00dcn\u00efcode\r\n", "\u00dcn\u00efcode"},
+                {"U\u0308ni\u0308code", "\u00dcn\u00efcode"},
+                {"\u0419", "\u0419"},
+                {"\u0418\u0306", "\u0419"},
+                {"\u200bzero width stays\u200b", "\u200bzero width stays\u200b"},
+                {"CaSe", "CaSe"},
+                {"\ud55c\uae00", "\ud55c\uae00"},
+                {"\u1112\u1161\u11ab\u1100\u1173\u11af", "\ud55c\uae00"},
+        };
+        for (String[] spelling : spellings) {
+            assertEquals(spelling[1], KeyringPhrase.of(spelling[0]).toText());
+        }
+    }
+
     @Test
     public void keepsCaseAndSpacesInside() {
         assertEquals("Quiet  Harbor", KeyringPhrase.of("  Quiet  Harbor ").toText());
