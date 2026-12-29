@@ -12,40 +12,40 @@ public class SecondTabTest {
 
     @Test
     public void feedWinsThePlace() {
-        assertEquals(SecondTab.FEED, SecondTab.resolve(true, false, false, true, true, true));
-        assertEquals(SecondTab.FEED, SecondTab.resolve(true, true, false, true, true, true));
+        assertEquals(SecondTab.FEED, SecondTab.resolve(true, false, false, true, false, true, true, true));
+        assertEquals(SecondTab.FEED, SecondTab.resolve(true, true, false, true, false, true, true, true));
     }
 
     @Test
     public void whoeverHidContactsGetsNoOrbitTab() {
-        assertEquals(SecondTab.NONE, SecondTab.resolve(false, true, false, true, true, true));
+        assertEquals(SecondTab.NONE, SecondTab.resolve(false, true, false, true, false, true, true, true));
     }
 
     @Test
     public void contactsStayWithoutAnOrbitAddress() {
-        assertEquals(SecondTab.CONTACTS, SecondTab.resolve(false, false, false, true, true, false));
+        assertEquals(SecondTab.CONTACTS, SecondTab.resolve(false, false, false, true, false, true, true, false));
     }
 
     @Test
     public void contactsComeBackWhenChosen() {
-        assertEquals(SecondTab.CONTACTS, SecondTab.resolve(false, false, false, true, false, true));
+        assertEquals(SecondTab.CONTACTS, SecondTab.resolve(false, false, false, true, false, true, false, true));
     }
 
     @Test
     public void orbitIsTheDefault() {
-        assertEquals(SecondTab.ORBIT, SecondTab.resolve(false, false, false, true, true, true));
+        assertEquals(SecondTab.ORBIT, SecondTab.resolve(false, false, false, true, false, true, true, true));
     }
 
     @Test
     public void aetherTakesThePlaceWhenChosen() {
-        assertEquals(SecondTab.AETHER, SecondTab.resolve(false, false, true, true, true, true));
-        assertEquals(SecondTab.AETHER, SecondTab.resolve(false, false, true, true, false, false));
+        assertEquals(SecondTab.AETHER, SecondTab.resolve(false, false, false, true, true, true, true, true));
+        assertEquals(SecondTab.AETHER, SecondTab.resolve(false, false, false, true, true, true, false, false));
     }
 
     @Test
     public void withoutAetherThePreviousChoiceIsBack() {
-        assertEquals(SecondTab.ORBIT, SecondTab.resolve(false, false, true, false, true, true));
-        assertEquals(SecondTab.CONTACTS, SecondTab.resolve(false, false, true, false, false, true));
+        assertEquals(SecondTab.ORBIT, SecondTab.resolve(false, false, false, true, true, false, true, true));
+        assertEquals(SecondTab.CONTACTS, SecondTab.resolve(false, false, false, true, true, false, false, true));
     }
 
     @Test
@@ -59,8 +59,41 @@ public class SecondTabTest {
 
     @Test
     public void feedAndHiddenWinOverAether() {
-        assertEquals(SecondTab.FEED, SecondTab.resolve(true, false, true, true, true, true));
-        assertEquals(SecondTab.NONE, SecondTab.resolve(false, true, true, true, true, true));
+        assertEquals(SecondTab.FEED, SecondTab.resolve(true, false, false, true, true, true, true, true));
+        assertEquals(SecondTab.NONE, SecondTab.resolve(false, true, false, true, true, true, true, true));
+    }
+
+    @Test
+    public void keyringTakesThePlaceWhenChosen() {
+        assertEquals(SecondTab.KEYRING, SecondTab.resolve(false, false, true, true, true, true, true, true));
+        assertEquals(SecondTab.KEYRING, SecondTab.resolve(false, false, true, true, false, false, false, false));
+    }
+
+    @Test
+    public void withoutKeyringThePreviousChoiceIsBack() {
+        assertEquals(SecondTab.AETHER, SecondTab.resolve(false, false, true, false, true, true, true, true));
+        assertEquals(SecondTab.ORBIT, SecondTab.resolve(false, false, true, false, false, true, true, true));
+        assertEquals(SecondTab.CONTACTS, SecondTab.resolve(false, false, true, false, false, true, false, true));
+    }
+
+    @Test
+    public void feedAndHiddenWinOverKeyring() {
+        assertEquals(SecondTab.FEED, SecondTab.resolve(true, false, true, true, true, true, true, true));
+        assertEquals(SecondTab.NONE, SecondTab.resolve(false, true, true, true, true, true, true, true));
+    }
+
+    @Test
+    public void aBackupWithoutTheKeyDropsKeyring() {
+        assertTrue(replacesKeyring("{\"OEAppearanceOrbitTab\":false}"));
+        // Picking Aether alone leaves the Orbit key unset
+        assertTrue(replacesKeyring("{\"OEAppearanceAetherTab\":true}"));
+        assertFalse(replacesKeyring("{\"OEAppearanceAetherTab\":false,\"OEAppearanceKeyringTab\":true}"));
+        // Says nothing about the tab at all
+        assertFalse(replacesKeyring("{\"OEAppearanceDividerStyle\":2}"));
+    }
+
+    private static boolean replacesKeyring(String backup) {
+        return SecondTab.replacesKeyring(JsonParser.parseString(backup).getAsJsonObject());
     }
 
     @Test

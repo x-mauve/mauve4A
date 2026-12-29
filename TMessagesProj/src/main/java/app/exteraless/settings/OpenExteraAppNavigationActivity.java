@@ -14,6 +14,7 @@ import java.util.Locale;
 
 import app.exteraless.accountswitcher.AccountSwitcher;
 import app.exteraless.aether.Aether;
+import app.exteraless.keyring.Keyring;
 import app.exteraless.appearance.AppearanceConfig;
 import app.exteraless.appearance.AvatarCornersSeekBar;
 import app.exteraless.appearance.SecondTab;
@@ -584,6 +585,9 @@ public class OpenExteraAppNavigationActivity extends BaseFragment {
         if (Aether.isConfigured()) {
             tabs.add(SecondTab.AETHER);
         }
+        if (Keyring.isAvailable()) {
+            tabs.add(SecondTab.KEYRING);
+        }
         tabs.add(SecondTab.CONTACTS);
         tabs.add(SecondTab.NONE);
         return tabs.toArray(new SecondTab[0]);
@@ -595,6 +599,8 @@ public class OpenExteraAppNavigationActivity extends BaseFragment {
                 return getString(R.string.OEOrbit);
             case AETHER:
                 return getString(R.string.OEAether);
+            case KEYRING:
+                return getString(R.string.OEKeyring);
             case CONTACTS:
                 return getString(R.string.Contacts);
             default:

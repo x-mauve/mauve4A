@@ -46,6 +46,8 @@ import app.exteraless.accountswitcher.AccountSwitcher;
 import app.exteraless.accountswitcher.AccountSwitcherController;
 import app.exteraless.aether.Aether;
 import app.exteraless.aether.ui.AetherActivity;
+import app.exteraless.keyring.Keyring;
+import app.exteraless.keyring.ui.KeyringActivity;
 import app.exteraless.appearance.AppearanceConfig;
 import app.exteraless.appearance.MainTabsUiHelper;
 import app.exteraless.appearance.SecondTab;
@@ -145,6 +147,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     private static final int INDEX_FEED = 5;
     private static final int INDEX_ORBIT = 6;
     private static final int INDEX_AETHER = 7;
+    private static final int INDEX_KEYRING = 8;
 
     private int indexToPosition(int index) {
         // return index > 2 ? index - 1 : index;
@@ -158,6 +161,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             return SecondTab.current() == SecondTab.ORBIT ? getPositionSecondTab() : -1;
         } else if (index == INDEX_AETHER) {
             return SecondTab.current() == SecondTab.AETHER ? getPositionSecondTab() : -1;
+        } else if (index == INDEX_KEYRING) {
+            return SecondTab.current() == SecondTab.KEYRING ? getPositionSecondTab() : -1;
         } else if (index == INDEX_PROFILE) {
             return getPositionProfile();
         } else {
@@ -531,7 +536,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         // отступов и без ограничения ширины
         MainTabsUiHelper.applyTabsLayoutStyle(tabsView, dp(328 + DialogsActivity.MAIN_TABS_MARGIN * 2));
 
-        tabs = new GlassTabView[8];
+        tabs = new GlassTabView[9];
         tabs[INDEX_CHATS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CHATS, R.string.MainTabsChats);
         tabs[INDEX_CONTACTS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CONTACTS, R.string.MainTabsContacts);
         tabs[INDEX_SETTINGS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings);
@@ -540,6 +545,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabs[INDEX_FEED] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.FEED, R.string.Feed);
         tabs[INDEX_ORBIT] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.ORBIT, R.string.OEOrbit);
         tabs[INDEX_AETHER] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.AETHER, R.string.OEAether);
+        tabs[INDEX_KEYRING] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.KEYRING, R.string.OEKeyring);
         tabs[INDEX_CHATS].setOnLongClickListener(this::openFoldersSelector);
         tabs[INDEX_CONTACTS].setOnLongClickListener(this::openContactsSelector);
         tabs[INDEX_CALLS].setOnLongClickListener(this::openCallsSelector);
@@ -556,8 +562,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsView.addTabToIgnoreClick(tabs[INDEX_FEED]);
         tabsView.addTabToIgnoreClick(tabs[INDEX_ORBIT]);
         tabsView.addTabToIgnoreClick(tabs[INDEX_AETHER]);
+        tabsView.addTabToIgnoreClick(tabs[INDEX_KEYRING]);
 
-        final int[] displayOrder = {INDEX_CHATS, INDEX_FEED, INDEX_ORBIT, INDEX_AETHER, INDEX_CONTACTS, INDEX_SETTINGS, INDEX_CALLS, INDEX_PROFILE};
+        final int[] displayOrder = {INDEX_CHATS, INDEX_FEED, INDEX_ORBIT, INDEX_AETHER, INDEX_KEYRING, INDEX_CONTACTS, INDEX_SETTINGS, INDEX_CALLS, INDEX_PROFILE};
         for (int index : displayOrder) {
             final GlassTabView view = tabs[index];
             final int tabIndex = index;
@@ -735,6 +742,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         }
         if (shown != SecondTab.AETHER && Aether.isConfigured()) {
             o.add(R.drawable.tabs_aether_24, getString(R.string.OEAetherShowInTab), () -> chooseSecondTab(SecondTab.AETHER));
+        }
+        if (shown != SecondTab.KEYRING && Keyring.isAvailable()) {
+            o.add(R.drawable.tabs_keyring_24, getString(R.string.OEKeyringShowInTab), () -> chooseSecondTab(SecondTab.KEYRING));
         }
         if (shown != SecondTab.CONTACTS) {
             o.add(R.drawable.msg_contacts, getString(R.string.OEOrbitShowContacts), () -> chooseSecondTab(SecondTab.CONTACTS));
@@ -1165,6 +1175,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             Bundle args = new Bundle();
             args.putBoolean("hasMainTabs", true);
             return prepareTabFragment(new AetherActivity(args));
+        } else if (secondTab == SecondTab.KEYRING && position == getPositionSecondTab()) {
+            Bundle args = new Bundle();
+            args.putBoolean("hasMainTabs", true);
+            return prepareTabFragment(new KeyringActivity(args));
         } else if (secondTab == SecondTab.CONTACTS && position == getPositionSecondTab()) {
             Bundle args = new Bundle();
             args.putBoolean("needPhonebook", true);
@@ -1641,6 +1655,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             tabsView.setViewVisible(tabs[INDEX_FEED], secondTab == SecondTab.FEED, animated);
             tabsView.setViewVisible(tabs[INDEX_ORBIT], secondTab == SecondTab.ORBIT, animated);
             tabsView.setViewVisible(tabs[INDEX_AETHER], secondTab == SecondTab.AETHER, animated);
+            tabsView.setViewVisible(tabs[INDEX_KEYRING], secondTab == SecondTab.KEYRING, animated);
             tabsView.setViewVisible(tabs[INDEX_CONTACTS], secondTab == SecondTab.CONTACTS, animated);
         }
     }
@@ -1943,6 +1958,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         }
         if (index == INDEX_AETHER) {
             return openServiceSelector(button, SecondTab.AETHER);
+        }
+        if (index == INDEX_KEYRING) {
+            return openServiceSelector(button, SecondTab.KEYRING);
         }
         if (index == INDEX_CALLS) {
             return openCallsSelector(button);
