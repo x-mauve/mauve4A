@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0-preview.3] - 2026-12-30
+
 ### Added
 
 - **Navigation:** swipe the avatar in the navigation bar up or down to switch
