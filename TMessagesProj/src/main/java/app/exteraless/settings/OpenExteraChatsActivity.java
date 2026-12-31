@@ -56,6 +56,7 @@ import java.util.List;
 import java.util.function.IntPredicate;
 import java.util.Locale;
 
+import app.exteraless.media.MediaViewerMenu;
 import app.exteraless.OpenExteraConfig;
 import app.exteraless.appearance.AppearanceConfig;
 import app.exteraless.chats.ChatsConfig;
@@ -259,12 +260,7 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
     private int menuAdminActionsRow = -1;
     private int menuPermissionsRow = -1;
     private int mediaViewerMenuGroupRow = -1;
-    private int mediaMenuForwardRow = -1;
-    private int mediaMenuNoQuoteForwardRow = -1;
-    private int mediaMenuCopyFrameRow = -1;
-    private int mediaMenuCopyPhotoRow = -1;
-    private int mediaMenuProfilePhotoRow = -1;
-    private int mediaMenuQrRow = -1;
+    private int mediaMenuFirstRow = -1;
     private int actionBarButtonsGroupRow = -1;
     private int actionBarReplyRow = -1;
     private int actionBarEditRow = -1;
@@ -620,16 +616,12 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
         }
         textStyleRow = addRow("textStyle", "TextStyle");
         mediaViewerMenuGroupRow = addRow("mediaViewerMenu");
+        mediaMenuFirstRow = -1;
         if (mediaViewerMenuExpanded) {
-            mediaMenuForwardRow = addRow();
-            mediaMenuNoQuoteForwardRow = addRow();
-            mediaMenuCopyFrameRow = addRow();
-            mediaMenuCopyPhotoRow = addRow();
-            mediaMenuProfilePhotoRow = addRow();
-            mediaMenuQrRow = addRow();
-        } else {
-            mediaMenuForwardRow = mediaMenuNoQuoteForwardRow = mediaMenuCopyFrameRow = -1;
-            mediaMenuCopyPhotoRow = mediaMenuProfilePhotoRow = mediaMenuQrRow = -1;
+            for (int i = 0; i < MediaViewerMenu.Action.values().length; i++) {
+                int row = addRow();
+                if (i == 0) mediaMenuFirstRow = row;
+            }
         }
         actionBarButtonsGroupRow = addRow("actionBarButtons");
         if (actionBarButtonsExpanded) {
@@ -937,7 +929,6 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
     private static final int QUICK_TRANSITIONS_TOTAL = 2;
     private static final int CHAT_MENU_TOTAL = 13;
     private static final int MESSAGE_MENU_TOTAL = 24;
-    private static final int MEDIA_VIEWER_MENU_TOTAL = 6;
     private static final int ACTION_BAR_BUTTONS_TOTAL = 5;
     private static final int PAUSE_TOTAL = 3;
 
@@ -984,12 +975,17 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
     }
 
     private static int mediaViewerMenuSelectedCount() {
-        return count(NaConfig.INSTANCE.getMediaViewerMenuItemForward().Bool(),
-                NaConfig.INSTANCE.getMediaViewerMenuItemNoQuoteForward().Bool(),
-                NaConfig.INSTANCE.getMediaViewerMenuItemCopyFrame().Bool(),
-                NaConfig.INSTANCE.getMediaViewerMenuItemCopyPhoto().Bool(),
-                NaConfig.INSTANCE.getMediaViewerMenuItemSetProfilePhoto().Bool(),
-                NaConfig.INSTANCE.getMediaViewerMenuItemScanQRCode().Bool());
+        int selected = 0;
+        for (MediaViewerMenu.Action action : MediaViewerMenu.Action.values()) {
+            if (action.config.Bool()) selected++;
+        }
+        return selected;
+    }
+
+    private MediaViewerMenu.Action mediaMenuAction(int position) {
+        int index = position - mediaMenuFirstRow;
+        MediaViewerMenu.Action[] actions = MediaViewerMenu.Action.values();
+        return mediaMenuFirstRow >= 0 && index >= 0 && index < actions.length ? actions[index] : null;
     }
 
     private static int actionBarButtonsSelectedCount() {
@@ -1112,12 +1108,9 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
 
     private void toggleAllMediaViewerMenu() {
         boolean enable = mediaViewerMenuSelectedCount() == 0;
-        NaConfig.INSTANCE.getMediaViewerMenuItemForward().setConfigBool(enable);
-        NaConfig.INSTANCE.getMediaViewerMenuItemNoQuoteForward().setConfigBool(enable);
-        NaConfig.INSTANCE.getMediaViewerMenuItemCopyFrame().setConfigBool(enable);
-        NaConfig.INSTANCE.getMediaViewerMenuItemCopyPhoto().setConfigBool(enable);
-        NaConfig.INSTANCE.getMediaViewerMenuItemSetProfilePhoto().setConfigBool(enable);
-        NaConfig.INSTANCE.getMediaViewerMenuItemScanQRCode().setConfigBool(enable);
+        for (MediaViewerMenu.Action action : MediaViewerMenu.Action.values()) {
+            action.config.setConfigBool(enable);
+        }
         reloadList();
     }
 
@@ -2058,9 +2051,7 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
                 || position == chatMenuGoToMessageRow || position == chatMenuHideTitleRow
                 || position == chatMenuDeleteOwnRow) {
             return chatMenuGroupRow;
-        } else if (position == mediaMenuForwardRow || position == mediaMenuNoQuoteForwardRow
-                || position == mediaMenuCopyFrameRow || position == mediaMenuCopyPhotoRow
-                || position == mediaMenuProfilePhotoRow || position == mediaMenuQrRow) {
+        } else if (mediaMenuAction(position) != null) {
             return mediaViewerMenuGroupRow;
         } else if (position == actionBarReplyRow || position == actionBarEditRow
                 || position == actionBarSelectBetweenRow || position == actionBarCopyRow
@@ -2179,12 +2170,8 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
         if (position == menuHideRow) return NekoConfig.showMessageHide;
         if (position == menuAdminActionsRow) return NekoConfig.showAdminActions;
         if (position == menuPermissionsRow) return NekoConfig.showChangePermissions;
-        if (position == mediaMenuForwardRow) return NaConfig.INSTANCE.getMediaViewerMenuItemForward();
-        if (position == mediaMenuNoQuoteForwardRow) return NaConfig.INSTANCE.getMediaViewerMenuItemNoQuoteForward();
-        if (position == mediaMenuCopyFrameRow) return NaConfig.INSTANCE.getMediaViewerMenuItemCopyFrame();
-        if (position == mediaMenuCopyPhotoRow) return NaConfig.INSTANCE.getMediaViewerMenuItemCopyPhoto();
-        if (position == mediaMenuProfilePhotoRow) return NaConfig.INSTANCE.getMediaViewerMenuItemSetProfilePhoto();
-        if (position == mediaMenuQrRow) return NaConfig.INSTANCE.getMediaViewerMenuItemScanQRCode();
+        MediaViewerMenu.Action mediaAction = mediaMenuAction(position);
+        if (mediaAction != null) return mediaAction.config;
         if (position == actionBarReplyRow) return NaConfig.INSTANCE.getActionBarButtonReply();
         if (position == actionBarEditRow) return NaConfig.INSTANCE.getActionBarButtonEdit();
         if (position == actionBarSelectBetweenRow) return NaConfig.INSTANCE.getActionBarButtonSelectBetween();
@@ -2610,7 +2597,7 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
             } else if (position == mediaViewerMenuGroupRow) {
                 int selected = mediaViewerMenuSelectedCount();
                 cell.setTextAndCheck(getString(R.string.MediaViewerMenu), selected > 0, mediaViewerMenuExpanded);
-                cell.setCollapseArrow(ratio(selected, MEDIA_VIEWER_MENU_TOTAL), !mediaViewerMenuExpanded, sameGroup(cell, R.string.MediaViewerMenu),
+                cell.setCollapseArrow(ratio(selected, MediaViewerMenu.Action.values().length), !mediaViewerMenuExpanded, sameGroup(cell, R.string.MediaViewerMenu),
                         OpenExteraChatsActivity.this::toggleAllMediaViewerMenu);
             } else if (position == actionBarButtonsGroupRow) {
                 int selected = actionBarButtonsSelectedCount();
@@ -2759,18 +2746,9 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
                 cell.setText(getString(R.string.EditAdminRights), "", NekoConfig.showAdminActions.Bool(), true, true);
             } else if (position == menuPermissionsRow) {
                 cell.setText(getString(R.string.ChangePermissions), "", NekoConfig.showChangePermissions.Bool(), true, true);
-            } else if (position == mediaMenuForwardRow) {
-                cell.setText(getString(R.string.Forward), "", NaConfig.INSTANCE.getMediaViewerMenuItemForward().Bool(), true, true);
-            } else if (position == mediaMenuNoQuoteForwardRow) {
-                cell.setText(getString(R.string.NoQuoteForward), "", NaConfig.INSTANCE.getMediaViewerMenuItemNoQuoteForward().Bool(), true, true);
-            } else if (position == mediaMenuCopyFrameRow) {
-                cell.setText(getString(R.string.CopyVideoFrame), "", NaConfig.INSTANCE.getMediaViewerMenuItemCopyFrame().Bool(), true, true);
-            } else if (position == mediaMenuCopyPhotoRow) {
-                cell.setText(getString(R.string.CopyPhoto), "", NaConfig.INSTANCE.getMediaViewerMenuItemCopyPhoto().Bool(), true, true);
-            } else if (position == mediaMenuProfilePhotoRow) {
-                cell.setText(getString(R.string.SetProfilePhoto), "", NaConfig.INSTANCE.getMediaViewerMenuItemSetProfilePhoto().Bool(), true, true);
-            } else if (position == mediaMenuQrRow) {
-                cell.setText(getString(R.string.ScanQRCode), "", NaConfig.INSTANCE.getMediaViewerMenuItemScanQRCode().Bool(), true, true);
+            } else if (mediaMenuAction(position) != null) {
+                MediaViewerMenu.Action action = mediaMenuAction(position);
+                cell.setText(getString(action.title), "", action.config.Bool(), true, true);
             } else if (position == actionBarReplyRow) {
                 cell.setText(getString(R.string.Reply), "", NaConfig.INSTANCE.getActionBarButtonReply().Bool(), true, true);
             } else if (position == actionBarEditRow) {
