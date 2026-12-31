@@ -133,10 +133,10 @@ final class KeyringRequests {
     Reaction onMessage(int id, int date, KeyringMark mark, boolean live);   // date: of the edit, or of the message
     void onDeleted(int id);
     boolean pill();
-    int request();                       // the message that asks, 0 for none; the caller remembers it for canEnter
+    int request();                       // the number of the request, 0 for none; the caller remembers it for canEnter
     boolean canEnter(int request);       // asked again after the confirmation, right before sending
     void declined();                     // Not now, or a cancelled confirmation
-    void sending();                      // hides the pill
+    void sending();                      // hides the pill; request() is another one from here on
     void sent();                         // the answer is awaited from here
     void failed();                       // the pill comes back
     Reaction onTime();                   // SILENT once the answer is late
@@ -160,8 +160,9 @@ Rules, all from the spec:
 | `last=ok` within `TYPED_TIME` after `typed()`, nothing of Keyring's under way, `offers`, not `paused` | SAVE without a saved phrase, REPLACE when `rejected`, else NONE |
 | `last=bad` after `typed()` | The typed text is wiped |
 
-- `pill()`: a request stands, `saved`, not `rejected`, not `paused`, not between `sending()` and the outcome.
-- `canEnter(id)`: `pill()` would be true apart from the sending, and the request is still the same.
+- `pill()`: a request stands, `saved`, not `rejected`, not `paused`, not between `sending()` and the outcome, not within `ANSWER_TIME` after `typed()` until the bot answers.
+- `canEnter(request)`: `pill()` is true, and the request is still the same. One number is good for one sending.
+- An answer that comes before `sent()` counts, but nothing else is sent until `sent()` or `failed()`.
 - `typed` without a standing request wipes the phrase at once. A second text replaces the first.
 - A `last=bad` that comes with `ask` keeps the request standing: it is the same request, so nothing opens by itself.
 
