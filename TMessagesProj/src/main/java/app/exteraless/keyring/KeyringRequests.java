@@ -38,7 +38,8 @@ final class KeyringRequests {
     static final long ANSWER_TIME = 30_000;
     static final long TYPED_TIME = 60_000;
 
-    private enum Entry { NONE, SENDING, AWAITED }
+    /** ANSWERED: the answer was faster than the news that the phrase was sent, which is still to come. */
+    private enum Entry { NONE, SENDING, AWAITED, ANSWERED }
 
     /** The newest known version of a message. {@code over}: it no longer asks. */
     private record Version(int date, KeyringMark mark, boolean over) {}
@@ -52,7 +53,10 @@ final class KeyringRequests {
 
     /** The message that asks, 0 for none. */
     private int asking;
-    /** The number of its request. A message can ask, stop and ask again, so its id isn't enough. */
+    /**
+     * The number of its request, and of the try to answer it. A message can ask more than once, and two
+     * prompts can be open for one request, so its id isn't enough.
+     */
     private int number;
 
     private Entry entry = Entry.NONE;
@@ -112,7 +116,8 @@ final class KeyringRequests {
         if (sameSecond && id < asking) {
             return Reaction.of(Step.NOTHING, outcome, offer);
         }
-        if (id != asking) {
+        // After a right phrase it is a new request, even in the same message
+        if (id != asking || mark.last() == KeyringMark.Last.OK) {
             asking = id;
             number++;
         }
@@ -129,7 +134,10 @@ final class KeyringRequests {
         return asking != 0 && entry == Entry.NONE && account.saved() && !rejected() && !account.paused();
     }
 
-    /** The number of the request that stands, 0 for none. The caller remembers it for {@link #canEnter}. */
+    /**
+     * The number of the request that stands, 0 for none. The caller remembers it for {@link #canEnter}.
+     * It isn't the id of the message, and {@link #sending} changes it.
+     */
     int request() {
         return asking != 0 ? number : 0;
     }
@@ -143,7 +151,9 @@ final class KeyringRequests {
     void declined() {
     }
 
+    /** From here on no other confirmation of this request counts. */
     void sending() {
+        number++;
         entry = Entry.SENDING;
     }
 
@@ -152,11 +162,13 @@ final class KeyringRequests {
         if (entry == Entry.SENDING) {
             entry = Entry.AWAITED;
             sentAt = clock.elapsed();
+        } else if (entry == Entry.ANSWERED) {
+            entry = Entry.NONE;
         }
     }
 
     void failed() {
-        if (entry == Entry.SENDING) {
+        if (entry == Entry.SENDING || entry == Entry.ANSWERED) {
             entry = Entry.NONE;
         }
     }
@@ -241,7 +253,7 @@ final class KeyringRequests {
         if (!awaited || last == KeyringMark.Last.NONE) {
             return Outcome.NONE;
         }
-        entry = Entry.NONE;
+        entry = entry == Entry.SENDING ? Entry.ANSWERED : Entry.NONE;
         if (last == KeyringMark.Last.OK) {
             return Outcome.ACCEPTED;
         }

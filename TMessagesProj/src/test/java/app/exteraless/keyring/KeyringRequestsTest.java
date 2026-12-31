@@ -570,6 +570,50 @@ public class KeyringRequestsTest {
         assertEquals(10_000, requests.nextCheckIn());
     }
 
+    // Orders of events that the plan doesn't name
+
+    @Test
+    public void oneConfirmationIsForOneSending() {
+        live(A, DATE, ASKS);
+        // Two prompts of a double tap, both for this request
+        int request = requests.request();
+        send();
+        now += KeyringRequests.ANSWER_TIME;
+        assertEquals(Outcome.SILENT, requests.onTime().outcome());
+        // The second prompt is confirmed only now
+        assertFalse(requests.canEnter(request));
+        assertTrue(requests.canEnter(requests.request()));
+
+        request = requests.request();
+        requests.sending();
+        requests.failed();
+        assertFalse(requests.canEnter(request));
+        assertTrue(requests.canEnter(requests.request()));
+    }
+
+    @Test
+    public void aConfirmationDoesntPassToTheRequestAfterARightPhrase() {
+        live(A, DATE, ASKS);
+        int request = requests.request();
+        assertEquals(Step.NOTHING, live(A, DATE + 1, ASKS_NEXT).step());
+        assertFalse(requests.canEnter(request));
+        assertTrue(requests.canEnter(requests.request()));
+    }
+
+    @Test
+    public void aLateFailureDoesntFreeTheNextSending() {
+        live(A, DATE, ASKS);
+        requests.sending();
+        // The answer overtakes the connection, and the next screen asks
+        assertEquals(new Reaction(Step.NOTHING, Outcome.ACCEPTED, Offer.NONE), live(B, DATE + 1, ASKS_NEXT));
+        assertFalse(requests.pill());
+        assertFalse(requests.canEnter(requests.request()));
+        requests.failed();
+        assertTrue(requests.canEnter(requests.request()));
+        requests.sending();
+        assertFalse(requests.canEnter(requests.request()));
+    }
+
     private Reaction live(int id, int date, KeyringMark mark) {
         return requests.onMessage(id, date, mark, true);
     }
