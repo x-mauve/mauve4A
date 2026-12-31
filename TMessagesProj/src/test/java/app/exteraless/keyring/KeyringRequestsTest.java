@@ -493,8 +493,9 @@ public class KeyringRequestsTest {
         account.saved = false;
         live(A, DATE, ASKS);
         KeyringPhrase typed = type("test phrase");
-        assertEquals(KeyringRequests.TYPED_TIME, requests.nextCheckIn());
-        now += KeyringRequests.TYPED_TIME - 1;
+        now += KeyringRequests.ANSWER_TIME;
+        assertEquals(KeyringRequests.TYPED_TIME - KeyringRequests.ANSWER_TIME, requests.nextCheckIn());
+        now += KeyringRequests.TYPED_TIME - KeyringRequests.ANSWER_TIME - 1;
         requests.onTime();
         assertEquals("test phrase", typed.toText());
         now++;
@@ -612,6 +613,38 @@ public class KeyringRequestsTest {
         assertTrue(requests.canEnter(requests.request()));
         requests.sending();
         assertFalse(requests.canEnter(requests.request()));
+    }
+
+    @Test
+    public void nothingIsEnteredAfterATextTypedByHand() {
+        account.mode = KeyringMode.AUTOMATIC;
+        live(A, DATE, ASKS);
+        int request = requests.request();
+        type("test phrase");
+        // If it was right, the bot no longer waits, and we don't know that yet
+        assertFalse(requests.pill());
+        assertFalse(requests.canEnter(request));
+        assertSame(Reaction.NOTHING, live(B, DATE + 1, ASKS));
+        assertFalse(requests.pill());
+        live(B, DATE + 2, ASKS_AGAIN);
+        assertTrue(requests.pill());
+
+        // Something that is no phrase went to the bot as well
+        requests.typed(null);
+        assertFalse(requests.pill());
+        assertEquals(KeyringRequests.ANSWER_TIME, requests.nextCheckIn());
+        now += KeyringRequests.ANSWER_TIME;
+        assertSame(Reaction.NOTHING, requests.onTime());
+        assertTrue(requests.pill());
+        assertEquals(-1, requests.nextCheckIn());
+    }
+
+    @Test
+    public void aTextTypedByHandDoesntHoldTheNextRequest() {
+        live(A, DATE, ASKS);
+        type("/start");
+        live(A, DATE + 1, KeyringMark.NONE);
+        assertEquals(Step.SHEET, live(A, DATE + 5, ASKS).step());
     }
 
     private Reaction live(int id, int date, KeyringMark mark) {

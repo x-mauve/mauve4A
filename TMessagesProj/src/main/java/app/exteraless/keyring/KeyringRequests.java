@@ -67,6 +67,8 @@ final class KeyringRequests {
     private KeyringPhrase typed;
     private long typedAt;
     private boolean offered;
+    /** A text typed by hand is on its way. If it is the right phrase, the bot no longer waits. */
+    private boolean byHand;
 
     private boolean closed;
 
@@ -121,6 +123,9 @@ final class KeyringRequests {
             asking = id;
             number++;
         }
+        if (mark.last() != KeyringMark.Last.NONE) {
+            byHand = false;
+        }
         // After a wrong phrase it is the same request, even in a new message
         boolean isNew = (known == null || known.over) && mark.last() != KeyringMark.Last.BAD;
         return Reaction.of(isNew && live && pill() ? step() : Step.NOTHING, outcome, offer);
@@ -131,7 +136,7 @@ final class KeyringRequests {
     }
 
     boolean pill() {
-        return asking != 0 && entry == Entry.NONE && account.saved() && !rejected() && !account.paused();
+        return asking != 0 && entry == Entry.NONE && byHandLeft() <= 0 && account.saved() && !rejected() && !account.paused();
     }
 
     /**
@@ -185,7 +190,7 @@ final class KeyringRequests {
         return Reaction.NOTHING;
     }
 
-    /** Milliseconds until {@link #onTime} has something to do, -1 for never. */
+    /** Milliseconds until {@link #onTime} has something to do or {@link #pill} may change, -1 for never. */
     long nextCheckIn() {
         long next = Long.MAX_VALUE;
         if (entry == Entry.AWAITED) {
@@ -193,6 +198,9 @@ final class KeyringRequests {
         }
         if (typed != null) {
             next = Math.min(next, typedLeft());
+        }
+        if (byHandLeft() > 0) {
+            next = Math.min(next, byHandLeft());
         }
         return next == Long.MAX_VALUE ? -1 : Math.max(next, 0);
     }
@@ -208,6 +216,7 @@ final class KeyringRequests {
         wipe();
         typed = phrase;
         typedAt = clock.elapsed();
+        byHand = true;
     }
 
     /** The phrase of an {@link Offer}, for the caller to close. Null without one. */
@@ -228,6 +237,7 @@ final class KeyringRequests {
     void close() {
         closed = true;
         asking = 0;
+        byHand = false;
         entry = Entry.NONE;
         wipe();
     }
@@ -236,6 +246,7 @@ final class KeyringRequests {
         versions.put(id, new Version(date, KeyringMark.NONE, true));
         if (id == asking) {
             asking = 0;
+            byHand = false;
         }
     }
 
@@ -293,6 +304,11 @@ final class KeyringRequests {
 
     private long typedLeft() {
         return TYPED_TIME - (clock.elapsed() - typedAt);
+    }
+
+    /** How long to wait for the answer to the text typed by hand. */
+    private long byHandLeft() {
+        return byHand ? ANSWER_TIME - (clock.elapsed() - typedAt) : 0;
     }
 
     private void wipe() {
