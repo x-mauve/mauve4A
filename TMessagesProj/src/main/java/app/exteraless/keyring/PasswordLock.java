@@ -65,7 +65,12 @@ final class PasswordLock {
         String alias = phoneKey.create();
         JsonObject wrapped = null;
         try {
-            JsonObject outer = phoneKey.wrap(alias, inner.toString().getBytes(StandardCharsets.UTF_8));
+            byte[] data = inner.toString().getBytes(StandardCharsets.UTF_8);
+            JsonObject outer = phoneKey.wrap(alias, data);
+            // A Keystore that wraps badly would lock the vault for good, and only the next use would show it
+            if (!Arrays.equals(data, phoneKey.unwrap(alias, outer))) {
+                throw new GeneralSecurityException("can't be used");
+            }
             JsonObject result = new JsonObject();
             result.addProperty("kind", KIND);
             result.addProperty("kdf", KDF);
@@ -85,7 +90,8 @@ final class PasswordLock {
 
     /**
      * @throws VaultException           the password is wrong
-     * @throws GeneralSecurityException the key of the phone is gone or the file was changed: no password helps
+     * @throws GeneralSecurityException the password wasn't checked: the key of the phone is gone, the file was
+     *                                  changed, or something failed for now. No reason to delete the vault
      */
     VaultKey unwrap(char[] password, JsonObject wrapped) throws VaultException, GeneralSecurityException {
         int iterations;
