@@ -6,6 +6,8 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
+import org.telegram.tgnet.SerializedData;
+import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 
 public class KeyringSenderTest {
@@ -33,6 +35,13 @@ public class KeyringSenderTest {
         assertNull(message.reply_to);
         assertEquals(0, message.schedule_date);
         assertEquals(0, message.flags);
+    }
+
+    @Test
+    public void onlySilentAndNoPreviewGoOut() {
+        KeyringSender.Message message = KeyringSender.message(peer, phrase, 7);
+        message.serializeToStream(new SerializedData());
+        assertEquals(TLObject.FLAG_1 | TLObject.FLAG_5, message.flags);
     }
 
     @Test
