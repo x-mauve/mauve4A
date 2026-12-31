@@ -95,7 +95,7 @@ public final class KeyringPhrase implements AutoCloseable {
     }
 
     /** Encodes through a buffer of its own, which can be wiped. */
-    private static byte[] encode(CharSequence text) {
+    static byte[] encode(CharSequence text) {
         CharsetEncoder encoder = StandardCharsets.UTF_8.newEncoder()
                 .onMalformedInput(CodingErrorAction.REPLACE);
         ByteBuffer buffer = ByteBuffer.allocate(text.length() * 3);

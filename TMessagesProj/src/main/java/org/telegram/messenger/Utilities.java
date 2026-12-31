@@ -362,8 +362,12 @@ public class Utilities {
     }
 
     public static byte[] computePBKDF2(byte[] password, byte[] salt) {
+        return computePBKDF2(password, salt, 100000);
+    }
+
+    public static byte[] computePBKDF2(byte[] password, byte[] salt, int iterations) {
         byte[] dst = new byte[64];
-        Utilities.pbkdf2(password, salt, dst, 100000);
+        Utilities.pbkdf2(password, salt, dst, iterations);
         return dst;
     }
 
