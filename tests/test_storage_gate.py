@@ -480,3 +480,32 @@ def test_a_plugin_may_have_a_keyring_of_its_own(gate, vault):
         check(gate, "open", str(target), "rb", os.O_RDONLY)
         check(gate, "open", str(target), "wb", os.O_WRONLY | os.O_CREAT)
         check(gate, "os.remove", str(target), -1)
+
+
+def test_no_directory_above_the_vault_can_be_opened(gate, vault):
+    gate.granted.update({"files", "messages.read"})
+    # A call with dir_fd names only the rest of the path, so the audit event wouldn't show the vault
+    for directory in (vault.parent, gate.root, gate.root.parent, "/"):
+        with pytest.raises(PermissionError):
+            check(gate, "open", str(directory), None, os.O_RDONLY)
+    for directory in (gate.root / "cache", gate.root / "files"):
+        check(gate, "open", str(directory), None, os.O_RDONLY)
+
+
+def test_a_directory_named_like_the_data_directory_stays_open(gate, vault):
+    gate.granted.add("files")
+    # Android/data/<package> on the shared storage has the same name
+    outside = gate.root / "cache" / "Android" / "data" / gate.root.name
+    outside.mkdir(parents=True)
+    check(gate, "open", str(outside), None, os.O_RDONLY)
+    check(gate, "os.mkdir", str(outside), 0o777, -1)
+    check(gate, "shutil.rmtree", str(outside), None)
+
+
+def test_both_paths_of_the_data_directory_lead_to_the_vault(gate, vault, monkeypatch):
+    gate.granted.add("files")
+    monkeypatch.setattr(gate.module, "_storage_paths", lambda: ((), "/data/user/0/org.example/files/plugins"))
+    for data_dir in ("/data/user/0/org.example", "/data/data/org.example"):
+        for target in (data_dir, data_dir + "/no_backup", data_dir + "/no_backup/keyring"):
+            with pytest.raises(PermissionError):
+                check(gate, "os.rename", target, "/data/user/0/org.example/files/moved", -1, -1)

@@ -467,9 +467,13 @@ def is_keyring_path(path: Optional[str]) -> bool:
 
 def _is_above_keyring(target: str) -> bool:
     """Moved or opened as a directory, these lead to the vault by a path nobody checks."""
-    data_dir = _data_dir_tail()
-    return target.endswith(data_dir + os.path.dirname(_KEYRING_DIR)) \
-        or (data_dir != "" and target.endswith(data_dir))
+    plugins_dir = _storage_paths()[1]
+    if plugins_dir is None:
+        return target.endswith(os.path.dirname(_KEYRING_DIR))
+    # Not by name alone: Android/data/<package> on the shared storage has the same one
+    data_dirs = (os.path.dirname(os.path.dirname(plugins_dir)), "/data/data" + _data_dir_tail(),
+                 "/data/user/0" + _data_dir_tail())
+    return any(_within(data_dir + _KEYRING_DIR, target.rstrip("/")) for data_dir in data_dirs)
 
 
 def protected_permission(path: Optional[str]) -> Optional[str]:
