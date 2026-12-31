@@ -494,7 +494,8 @@ _JAVA_CLASS_DENIED = frozenset({
 _DENIED_CLASS_PACKAGES = frozenset(
     name.rpartition(".")[0] for name in _JAVA_CLASS_DENIED)
 
-_JAVA_CLASS_DENIED_PREFIXES = ("libcore.io.", "sun.nio.fs.", "app.exteraless.aether.")
+_JAVA_CLASS_DENIED_PREFIXES = ("libcore.io.", "sun.nio.fs.", "app.exteraless.aether.",
+                               "app.exteraless.keyring.")
 
 
 def _is_denied_java_class(name) -> bool:

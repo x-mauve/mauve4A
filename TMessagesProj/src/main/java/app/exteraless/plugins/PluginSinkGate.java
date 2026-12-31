@@ -84,6 +84,7 @@ public final class PluginSinkGate {
             "libcore.io.",
             "sun.nio.fs.",
             "app.exteraless.aether.",
+            "app.exteraless.keyring.",
     };
 
     private static final String[] RAW_IO_CLASSES = {
@@ -1261,7 +1262,7 @@ public final class PluginSinkGate {
         return new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) {
-                if (guardsAppSecrets && refuseAppSecret(event, pathOf, param)) {
+                if (refuseAppSecret(event, pathOf, param, guardsAppSecrets)) {
                     return;
                 }
                 String pluginId = enterCheck();
@@ -1352,13 +1353,22 @@ public final class PluginSinkGate {
     /** Room keeps them in databases/. The same names as in audit_gate.py. */
     private static final String[] AETHER_DATABASES = {"mauve-aether", "mauve-removed-messages"};
 
+    /** Of Keyring, in the data directory. The same names as in audit_gate.py. */
+    private static final String KEYRING_PARENT_DIR = "no_backup";
+
+    private static final String KEYRING_DIR = "keyring";
+
+    /** The only code that opens them. */
+    private static final String KEYRING_FILE_CLASS = "app.exteraless.keyring.KeyringFile";
+
     private static final int AT_FDCWD = -100;
 
     private static volatile String appDataDirName;
 
     private static volatile java.lang.reflect.Constructor<?> unixExceptionConstructor;
 
-    private static boolean refuseAppSecret(String event, PathOf pathOf, XC_MethodHook.MethodHookParam param) {
+    private static boolean refuseAppSecret(String event, PathOf pathOf, XC_MethodHook.MethodHookParam param,
+                                           boolean guardsAppSecrets) {
         Object target;
         try {
             target = pathOf.path(param);
@@ -1367,23 +1377,29 @@ public final class PluginSinkGate {
         }
         if (target instanceof Object[]) {
             for (Object one : (Object[]) target) {
-                if (refuseAppSecretPath(event, one, param)) {
+                if (refuseAppSecretPath(event, one, param, guardsAppSecrets)) {
                     return true;
                 }
             }
             return false;
         }
-        return refuseAppSecretPath(event, target, param);
+        return refuseAppSecretPath(event, target, param, guardsAppSecrets);
     }
 
-    private static boolean refuseAppSecretPath(String event, Object target, XC_MethodHook.MethodHookParam param) {
+    private static boolean refuseAppSecretPath(String event, Object target, XC_MethodHook.MethodHookParam param,
+                                               boolean guardsAppSecrets) {
         String raw = target instanceof java.io.File ? ((java.io.File) target).getPath() : pathText(target);
         if (raw == null || !mayNameAppSecret(raw)) {
             return false;
         }
         String path = canonicalPath(raw);
-        String permission = appSecretPermission(path);
+        boolean keyring = isKeyringPath(new java.io.File(path), event.contains("rename"));
+        String permission = keyring ? PluginPermissions.HOOKS : guardsAppSecrets ? appSecretPermission(path) : null;
         if (permission == null || Boolean.TRUE.equals(INSIDE.get())) {
+            return false;
+        }
+        if (keyring && KEYRING_FILE_CLASS.equals(callerClass())) {
+            // Keyring itself, even when a plugin's call is what made it look
             return false;
         }
         if (event.startsWith("SQLiteDatabase.") && isAetherDatabase(new java.io.File(path)) && !directFromPython()) {
@@ -1424,13 +1440,34 @@ public final class PluginSinkGate {
         return false;
     }
 
+    /** @param moves the directory above counts too: moved, it takes the vault along */
+    private static boolean isKeyringPath(java.io.File file, boolean moves) {
+        if (moves && KEYRING_PARENT_DIR.equals(file.getName())) {
+            return isAppDataDir(file.getParentFile());
+        }
+        for (java.io.File dir = file; dir != null; dir = dir.getParentFile()) {
+            java.io.File parent = dir.getParentFile();
+            if (KEYRING_DIR.equals(dir.getName()) && parent != null && KEYRING_PARENT_DIR.equals(parent.getName())
+                    && isAppDataDir(parent.getParentFile())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isAppDataDir(java.io.File dir) {
+        String dataDir = appDataDirName();
+        return dataDir == null || (dir != null && dataDir.equals(dir.getName()));
+    }
+
     private static boolean mayNameAppSecret(String raw) {
         for (String database : AETHER_DATABASES) {
             if (raw.contains(database)) {
                 return true;
             }
         }
-        return raw.endsWith(SESSION_FILE) || raw.contains(MESSAGE_DATABASE)
+        return raw.contains(KEYRING_DIR) || raw.contains(KEYRING_PARENT_DIR)
+                || raw.endsWith(SESSION_FILE) || raw.contains(MESSAGE_DATABASE)
                 || raw.contains("/proc/") || raw.contains("/fd/") || !raw.startsWith("/");
     }
 
@@ -1459,9 +1496,7 @@ public final class PluginSinkGate {
         if (dir == null || !(aether ? "databases" : "files").equals(dir.getName())) {
             return null;
         }
-        String dataDir = appDataDirName();
-        java.io.File parent = dir.getParentFile();
-        return dataDir == null || (parent != null && dataDir.equals(parent.getName())) ? permission : null;
+        return isAppDataDir(dir.getParentFile()) ? permission : null;
     }
 
     private static boolean isAccountDir(String name) {
@@ -1576,6 +1611,12 @@ public final class PluginSinkGate {
     }
 
     private static boolean directFromPython() {
+        String caller = callerClass();
+        return caller == null || caller.startsWith("com.chaquo.python.");
+    }
+
+    /** The class whose code reached the sink through the libraries, or null. */
+    private static String callerClass() {
         StackTraceElement[] stack = Thread.currentThread().getStackTrace();
         for (StackTraceElement element : stack) {
             String cls = element.getClassName();
@@ -1587,9 +1628,9 @@ public final class PluginSinkGate {
                     || cls.startsWith("android.app.SharedPreferencesImpl")) {
                 continue;
             }
-            return cls.startsWith("com.chaquo.python.");
+            return cls;
         }
-        return true;
+        return null;
     }
 
     private static void reportCallbackError(XC_MethodHook.MethodHookParam param, Throwable error) {

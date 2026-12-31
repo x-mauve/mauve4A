@@ -422,3 +422,61 @@ def test_aether_settings_are_sealed(gate, name):
         check(gate, "open", settings, "r", os.O_RDONLY)
     with pytest.raises(PermissionError):
         check(gate, "open", settings, "w", os.O_WRONLY)
+
+
+VAULT_FILES = ("vault.json", "state.json", "history.json", "vault.json.tmp")
+
+
+@pytest.fixture
+def vault(gate):
+    directory = gate.root / "no_backup" / "keyring"
+    directory.mkdir(parents=True)
+    return directory
+
+
+def vault_calls(target, elsewhere):
+    return [("open", target, "rb", os.O_RDONLY), ("open", target, "wb", os.O_WRONLY | os.O_CREAT),
+            ("os.rename", target, elsewhere, -1, -1), ("os.rename", elsewhere, target, -1, -1),
+            ("os.link", target, elsewhere, -1, -1), ("os.symlink", target, elsewhere, -1),
+            ("os.remove", target, -1), ("shutil.copyfile", target, elsewhere),
+            ("shutil.move", target, elsewhere)]
+
+
+@pytest.mark.parametrize("name", VAULT_FILES)
+def test_the_vault_needs_hooks(gate, vault, name):
+    gate.granted.update({"files", "messages.read"})
+    link = gate.plugins / ".data" / "p" / "link"
+    os.symlink(vault, link)
+    elsewhere = str(gate.plugins / ".data" / "p" / "copy")
+    for target in (vault / name, link / name, vault / ".." / "keyring" / name):
+        for event, *args in vault_calls(str(target), elsewhere):
+            with pytest.raises(PermissionError):
+                check(gate, event, *args)
+    gate.granted.add("hooks")
+    for event, *args in vault_calls(str(vault / name), elsewhere):
+        check(gate, event, *args)
+
+
+def test_the_directory_of_the_vault_needs_hooks(gate, vault):
+    gate.granted.update({"files", "messages.read"})
+    elsewhere = str(gate.plugins / ".data" / "p" / "moved")
+    calls = [("os.listdir", str(vault)), ("os.scandir", str(vault)), ("shutil.copytree", str(vault), elsewhere)]
+    # Moving or opening the one above gives the same files under another path
+    for directory in (str(vault), str(vault.parent)):
+        calls += [("open", directory, None, os.O_RDONLY), ("os.rename", directory, elsewhere, -1, -1),
+                  ("shutil.move", directory, elsewhere), ("shutil.rmtree", directory, None)]
+    for event, *args in calls:
+        with pytest.raises(PermissionError):
+            check(gate, event, *args)
+    gate.granted.add("hooks")
+    for event, *args in calls:
+        check(gate, event, *args)
+
+
+def test_a_plugin_may_have_a_keyring_of_its_own(gate, vault):
+    gate.granted.add("files")
+    for target in (gate.plugins / ".data" / "p" / "keyring" / "vault.json", gate.root / "files" / "keyring",
+                   gate.root / "no_backup" / "keyring.json", gate.root / "cache" / "no_backup" / "keyring"):
+        check(gate, "open", str(target), "rb", os.O_RDONLY)
+        check(gate, "open", str(target), "wb", os.O_WRONLY | os.O_CREAT)
+        check(gate, "os.remove", str(target), -1)
