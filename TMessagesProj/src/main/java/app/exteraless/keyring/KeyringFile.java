@@ -1,10 +1,14 @@
 package app.exteraless.keyring;
 
+import android.system.Os;
+import android.system.OsConstants;
+
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileDescriptor;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -55,6 +59,7 @@ final class KeyringFile {
             if (!temporary.renameTo(file)) {
                 throw new IOException("can't rename");
             }
+            syncDirectory(directory);
         } finally {
             temporary.delete();
         }
@@ -63,6 +68,23 @@ final class KeyringFile {
     void delete() {
         temporary.delete();
         file.delete();
+    }
+
+    /**
+     * Without this a power cut can bring the old file back, after the key that opens it was deleted.
+     * The new file is in place already, so a failure here isn't one of the write.
+     */
+    private static void syncDirectory(File directory) {
+        try {
+            FileDescriptor descriptor = Os.open(directory.getPath(), OsConstants.O_RDONLY, 0);
+            try {
+                Os.fsync(descriptor);
+            } finally {
+                Os.close(descriptor);
+            }
+        } catch (Exception ignored) {
+            // Some file systems refuse it, and unit tests have no Os
+        }
     }
 
     private static JsonObject parse(File from) throws IOException {
