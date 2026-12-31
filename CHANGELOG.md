@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Media viewer:** the three-dot menu shows Show in Chat, Reply, Forward, Share
+  and Delete. The other actions are in the Other side panel. Media Viewer Menu in
+  preferences now picks what stays in the main list instead of removing actions.
+
 ## [1.0.0-preview.3] - 2026-12-30
 
 ### Added

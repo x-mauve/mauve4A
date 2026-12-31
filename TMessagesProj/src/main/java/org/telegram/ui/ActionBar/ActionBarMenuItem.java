@@ -223,6 +223,8 @@ public class ActionBarMenuItem extends FrameLayout {
     private int additionalXOffset;
     private boolean longClickEnabled;
     private boolean animateClear = true;
+    // sub items moved into a side panel, still part of this menu
+    private ViewGroup overflowItems;
     private boolean measurePopup = true;
     private boolean forceSmoothKeyboard;
     private boolean showSubmenuByMove = true;
@@ -2369,8 +2371,15 @@ public class ActionBarMenuItem extends FrameLayout {
     /**
      * Hides this menu item if no subitems are available
      */
+    public void setOverflowItems(ViewGroup items) {
+        overflowItems = items;
+    }
+
     public void checkHideMenuItem() {
         boolean isVisible = false;
+        for (int i = 0; overflowItems != null && i < overflowItems.getChildCount(); i++) {
+            isVisible |= overflowItems.getChildAt(i).getVisibility() == VISIBLE;
+        }
         for (int i = 0; i < popupLayout.getItemsCount(); i++) {
             if (popupLayout.getItemAt(i).getVisibility() == VISIBLE) {
                 isVisible = true;

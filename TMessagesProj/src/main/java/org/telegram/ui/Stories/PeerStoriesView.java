@@ -2124,7 +2124,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                                 }
                             });
                         }
-                        if (NaConfig.INSTANCE.getMediaViewerMenuItemCopyPhoto().Bool() && !currentStory.isLive && !currentStory.isVideo()) {
+                        if (!currentStory.isLive && !currentStory.isVideo()) {
                             ActionBarMenuItem.addItem(popupLayout, R.drawable.msg_copy_photo, getString(R.string.CopyPhoto), false, resourcesProvider).setOnClickListener(v -> {
                                 copyPhotoToClipboard();
                                 if (popupMenu != null) {
@@ -2132,7 +2132,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                                 }
                             });
                         }
-                        if (NaConfig.INSTANCE.getMediaViewerMenuItemCopyFrame().Bool() && !currentStory.isLive && currentStory.isVideo()) {
+                        if (!currentStory.isLive && currentStory.isVideo()) {
                             ActionBarMenuItem.addItem(popupLayout, R.drawable.msg_copy_photo, getString(R.string.CopyVideoFrame), false, resourcesProvider).setOnClickListener(v -> {
                                 copyVideoFrameToClipboard();
                                 if (popupMenu != null) {

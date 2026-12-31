@@ -975,35 +975,125 @@ object NaConfig {
             ConfigItem.configTypeBool,
             true
         )
+    val mediaViewerMenuItemShowInChat =
+        addConfig(
+            "MediaViewerMenuItemShowInChat",
+            ConfigItem.configTypeBool,
+            true
+        )
+    val mediaViewerMenuItemReply =
+        addConfig(
+            "MediaViewerMenuItemReply",
+            ConfigItem.configTypeBool,
+            true
+        )
+    val mediaViewerMenuItemShare =
+        addConfig(
+            "MediaViewerMenuItemShare",
+            ConfigItem.configTypeBool,
+            true
+        )
+    val mediaViewerMenuItemDelete =
+        addConfig(
+            "MediaViewerMenuItemDelete",
+            ConfigItem.configTypeBool,
+            true
+        )
+    val mediaViewerMenuItemOpenIn =
+        addConfig(
+            "MediaViewerMenuItemOpenIn",
+            ConfigItem.configTypeBool,
+            false
+        )
+    val mediaViewerMenuItemEdit =
+        addConfig(
+            "MediaViewerMenuItemEdit",
+            ConfigItem.configTypeBool,
+            false
+        )
+    val mediaViewerMenuItemPip =
+        addConfig(
+            "MediaViewerMenuItemPip",
+            ConfigItem.configTypeBool,
+            false
+        )
+    val mediaViewerMenuItemLiveCaptions =
+        addConfig(
+            "MediaViewerMenuItemLiveCaptions",
+            ConfigItem.configTypeBool,
+            false
+        )
+    val mediaViewerMenuItemShowAll =
+        addConfig(
+            "MediaViewerMenuItemShowAll",
+            ConfigItem.configTypeBool,
+            false
+        )
+    val mediaViewerMenuItemAddToGifs =
+        addConfig(
+            "MediaViewerMenuItemAddToGifs",
+            ConfigItem.configTypeBool,
+            false
+        )
+    val mediaViewerMenuItemCreateSticker =
+        addConfig(
+            "MediaViewerMenuItemCreateSticker",
+            ConfigItem.configTypeBool,
+            false
+        )
+    val mediaViewerMenuItemStickers =
+        addConfig(
+            "MediaViewerMenuItemStickers",
+            ConfigItem.configTypeBool,
+            false
+        )
+    val mediaViewerMenuItemSetAsMain =
+        addConfig(
+            "MediaViewerMenuItemSetAsMain",
+            ConfigItem.configTypeBool,
+            false
+        )
+    val mediaViewerMenuItemReport =
+        addConfig(
+            "MediaViewerMenuItemReport",
+            ConfigItem.configTypeBool,
+            false
+        )
+    val mediaViewerMenuItemTranslate =
+        addConfig(
+            "MediaViewerMenuItemTranslate",
+            ConfigItem.configTypeBool,
+            false
+        )
     val mediaViewerMenuItemNoQuoteForward =
         addConfig(
             "MediaViewerMenuItemNoQuoteForward",
             ConfigItem.configTypeBool,
-            true
+            false
         )
     val mediaViewerMenuItemCopyFrame =
         addConfig(
             "MediaViewerMenuItemCopyFrame",
             ConfigItem.configTypeBool,
-            true
+            false
         )
     val mediaViewerMenuItemCopyPhoto =
         addConfig(
             "MediaViewerMenuItemCopyPhoto",
             ConfigItem.configTypeBool,
-            true
+            false
         )
     val mediaViewerMenuItemSetProfilePhoto =
         addConfig(
             "MediaViewerMenuItemSetProfilePhoto",
             ConfigItem.configTypeBool,
-            true
+            false
         )
     val mediaViewerMenuItemScanQRCode =
         addConfig(
             "MediaViewerMenuItemScanQRCode",
             ConfigItem.configTypeBool,
-            true
+            false
         )
     val hideReactions =
         addConfig(
