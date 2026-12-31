@@ -134,6 +134,17 @@ public class KeyringHistoryTest {
         assertTrue(open().all().isEmpty());
     }
 
+    @Test
+    public void aBrokenCounterDoesntRepeatIds() throws IOException {
+        for (String next : new String[]{"", "\"next\":1,", "\"next\":\"x\","}) {
+            try (FileOutputStream out = new FileOutputStream(file)) {
+                out.write(("{" + next + "\"lines\":[{\"id\":7,\"userId\":1,\"time\":10,\"way\":\"ASKED\","
+                        + "\"result\":\"ENTERED\"}]}").getBytes(StandardCharsets.UTF_8));
+            }
+            assertEquals(8, open().add(ANNA, 20, Way.PILL, Result.ENTERED));
+        }
+    }
+
     private KeyringHistory open() {
         return new KeyringHistory(new KeyringFile(file));
     }

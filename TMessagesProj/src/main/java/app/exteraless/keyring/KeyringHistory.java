@@ -93,7 +93,11 @@ final class KeyringHistory {
             }
         }
         lines = Collections.unmodifiableList(loaded);
-        next = data.get("next").getAsLong();
+        // A broken "next" must not give a new line the id of an old one
+        for (KeyringEntry line : loaded) {
+            next = Math.max(next, line.id() + 1);
+        }
+        next = Math.max(next, data.get("next").getAsLong());
     }
 
     private void replace(List<KeyringEntry> changed) {
