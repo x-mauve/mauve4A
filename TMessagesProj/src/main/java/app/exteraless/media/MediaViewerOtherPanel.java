@@ -61,6 +61,8 @@ public class MediaViewerOtherPanel {
 
         ActionBarMenuSubItem other = menuItem.addSwipeBackItem(R.drawable.msg_list, null, getString(R.string.Other), layout);
         other.setColors(0xfffafafa, 0xfffafafa);
+        // setColors leaves the arrow as it is, dark on the dark popup
+        other.getRightIcon().setColorFilter(0xfffafafa);
         row = other;
         menuItem.setOverflowItems(items);
     }
