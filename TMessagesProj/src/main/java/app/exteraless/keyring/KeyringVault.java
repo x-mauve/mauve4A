@@ -27,6 +27,11 @@ final class KeyringVault {
     KeyringVault(KeyringFile file, SecureRandom random) {
         this.file = file;
         this.random = random;
+        read();
+    }
+
+    private void read() {
+        broken = false;
         try {
             JsonObject read = file.read();
             if (read != null) {
@@ -42,7 +47,10 @@ final class KeyringVault {
         return data != null;
     }
 
-    /** There is a file, but it can't be read or has another version. True until {@link #create}. */
+    /**
+     * There is a file, but it can't be read or has another version. True until {@link #create}.
+     * It may be whole and only unreadable for now, so the keys that open it must stay.
+     */
     synchronized boolean wasBroken() {
         return broken;
     }
@@ -66,10 +74,18 @@ final class KeyringVault {
         return users;
     }
 
+    /** @throws IOException also when a file that couldn't be read before turns out to be whole: it's in use again */
     synchronized void create(VaultKey key, KeyringProtection protection, JsonObject wrapped) throws IOException {
         if (data != null) {
             // The phrases in it would be lost
             throw new IllegalStateException("there is a vault already");
+        }
+        if (broken) {
+            // Reading can fail for a moment, as with too many open files. Don't replace good phrases for that
+            read();
+            if (data != null) {
+                throw new IOException("the vault can be read again");
+            }
         }
         JsonObject next = new JsonObject();
         next.addProperty("v", VERSION);
