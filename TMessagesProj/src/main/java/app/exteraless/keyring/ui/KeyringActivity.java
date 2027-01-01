@@ -159,6 +159,23 @@ public class KeyringActivity extends ServiceListActivity implements Notification
         comingSoonView.addChip(R.drawable.keyring_recovery_24, getString(R.string.OEKeyringRecovery));
         comingSoonView.addChip(R.drawable.aether_lock_24, getString(R.string.OEKeyringSecrets));
         comingSoonView.addChip(R.drawable.aether_sync_24, getString(R.string.OEKeyringSync));
+        for (View view : new View[]{warningView, heroView, rejectedView, modeView, buttonsView, confirmView, pluginsView, comingSoonView}) {
+            followTheme(view);
+        }
+    }
+
+    /** A change of the theme passes by a row that is off the screen, so the row looks again when it comes back. */
+    private static void followTheme(View view) {
+        view.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override
+            public void onViewAttachedToWindow(View v) {
+                ((Theme.Colorable) v).updateColors();
+            }
+
+            @Override
+            public void onViewDetachedFromWindow(View v) {
+            }
+        });
     }
 
     @Override

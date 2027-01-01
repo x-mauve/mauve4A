@@ -55,13 +55,6 @@ final class KeyringNoteCell extends LinearLayout implements Theme.Colorable {
     }
 
     @Override
-    protected void onAttachedToWindow() {
-        super.onAttachedToWindow();
-        // The theme may have changed while the row was off the screen
-        updateColors();
-    }
-
-    @Override
     public void updateColors() {
         int card = Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider);
         int redColor = Theme.getColor(Theme.key_text_RedRegular, resourcesProvider);

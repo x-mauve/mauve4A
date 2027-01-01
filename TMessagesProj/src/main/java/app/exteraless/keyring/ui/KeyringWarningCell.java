@@ -87,12 +87,6 @@ final class KeyringWarningCell extends LinearLayout implements Theme.Colorable {
     }
 
     @Override
-    protected void onAttachedToWindow() {
-        super.onAttachedToWindow();
-        updateColors();
-    }
-
-    @Override
     public void updateColors() {
         int card = Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider);
         int accent = Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider);
