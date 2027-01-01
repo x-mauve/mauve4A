@@ -89,6 +89,7 @@ final class KeyringHeroView extends FrameLayout implements Theme.Colorable {
     private final Theme.ResourcesProvider resourcesProvider;
     private final AvatarDrawable accountDrawable = new AvatarDrawable();
     private final BackupImageView accountAvatar;
+    private final LinearLayout accountTexts;
     private final TextView nameView;
     private final TextView currentView;
     private final TextView titleView;
@@ -142,20 +143,19 @@ final class KeyringHeroView extends FrameLayout implements Theme.Colorable {
         accountAvatar.setRoundRadius(dp(18));
         addView(accountAvatar, LayoutHelper.createFrame(36, 36, side | Gravity.TOP, 20, 20, 20, 0));
 
-        LinearLayout account = new LinearLayout(context);
-        account.setOrientation(LinearLayout.VERTICAL);
-        account.setGravity(Gravity.CENTER_VERTICAL);
-        account.setMinimumHeight(dp(36));
+        accountTexts = new LinearLayout(context);
+        accountTexts.setOrientation(LinearLayout.VERTICAL);
+        accountTexts.setGravity(Gravity.CENTER_VERTICAL);
+        accountTexts.setMinimumHeight(dp(36));
         nameView = createText(context, 14, side);
         nameView.setTypeface(AndroidUtilities.bold());
         nameView.setSingleLine(true);
         nameView.setEllipsize(TextUtils.TruncateAt.END);
-        account.addView(nameView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
-        // Wraps on a narrow screen, where the ring leaves little room
+        accountTexts.addView(nameView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
         currentView = createText(context, 14, side);
         currentView.setText(getString(R.string.OEKeyringCurrentAccount));
-        account.addView(currentView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
-        addView(account, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP,
+        accountTexts.addView(currentView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        addView(accountTexts, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP,
                 rtl ? ACCOUNT_END : 66, 20, rtl ? 66 : ACCOUNT_END, 0));
 
         LinearLayout texts = new LinearLayout(context);
@@ -169,6 +169,29 @@ final class KeyringHeroView extends FrameLayout implements Theme.Colorable {
         addView(texts, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 20, TEXTS_TOP, 20, 20));
 
         updateColors();
+    }
+
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        placeAccountTexts(MeasureSpec.getSize(widthMeasureSpec));
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+    }
+
+    /** Beside the avatar, or under it on a screen so narrow that the ring would leave no room for a word. */
+    private void placeAccountTexts(int width) {
+        float longest = 0;
+        for (String word : currentView.getText().toString().split(" ")) {
+            longest = Math.max(longest, currentView.getPaint().measureText(word));
+        }
+        boolean below = longest > width - dp(66) - dp(ACCOUNT_END);
+        LayoutParams params = (LayoutParams) accountTexts.getLayoutParams();
+        int start = dp(below ? 20 : 66);
+        if (LocaleController.isRTL) {
+            params.rightMargin = start;
+        } else {
+            params.leftMargin = start;
+        }
+        params.topMargin = dp(below ? 62 : 20);
     }
 
     private static TextView createText(Context context, int size, int side) {
