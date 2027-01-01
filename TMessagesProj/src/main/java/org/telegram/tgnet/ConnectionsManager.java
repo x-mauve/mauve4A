@@ -450,12 +450,13 @@ public class ConnectionsManager extends BaseController {
     }
 
     private void sendRequestInternal(TLObject object, RequestDelegate onCompleteOrig, RequestDelegateTimestamp onCompleteTimestamp, QuickAckDelegate onQuickAck, WriteToSocketDelegate onWriteToSocket, int flags, int datacenterId, int connectionType, boolean immediate, int requestToken) {
-        if (BuildVars.LOGS_ENABLED) {
+        final boolean quiet = object instanceof app.exteraless.keyring.QuietRequest;
+        if (BuildVars.LOGS_ENABLED && !quiet) {
             FileLog.d("send request " + object + " with token = " + requestToken);
         }
 
         // --- Ghost Mode ---
-        AyuGhostUtils.InterceptResult interceptResult = AyuGhostUtils.interceptRequest(object, onCompleteOrig);
+        AyuGhostUtils.InterceptResult interceptResult = quiet ? AyuGhostUtils.InterceptResult.Proceed(onCompleteOrig) : AyuGhostUtils.interceptRequest(object, onCompleteOrig);
         if (interceptResult.blockRequest()) {
             FileLog.d("GhostMode: Request " + object.getClass().getSimpleName() + " blocked by handler.");
             return;
@@ -465,7 +466,7 @@ public class ConnectionsManager extends BaseController {
 
         // --- exteraless plugins: pre_request_hook (CANCEL = запрос не уходит) ---
         TLObject pluginRequest = object;
-        if (app.exteraless.plugins.PluginsController.getInstance().hasAnyRequestHooks()) {
+        if (!quiet && app.exteraless.plugins.PluginsController.getInstance().hasAnyRequestHooks()) {
             app.exteraless.plugins.HookResult preHook = app.exteraless.plugins.PluginsController.getInstance()
                     .executePreRequestHook(currentAccount, app.exteraless.plugins.PluginsController.hookName(object), object);
             if (preHook.isCancel()) {
@@ -480,7 +481,7 @@ public class ConnectionsManager extends BaseController {
         // --- exteraless plugins ---
 
         try {
-            final TLObject normalizedObject = FeedRequestNormalizer.normalize(currentAccount, pluginRequest);
+            final TLObject normalizedObject = quiet ? object : FeedRequestNormalizer.normalize(currentAccount, pluginRequest);
             NativeByteBuffer buffer = new NativeByteBuffer(normalizedObject.getObjectSize());
             normalizedObject.serializeToStream(buffer);
             normalizedObject.freeResources();
@@ -515,9 +516,9 @@ public class ConnectionsManager extends BaseController {
                         error.code = errorCode;
                         error.text = errorText;
                         if (BuildVars.LOGS_ENABLED && error.code != -2000) {
-                            FileLog.e(normalizedObject + " got error " + error.code + " " + error.text);
+                            FileLog.e(quiet ? "quiet request got error " + error.code : normalizedObject + " got error " + error.code + " " + error.text);
                         }
-                        if (NaConfig.INSTANCE.getShowRPCError().Bool()) {
+                        if (!quiet && NaConfig.INSTANCE.getShowRPCError().Bool()) {
                             ErrorDatabase.showErrorToast(normalizedObject, errorText);
                         }
                     }
@@ -538,7 +539,7 @@ public class ConnectionsManager extends BaseController {
                     if (resp != null) {
                         resp.networkType = networkType;
                     }
-                    if (BuildVars.LOGS_ENABLED) {
+                    if (BuildVars.LOGS_ENABLED && !quiet) {
                         FileLog.d("java received " + resp + (error != null ? " error = " + error : "") + " messageId = 0x" + Long.toHexString(requestMsgId));
                         FileLog.dumpResponseAndRequest(currentAccount, normalizedObject, resp, error, requestMsgId, finalStartRequestTime, requestToken);
                     }
@@ -548,7 +549,7 @@ public class ConnectionsManager extends BaseController {
                         TLObject pluginResponse = finalResponse;
                         TLRPC.TL_error pluginError = finalError;
                         // exteraless plugins: post_request_hook
-                        if (app.exteraless.plugins.PluginsController.getInstance().hasAnyRequestHooks()) {
+                        if (!quiet && app.exteraless.plugins.PluginsController.getInstance().hasAnyRequestHooks()) {
                             app.exteraless.plugins.HookResult postHook = app.exteraless.plugins.PluginsController.getInstance()
                                     .executePostRequestHook(currentAccount, app.exteraless.plugins.PluginsController.hookName(normalizedObject), finalResponse, finalError);
                             if (postHook.isCancel()) {

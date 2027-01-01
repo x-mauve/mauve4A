@@ -375,7 +375,7 @@ def _is_runtime_file(path: Optional[str]) -> bool:
         target = os.path.realpath(path)
     except Exception:
         target = path
-    if is_sensitive_app_path(target):
+    if is_sensitive_app_path(target) or is_keyring_path(target):
         return False
     for prefix in _runtime_paths():
         if target == prefix or target.startswith(prefix + os.sep):
@@ -445,8 +445,39 @@ def is_message_database_path(path: Optional[str]) -> bool:
     return _within(text, files_dir)
 
 
+_KEYRING_DIR = "/no_backup/keyring"
+
+
+def _data_dir_tail() -> str:
+    # By name: Android shows the directory both under /data/data and /data/user/0
+    plugins_dir = _storage_paths()[1]
+    return "" if plugins_dir is None else "/" + os.path.basename(os.path.dirname(os.path.dirname(plugins_dir)))
+
+
+def is_keyring_path(path: Optional[str]) -> bool:
+    if not path:
+        return False
+    text = str(path)
+    try:
+        text = os.path.realpath(text)
+    except Exception:
+        pass
+    return _data_dir_tail() + _KEYRING_DIR + "/" in text + "/"
+
+
+def _is_above_keyring(target: str) -> bool:
+    """Moved or opened as a directory, these lead to the vault by a path nobody checks."""
+    plugins_dir = _storage_paths()[1]
+    if plugins_dir is None:
+        return target.endswith(os.path.dirname(_KEYRING_DIR))
+    # Not by name alone: Android/data/<package> on the shared storage has the same one
+    data_dirs = (os.path.dirname(os.path.dirname(plugins_dir)), "/data/data" + _data_dir_tail(),
+                 "/data/user/0" + _data_dir_tail())
+    return any(_within(data_dir + _KEYRING_DIR, target.rstrip("/")) for data_dir in data_dirs)
+
+
 def protected_permission(path: Optional[str]) -> Optional[str]:
-    if is_session_credential_path(path):
+    if is_session_credential_path(path) or is_keyring_path(path):
         return "hooks"
     if is_message_database_path(path):
         return "messages.read"
@@ -828,6 +859,8 @@ def _protected_reason(plugin_id: str, path: str) -> Optional[str]:
     for root in sealed:
         if _within(target, root):
             return "app settings and databases"
+    if is_keyring_path(target) or _is_above_keyring(target):
+        return "files of Keyring"
     if plugins_dir is None or not _within(target, plugins_dir) or target == plugins_dir:
         return None
     parts = os.path.relpath(target, plugins_dir).split(os.sep)

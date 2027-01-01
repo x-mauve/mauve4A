@@ -50,7 +50,9 @@ def test_interior_targets_denied_for_plugin_frames(loader, monkeypatch, audit):
                    "app.exteraless.plugins.PluginPermissions",
                    "app.exteraless.plugins.PluginTrustLevel",
                    "app.exteraless.aether.AetherApi",
-                   "app.exteraless.aether.ui.RemoveFromMauveCheck"]:
+                   "app.exteraless.aether.ui.RemoveFromMauveCheck",
+                   "app.exteraless.keyring.Keyring",
+                   "app.exteraless.keyring.QuietRequest"]:
         for op in ["Class.forName", "ClassLoader.loadClass", "Method.invoke",
                    "Field.get", "Field.set", "AccessibleObject.setAccessible",
                    "Constructor.newInstance", "Class.newInstance", "cast",
@@ -295,6 +297,19 @@ def test_aether_is_closed_to_plugins(loader, monkeypatch, audit):
     assert loader._plain_import("app.exteraless.appearance") is True
 
 
+def test_keyring_is_closed_to_plugins(loader, monkeypatch, audit):
+    owner_gate(loader, monkeypatch, perms={'hooks', 'messages.read'})
+    monkeypatch.setattr(loader, '_direct_plugin_caller', lambda: 'test_plugin')
+    for name in ("Keyring", "QuietRequest", "KeyringSender$Message"):
+        assert loader.guard_java_class("app.exteraless.keyring." + name) is False
+    for name, fromlist in [("app.exteraless.keyring", ("Keyring",)),
+                           ("app.exteraless.keyring.Keyring", ()),
+                           ("app.exteraless.keyring.ui", ("KeyringActivity",))]:
+        with pytest.raises(ImportError):
+            loader._deny_denied_java_class(name, fromlist)
+    assert loader._plain_import("app.exteraless.keyring") is False
+
+
 def test_both_gates_close_the_same_packages(loader):
     path = os.path.join(corpus.JAVA_ROOT, "app", "exteraless", "plugins", "PluginSinkGate.java")
     with open(path, encoding="utf-8") as source:
@@ -313,3 +328,15 @@ def test_the_java_gate_knows_the_aether_databases():
         java = re.search(r"AETHER_DATABASES = \{([^}]*)\}", source.read())
     assert java, "PluginSinkGate names no database of Aether"
     assert set(re.findall(r'"([^"]+)"', java.group(1))) == set(re.findall(r'"([^"]+)"', names))
+
+
+def test_the_java_gate_knows_the_vault():
+    path = os.path.join(corpus.PYTHON_ROOT, "extera_utils", "audit_gate.py")
+    with open(path, encoding="utf-8") as source:
+        directory = re.search(r'_KEYRING_DIR = "([^"]+)"', source.read()).group(1)
+    path = os.path.join(corpus.JAVA_ROOT, "app", "exteraless", "plugins", "PluginSinkGate.java")
+    with open(path, encoding="utf-8") as source:
+        java = source.read()
+    parent, name = directory.strip("/").split("/")
+    assert f'KEYRING_PARENT_DIR = "{parent}"' in java
+    assert f'KEYRING_DIR = "{name}"' in java

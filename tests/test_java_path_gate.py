@@ -74,3 +74,14 @@ def test_java_needs_access_to_messages_for_the_aether_databases(java_gate):
         assert java_gate.permission(java_gate.root / "databases" / name, write=True) == "hooks"
     # Only the ones of the app
     assert java_gate.permission(java_gate.root / "cache" / "mauve-aether") == "files"
+
+
+def test_java_needs_hooks_for_the_vault(java_gate):
+    vault = java_gate.root / "no_backup" / "keyring"
+    vault.mkdir(parents=True)
+    for target in (vault, vault / "vault.json", vault / "state.json", vault / "history.json", vault / "vault.json.tmp"):
+        assert java_gate.permission(target) == "hooks"
+        assert java_gate.permission(target, write=True) == "hooks"
+    assert java_gate.permission(vault.parent, write=True) == "hooks"
+    assert java_gate.permission(java_gate.plugins / ".data" / "p" / "keyring", write=True) is None
+    assert java_gate.permission(java_gate.root / "cache" / "keyring") == "files"

@@ -45,8 +45,8 @@ public final class AetherSentMessage {
 }
 ```
 
-- [ ] **Step 1: Move the code** without changing what it does. Run `--tests 'app.exteraless.aether.*'`. Expected: PASS.
-- [ ] **Step 2: Commit** `Share the hiding of messages to the Aether bot`
+- [x] **Step 1: Move the code** without changing what it does. Run `--tests 'app.exteraless.aether.*'`. Expected: PASS.
+- [x] **Step 2: Commit** `Share the hiding of messages to the Aether bot`
 
 ### Task 2: Quiet requests
 
@@ -54,11 +54,11 @@ public final class AetherSentMessage {
 - Create: `keyring/QuietRequest.java`, a public empty interface: "A request nobody in the app may look at: no plugin hooks, no logs."
 - Modify: `tg/tgnet/ConnectionsManager.java` (`sendRequestInternal`, ~453–600)
 
-- [ ] **Step 1: Read `sendRequestInternal` to its end** and list every place that gets the request, the answer or the error text. Known: the log line at the start, `AyuGhostUtils.interceptRequest`, `executePreRequestHook`, `FeedRequestNormalizer`, the error log, `ErrorDatabase.showErrorToast`, "java received", `dumpResponseAndRequest`, `executePostRequestHook`, the repeated send after `CONNECTION_NOT_INITED`.
-- [ ] **Step 2: Implement.** `final boolean quiet = object instanceof QuietRequest;` at the top, and each of these places asks it. The repeated send keeps the request, so it stays quiet. A quiet request that fails logs only the error code.
-- [ ] **Step 3: Look at the native side:** `grep -n "DEBUG_D" TMessagesProj/jni/tgnet/*.cpp` for lines that print bodies. Expected: none prints the content. Write into the report what you found.
-- [ ] **Step 4: Compile** with `NATIVE_TARGET=SKIP`. Expected: BUILD SUCCESSFUL.
-- [ ] **Step 5: Commit** `Keep some requests away from plugins and logs`
+- [x] **Step 1: Read `sendRequestInternal` to its end** and list every place that gets the request, the answer or the error text. Known: the log line at the start, `AyuGhostUtils.interceptRequest`, `executePreRequestHook`, `FeedRequestNormalizer`, the error log, `ErrorDatabase.showErrorToast`, "java received", `dumpResponseAndRequest`, `executePostRequestHook`, the repeated send after `CONNECTION_NOT_INITED`.
+- [x] **Step 2: Implement.** `final boolean quiet = object instanceof QuietRequest;` at the top, and each of these places asks it. The repeated send keeps the request, so it stays quiet. A quiet request that fails logs only the error code.
+- [x] **Step 3: Look at the native side:** `grep -n "DEBUG_D" TMessagesProj/jni/tgnet/*.cpp` for lines that print bodies. Expected: none prints the content. Write into the report what you found.
+- [x] **Step 4: Compile** with `NATIVE_TARGET=SKIP`. Expected: BUILD SUCCESSFUL.
+- [x] **Step 5: Commit** `Keep some requests away from plugins and logs`
 
 ### Task 3: The sender
 
@@ -78,11 +78,11 @@ final class KeyringSender {
 }
 ```
 
-- [ ] **Step 1: Write the failing tests:** `isQuiet`; `hasTheTextAndNothingElse` (`message` is the phrase, `silent` and `no_webpage` are true, no entities, no reply, no schedule); `leavesNoTextBehind` (after `forget()` its `message` is an empty text).
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** `RequestFlagFailOnServerErrors`. An answer that is `Updates` goes to `AetherSentMessage.hide` with `chatExists = true`, since the chat is open, and is a success; anything else isn't. `Message.forget()` drops the text once the answer or the error is there. Not `SendMessagesHelper`, not `BotAccountRouter`: the chat's account is the right one.
-- [ ] **Step 4: Run them.** Expected: PASS.
-- [ ] **Step 5: Commit** `Send a phrase without leaving traces`
+- [x] **Step 1: Write the failing tests:** `isQuiet`; `hasTheTextAndNothingElse` (`message` is the phrase, `silent` and `no_webpage` are true, no entities, no reply, no schedule); `leavesNoTextBehind` (after `forget()` its `message` is an empty text).
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement.** `RequestFlagFailOnServerErrors`. An answer that is `Updates` goes to `AetherSentMessage.hide` with `chatExists = true`, since the chat is open, and is a success; anything else isn't. `Message.forget()` drops the text once the answer or the error is there. Not `SendMessagesHelper`, not `BotAccountRouter`: the chat's account is the right one.
+- [x] **Step 4: Run them.** Expected: PASS.
+- [x] **Step 5: Commit** `Send a phrase without leaving traces`
 
 ### Task 4: Closed to plugins
 
@@ -93,13 +93,13 @@ final class KeyringSender {
 - `app.exteraless.keyring.` is closed always, like `app.exteraless.aether.`.
 - Everything under `<data dir>/no_backup/keyring/` needs `hooks` for reading, writing, renaming and deleting, on both sides. The directory itself too, or a plugin could move it away. A file of a plugin that is only named `keyring` isn't touched.
 
-- [ ] **Step 1: Write the failing tests** next to the ones of Aether: `test_keyring_is_closed_to_plugins`; `test_the_vault_needs_hooks` for `vault.json`, `state.json`, `history.json`, a temporary file, the directory, and a path through a symbolic link and `..`; `test_java_needs_hooks_for_the_vault`; `test_a_plugin_may_have_a_keyring_of_its_own`.
-- [ ] **Step 2: Run** `uv run --no-project --with pytest --with pyyaml python -m pytest tests/test_reflection_gate.py tests/test_storage_gate.py tests/test_java_path_gate.py -q`. Expected: the new ones fail.
-- [ ] **Step 3: Implement,** then run all of `tests/`. Expected: PASS, and no more skipped tests than before.
-- [ ] **Step 4: Commit** `Close Keyring to plugins`
+- [x] **Step 1: Write the failing tests** next to the ones of Aether: `test_keyring_is_closed_to_plugins`; `test_the_vault_needs_hooks` for `vault.json`, `state.json`, `history.json`, a temporary file, the directory, and a path through a symbolic link and `..`; `test_java_needs_hooks_for_the_vault`; `test_a_plugin_may_have_a_keyring_of_its_own`.
+- [x] **Step 2: Run** `uv run --no-project --with pytest --with pyyaml python -m pytest tests/test_reflection_gate.py tests/test_storage_gate.py tests/test_java_path_gate.py -q`. Expected: the new ones fail.
+- [x] **Step 3: Implement,** then run all of `tests/`. Expected: PASS, and no more skipped tests than before.
+- [x] **Step 4: Commit** `Close Keyring to plugins`
 
 ### Task 5: The whole stage
 
-- [ ] **Step 1: Run** `--tests 'app.exteraless.*'` and all of `tests/`. Expected: PASS.
+- [x] **Step 1: Run** `--tests 'app.exteraless.*'` and all of `tests/`. Expected: PASS.
 - [ ] **Step 2, on a device:** connect and disconnect Aether Native once. Expected: the pairing message never shows. Without a device or an account for it, list it in the report.
-- [ ] **Step 3: Go through Review Focus** and write the result into the report. What only stage 8 can prove, say so.
+- [x] **Step 3: Go through Review Focus** and write the result into the report. What only stage 8 can prove, say so.
