@@ -648,6 +648,12 @@ public class SettingsHelper {
             items.add(new SettingsSearchResult(29028, getString(R.string.OEAetherRemoved), getString(R.string.OEAether), getString(R.string.OEAetherDeletedMessages),
                     R.drawable.aether_removed_24, () -> callback.presentFragment(AetherActivity.forLink("aether_removed"))));
         }
+        if (app.exteraless.keyring.Keyring.isAvailable()) {
+            items.add(new SettingsSearchResult(29030, getString(R.string.OEKeyringHistory), e_title, getString(R.string.OEKeyringName),
+                    R.drawable.aether_history_24, () -> callback.presentFragment(new KeyringHistoryActivity())));
+            items.add(new SettingsSearchResult(29031, getString(R.string.OEKeyringAbout), e_title, getString(R.string.OEKeyringName),
+                    R.drawable.aether_info_24, () -> callback.presentFragment(new KeyringAboutActivity())));
+        }
 
         String n_title = getString(R.string.Language);
         for (BaseNekoXSettingsActivity fragment: fragments) {
