@@ -202,7 +202,7 @@ public final class ServiceRowCell extends FrameLayout {
         hasRadio = item.object == Kind.RADIO;
         radioView.setVisibility(hasRadio ? VISIBLE : GONE);
         radioView.setChecked(item.checked, animated);
-        for (View control : new View[]{valueView, switchView, radioView}) {
+        for (View control : new View[]{valueView, switchView, radioView, buttonView}) {
             control.setAlpha(item.collapsed ? FADED : 1f);
         }
         // Room for the line that separates the switch
