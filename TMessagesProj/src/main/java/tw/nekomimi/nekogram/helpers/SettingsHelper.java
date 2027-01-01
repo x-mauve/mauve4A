@@ -24,7 +24,9 @@ import java.util.Set;
 import app.exteraless.ai.ui.AiSettingsActivity;
 import app.exteraless.icons.IconPacksActivity;
 import app.exteraless.aether.ui.AetherActivity;
+import app.exteraless.keyring.ui.KeyringAboutActivity;
 import app.exteraless.keyring.ui.KeyringActivity;
+import app.exteraless.keyring.ui.KeyringHistoryActivity;
 import app.exteraless.orbit.ui.OrbitActivity;
 import app.exteraless.pillstack.pills.weather.WeatherSettingsActivity;
 import app.exteraless.settings.OpenExteraGlyphActivity;
@@ -168,7 +170,7 @@ public class SettingsHelper {
     private static final Set<String> EXTERALESS_SCREENS = new HashSet<>(Arrays.asList(
             "settings", "general", "appearance", "chats", "plugins", "pillstack", "other",
             "ayumoments", "navigation", "menus", "media", "hiding", "orbit", "aether", "aether_settings",
-            "aether_deleted", "aether_removed", "keyring", "privacy"));
+            "aether_deleted", "aether_removed", "keyring", "keyring_history", "keyring_about", "privacy"));
 
     public static boolean isDeepLink(String path) {
         if (path == null) {
@@ -230,6 +232,8 @@ public class SettingsHelper {
             case "aether_removed":
                 return !app.exteraless.aether.Aether.isConfigured();
             case "keyring":
+            case "keyring_history":
+            case "keyring_about":
                 return !app.exteraless.keyring.Keyring.isAvailable();
             case "exteraless_ai":
                 return !app.exteraless.orbit.OrbitFeatures.isEnabled(app.exteraless.orbit.OrbitFeatures.AI);
@@ -353,6 +357,12 @@ public class SettingsHelper {
                     break;
                 case "keyring":
                     fragment = new KeyringActivity();
+                    break;
+                case "keyring_history":
+                    fragment = new KeyringHistoryActivity();
+                    break;
+                case "keyring_about":
+                    fragment = new KeyringAboutActivity();
                     break;
                 case "orbit_backup":
                 case "orbit_mark":

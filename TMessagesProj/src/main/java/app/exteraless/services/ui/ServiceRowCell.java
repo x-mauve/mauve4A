@@ -82,6 +82,7 @@ public final class ServiceRowCell extends FrameLayout {
     private int iconColorKey = Theme.key_windowBackgroundWhiteGrayIcon;
     private int buttonColorKey = -1;
     private int valueColorKey = Theme.key_windowBackgroundWhiteValueText;
+    private int subtitleColorKey = Theme.key_windowBackgroundWhiteGrayText2;
     private int itemId;
 
     public ServiceRowCell(Context context, Theme.ResourcesProvider resourcesProvider) {
@@ -187,7 +188,9 @@ public final class ServiceRowCell extends FrameLayout {
         boolean locked = item.object == Kind.LOCKED;
         value = locked ? (CharSequence) item.object2 : item.textValue;
         valueView.setText(hasButton ? null : locked ? withLock(item.textValue) : value);
-        setValueColor(locked ? Theme.key_windowBackgroundWhiteGrayText2 : Theme.key_windowBackgroundWhiteValueText);
+        boolean event = item.object == Kind.EVENT;
+        setValueColor(locked || event ? Theme.key_windowBackgroundWhiteGrayText2 : Theme.key_windowBackgroundWhiteValueText);
+        setSubtitleColor(event && item.red ? Theme.key_text_RedRegular : Theme.key_windowBackgroundWhiteGrayText2);
         valueView.setVisibility(hasButton || !locked && TextUtils.isEmpty(item.textValue) ? GONE : VISIBLE);
         buttonView.setText(hasButton ? item.textValue : null);
         boolean loading = hasButton && item.locked;
@@ -273,6 +276,13 @@ public final class ServiceRowCell extends FrameLayout {
         if (iconColorKey != iconKey) {
             iconColorKey = iconKey;
             ThemeBind.colorFilter(iconView, iconKey, resourcesProvider, PorterDuff.Mode.SRC_IN);
+        }
+    }
+
+    private void setSubtitleColor(int colorKey) {
+        if (subtitleColorKey != colorKey) {
+            subtitleColorKey = colorKey;
+            ThemeBind.textColor(subtitleView, colorKey, resourcesProvider);
         }
     }
 
@@ -379,7 +389,8 @@ public final class ServiceRowCell extends FrameLayout {
         LINK,
         BUTTON,
         DANGER,
-        OFF
+        OFF,
+        EVENT
     }
 
     /** Whose avatar stands in place of the icon. */
@@ -453,6 +464,15 @@ public final class ServiceRowCell extends FrameLayout {
             item.textValue = value;
             item.enabled = false;
             return item;
+        }
+
+        /** Something that happened, with its time at the end. */
+        public static UItem asEvent(int id, CharSequence title, CharSequence subtitle, CharSequence time, boolean red) {
+            UItem item = create(id, 0, title, subtitle, Kind.EVENT);
+            item.textValue = time;
+            item.red = red;
+            item.enabled = false;
+            return roomy(item);
         }
 
         /** A row with a small button, which is tapped separately, see {@link #isOnButton}. */

@@ -118,6 +118,10 @@ public class KeyringActivity extends ServiceListActivity implements Notification
             public void onItemClick(int id) {
                 if (id == -1) {
                     finishFragment();
+                } else if (id == MENU_HISTORY) {
+                    presentFragment(new KeyringHistoryActivity());
+                } else if (id == MENU_ABOUT) {
+                    presentFragment(new KeyringAboutActivity());
                 } else if (id == MENU_REMOVE) {
                     onAction(Action.REMOVE, snapshot.current());
                 } else if (id == MENU_CLEAR) {
@@ -323,7 +327,11 @@ public class KeyringActivity extends ServiceListActivity implements Notification
 
     @Override
     protected void onItemClick(UItem item, View view, int position, float x, float y) {
-        if (item.id == ITEM_PAUSE) {
+        if (item.id == ITEM_HISTORY) {
+            presentFragment(new KeyringHistoryActivity());
+        } else if (item.id == ITEM_ABOUT) {
+            presentFragment(new KeyringAboutActivity());
+        } else if (item.id == ITEM_PAUSE) {
             Keyring.get().setPaused(!snapshot.paused());
         } else if (item.id == ITEM_ACCOUNT) {
             onAccountClick(ServiceRowCell.Factory.userId(item), (ServiceRowCell) view, x);
