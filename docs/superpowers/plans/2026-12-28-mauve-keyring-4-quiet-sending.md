@@ -101,5 +101,5 @@ final class KeyringSender {
 ### Task 5: The whole stage
 
 - [x] **Step 1: Run** `--tests 'app.exteraless.*'` and all of `tests/`. Expected: PASS.
-- [ ] **Step 2, on a device:** connect and disconnect Aether Native once. Expected: the pairing message never shows. Without a device or an account for it, list it in the report.
+- [x] **Step 2, on a device:** connect and disconnect Aether Native once. Expected: the pairing message never shows. Without a device or an account for it, list it in the report. Checked on 2027-01-01 in stage 5 on a screen recording with the chat and the chat list side by side.
 - [x] **Step 3: Go through Review Focus** and write the result into the report. What only stage 8 can prove, say so.
