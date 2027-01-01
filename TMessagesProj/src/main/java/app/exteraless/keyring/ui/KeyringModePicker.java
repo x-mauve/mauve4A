@@ -205,7 +205,8 @@ final class KeyringModePicker extends LinearLayout implements Theme.Colorable {
             this.mode = mode;
             setGravity(Gravity.CENTER);
             setTypeface(AndroidUtilities.bold());
-            setSingleLine(true);
+            // Not setSingleLine: a centered line that scrolls sideways moves the canvas under the background
+            setMaxLines(1);
         }
 
         void setChosen(boolean chosen, boolean animated) {
@@ -243,7 +244,11 @@ final class KeyringModePicker extends LinearLayout implements Theme.Colorable {
             int accent = Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider);
             int card = Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider);
             paint.setColor(KeyringColors.blend(KeyringColors.soft(card, accent), accent, t));
-            setTextColor(KeyringColors.blend(accent, Theme.getColor(Theme.key_featuredStickers_buttonText, resourcesProvider), t));
+            int text = KeyringColors.blend(accent, Theme.getColor(Theme.key_featuredStickers_buttonText, resourcesProvider), t);
+            // Setting the same color again would redraw the view forever
+            if (getCurrentTextColor() != text) {
+                setTextColor(text);
+            }
 
             float outer = dp(outer());
             float inner = dp(inner());
