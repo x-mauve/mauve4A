@@ -78,10 +78,10 @@ final class KeyringVault {
 - `put` and `rewrap` open `check` first, so a wrong key never writes. Each write is verified by the `Check` of `KeyringFile`: the new record opens and equals the phrase.
 - A file that can't be read, or of another version, counts as missing: `exists()` is false and `wasBroken()` is true until `create`. Nothing is thrown at the page.
 
-- [ ] **Step 1: Write the failing tests:** `returnsWhatWasPut`; `survivesReopening` (a new object over the same file); `aWrongKeyOpensNothing` and `aWrongKeyWritesNothing`; `swappedRecordsDontOpen`; `aChangedByteDoesntOpen` (nonce, data and tag, each); `everyWriteHasItsOwnNonce`; `rewrapKeepsThePhrases` with another `wrapped`; `aFailedWriteKeepsTheOldProtection`; `removingLeavesTheRest`; `aBrokenFileIsNoVault`; `aNewerVersionIsNoVault`.
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** Run. Expected: PASS.
-- [ ] **Step 4: Commit** `Keep archive phrases in an encrypted vault`
+- [x] **Step 1: Write the failing tests:** `returnsWhatWasPut`; `survivesReopening` (a new object over the same file); `aWrongKeyOpensNothing` and `aWrongKeyWritesNothing`; `swappedRecordsDontOpen`; `aChangedByteDoesntOpen` (nonce, data and tag, each); `everyWriteHasItsOwnNonce`; `rewrapKeepsThePhrases` with another `wrapped`; `aFailedWriteKeepsTheOldProtection`; `removingLeavesTheRest`; `aBrokenFileIsNoVault`; `aNewerVersionIsNoVault`.
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement.** Run. Expected: PASS.
+- [x] **Step 4: Commit** `Keep archive phrases in an encrypted vault`
 
 ### Task 2: The master password
 
@@ -115,9 +115,9 @@ final class PasswordLock {
 - The password is taken in NFC, white space stays. Iterations and salt are read from the file, and less than 100,000 iterations or a salt under 16 bytes is refused.
 - `VaultException`: a wrong password. `GeneralSecurityException`: the phone's key is gone, so the vault is lost.
 
-- [ ] **Step 1: Write the failing tests** with `PBKDF2WithHmacSHA512` of the JVM as `Kdf`, 100,000 iterations where the number doesn't matter: `opensWithTheSamePassword`; `aComposedAndADecomposedPasswordAreOne`; `aWrongPasswordIsAVaultException`; `withoutThePhoneKeyThePasswordIsntEnough` (another `FakePhoneKey`); `everyWrapHasItsOwnSaltAndAlias`; `refusesWeakParametersFromTheFile`; `countsCharactersNotUnits` (seven emoji are too short); `wipesThePasswordBytes` (the array the `Kdf` got is zero afterwards).
-- [ ] **Step 2: Run, implement, run.** Expected: FAIL, then PASS.
-- [ ] **Step 3: Commit** `Wrap the vault key with a master password`
+- [x] **Step 1: Write the failing tests** with `PBKDF2WithHmacSHA512` of the JVM as `Kdf`, 100,000 iterations where the number doesn't matter: `opensWithTheSamePassword`; `aComposedAndADecomposedPasswordAreOne`; `aWrongPasswordIsAVaultException`; `withoutThePhoneKeyThePasswordIsntEnough` (another `FakePhoneKey`); `everyWrapHasItsOwnSaltAndAlias`; `refusesWeakParametersFromTheFile`; `countsCharactersNotUnits` (seven emoji are too short); `wipesThePasswordBytes` (the array the `Kdf` got is zero afterwards).
+- [x] **Step 2: Run, implement, run.** Expected: FAIL, then PASS.
+- [x] **Step 3: Commit** `Wrap the vault key with a master password`
 
 ### Task 3: Delays after wrong passwords
 
@@ -141,9 +141,9 @@ final class PasswordDelay {
 - A new process can't know how long it was dead, so a saved wait starts again in full. The wall clock isn't used at all. When a wait is over, `setPasswords(wrong, 0)`.
 - `wrong()` saves before it returns: closing the app right after a wrong try doesn't help.
 
-- [ ] **Step 1: Write the failing tests:** `waitsLongerAndLonger` with the whole table; `aNewProcessWaitsAgain`; `aFinishedWaitIsForgottenButNotTheCount`; `aRightPasswordStartsOver`; `savesBeforeReturning`.
-- [ ] **Step 2: Run, implement, run.** Expected: FAIL, then PASS.
-- [ ] **Step 3: Commit** `Slow down guessing of the master password`
+- [x] **Step 1: Write the failing tests:** `waitsLongerAndLonger` with the whole table; `aNewProcessWaitsAgain`; `aFinishedWaitIsForgottenButNotTheCount`; `aRightPasswordStartsOver`; `savesBeforeReturning`.
+- [x] **Step 2: Run, implement, run.** Expected: FAIL, then PASS.
+- [x] **Step 3: Commit** `Slow down guessing of the master password`
 
 ### Task 4: The session
 
@@ -164,12 +164,12 @@ final class KeyringSession {
 }
 ```
 
-- [ ] **Step 1: Write the failing tests:** `everyTimeKeepsNothing`; `lastsExactlyTheChosenTime` (59,999 ms yes, 60,000 ms no); `untilRestartNeverEnds` (the deadline doesn't overflow); `usingItDoesntMakeItLonger`; `aNewConfirmationStartsTheTimeAgain`; `closingWipesTheKey` (through a package-private view of the array); `theCopyOutlivesTheSession`.
-- [ ] **Step 2: Run, implement, run.** Expected: FAIL, then PASS. A `Runnable` that wipes at the deadline is stage 6's job; here `take()` and `isOpen()` wipe when they find the time over.
-- [ ] **Step 3: Commit** `Keep the vault key for the chosen time`
+- [x] **Step 1: Write the failing tests:** `everyTimeKeepsNothing`; `lastsExactlyTheChosenTime` (59,999 ms yes, 60,000 ms no); `untilRestartNeverEnds` (the deadline doesn't overflow); `usingItDoesntMakeItLonger`; `aNewConfirmationStartsTheTimeAgain`; `closingWipesTheKey` (through a package-private view of the array); `theCopyOutlivesTheSession`.
+- [x] **Step 2: Run, implement, run.** Expected: FAIL, then PASS. A `Runnable` that wipes at the deadline is stage 6's job; here `take()` and `isOpen()` wipe when they find the time over.
+- [x] **Step 3: Commit** `Keep the vault key for the chosen time`
 
 ### Task 5: The whole stage
 
-- [ ] **Step 1: Run** `--tests 'app.exteraless.keyring.*'`. Expected: PASS.
-- [ ] **Step 2: Search** `keyring/` for `FileLog`, `toString` and `printStackTrace`; look at each hit. Expected: no secret near them.
-- [ ] **Step 3: Go through Review Focus** and write the result into the report.
+- [x] **Step 1: Run** `--tests 'app.exteraless.keyring.*'`. Expected: PASS.
+- [x] **Step 2: Search** `keyring/` for `FileLog`, `toString` and `printStackTrace`; look at each hit. Expected: no secret near them.
+- [x] **Step 3: Go through Review Focus** and write the result into the report.

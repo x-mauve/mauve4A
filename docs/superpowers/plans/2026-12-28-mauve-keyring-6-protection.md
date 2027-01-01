@@ -20,6 +20,12 @@ See `2026-12-28-mauve-keyring-0-overview.md`. Also:
 
 - Only two things mean "the lock is gone": `KeyPermanentlyInvalidatedException` and an alias that isn't in Keystore any more. **Any other failure of Keystore deletes nothing:** it may be over in a minute, and the phrases would be gone for good.
 - The platform's `BiometricPrompt`, not the one of AndroidX: see the comment in `DeviceLock`.
+- What stage 2 leaves to this one:
+  - While `KeyringVault.wasBroken()` is true, delete no alias: the file may be whole and only unreadable for now. `create` then fails with an `IOException` and the old vault is back.
+  - A `GeneralSecurityException` of `PasswordLock.unwrap` doesn't mean that the vault is lost, see the first point.
+  - Call `PasswordDelay.left()` before each try, then `wrong()`, and only then open the vault; `right()` after a right password. So killing the app during a check doesn't give a free try. `Memory.setPasswords` writes to the disk before it returns, and when it can't, there is no try. One `PasswordDelay` serves every place that asks for the password.
+  - `PasswordLock` neither wipes the `char[]` nor checks `MIN_LENGTH`: the caller does both.
+  - Never save under the user id 0: that is a slot without an account.
 - Removing the screen lock of a test device destroys keys of other apps as well. Don't do it without the owner's yes.
 
 ## Review Focus
