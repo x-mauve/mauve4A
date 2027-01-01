@@ -113,7 +113,8 @@ other than the current one has none. More accounts add no keys.
 | `Empty` | No phrases yet | Dashed, alone | Add phrase, then three rows about Keyring |
 | `NoLock` | No phrase yet | Dashed, alone | Add phrase, off |
 
-Gray keys use `key_windowBackgroundWhiteGrayIcon`, the second one at 60%.
+Gray keys use `key_windowBackgroundWhiteGrayText2`, the second one at 60%. The color of the icons
+is black in some light themes.
 
 A change of state fades the texts for 220 ms, as in Orbit, and the colors of the keys go
 along. A key that appears swings from 12° more than its angle to its angle in 420 ms with

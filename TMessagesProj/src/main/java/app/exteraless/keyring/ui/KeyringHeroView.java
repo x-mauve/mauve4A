@@ -322,7 +322,6 @@ final class KeyringHeroView extends FrameLayout implements Theme.Colorable {
         colors.add(Theme.key_windowBackgroundGray);
         colors.add(Theme.key_windowBackgroundWhiteBlackText);
         colors.add(Theme.key_windowBackgroundWhiteGrayText2);
-        colors.add(Theme.key_windowBackgroundWhiteGrayIcon);
         colors.add(Theme.key_text_RedRegular);
     }
 
@@ -334,7 +333,8 @@ final class KeyringHeroView extends FrameLayout implements Theme.Colorable {
         }
         int accent = color(Theme.key_featuredStickers_addButton);
         int card = color(Theme.key_windowBackgroundWhite);
-        int gray = color(Theme.key_windowBackgroundWhiteGrayIcon);
+        // Not the color of the icons: it is black in some light themes
+        int gray = color(Theme.key_windowBackgroundWhiteGrayText2);
         boolean paused = rows.hero() == KeyringPageRows.Hero.PAUSED;
         int first = keys[0].dashed ? KeyringColors.dashedKey(card, accent)
                 : paused ? gray
