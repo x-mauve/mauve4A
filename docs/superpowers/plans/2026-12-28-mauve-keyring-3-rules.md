@@ -53,9 +53,9 @@ final class KeyringSettings {
 }
 ```
 
-- [ ] **Step 1: Write the failing tests:** `hasTheDefaultsOfTheSpec`; `remembersEverything` over a reopened file; `anUnknownNameIsTheDefault` (a mode and a stop from a newer version); `aBrokenFileMeansDefaultsAndAsking` (never AUTOMATIC, never a longer time); `forgettingTouchesOneAccount`; `clearLeavesNothing`.
-- [ ] **Step 2: Run, implement, run.** Expected: FAIL, then PASS. Setters write at once and don't throw: a failed write is logged and the value stays in memory.
-- [ ] **Step 3: Commit** `Remember the settings of Keyring`
+- [x] **Step 1: Write the failing tests:** `hasTheDefaultsOfTheSpec`; `remembersEverything` over a reopened file; `anUnknownNameIsTheDefault` (a mode and a stop from a newer version); `aBrokenFileMeansDefaultsAndAsking` (never AUTOMATIC, never a longer time); `forgettingTouchesOneAccount`; `clearLeavesNothing`.
+- [x] **Step 2: Run, implement, run.** Expected: FAIL, then PASS. Setters write at once and don't throw: a failed write is logged and the value stays in memory.
+- [x] **Step 3: Commit** `Remember the settings of Keyring`
 
 ### Task 2: History
 
@@ -78,9 +78,9 @@ final class KeyringHistory {
 }
 ```
 
-- [ ] **Step 1: Write the failing tests:** `newestFirst`; `keepsTheLast200`; `changesTheResultOfALine`; `aLineThatIsGoneCantBeChanged`; `idsDontRepeatAfterReopening`; `lastIgnoresDeclinedLines` (only a phrase that was sent is an entry); `forgetsOneAccount`.
-- [ ] **Step 2: Run, implement, run.** Expected: FAIL, then PASS.
-- [ ] **Step 3: Commit** `Keep a history of entries`
+- [x] **Step 1: Write the failing tests:** `newestFirst`; `keepsTheLast200`; `changesTheResultOfALine`; `aLineThatIsGoneCantBeChanged`; `idsDontRepeatAfterReopening`; `lastIgnoresDeclinedLines` (only a phrase that was sent is an entry); `forgetsOneAccount`.
+- [x] **Step 2: Run, implement, run.** Expected: FAIL, then PASS.
+- [x] **Step 3: Commit** `Keep a history of entries`
 
 ### Task 3: The mark
 
@@ -103,10 +103,10 @@ public record KeyringMark(boolean asks, Last last) {
 - `parse`: scheme `tg`, host `keyring`, `v=1`. `asks` only for `ask=current`. Scheme and host are one constant.
 - `of`: the peer and the sender are the bot, `out` is false, no `fwd_from`, no `via_bot_id`; the first entity is a `TL_messageEntityTextUrl` with offset 0 and length 1; the character under it is U+200B.
 
-- [ ] **Step 1: Write the failing tests of `parse`:** each line of the table "Screen of the bot"; `ignoresUnknownFieldsAndValues` (`?v=1&ask=current&slot=7`, `ask=new` doesn't ask, `last=maybe` is NONE); `ignoresAnotherVersion`, also a missing one; `ignoresOtherLinks` (`tg://resolve?domain=keyring`, `https://keyring/?v=1&ask=current`, null, a broken escape); `theOrderOfFieldsDoesntMatter`; `aRepeatedFieldIsNoMark`.
-- [ ] **Step 2: Write the failing tests of `of`:** `readsTheMarkOfTheBot`; and NONE for each: another sender, an outgoing message, a forwarded one, one through an inline bot, offset 1, length 2, a visible character, the link as the second entity.
-- [ ] **Step 3: Run, implement, run.** Expected: FAIL, then PASS.
-- [ ] **Step 4: Commit** `Read the hidden marks of the Aether bot`
+- [x] **Step 1: Write the failing tests of `parse`:** each line of the table "Screen of the bot"; `ignoresUnknownFieldsAndValues` (`?v=1&ask=current&slot=7`, `ask=new` doesn't ask, `last=maybe` is NONE); `ignoresAnotherVersion`, also a missing one; `ignoresOtherLinks` (`tg://resolve?domain=keyring`, `https://keyring/?v=1&ask=current`, null, a broken escape); `theOrderOfFieldsDoesntMatter`; `aRepeatedFieldIsNoMark`.
+- [x] **Step 2: Write the failing tests of `of`:** `readsTheMarkOfTheBot`; and NONE for each: another sender, an outgoing message, a forwarded one, one through an inline bot, offset 1, length 2, a visible character, the link as the second entity.
+- [x] **Step 3: Run, implement, run.** Expected: FAIL, then PASS.
+- [x] **Step 4: Commit** `Read the hidden marks of the Aether bot`
 
 ### Task 4: Requests
 
@@ -133,10 +133,10 @@ final class KeyringRequests {
     Reaction onMessage(int id, int date, KeyringMark mark, boolean live);   // date: of the edit, or of the message
     void onDeleted(int id);
     boolean pill();
-    int request();                       // the message that asks, 0 for none; the caller remembers it for canEnter
+    int request();                       // the number of the request, 0 for none; the caller remembers it for canEnter
     boolean canEnter(int request);       // asked again after the confirmation, right before sending
     void declined();                     // Not now, or a cancelled confirmation
-    void sending();                      // hides the pill
+    void sending();                      // hides the pill; request() is another one from here on
     void sent();                         // the answer is awaited from here
     void failed();                       // the pill comes back
     Reaction onTime();                   // SILENT once the answer is late
@@ -160,17 +160,18 @@ Rules, all from the spec:
 | `last=ok` within `TYPED_TIME` after `typed()`, nothing of Keyring's under way, `offers`, not `paused` | SAVE without a saved phrase, REPLACE when `rejected`, else NONE |
 | `last=bad` after `typed()` | The typed text is wiped |
 
-- `pill()`: a request stands, `saved`, not `rejected`, not `paused`, not between `sending()` and the outcome.
-- `canEnter(id)`: `pill()` would be true apart from the sending, and the request is still the same.
+- `pill()`: a request stands, `saved`, not `rejected`, not `paused`, not between `sending()` and the outcome, not within `ANSWER_TIME` after `typed()` until the bot answers.
+- `canEnter(request)`: `pill()` is true, and the request is still the same. One number is good for one sending.
+- An answer that comes before `sent()` counts, but nothing else is sent until `sent()` or `failed()`.
 - `typed` without a standing request wipes the phrase at once. A second text replaces the first.
 - A `last=bad` that comes with `ask` keeps the request standing: it is the same request, so nothing opens by itself.
 
-- [ ] **Step 1: Write the failing tests,** one for each line of the table and each sentence under it. Names of the ones that matter most: `neverEntersTwiceForOneRequest`; `aRejectedPhraseStopsEverything`; `confirmedTooLateSendsNothing` (`canEnter` is false after the mark is gone, after another message asks, after pausing); `anOldScreenDoesntTakeOver`; `openingTheChatOnlyShowsThePill`; `offIsOnlyThePill`; `aResultWithoutSendingMeansNothing`; `silenceIsNotedOnceAndThePillReturns`; `aTypedPhraseIsWipedAfterAMinute`; `typedWhileNobodyAsksIsNotKept`.
-- [ ] **Step 2: Run them.** Expected: compilation fails.
-- [ ] **Step 3: Implement.** Run. Expected: PASS.
-- [ ] **Step 4: Commit** `Decide what to do when the bot asks for a phrase`
+- [x] **Step 1: Write the failing tests,** one for each line of the table and each sentence under it. Names of the ones that matter most: `neverEntersTwiceForOneRequest`; `aRejectedPhraseStopsEverything`; `confirmedTooLateSendsNothing` (`canEnter` is false after the mark is gone, after another message asks, after pausing); `anOldScreenDoesntTakeOver`; `openingTheChatOnlyShowsThePill`; `offIsOnlyThePill`; `aResultWithoutSendingMeansNothing`; `silenceIsNotedOnceAndThePillReturns`; `aTypedPhraseIsWipedAfterAMinute`; `typedWhileNobodyAsksIsNotKept`.
+- [x] **Step 2: Run them.** Expected: compilation fails.
+- [x] **Step 3: Implement.** Run. Expected: PASS.
+- [x] **Step 4: Commit** `Decide what to do when the bot asks for a phrase`
 
 ### Task 5: The whole stage
 
-- [ ] **Step 1: Run** `--tests 'app.exteraless.keyring.*'`. Expected: PASS.
-- [ ] **Step 2: Go through Review Focus** and write the result into the report.
+- [x] **Step 1: Run** `--tests 'app.exteraless.keyring.*'`. Expected: PASS.
+- [x] **Step 2: Go through Review Focus** and write the result into the report.
