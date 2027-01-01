@@ -192,12 +192,14 @@ public class KeyringHistoryActivity extends ServiceListActivity implements Notif
         if (getParentActivity() == null) {
             return;
         }
-        showDialog(new AlertDialog.Builder(getParentActivity(), getResourceProvider())
+        AlertDialog alert = new AlertDialog.Builder(getParentActivity(), getResourceProvider())
                 .setTitle(getString(R.string.OEKeyringClearHistory))
                 .setMessage(getString(R.string.OEKeyringClearHistoryText))
                 .setPositiveButton(getString(R.string.Clear), (dialog, which) -> Keyring.get().clearHistory())
                 .setNegativeButton(getString(R.string.Cancel), null)
-                .makeRed(AlertDialog.BUTTON_POSITIVE)
-                .create());
+                .create();
+        showDialog(alert);
+        // Builder.makeRed only works for a dialog that the builder shows itself
+        alert.makeRed(AlertDialog.BUTTON_POSITIVE);
     }
 }
