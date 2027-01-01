@@ -133,7 +133,8 @@ public class KeyringHistoryActivity extends ServiceListActivity implements Notif
             String title = KeyringText.day(entry.time());
             if (!title.equals(day)) {
                 if (day != null) {
-                    items.add(UItem.asShadow(null));
+                    // Gaps without ids look the same to the list, see KeyringActivity
+                    items.add(UItem.asShadow(ITEM_ENTRY + (int) entry.id(), null));
                 }
                 day = title;
                 items.add(UItem.asHeader(day));
@@ -150,7 +151,7 @@ public class KeyringHistoryActivity extends ServiceListActivity implements Notif
             return;
         }
         items.add(UItem.asCustomShadow(noteView, LayoutHelper.WRAP_CONTENT));
-        items.add(UItem.asShadow(null));
+        items.add(UItem.asShadow(ITEM_CLEAR, null));
         items.add(ServiceRowCell.Factory.asDanger(ITEM_CLEAR, R.drawable.keyring_remove_24,
                 getString(R.string.OEKeyringClearHistory), null));
     }

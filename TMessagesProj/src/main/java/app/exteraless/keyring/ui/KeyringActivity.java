@@ -53,6 +53,15 @@ public class KeyringActivity extends ServiceListActivity implements Notification
     private static final int ITEM_HISTORY = 6;
     private static final int ITEM_ABOUT = 7;
 
+    // Gaps without ids look the same to the list. It takes them for moved ones when the state changes, and crashes
+    private static final int GAP_WARNING = 1;
+    private static final int GAP_PITCH = 2;
+    private static final int GAP_OTHERS = 3;
+    private static final int GAP_CONFIRMATION = 4;
+    private static final int GAP_HISTORY = 5;
+    private static final int GAP_COMING_SOON = 6;
+    private static final int GAP_ABOUT = 7;
+
     private KeyringSnapshot snapshot;
     private KeyringPageRows rows;
 
@@ -259,7 +268,7 @@ public class KeyringActivity extends ServiceListActivity implements Notification
         }
         if (rows.warning() != KeyringWarning.NONE) {
             items.add(UItem.asCustom(warningView, LayoutHelper.WRAP_CONTENT));
-            items.add(UItem.asShadow(null));
+            items.add(UItem.asShadow(GAP_WARNING, null));
         }
         items.add(UItem.asCustom(heroView, LayoutHelper.WRAP_CONTENT));
         if (rows.rejectedNote()) {
@@ -276,13 +285,13 @@ public class KeyringActivity extends ServiceListActivity implements Notification
             fillOthers(items);
         }
         if (rows.confirmation()) {
-            items.add(UItem.asShadow(null));
+            items.add(UItem.asShadow(GAP_CONFIRMATION, null));
             items.add(UItem.asHeader(getString(R.string.OEKeyringConfirmation)));
             items.add(UItem.asCustom(confirmView, LayoutHelper.WRAP_CONTENT));
             items.add(UItem.asCustom(pluginsView, LayoutHelper.WRAP_CONTENT));
         }
         if (rows.pause() || rows.history()) {
-            items.add(UItem.asShadow(null));
+            items.add(UItem.asShadow(GAP_HISTORY, null));
             if (rows.pause()) {
                 items.add(ServiceRowCell.Factory.roomy(ServiceRowCell.Factory.asSwitch(ITEM_PAUSE, R.drawable.keyring_pause_24,
                         getString(R.string.OEKeyringPause), getString(R.string.OEKeyringPauseInfo), snapshot.paused())));
@@ -295,17 +304,17 @@ public class KeyringActivity extends ServiceListActivity implements Notification
                         getString(R.string.OEKeyringHistory), last, null)));
             }
         }
-        items.add(UItem.asShadow(null));
+        items.add(UItem.asShadow(GAP_COMING_SOON, null));
         items.add(UItem.asHeader(getString(R.string.OEOrbitComingSoon)));
         items.add(UItem.asCustom(comingSoonView, LayoutHelper.WRAP_CONTENT));
-        items.add(UItem.asShadow(null));
+        items.add(UItem.asShadow(GAP_ABOUT, null));
         items.add(ServiceRowCell.Factory.roomy(ServiceRowCell.Factory.asLink(ITEM_ABOUT, R.drawable.aether_info_24,
                 getString(R.string.OEKeyringAbout), getString(R.string.OEKeyringAboutInfo), null)));
     }
 
     private void fillPitch(ArrayList<UItem> items) {
         boolean master = snapshot.protection() == KeyringProtection.MASTER_PASSWORD;
-        items.add(UItem.asShadow(null));
+        items.add(UItem.asShadow(GAP_PITCH, null));
         items.add(pitch(ITEM_PITCH_ENTERS, R.drawable.keyring_bot_24, R.string.OEKeyringPitch, R.string.OEKeyringPitchInfo));
         items.add(pitch(ITEM_PITCH_STAYS, R.drawable.aether_phone_24, R.string.OEKeyringStays, R.string.OEKeyringStaysInfo));
         items.add(pitch(ITEM_PITCH_OPENS, master ? R.drawable.keyring_password_24 : R.drawable.aether_lock_24,
@@ -317,7 +326,7 @@ public class KeyringActivity extends ServiceListActivity implements Notification
     }
 
     private void fillOthers(ArrayList<UItem> items) {
-        items.add(UItem.asShadow(null));
+        items.add(UItem.asShadow(GAP_OTHERS, null));
         items.add(UItem.asHeader(getString(R.string.OEKeyringOthers)));
         for (KeyringSnapshot.Account account : snapshot.others()) {
             TLRPC.User user = UserConfig.getInstance(account.account()).getCurrentUser();

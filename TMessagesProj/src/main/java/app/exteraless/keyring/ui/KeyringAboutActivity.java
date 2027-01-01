@@ -115,14 +115,14 @@ public class KeyringAboutActivity extends ServiceListActivity implements Notific
                 master ? R.string.OEKeyringByMaster : R.string.OEKeyringByLock, R.string.OEKeyringByInfo));
 
         if (master) {
-            items.add(UItem.asShadow(null));
+            items.add(UItem.asShadow(ITEM_CHANGE_PASSWORD, null));
             items.add(ServiceRowCell.Factory.roomy(ServiceRowCell.Factory.asLink(ITEM_CHANGE_PASSWORD,
                     R.drawable.keyring_edit_24, getString(R.string.OEKeyringChange), null, null)));
             items.add(ServiceRowCell.Factory.roomy(ServiceRowCell.Factory.asLink(ITEM_USE_LOCK, R.drawable.aether_phone_24,
                     getString(R.string.OEKeyringUseLock), hasScreenLock() ? null : getString(R.string.OEKeyringUseLockInfo), null)));
         }
 
-        items.add(UItem.asShadow(null));
+        items.add(UItem.asShadow(ITEM_OPEN_PAGE, null));
         items.add(UItem.asHeader(getString(R.string.OEKeyringGoodToKnow)));
         items.add(fact(ITEM_OPEN_PAGE, R.drawable.keyring_show_24, R.string.OEKeyringOpenPage, R.string.OEKeyringOpenPageInfo));
         items.add(fact(ITEM_PLUGINS, R.drawable.orbit_plugin_24,
