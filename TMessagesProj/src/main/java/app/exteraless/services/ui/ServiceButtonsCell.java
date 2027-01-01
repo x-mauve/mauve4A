@@ -37,6 +37,8 @@ public final class ServiceButtonsCell extends ViewGroup implements Theme.Colorab
     private final PrimaryButton primary;
     private final TextView secondary;
     private boolean stacked;
+    private boolean primaryFilled = true;
+    private boolean secondaryFilled;
 
     public ServiceButtonsCell(Context context, Theme.ResourcesProvider resourcesProvider) {
         super(context);
@@ -126,6 +128,13 @@ public final class ServiceButtonsCell extends ViewGroup implements Theme.Colorab
         button.setOnClickListener(v -> onClick.run());
     }
 
+    /** Which buttons stand out. The main one does unless said otherwise. */
+    public void setFilled(boolean primaryFilled, boolean secondaryFilled) {
+        this.primaryFilled = primaryFilled;
+        this.secondaryFilled = secondaryFilled;
+        updateColors();
+    }
+
     public void setEnabled(boolean primaryEnabled, boolean secondaryEnabled) {
         setEnabled(primary, primaryEnabled);
         setEnabled(secondary, secondaryEnabled);
@@ -147,11 +156,18 @@ public final class ServiceButtonsCell extends ViewGroup implements Theme.Colorab
 
     @Override
     public void updateColors() {
-        int accent = Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider);
-        float radius = ExteraConfig.getPillRadius(HEIGHT / 2f);
-        primary.setTextColor(Theme.getColor(Theme.key_featuredStickers_buttonText, resourcesProvider));
-        primary.setBackground(Theme.AdaptiveRipple.filledRect(accent, radius));
-        setSoftColors(secondary, resourcesProvider);
+        setColors(primary, primaryFilled);
+        setColors(secondary, secondaryFilled);
+    }
+
+    private void setColors(TextView button, boolean filled) {
+        if (!filled) {
+            setSoftColors(button, resourcesProvider);
+            return;
+        }
+        button.setTextColor(Theme.getColor(Theme.key_featuredStickers_buttonText, resourcesProvider));
+        button.setBackground(Theme.AdaptiveRipple.filledRect(Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider),
+                ExteraConfig.getPillRadius(HEIGHT / 2f)));
     }
 
     /** The look of a button that isn't the main one. */

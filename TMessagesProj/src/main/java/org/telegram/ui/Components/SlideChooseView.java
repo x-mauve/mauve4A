@@ -40,6 +40,8 @@ public class SlideChooseView extends View {
     private int lineSize;
 
     private int dashedFrom = -1;
+    /** Only the track: no labels over it, and less room around it. */
+    private boolean bare;
 
     private boolean moving;
     private boolean startMoving;
@@ -141,6 +143,12 @@ public class SlideChooseView extends View {
         }
     }
 
+    /** The one who sets this shows the chosen option elsewhere. */
+    public void setBare() {
+        bare = true;
+        requestLayout();
+    }
+
     public void setDashedFrom(int from) {
         dashedFrom = from;
     }
@@ -219,10 +227,10 @@ public class SlideChooseView extends View {
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-        super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(74), MeasureSpec.EXACTLY));
+        super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(bare ? 44 : 74), MeasureSpec.EXACTLY));
         circleSize = AndroidUtilities.dp(6);
         gapSize = AndroidUtilities.dp(2);
-        sideSide = AndroidUtilities.dp(22);
+        sideSide = AndroidUtilities.dp(bare ? 15 : 22);
         lineSize = (getMeasuredWidth() - circleSize * optionsStr.length - gapSize * 2 * (optionsStr.length - 1) - sideSide * 2) / Math.max(1, optionsStr.length - 1);
         // См. SeekBarView.onMeasure: у краёв экрана системный жест «назад»
         // забирает касание себе, и ползунок вместо перетаскивания закрывает экран.
@@ -252,7 +260,7 @@ public class SlideChooseView extends View {
         final boolean material = canUseMaterialSlider();
         float selectedIndexAnimated = selectedIndexAnimatedHolder.set(selectedIndex);
         float movingAnimated = movingAnimatedHolder.set(moving ? 1 : 0);
-        int cy = getMeasuredHeight() / 2 + AndroidUtilities.dp(11);
+        int cy = getMeasuredHeight() / 2 + (bare ? 0 : AndroidUtilities.dp(11));
 
         for (int a = 0; a < optionsStr.length; a++) {
             int cx = sideSide + (lineSize + gapSize * 2 + circleSize) * a + circleSize / 2;
@@ -284,6 +292,9 @@ public class SlideChooseView extends View {
                         canvas.drawRect(x, cy - AndroidUtilities.dp(1), x + width, cy + AndroidUtilities.dp(1), paint);
                     }
                 }
+            }
+            if (bare) {
+                continue;
             }
             int size = optionsSizes[a];
             String text = optionsStr[a];

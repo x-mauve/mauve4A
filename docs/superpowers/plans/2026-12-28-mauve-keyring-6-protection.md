@@ -35,6 +35,7 @@ See `2026-12-28-mauve-keyring-0-overview.md`. Also:
 - Two taps on Show phrase in a row: one prompt. (Task 2)
 - Android 7 to 10: the credential screen comes back, but the 10 seconds are over. (Task 1)
 - An account logs out while another one stays: only its phrase goes, and the slot of the account may get a new user. (Task 5)
+- An account is hidden by a passcode: `lastEntryAt` of the snapshot leaves its entries out, as the history screen does, or the page tells when it was used. (Task 5)
 
 ---
 

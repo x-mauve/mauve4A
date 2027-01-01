@@ -129,4 +129,6 @@ See `2026-12-28-mauve-keyring-0-overview.md`.
 
 ### Task 7: Look at it
 
-- [ ] **Step 1, on a device:** the bar is as before the update; Keyring can be picked in the menus and in the setting at once; both icons at 200% next to the board; titles hidden, compact and iOS-style bars. Without a device, list it in the report.
+- [x] **Step 1, on a device:** the bar is as before the update; Keyring can be picked in the menus and in the setting at once; both icons at 200% next to the board; titles hidden, compact and iOS-style bars. Without a device, list it in the report.
+
+Checked on 2027-01-01 in stage 5: an update from 10410 with Contacts, Orbit, Aether and the hidden tab; the import of a backup made before Keyring; the row, the links, the search and the chips of Orbit.
