@@ -354,6 +354,31 @@ public final class Keyring {
         });
     }
 
+    /** Whether the key behind the screen lock is still there. Call it when the page opens. */
+    public void checkLock() {
+        work(this::checkLockNow);
+    }
+
+    /** Call it while the account still has its user. Removing needs no confirmation. */
+    public void onLogout(int account) {
+        long userId = UserConfig.getInstance(account).getClientUserId();
+        // Before the removal is queued: a phrase that is being saved right now must not come after it
+        logouts.incrementAndGet(account);
+        if (userId == 0) {
+            return;
+        }
+        work(() -> {
+            try {
+                vault.remove(userId);
+            } catch (IOException e) {
+                log("remove a phrase", e);
+            }
+            settings.forget(userId);
+            history.forget(userId);
+            refresh();
+        });
+    }
+
     // ---------- For KeyringOpener, on the thread of Keyring ----------
 
     KeyringVault vault() {
@@ -428,6 +453,11 @@ public final class Keyring {
         history = new KeyringHistory(new KeyringFile(new File(directory, "history.json")));
         vault = new KeyringVault(new KeyringFile(new File(directory, "vault.json")), random);
         delay = new PasswordDelay(settings, clock);
+        // Nothing can be using a new key yet, so what the vault doesn't name was left by a process that died
+        if (!vault.wasBroken()) {
+            ScreenLockKey.deleteAllBut(vault.exists() ? Collections.singleton(alias(vault.wrapped()))
+                    : Collections.emptySet());
+        }
         refresh();
     }
 

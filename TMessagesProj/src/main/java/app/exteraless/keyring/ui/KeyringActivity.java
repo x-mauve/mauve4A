@@ -105,6 +105,7 @@ public class KeyringActivity extends ServiceListActivity implements Notification
     @Override
     public void onResume() {
         super.onResume();
+        Keyring.get().checkLock();
         update();
     }
 
