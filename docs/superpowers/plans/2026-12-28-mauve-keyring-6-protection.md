@@ -171,6 +171,6 @@ A receiver in `TMessagesProj/src/debug` calls `save`, `show`, `enter`, `remove`,
 - [x] **Step 3:** a vault with a master password: right, wrong, five times wrong, restart during the delay, change, change to the screen lock. Measure the time of one check and write it into the report: more than a second on the device is a finding.
 - [x] **Step 4:** the native PBKDF2 gives the same 64 bytes as the JVM for one fixed input with 210,000 iterations.
 - [x] **Step 5:** look into the directory: no phrase and no password in plain text in any file of the app (`grep -r` for the test phrase, also in the logs and in `cache4.db`).
-- [ ] **Step 6:** log out of a second account. Only its phrase is gone.
-- [ ] **Step 7, only after the owner's yes:** remove the screen lock and set it again. Both cards, and saving again works.
+- [x] **Step 6:** log out of a second account. Only its phrase is gone.
+- [x] **Step 7, only after the owner's yes:** remove the screen lock and set it again. Both cards, and saving again works.
 - [x] **Step 8: Go through Review Focus** and write the result into the report. The fingerprint and Android 7 to 10 stay for the owner.
