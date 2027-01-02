@@ -17,7 +17,7 @@ import java.util.concurrent.Callable;
 import okio.ByteString;
 
 /** Keeps the keys in Android Keystore, which never gives the private half away. */
-final class AetherKeyStore implements AetherKeys {
+public final class AetherKeyStore implements AetherKeys {
 
     private static final String PROVIDER = "AndroidKeyStore";
     private static final String ALIAS_PREFIX = "mauve_aether_native_";
@@ -108,7 +108,7 @@ final class AetherKeyStore implements AetherKeys {
      * Android Keystore puts a certificate next to the key, and older versions write its dates with the
      * digits of the current language. Persian or Arabic ones make it fail.
      */
-    static synchronized <T> T inEnglish(Callable<T> task) throws Exception {
+    public static synchronized <T> T inEnglish(Callable<T> task) throws Exception {
         Locale locale = Locale.getDefault();
         Locale.setDefault(Locale.ENGLISH);
         try {
