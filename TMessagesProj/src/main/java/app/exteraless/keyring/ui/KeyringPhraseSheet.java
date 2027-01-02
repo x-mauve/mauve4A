@@ -10,6 +10,7 @@ import android.view.Gravity;
 import android.widget.TextView;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.ui.ActionBar.AlertDialog;
@@ -26,7 +27,7 @@ import app.exteraless.keyring.KeyringProtection;
 import app.exteraless.services.ui.ServiceButtonsCell;
 
 /** Takes the phrase of an account, a first one or one in place of the saved one. */
-public final class KeyringPhraseSheet extends KeyringSheet {
+public final class KeyringPhraseSheet extends KeyringSheet implements NotificationCenter.NotificationCenterDelegate {
 
     private final int account;
     private final long userId;
@@ -36,6 +37,7 @@ public final class KeyringPhraseSheet extends KeyringSheet {
     /** Null keeps the mode there is. */
     private KeyringMode mode;
     private boolean saving;
+    private boolean hadVault;
 
     public static void add(BaseFragment from, int account) {
         if (from.getParentActivity() != null) {
@@ -97,6 +99,27 @@ public final class KeyringPhraseSheet extends KeyringSheet {
         field.setOnChange(this::updateButtons);
         field.setOnDone(this::save);
         updateButtons();
+        checkCleared();
+    }
+
+    @Override
+    void open() {
+        NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.keyringDidChange);
+        super.open();
+    }
+
+    @Override
+    public void didReceivedNotification(int id, int account, Object... args) {
+        checkCleared();
+    }
+
+    /** Closes when Keyring is cleared under the sheet, as "Forgot password?" does: the page starts over. */
+    private void checkCleared() {
+        if (Keyring.get().snapshot(account).protection() != KeyringProtection.NONE) {
+            hadVault = true;
+        } else if (hadVault && !isClosed()) {
+            close();
+        }
     }
 
     private void updateButtons() {
@@ -121,19 +144,15 @@ public final class KeyringPhraseSheet extends KeyringSheet {
             AndroidUtilities.shakeView(field);
             return;
         }
-        Keyring keyring = Keyring.get();
-        boolean protectedBefore = keyring.snapshot(account).protection() != KeyringProtection.NONE;
         saving = true;
         updateButtons();
         AndroidUtilities.hideKeyboard(field);
-        keyring.save(from, account, KeyringPhrase.of(field.text()), mode, saved -> {
+        Keyring.get().save(from, account, KeyringPhrase.of(field.text()), mode, saved -> {
             saving = false;
             if (isClosed()) {
                 return;
             }
-            // Cleared from "Forgot password?" instead of confirmed: the page starts over
-            boolean cleared = protectedBefore && keyring.snapshot(account).protection() == KeyringProtection.NONE;
-            if (saved || cleared) {
+            if (saved) {
                 close();
             } else {
                 updateButtons();
@@ -173,6 +192,7 @@ public final class KeyringPhraseSheet extends KeyringSheet {
 
     @Override
     void onClose() {
+        NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.keyringDidChange);
         if (discard != null) {
             discard.dismiss();
         }

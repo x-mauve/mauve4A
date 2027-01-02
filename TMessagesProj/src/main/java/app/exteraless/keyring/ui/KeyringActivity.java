@@ -291,6 +291,11 @@ public class KeyringActivity extends ServiceListActivity implements Notification
             case REMOVE:
                 askToRemove(account.account());
                 break;
+            case CLEAR:
+                askFirst(R.string.OEKeyringClear, getString(R.string.OEKeyringClearText), R.string.Clear,
+                        () -> Keyring.get().clear(this, false, cleared -> {
+                        }));
+                break;
         }
     }
 
