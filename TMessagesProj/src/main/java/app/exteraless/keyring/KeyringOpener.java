@@ -94,9 +94,9 @@ final class KeyringOpener {
             KeyringPasswordDialog.show(from, what, wait,
                     password -> keyring.checkPasswordAndWait(password, opened::keep),
                     () -> keyring.clear(from, true, null),
-                    () -> {
+                    confirmed -> {
                         asking = false;
-                        VaultKey key = opened.close();
+                        VaultKey key = opened.close(confirmed);
                         keyring.work(() -> done.run(key));
                     });
         });
@@ -115,10 +115,15 @@ final class KeyringOpener {
             }
         }
 
-        synchronized VaultKey close() {
+        /** Null unless confirmed: the password may have been checked just when the person cancelled. */
+        synchronized VaultKey close(boolean confirmed) {
             closed = true;
             VaultKey kept = key;
             key = null;
+            if (!confirmed && kept != null) {
+                kept.close();
+                return null;
+            }
             return kept;
         }
     }

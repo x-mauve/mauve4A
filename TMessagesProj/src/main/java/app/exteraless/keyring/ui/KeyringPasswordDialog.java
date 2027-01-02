@@ -25,6 +25,7 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
+import org.telegram.messenger.Utilities;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
@@ -47,7 +48,7 @@ public final class KeyringPasswordDialog implements Application.ActivityLifecycl
     private final Theme.ResourcesProvider resourcesProvider;
     private final Check check;
     private final Runnable onForgot;
-    private final Runnable onClosed;
+    private final Utilities.Callback<Boolean> onClosed;
 
     private AlertDialog dialog;
     private AlertDialog forgotDialog;
@@ -58,6 +59,7 @@ public final class KeyringPasswordDialog implements Application.ActivityLifecycl
     private Browser.Progress progress;
     private long waitUntil;
     private boolean checking;
+    private boolean confirmed;
     private boolean closed;
     private final Runnable tick = this::showWait;
 
@@ -65,13 +67,14 @@ public final class KeyringPasswordDialog implements Application.ActivityLifecycl
      * @param what       what the password is for, the line under the title
      * @param waitMillis how long there is no next try, 0 for a try right now
      * @param onForgot   the person chose to clear Keyring. Comes after onClosed
-     * @param onClosed   exactly once, after a right password too, and also when the dialog can't be shown
+     * @param onClosed   exactly once, also when the dialog can't be shown. True only after a right password:
+     *                   one that turns out right after Cancel doesn't count
      */
     public static void show(BaseFragment from, CharSequence what, long waitMillis, Check check,
-                            Runnable onForgot, Runnable onClosed) {
+                            Runnable onForgot, Utilities.Callback<Boolean> onClosed) {
         Activity activity = from == null ? null : from.getParentActivity();
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
-            onClosed.run();
+            onClosed.run(false);
             return;
         }
         KeyringPasswordDialog dialog = new KeyringPasswordDialog(activity, from.getResourceProvider(), check, onForgot, onClosed);
@@ -84,7 +87,7 @@ public final class KeyringPasswordDialog implements Application.ActivityLifecycl
     }
 
     private KeyringPasswordDialog(Activity activity, Theme.ResourcesProvider resourcesProvider, Check check,
-                                  Runnable onForgot, Runnable onClosed) {
+                                  Runnable onForgot, Utilities.Callback<Boolean> onClosed) {
         this.activity = activity;
         this.resourcesProvider = resourcesProvider;
         this.check = check;
@@ -206,6 +209,7 @@ public final class KeyringPasswordDialog implements Application.ActivityLifecycl
         updateOpen();
         switch (result.kind()) {
             case DONE:
+                confirmed = true;
                 close();
                 break;
             case WRONG:
@@ -310,7 +314,7 @@ public final class KeyringPasswordDialog implements Application.ActivityLifecycl
             Arrays.fill(field.take(), '\0');
             AndroidUtilities.hideKeyboard(field);
         }
-        onClosed.run();
+        onClosed.run(confirmed);
     }
 
     private int color(int key) {
