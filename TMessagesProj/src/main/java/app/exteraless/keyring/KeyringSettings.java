@@ -5,6 +5,8 @@ import com.google.gson.JsonObject;
 
 import org.telegram.messenger.FileLog;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
@@ -13,7 +15,7 @@ import java.util.function.Function;
  * What Keyring remembers besides phrases, in state.json. Thread safe. Reading never waits for the
  * disk, because the chat reads it on the UI thread.
  */
-final class KeyringSettings {
+final class KeyringSettings implements PasswordDelay.Memory {
 
     private record Account(KeyringMode mode, boolean offers, long rejectedAt) {
         static final Account DEFAULT = new Account(KeyringMode.ASK, true, 0);
@@ -102,23 +104,37 @@ final class KeyringSettings {
         write();
     }
 
-    int wrongPasswords() {
+    @Override
+    public int wrongPasswords() {
         return wrongPasswords;
     }
 
-    long passwordWait() {
+    @Override
+    public long passwordWait() {
         return passwordWait;
     }
 
-    synchronized void setPasswords(int wrong, long waitMillis) {
+    /** @throws UncheckedIOException it isn't on the disk, so restarting the app would forget the try */
+    @Override
+    public synchronized void setPasswords(int wrong, long waitMillis) {
         wrongPasswords = wrong;
         passwordWait = waitMillis;
+        if (!write()) {
+            throw new UncheckedIOException(new IOException("can't save the try"));
+        }
+    }
+
+    /** A phrase was saved: what was wrong with the old one is over. A mode of null keeps the one there is. */
+    synchronized void setSaved(long userId, KeyringMode mode) {
+        accounts.put(userId, new Account(mode != null ? mode : account(userId).mode, true, 0));
+        lost = false;
         write();
     }
 
     synchronized void forget(long userId) {
-        accounts.remove(userId);
-        write();
+        if (accounts.remove(userId) != null) {
+            write();
+        }
     }
 
     synchronized void clear() {
@@ -169,7 +185,7 @@ final class KeyringSettings {
         }
     }
 
-    private void write() {
+    private boolean write() {
         JsonObject data = new JsonObject();
         data.addProperty("paused", paused);
         data.addProperty("confirm", confirm.name());
@@ -187,8 +203,10 @@ final class KeyringSettings {
         data.add("accounts", saved);
         try {
             file.write(data, null);
+            return true;
         } catch (Exception e) {
             log("write", e);
+            return false;
         }
     }
 
