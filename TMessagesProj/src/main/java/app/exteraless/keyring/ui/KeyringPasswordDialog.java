@@ -6,8 +6,10 @@ import static org.telegram.messenger.LocaleController.getString;
 
 import android.app.Activity;
 import android.app.Application;
+import android.content.ComponentCallbacks;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.content.res.Configuration;
 import android.graphics.PorterDuff;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -36,8 +38,11 @@ import java.util.Arrays;
 
 import app.exteraless.keyring.KeyringPasswordResult;
 
-/** Asks for the master password. UI thread only. */
-public final class KeyringPasswordDialog implements Application.ActivityLifecycleCallbacks {
+/**
+ * Asks for the master password. UI thread only. Closes when the app goes away or the phone is turned, as the
+ * prompt of the screen lock does, so what was typed doesn't wait in the background.
+ */
+public final class KeyringPasswordDialog implements Application.ActivityLifecycleCallbacks, ComponentCallbacks {
 
     /** Runs in the background, takes the array. DONE closes the dialog. */
     public interface Check {
@@ -45,6 +50,7 @@ public final class KeyringPasswordDialog implements Application.ActivityLifecycl
     }
 
     private final Activity activity;
+    private final int orientation;
     private final Theme.ResourcesProvider resourcesProvider;
     private final Check check;
     private final Runnable onForgot;
@@ -89,6 +95,7 @@ public final class KeyringPasswordDialog implements Application.ActivityLifecycl
     private KeyringPasswordDialog(Activity activity, Theme.ResourcesProvider resourcesProvider, Check check,
                                   Runnable onForgot, Utilities.Callback<Boolean> onClosed) {
         this.activity = activity;
+        orientation = activity.getResources().getConfiguration().orientation;
         this.resourcesProvider = resourcesProvider;
         this.check = check;
         this.onForgot = onForgot;
@@ -109,6 +116,7 @@ public final class KeyringPasswordDialog implements Application.ActivityLifecycl
         dialog.setOnDismissListener(d -> closed());
         KeyringWindows.secure(dialog.getWindow());
         activity.getApplication().registerActivityLifecycleCallbacks(this);
+        activity.getApplication().registerComponentCallbacks(this);
         dialog.show();
         openButton = dialog.getButton(DialogInterface.BUTTON_POSITIVE);
         updateOpen();
@@ -307,6 +315,7 @@ public final class KeyringPasswordDialog implements Application.ActivityLifecycl
         closed = true;
         AndroidUtilities.cancelRunOnUIThread(tick);
         activity.getApplication().unregisterActivityLifecycleCallbacks(this);
+        activity.getApplication().unregisterComponentCallbacks(this);
         if (forgotDialog != null) {
             forgotDialog.dismiss();
         }
@@ -345,7 +354,21 @@ public final class KeyringPasswordDialog implements Application.ActivityLifecycl
     }
 
     @Override
-    public void onActivityStopped(@NonNull Activity activity) {
+    public void onActivityStopped(@NonNull Activity stopped) {
+        if (stopped == activity) {
+            close();
+        }
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration configuration) {
+        if (configuration.orientation != orientation) {
+            close();
+        }
+    }
+
+    @Override
+    public void onLowMemory() {
     }
 
     @Override
