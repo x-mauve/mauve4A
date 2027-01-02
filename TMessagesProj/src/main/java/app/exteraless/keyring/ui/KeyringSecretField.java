@@ -169,11 +169,7 @@ public final class KeyringSecretField extends LinearLayout implements Theme.Colo
         text.getChars(0, taken.length, taken, 0);
         wiping = true;
         try {
-            // Clearing alone leaves the characters in the buffer of the field
-            char[] blank = new char[taken.length];
-            Arrays.fill(blank, ' ');
-            text.replace(0, taken.length, new String(blank));
-            text.clear();
+            wipe(text);
         } finally {
             wiping = false;
         }
@@ -208,10 +204,25 @@ public final class KeyringSecretField extends LinearLayout implements Theme.Colo
         this.shown = shown;
         int start = input.getSelectionStart();
         int end = input.getSelectionEnd();
+        Editable old = input.getText();
         input.setTransformationMethod(shown ? null : PasswordTransformationMethod.getInstance());
+        if (input.getText() != old) {
+            // Most versions of Android copy the text for this, and the field no longer listens to the old one
+            old.clearSpans();
+            wipe(old);
+            input.forgetUndo();
+        }
         input.setSelection(Math.max(0, start), Math.max(0, end));
         input.setLongClickable(shown);
         updateColors();
+    }
+
+    /** Clearing alone leaves the characters in the buffer. */
+    private static void wipe(Editable text) {
+        char[] blank = new char[text.length()];
+        Arrays.fill(blank, ' ');
+        text.replace(0, blank.length, new String(blank));
+        text.clear();
     }
 
     private void showHint() {
@@ -289,7 +300,11 @@ public final class KeyringSecretField extends LinearLayout implements Theme.Colo
             setSaveEnabled(false);
             setCustomSelectionActionModeCallback(whenShown);
             setCustomInsertionActionModeCallback(whenShown);
-            // Undo watches the text through a filter that TextView adds, and would keep what was typed
+            forgetUndo();
+        }
+
+        /** Undo watches the text through a filter that TextView adds to each new text, and would keep what was typed. */
+        void forgetUndo() {
             getText().setFilters(new InputFilter[0]);
         }
 
