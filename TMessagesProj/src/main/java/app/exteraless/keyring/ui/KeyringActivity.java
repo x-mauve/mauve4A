@@ -267,6 +267,9 @@ public class KeyringActivity extends ServiceListActivity implements Notification
             return;
         }
         switch (action) {
+            case SHOW:
+                KeyringShowDialog.show(this, account.account());
+                break;
             case ADD:
                 KeyringPhraseSheet.add(this, account.account());
                 break;
