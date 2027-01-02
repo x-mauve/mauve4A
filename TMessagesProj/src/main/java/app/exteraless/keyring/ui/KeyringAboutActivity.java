@@ -131,6 +131,20 @@ public class KeyringAboutActivity extends ServiceListActivity implements Notific
         items.add(fact(ITEM_IN_BOT, R.drawable.keyring_bot_24, R.string.OEKeyringInBot, R.string.OEKeyringInBotInfo));
     }
 
+    @Override
+    protected void onItemClick(UItem item, View view, int position, float x, float y) {
+        if (item.id == ITEM_CHANGE_PASSWORD) {
+            KeyringChangeSheet.show(this);
+        } else if (item.id == ITEM_USE_LOCK) {
+            if (hasScreenLock()) {
+                Keyring.get().useScreenLock(this, done -> {
+                });
+            } else {
+                KeyringProtectActivity.openScreenLockSettings(getParentActivity());
+            }
+        }
+    }
+
     private static UItem fact(int id, int icon, int title, int info) {
         return ServiceRowCell.Factory.roomy(ServiceRowCell.Factory.asValue(id, icon, getString(title), getString(info), null));
     }
