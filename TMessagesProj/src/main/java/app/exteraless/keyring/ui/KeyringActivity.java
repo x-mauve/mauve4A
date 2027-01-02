@@ -15,6 +15,7 @@ import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
+import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.UItem;
@@ -276,7 +277,33 @@ public class KeyringActivity extends ServiceListActivity implements Notification
             case REPLACE:
                 KeyringPhraseSheet.replace(this, account.account());
                 break;
+            case OPEN_ACCOUNT:
+                new KeyringAccountSheet(this, account, snapshot.paused(), picked -> onAction(picked, account)).open();
+                break;
+            case REMOVE:
+                askToRemove(account.account());
+                break;
         }
+    }
+
+    private void askToRemove(int account) {
+        String name = UserObject.getUserName(UserConfig.getInstance(account).getCurrentUser());
+        askFirst(R.string.OEKeyringRemove, formatString(R.string.OEKeyringRemoveText, name), R.string.Remove,
+                () -> Keyring.get().remove(this, account, removed -> {
+                }));
+    }
+
+    /** An ordinary question with a red button. */
+    private void askFirst(int title, CharSequence text, int button, Runnable then) {
+        AlertDialog alert = new AlertDialog.Builder(getParentActivity(), getResourceProvider())
+                .setTitle(getString(title))
+                .setMessage(text)
+                .setPositiveButton(getString(button), (dialog, which) -> then.run())
+                .setNegativeButton(getString(R.string.Cancel), null)
+                .create();
+        showDialog(alert);
+        // Builder.makeRed only works for a dialog that the builder shows itself
+        alert.makeRed(AlertDialog.BUTTON_POSITIVE);
     }
 
     @Override
