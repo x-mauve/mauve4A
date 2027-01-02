@@ -262,8 +262,18 @@ public class KeyringActivity extends ServiceListActivity implements Notification
         buttonsView.setEnabled(enabled, enabled);
     }
 
-    /** Sheets and confirmations come with a later stage. */
     void onAction(Action action, KeyringSnapshot.Account account) {
+        if (getParentActivity() == null) {
+            return;
+        }
+        switch (action) {
+            case ADD:
+                KeyringPhraseSheet.add(this, account.account());
+                break;
+            case REPLACE:
+                KeyringPhraseSheet.replace(this, account.account());
+                break;
+        }
     }
 
     @Override
