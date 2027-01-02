@@ -272,7 +272,15 @@ public class KeyringActivity extends ServiceListActivity implements Notification
                 KeyringShowDialog.show(this, account.account());
                 break;
             case ADD:
-                KeyringPhraseSheet.add(this, account.account());
+                if (snapshot.warning() == KeyringWarning.NO_SCREEN_LOCK
+                        || snapshot.warning() == KeyringWarning.LOCK_REMOVED) {
+                    presentFragment(new KeyringProtectActivity(account.account(), this));
+                } else {
+                    KeyringPhraseSheet.add(this, account.account());
+                }
+                break;
+            case PROTECT:
+                presentFragment(new KeyringProtectActivity(account.account(), this));
                 break;
             case REPLACE:
                 KeyringPhraseSheet.replace(this, account.account());
