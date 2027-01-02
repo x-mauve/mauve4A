@@ -2,6 +2,7 @@ package app.exteraless.keyring;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Before;
@@ -118,6 +119,16 @@ public class KeyringHistoryTest {
         history.clear();
         assertTrue(history.all().isEmpty());
         assertTrue(open().all().isEmpty());
+    }
+
+    @Test
+    public void deleteTakesTheFileAndGoesOnCounting() {
+        long first = history.add(ANNA, 10, Way.ASKED, Result.ENTERED);
+        history.delete();
+        assertTrue(history.all().isEmpty());
+        assertFalse(file.exists());
+        // An old id may still be waiting for its result
+        assertTrue(history.add(ANNA, 20, Way.ASKED, Result.ENTERED) > first);
     }
 
     @Test

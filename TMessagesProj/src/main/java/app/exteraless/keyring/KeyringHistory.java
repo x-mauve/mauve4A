@@ -71,12 +71,19 @@ final class KeyringHistory {
 
     synchronized void forget(long userId) {
         List<KeyringEntry> changed = new ArrayList<>(lines);
-        changed.removeIf(line -> line.userId() == userId);
-        replace(changed);
+        if (changed.removeIf(line -> line.userId() == userId)) {
+            replace(changed);
+        }
     }
 
     synchronized void clear() {
         replace(new ArrayList<>());
+    }
+
+    /** With the file. Ids go on from where they were while the process lives. */
+    synchronized void delete() {
+        lines = Collections.emptyList();
+        file.delete();
     }
 
     private void load(JsonObject data) {

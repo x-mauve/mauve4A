@@ -2,6 +2,7 @@ package app.exteraless.keyring;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Before;
@@ -31,6 +32,33 @@ public class KeyringSettingsTest {
     @Test
     public void hasTheDefaultsOfTheSpec() {
         assertDefaults(open());
+    }
+
+    @Test
+    public void aSavedPhraseIsANewStart() {
+        KeyringSettings settings = open();
+        settings.setMode(ANNA, KeyringMode.AUTOMATIC);
+        settings.setRejected(ANNA, 1);
+        settings.setOffers(ANNA, false);
+        settings.setLost(true);
+        settings.setSaved(ANNA, null);
+        settings.setSaved(BORIS, KeyringMode.OFF);
+        for (KeyringSettings each : new KeyringSettings[]{settings, open()}) {
+            assertEquals(KeyringMode.AUTOMATIC, each.mode(ANNA));
+            assertEquals(0, each.rejectedAt(ANNA));
+            assertTrue(each.offers(ANNA));
+            assertFalse(each.isLost());
+            assertEquals(KeyringMode.OFF, each.mode(BORIS));
+        }
+    }
+
+    @Test
+    public void aTryThatCannotBeSavedIsAnError() throws IOException {
+        // A file in the place of the directory
+        File blocked = new File(folder.newFile("blocked"), "state.json");
+        KeyringSettings settings = new KeyringSettings(new KeyringFile(blocked));
+        assertThrows(java.io.UncheckedIOException.class, () -> settings.setPasswords(1, 0));
+        assertEquals(1, settings.wrongPasswords());
     }
 
     @Test

@@ -1,6 +1,7 @@
 package app.exteraless.keyring;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 
 import org.junit.Test;
 
@@ -29,6 +30,28 @@ public class PasswordDelayTest {
             savedWait = waitMillis;
         }
     };
+
+    @Test
+    public void aTryThatCannotBeSavedIsNotGiven() {
+        PasswordDelay delay = new PasswordDelay(new PasswordDelay.Memory() {
+            @Override
+            public int wrongPasswords() {
+                return 0;
+            }
+
+            @Override
+            public long passwordWait() {
+                return 0;
+            }
+
+            @Override
+            public void setPasswords(int wrong, long waitMillis) {
+                throw new IllegalStateException();
+            }
+        }, () -> now);
+        // The caller looks at the password only after this
+        assertThrows(IllegalStateException.class, delay::wrong);
+    }
 
     @Test
     public void waitsLongerAndLonger() {

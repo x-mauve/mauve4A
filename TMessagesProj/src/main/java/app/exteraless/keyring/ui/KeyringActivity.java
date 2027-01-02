@@ -105,6 +105,7 @@ public class KeyringActivity extends ServiceListActivity implements Notification
     @Override
     public void onResume() {
         super.onResume();
+        Keyring.get().checkLock();
         update();
     }
 
@@ -197,6 +198,7 @@ public class KeyringActivity extends ServiceListActivity implements Notification
         if (listView == null) {
             return;
         }
+        boolean warned = rows == null || rows.warning() != KeyringWarning.NONE;
         snapshot = Keyring.get().snapshot(currentAccount);
         rows = KeyringPageRows.of(snapshot);
         KeyringSnapshot.Account current = snapshot.current();
@@ -216,6 +218,10 @@ public class KeyringActivity extends ServiceListActivity implements Notification
         otherItem.setSubItemShown(MENU_CLEAR, snapshot.hasPhrases());
         otherItem.setSubItemShown(MENU_GAP, current.saved() || snapshot.hasPhrases());
         listView.adapter.update(animated);
+        if (!warned && rows.warning() != KeyringWarning.NONE) {
+            // The list stays at the hero, and the new card would be above the screen
+            listView.scrollToPosition(0);
+        }
     }
 
     /** The account of the second key. */

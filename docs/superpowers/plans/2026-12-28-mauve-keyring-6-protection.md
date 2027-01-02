@@ -66,8 +66,8 @@ final class ScreenLockKey {
 - `KeystorePhoneKey implements PhoneKey`: the same without authentication.
 - Keys are made in `AetherKeyStore.inEnglish`, which becomes public: older Androids fail in Persian and Arabic.
 
-- [ ] **Step 1: Implement.** There is no Keystore on the JVM, so this is proved in Task 6.
-- [ ] **Step 2: Compile, commit** `Guard the vault key with the screen lock`
+- [x] **Step 1: Implement.** There is no Keystore on the JVM, so this is proved in Task 6.
+- [x] **Step 2: Compile, commit** `Guard the vault key with the screen lock`
 
 ### Task 2: The system prompt
 
@@ -87,7 +87,7 @@ final class KeyringPrompt {
 - Android 11 and newer: `BiometricPrompt` with `BIOMETRIC_STRONG | DEVICE_CREDENTIAL`, `setConfirmationRequired(false)` and the request's cipher in a `CryptoObject`. Older: `createConfirmDeviceCredentialIntent` and `onActivityResultReceived`, as `DeviceLock.showLockScreen` does, with a request code of its own.
 - Unlike `DeviceLock`, there is no way around: an error of the prompt means "not confirmed". A second `ask` while one is open is answered with false at once. A destroyed activity means false.
 
-- [ ] **Step 1: Implement, compile, commit** `Ask for the screen lock before opening Keyring`
+- [x] **Step 1: Implement, compile, commit** `Ask for the screen lock before opening Keyring`
 
 ### Task 3: The master password dialog
 
@@ -123,8 +123,8 @@ public final class KeyringPasswordDialog {
 - The field: `TYPE_TEXT_VARIATION_PASSWORD`, `IME_FLAG_NO_PERSONALIZED_LEARNING`, `IMPORTANT_FOR_AUTOFILL_NO`, no saved state, no long press menu while hidden, no undo.
 - The dialog as on `MasterAsk`, a wrong password and a delay as on `MasterStates`. The seconds of a delay count down; the dialog opens in the delay when one is running.
 
-- [ ] **Step 1: Implement** field, window helper, dialog. Compile.
-- [ ] **Step 2: Commit** `Ask for the master password`
+- [x] **Step 1: Implement** field, window helper, dialog. Compile.
+- [x] **Step 2: Commit** `Ask for the master password`
 
 ### Task 4: Keyring itself
 
@@ -146,9 +146,9 @@ public final class KeyringPasswordDialog {
 - `setPaused(true)`, `setConfirm`, `clear`, a changed protection and a lost lock close the session.
 - `clear` deletes the three files, both keys and the settings.
 
-- [ ] **Step 1: Write the failing test** `warnsByTheSpec` with every combination: no vault, never lost, no lock: NO_SCREEN_LOCK; lost, no lock: LOCK_REMOVED; lost, lock: SAVE_AGAIN; a vault: NONE, also without a screen lock (master password).
-- [ ] **Step 2: Run, implement, run.** Expected: FAIL, then PASS.
-- [ ] **Step 3: Commit** `Open Keyring with a confirmation`
+- [x] **Step 1: Write the failing test** `warnsByTheSpec` with every combination: no vault, never lost, no lock: NO_SCREEN_LOCK; lost, no lock: LOCK_REMOVED; lost, lock: SAVE_AGAIN; a vault: NONE, also without a screen lock (master password).
+- [x] **Step 2: Run, implement, run.** Expected: FAIL, then PASS.
+- [x] **Step 3: Commit** `Open Keyring with a confirmation`
 
 ### Task 5: Losing the lock, logging out, starting
 
@@ -157,20 +157,20 @@ public final class KeyringPasswordDialog {
 
 **Interfaces:** `public void checkLock()`, `public void onLogout(int account)`
 
-- [ ] **Step 1: `checkLock`** in the background when the page opens and before every use: `isLost` deletes the vault and its key, sets `lost`, closes the session. Modes, history and offers stay.
-- [ ] **Step 2: `onLogout`** next to `AetherAccounts.get().onLogout(currentAccount)`, before the user id is gone: phrase, settings and history of this user. No confirmation is needed to remove.
-- [ ] **Step 3: At the first use of a process** `deleteAllBut` the aliases the vault names. Not while a change of protection runs.
-- [ ] **Step 4: Compile, run** `--tests 'app.exteraless.keyring.*'`. Expected: PASS. **Commit** `Forget phrases with the screen lock and the account`
+- [x] **Step 1: `checkLock`** in the background when the page opens and before every use: `isLost` deletes the vault and its key, sets `lost`, closes the session. Modes, history and offers stay.
+- [x] **Step 2: `onLogout`** next to `AetherAccounts.get().onLogout(currentAccount)`, before the user id is gone: phrase, settings and history of this user. No confirmation is needed to remove.
+- [x] **Step 3: At the first use of a process** `deleteAllBut` the aliases the vault names. Not while a change of protection runs.
+- [x] **Step 4: Compile, run** `--tests 'app.exteraless.keyring.*'`. Expected: PASS. **Commit** `Forget phrases with the screen lock and the account`
 
 ### Task 6: On a device
 
 A receiver in `TMessagesProj/src/debug` calls `save`, `show`, `enter`, `remove`, `clear`, `createMasterPassword`, `changeMasterPassword`, `useScreenLock` with a test phrase. It is listed in `.git/info/exclude`, never committed, and the last build is made without it.
 
-- [ ] **Step 1:** save, show and enter with the PIN. "Every time" asks each time; "Once a minute" asks again after a minute; "Until restart" after a restart; `show` always asks.
-- [ ] **Step 2:** cancel, rotate, press Home, kill the app during the prompt; call twice in a row.
-- [ ] **Step 3:** a vault with a master password: right, wrong, five times wrong, restart during the delay, change, change to the screen lock. Measure the time of one check and write it into the report: more than a second on the device is a finding.
-- [ ] **Step 4:** the native PBKDF2 gives the same 64 bytes as the JVM for one fixed input with 210,000 iterations.
-- [ ] **Step 5:** look into the directory: no phrase and no password in plain text in any file of the app (`grep -r` for the test phrase, also in the logs and in `cache4.db`).
-- [ ] **Step 6:** log out of a second account. Only its phrase is gone.
-- [ ] **Step 7, only after the owner's yes:** remove the screen lock and set it again. Both cards, and saving again works.
-- [ ] **Step 8: Go through Review Focus** and write the result into the report. The fingerprint and Android 7 to 10 stay for the owner.
+- [x] **Step 1:** save, show and enter with the PIN. "Every time" asks each time; "Once a minute" asks again after a minute; "Until restart" after a restart; `show` always asks.
+- [x] **Step 2:** cancel, rotate, press Home, kill the app during the prompt; call twice in a row.
+- [x] **Step 3:** a vault with a master password: right, wrong, five times wrong, restart during the delay, change, change to the screen lock. Measure the time of one check and write it into the report: more than a second on the device is a finding.
+- [x] **Step 4:** the native PBKDF2 gives the same 64 bytes as the JVM for one fixed input with 210,000 iterations.
+- [x] **Step 5:** look into the directory: no phrase and no password in plain text in any file of the app (`grep -r` for the test phrase, also in the logs and in `cache4.db`).
+- [x] **Step 6:** log out of a second account. Only its phrase is gone.
+- [x] **Step 7, only after the owner's yes:** remove the screen lock and set it again. Both cards, and saving again works.
+- [x] **Step 8: Go through Review Focus** and write the result into the report. The fingerprint and Android 7 to 10 stay for the owner.
