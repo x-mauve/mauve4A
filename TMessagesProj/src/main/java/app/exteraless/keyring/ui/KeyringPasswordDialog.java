@@ -260,10 +260,15 @@ public final class KeyringPasswordDialog implements Application.ActivityLifecycl
             return;
         }
         int seconds = (int) ((left + 999) / 1000);
-        String time = seconds <= 60 ? LocaleController.formatPluralString("Seconds", seconds)
-                : AndroidUtilities.formatShortDuration(seconds);
-        waitText.setText(formatString(R.string.OEKeyringWait, time));
+        waitText.setText(formatString(R.string.OEKeyringWait, waitTime(left)));
         AndroidUtilities.runOnUIThread(tick, left - (seconds - 1) * 1000L);
+    }
+
+    /** How long there is no next try, as a text. */
+    static String waitTime(long millis) {
+        int seconds = (int) ((millis + 999) / 1000);
+        return seconds <= 60 ? LocaleController.formatPluralString("Seconds", seconds)
+                : AndroidUtilities.formatShortDuration(seconds);
     }
 
     /** Hiding alone isn't enough: the row of buttons still leaves a place for it. */
